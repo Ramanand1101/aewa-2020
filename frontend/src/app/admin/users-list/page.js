@@ -1,0 +1,178 @@
+"use client";
+
+import { Fragment, useCallback, useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
+import {
+  PageHeading,
+  TableShell,
+  Th,
+  Td,
+  EmptyRow,
+  Pager,
+  Toolbar,
+  SelectField,
+  SearchField,
+  Badge,
+  fmtDate,
+  fmtDateTime
+} from "@/components/admin/ui";
+
+const USER_TYPES = ["A", "B", "C", "D"];
+const TYPE_LABEL = { A: "Government", B: "Private", C: "Professional", D: "Others" };
+const STATUS_OPTS = ["pending", "active", "suspended"];
+
+function maskAadhaar(a) {
+  const s = String(a || "");
+  if (s.length < 6) return s || "—";
+  return s.slice(0, 4) + "******" + s.slice(-2);
+}
+
+function Detail({ label, value }) {
+  return (
+    <div>
+      <dt className="text-xs font-semibold uppercase tracking-wide text-navy/45">{label}</dt>
+      <dd className="text-sm text-navy/80">{value || "—"}</dd>
+    </div>
+  );
+}
+
+export default function AdminUsersListPage() {
+  const [filters, setFilters] = useState({ status: "", userType: "", district: "", q: "" });
+  const [page, setPage] = useState(1);
+  const [districts, setDistricts] = useState([]);
+  const [resp, setResp] = useState({ users: [], total: 0, page: 1, pages: 1 });
+  const [loading, setLoading] = useState(true);
+  const [openId, setOpenId] = useState(null);
+
+  useEffect(() => {
+    apiFetch("/api/locations/districts")
+      .then((d) => setDistricts(d.districts || []))
+      .catch(() => {});
+  }, []);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    const params = new URLSearchParams({ page: String(page), limit: "25" });
+    if (filters.status) params.set("status", filters.status);
+    if (filters.userType) params.set("userType", filters.userType);
+    if (filters.district) params.set("district", filters.district);
+    if (filters.q) params.set("q", filters.q);
+    apiFetch(`/api/users/admin/all?${params}`)
+      .then(setResp)
+      .catch(() => setResp({ users: [], total: 0, page: 1, pages: 1 }))
+      .finally(() => setLoading(false));
+  }, [page, filters]);
+
+  useEffect(() => {
+    const id = setTimeout(load, filters.q ? 300 : 0);
+    return () => clearTimeout(id);
+  }, [load, filters.q]);
+
+  function setFilter(key, value) {
+    setPage(1);
+    setOpenId(null);
+    setFilters((f) => ({ ...f, [key]: value }));
+  }
+
+  const startIndex = (resp.page - 1) * 25;
+
+  return (
+    <div>
+      <PageHeading
+        title="Users List"
+        subtitle={`${resp.total.toLocaleString("en-IN")} registered member${resp.total === 1 ? "" : "s"} — click a row for full details.`}
+      />
+
+      <Toolbar>
+        <SelectField label="Status" value={filters.status} onChange={(v) => setFilter("status", v)} options={STATUS_OPTS} />
+        <SelectField
+          label="Type"
+          value={filters.userType}
+          onChange={(v) => setFilter("userType", v)}
+          options={USER_TYPES.map((c) => ({ value: c, label: `${c} — ${TYPE_LABEL[c]}` }))}
+        />
+        <SelectField
+          label="District"
+          value={filters.district}
+          onChange={(v) => setFilter("district", v)}
+          options={districts.map((d) => ({ value: d._id, label: d.name }))}
+        />
+        <SearchField value={filters.q} onChange={(v) => setFilter("q", v)} placeholder="Name, ID, Aadhaar, phone, email" />
+      </Toolbar>
+
+      <TableShell
+        head={
+          <>
+            <Th>#</Th>
+            <Th>Aadhaar</Th>
+            <Th>Name</Th>
+            <Th>Address</Th>
+            <Th>District</Th>
+            <Th>Block</Th>
+            <Th>Type</Th>
+            <Th>Status</Th>
+            <Th>Registered</Th>
+          </>
+        }
+      >
+        {loading ? (
+          <EmptyRow colSpan={9}>Loading…</EmptyRow>
+        ) : resp.users.length === 0 ? (
+          <EmptyRow colSpan={9}>No members found.</EmptyRow>
+        ) : (
+          resp.users.map((u, i) => (
+            <Fragment key={u._id}>
+              <tr
+                onClick={() => setOpenId(openId === u._id ? null : u._id)}
+                className={`cursor-pointer hover:bg-navy/[0.03] ${openId === u._id ? "bg-navy/5" : ""}`}
+              >
+                <Td className="text-navy/50">{startIndex + i + 1}</Td>
+                <Td className="font-mono text-xs">{maskAadhaar(u.aadhaarNumber)}</Td>
+                <Td className="font-medium text-navy">{u.name}</Td>
+                <Td className="max-w-xs text-xs text-navy/70">{u.address || "—"}</Td>
+                <Td>{u.postingDistrict?.name || "—"}</Td>
+                <Td>{u.postingBlock?.name || "—"}</Td>
+                <Td>{TYPE_LABEL[u.userType] || u.userType}</Td>
+                <Td>
+                  <Badge>{u.status}</Badge>
+                </Td>
+                <Td className="whitespace-nowrap text-xs text-navy/60">{fmtDateTime(u.joinedAt || u.createdAt)}</Td>
+              </tr>
+              {openId === u._id && (
+                <tr className="bg-navy/[0.03]">
+                  <td colSpan={9} className="px-4 py-5">
+                    <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                      <Detail label="Membership ID" value={u.membershipId} />
+                      <Detail label="Aadhaar" value={maskAadhaar(u.aadhaarNumber)} />
+                      <Detail label="Father / Husband" value={u.fatherOrHusbandName} />
+                      <Detail label="Phone" value={u.phone} />
+                      <Detail label="Email" value={u.email} />
+                      <Detail label="Gender" value={u.gender} />
+                      <Detail label="Date of Birth" value={u.dob ? fmtDate(u.dob) : "—"} />
+                      <Detail label="Profession" value={u.profession} />
+                      <Detail label="Workplace" value={u.workplace} />
+                      <Detail label="Full Address" value={u.address} />
+                      <Detail label="Pincode" value={u.pincode} />
+                      <Detail label="State" value={u.state} />
+                      <Detail label="Posting District" value={u.postingDistrict?.name} />
+                      <Detail label="Posting Block" value={u.postingBlock?.name} />
+                      <Detail label="Working District" value={u.workingDistrict?.name} />
+                      <Detail label="Nominee Name" value={u.nomineeName} />
+                      <Detail label="Nominee Relation" value={u.nomineeRelation} />
+                      <Detail label="Nominee Mobile" value={u.nomineeMobile} />
+                      <Detail label="Referral Source" value={u.referralSource} />
+                      <Detail label="Role" value={u.role} />
+                      <Detail label="Registered At" value={fmtDateTime(u.joinedAt || u.createdAt)} />
+                    </dl>
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          ))
+        )}
+      </TableShell>
+
+      <Pager page={resp.page || page} pages={resp.pages} onPage={setPage} />
+    </div>
+  );
+}

@@ -1,0 +1,53 @@
+const mongoose = require("mongoose");
+
+const USER_TYPES = ["A", "B", "C", "D"];
+// A: Sarkari / Sanvidakarmi (govt & contract staff)
+// B: Private karmi (private sector employees)
+// C: Professional sanvarg (professionals: doctors, advocates, agents etc.)
+// D: Anya sanvarg (other / general public)
+
+const UserSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    fatherOrHusbandName: { type: String, required: true, trim: true },
+    aadhaarNumber: { type: String, required: true, unique: true, trim: true, match: /^\d{12}$/ },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    phone: { type: String, required: true, unique: true, trim: true, match: /^\d{10}$/ },
+    passwordHash: { type: String, required: true },
+    membershipId: { type: String, unique: true }, // e.g. AEWA-A-000123
+    userType: { type: String, enum: USER_TYPES, required: true },
+    dob: { type: Date, required: true },
+    gender: { type: String, enum: ["Male", "Female"], required: true },
+
+    nomineeName: { type: String, required: true, trim: true },
+    nomineeRelation: { type: String, required: true, trim: true },
+    nomineeMobile: { type: String, required: true, trim: true, match: /^\d{10}$/ },
+
+    profession: { type: String, required: true, trim: true },
+    workplace: { type: String, trim: true }, // optional — "if any"
+    workingDistrict: { type: mongoose.Schema.Types.ObjectId, ref: "District", required: true },
+
+    state: { type: String, default: "Uttar Pradesh" },
+    address: { type: String, required: true, trim: true },
+    pincode: { type: String, required: true, trim: true, match: /^\d{6}$/ },
+    postingDistrict: { type: mongoose.Schema.Types.ObjectId, ref: "District", required: true },
+    postingBlock: { type: mongoose.Schema.Types.ObjectId, ref: "Block", required: true },
+
+    referralSource: { type: String, required: true, trim: true },
+    termsAccepted: { type: Boolean, required: true },
+
+    profilePhotoUrl: { type: String },
+    idProofUrl: { type: String },
+    role: { type: String, enum: ["member", "district_admin", "state_admin"], default: "member" },
+    status: { type: String, enum: ["pending", "active", "suspended"], default: "pending" },
+    lastContributionAt: { type: Date },
+    validUntil: { type: Date },
+    joinedAt: { type: Date, default: Date.now }
+  },
+  { timestamps: true }
+);
+
+UserSchema.index({ userType: 1, postingDistrict: 1 });
+
+module.exports = mongoose.models.User || mongoose.model("User", UserSchema);
+module.exports.USER_TYPE_LIST = USER_TYPES;

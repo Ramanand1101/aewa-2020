@@ -1,0 +1,94 @@
+require("dotenv").config();
+
+const path = require("path");
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const morgan = require("morgan");
+const rateLimit = require("express-rate-limit");
+
+const { UPLOAD_ROOT } = require("./src/config/storage");
+
+const connectDB = require("./src/config/db");
+const authRoutes = require("./src/routes/auth.routes");
+const usersRoutes = require("./src/routes/users.routes");
+const sahyogRoutes = require("./src/routes/sahyog.routes");
+const kanyadanRoutes = require("./src/routes/kanyadan.routes");
+const contactRoutes = require("./src/routes/contact.routes");
+const uploadRoutes = require("./src/routes/upload.routes");
+const statsRoutes = require("./src/routes/stats.routes");
+const locationsRoutes = require("./src/routes/locations.routes");
+const newsletterRoutes = require("./src/routes/newsletter.routes");
+const galleryRoutes = require("./src/routes/gallery.routes");
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:3001")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const isProduction = process.env.NODE_ENV === "production";
+// In dev, accept any localhost / 127.0.0.1 port (Next picks 3000/3001/... freely).
+const localhostOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+app.use(helmet());
+app.use(morgan("dev"));
+app.use(express.json({ limit: "8mb" })); // 8mb to allow base64 image uploads
+app.use(
+  cors({
+    origin(origin, callback) {
+      // allow non-browser tools (curl/Postman) with no origin header
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      if (!isProduction && localhostOrigin.test(origin)) return callback(null, true);
+      callback(new Error(`Not allowed by CORS: ${origin}`));
+    },
+    credentials: true
+  })
+);
+
+// Basic rate limiting on auth endpoints to slow down brute-force attempts.
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 50 });
+app.use("/api/auth", authLimiter);
+
+app.get("/health", (_req, res) => res.json({ status: "ok" }));
+
+// Locally-stored uploads (used when Cloudinary env vars are not set). The
+// cross-origin header lets the Next.js frontend embed these images.
+app.use(
+  "/uploads",
+  (_req, res, next) => {
+    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+    next();
+  },
+  express.static(UPLOAD_ROOT, { fallthrough: false, maxAge: "7d" })
+);
+
+app.use("/api/auth", authRoutes);
+app.use("/api/users", usersRoutes);
+app.use("/api/sahyog", sahyogRoutes);
+app.use("/api/kanyadan", kanyadanRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/upload", uploadRoutes);
+app.use("/api/stats", statsRoutes);
+app.use("/api/locations", locationsRoutes);
+app.use("/api/newsletter", newsletterRoutes);
+app.use("/api/gallery", galleryRoutes);
+
+app.use((req, res) => res.status(404).json({ error: "Route not found" }));
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "Internal server error" });
+});
+
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => console.log(`✔ AEWA backend running on port ${PORT}`));
+  })
+  .catch((err) => {
+    console.error("Failed to connect to MongoDB:", err.message);
+    process.exit(1);
+  });

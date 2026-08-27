@@ -1,0 +1,66 @@
+"use client";
+
+import { useState } from "react";
+import { apiFetch } from "@/lib/api";
+import { useLanguage } from "@/lib/LanguageContext";
+
+export default function ContactPage() {
+  const { t } = useLanguage();
+  const [form, setForm] = useState({ name: "", email: "", phone: "", district: "", message: "" });
+  const [status, setStatus] = useState(null);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setStatus("loading");
+    try {
+      await apiFetch("/api/contact", { method: "POST", body: JSON.stringify(form) });
+      setStatus("success");
+      setForm({ name: "", email: "", phone: "", district: "", message: "" });
+    } catch (err) {
+      setErrorMsg(err.message);
+      setStatus("error");
+    }
+  }
+
+  return (
+    <div className="section grid gap-10 lg:grid-cols-2">
+      <div>
+        <h1 className="text-3xl font-bold text-navy">{t("contact.title")}</h1>
+        <p className="font-hi mt-4 text-navy/70">{t("contact.intro")}</p>
+        <div className="mt-6 space-y-3 text-sm text-navy/70">
+          <p>{t("contact.email")}</p>
+          <p className="font-hi">{t("contact.districtNote")}</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="card space-y-4">
+        <div>
+          <label className="label">{t("contact.name")}</label>
+          <input required className="input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">{t("contact.mobile")}</label>
+          <input required className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">{t("contact.emailOptional")}</label>
+          <input type="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">{t("contact.district")}</label>
+          <input className="input" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">{t("contact.message")}</label>
+          <textarea required rows={4} className="input" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+        </div>
+        <button type="submit" className="btn-primary w-full" disabled={status === "loading"}>
+          {status === "loading" ? t("contact.sending") : t("contact.send")}
+        </button>
+        {status === "success" && <p className="text-sm font-semibold text-green">{t("contact.success")}</p>}
+        {status === "error" && <p className="text-sm font-semibold text-red-600">{errorMsg}</p>}
+      </form>
+    </div>
+  );
+}

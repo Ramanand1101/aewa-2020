@@ -1,0 +1,37 @@
+import "./globals.css";
+import { Onest, Noto_Serif_Devanagari } from "next/font/google";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { LanguageProvider } from "@/lib/LanguageContext";
+
+// Closest Google Fonts match to General Sans (used in the reference design).
+const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
+const notoSerifDev = Noto_Serif_Devanagari({ subsets: ["devanagari"], variable: "--font-noto-serif-dev", display: "swap" });
+
+export const metadata = {
+  title: "Agriculture Employee W. Association (AEWA) | एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन",
+  description:
+    "AEWA एक पंजीकृत सामाजिक सहयोग टीम है जो सदस्यों की आकस्मिक मृत्यु, गंभीर बीमारी और बेटियों की शादी में आर्थिक सहायता प्रदान करती है। पंजीकरण संख्या: 130/2025",
+  keywords: [
+    "AEWA",
+    "Agriculture Employee W. Association",
+    "एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन",
+    "सहयोग",
+    "कन्यादान योजना",
+    "मृत्यु सहायता"
+  ]
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="hi" className={`${onest.variable} ${notoSerifDev.variable}`}>
+      <body className="flex min-h-screen flex-col">
+        <LanguageProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </LanguageProvider>
+      </body>
+    </html>
+  );
+}

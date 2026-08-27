@@ -1,0 +1,60 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { apiFetch, setSession } from "@/lib/api";
+import { useLanguage } from "@/lib/LanguageContext";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { t } = useLanguage();
+  const [form, setForm] = useState({ identifier: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const data = await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify(form) });
+      setSession(data.token, data.user);
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err.message || t("login.defaultError"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="section flex justify-center">
+      <form onSubmit={handleSubmit} className="card w-full max-w-md space-y-4">
+        <img src="/img/logo-aewa.jpg" alt="AEWA" className="logo-round mx-auto h-16 w-16 rounded-full object-cover" />
+        <h1 className="text-2xl font-bold text-navy">{t("login.title")}</h1>
+        <p className="font-hi text-sm text-navy/60">{t("login.subtitle")}</p>
+
+        <div>
+          <label className="label">{t("login.identifier")}</label>
+          <input required className="input" value={form.identifier} onChange={(e) => setForm({ ...form, identifier: e.target.value })} />
+        </div>
+        <div>
+          <label className="label">{t("login.password")}</label>
+          <input required type="password" className="input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        </div>
+
+        {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+
+        <button type="submit" className="btn-primary w-full" disabled={loading}>
+          {loading ? t("login.submitting") : t("login.submit")}
+        </button>
+
+        <p className="text-center text-sm text-navy/60">
+          {t("login.noAccount")}{" "}
+          <Link href="/register" className="font-semibold text-saffron">{t("login.registerLink")}</Link>
+        </p>
+      </form>
+    </div>
+  );
+}
