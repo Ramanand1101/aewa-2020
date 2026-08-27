@@ -144,15 +144,13 @@ export default function RegisterPage() {
               }}
             >
               <option value="">{t("register.selectPlaceholder")}</option>
-              {POST_GROUPS.map((g) => (
-                <optgroup key={g.type} label={`₹${g.fee}`}>
-                  {g.posts.map((p) => (
-                    <option key={p} value={p} data-type={g.type}>
-                      {p}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
+              {POST_GROUPS.flatMap((g) =>
+                g.posts.map((p) => (
+                  <option key={p} value={p} data-type={g.type}>
+                    {p}
+                  </option>
+                ))
+              )}
             </select>
           </div>
           {form.userType && (
