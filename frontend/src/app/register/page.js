@@ -45,10 +45,10 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   const POST_GROUPS = [
-    { type: "A", label: t("register.userTypeA"), posts: ["DRM", "RM", t("register.postAbove")] },
-    { type: "B", label: t("register.userTypeB"), posts: ["TSM", "TE", "AM", "ASM"] },
-    { type: "C", label: t("register.userTypeC"), posts: ["ST", "SR", "SO", "SSO", "SE"] },
-    { type: "D", label: t("register.userTypeD"), posts: ["MDO", "FA", t("register.postOtherNonConfirm")] }
+    { type: "D", fee: 899, posts: ["FA / FO", "MDO (Non-Confirmed Employee)", "MDR"] },
+    { type: "C", fee: 1299, posts: ["ST / Dev. Trainee", "SR", "DO", "MDO (Market Development Officer)", "MO", "BE", "TE", "SO", "SE", "PO / Accountant"] },
+    { type: "B", fee: 1599, posts: ["TSM", "TM", "TBM", "ARM", "TSS", "SM", "AM", "AASM", "BMD"] },
+    { type: "A", fee: 2099, posts: ["PD Incharge", "RM", "ZM", "ZSM", "AGM / GM"] }
   ];
 
   function setPost(postValue, type) {
@@ -144,13 +144,15 @@ export default function RegisterPage() {
               }}
             >
               <option value="">{t("register.selectPlaceholder")}</option>
-              {POST_GROUPS.flatMap((g) =>
-                g.posts.map((p) => (
-                  <option key={p} value={p} data-type={g.type}>
-                    {p}
-                  </option>
-                ))
-              )}
+              {POST_GROUPS.map((g) => (
+                <optgroup key={g.type} label={`₹${g.fee}`}>
+                  {g.posts.map((p) => (
+                    <option key={p} value={p} data-type={g.type}>
+                      {p}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
           </div>
           {form.userType && (
