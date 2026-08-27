@@ -365,7 +365,7 @@ export const TRANSLATIONS = {
   "vyawastha.qrTitle": { hi: "QR कोड से भुगतान करें", en: "Pay via QR Code" },
   "vyawastha.qrPlaceholder": { hi: "QR Code Image", en: "QR Code Image" },
   "vyawastha.qrUploadNote": { hi: "(Cloudinary से अपलोड करें)", en: "(upload via Cloudinary)" },
-  "vyawastha.screenshotNote": { hi: "भुगतान का स्क्रीनशॉट अपनी जिला टीम को WhatsApp पर भेजें या डैशबोर्ड में अपलोड करें।", en: "Send a screenshot of the payment to your district team on WhatsApp, or upload it in the dashboard." },
+  "vyawastha.screenshotNote": { hi: "भुगतान के बाद स्क्रीनशॉट डैशबोर्ड में अपलोड करना अनिवार्य है — इसके बिना आपकी सदस्यता स्वीकृत (approve) नहीं होगी।", en: "After paying, you must upload the payment screenshot in your dashboard — your membership will not be approved without it." },
   "vyawastha.noteTitle": { hi: "नोट", en: "Note" },
   "vyawastha.noteText": { hi: "शुल्क जमा करने की तिथि से एक वर्ष तक सदस्यता वैध रहती है। समय पर नवीनीकरण न करने पर सहयोग योजनाओं का लाभ अस्थायी रूप से रोका जा सकता है। किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "Membership is valid for one year from the date the fee is paid. If not renewed on time, the benefits of sahyog schemes may be temporarily suspended. For any issue, contact your district team." },
 

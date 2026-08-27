@@ -161,11 +161,11 @@ export default function JoiningFeeInfo({ userType, showAll = false }) {
         </div>
       )}
 
-      <p className="mt-3 text-xs text-navy/55">
+      <p className="mt-3 text-xs font-semibold text-rust">
         {cfg.note ||
           (lang === "hi"
-            ? "भुगतान करके स्क्रीनशॉट अपनी जिला टीम को भेजें / डैशबोर्ड में अपलोड करें।"
-            : "Pay and send the screenshot to your district team, or upload it in your dashboard.")}
+            ? "भुगतान के बाद स्क्रीनशॉट डैशबोर्ड में अपलोड करना अनिवार्य है — इसके बिना सदस्यता approve नहीं होगी।"
+            : "After paying, uploading the payment screenshot in your dashboard is mandatory — membership will not be approved without it.")}
       </p>
     </div>
   );
