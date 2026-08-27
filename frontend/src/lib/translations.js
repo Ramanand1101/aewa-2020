@@ -2,7 +2,7 @@
 // hi = Hindi (default), en = English.
 export const TRANSLATIONS = {
   // Navbar
-  "nav.orgName": { hi: "AGRICULTURE EMPLOYEE W. ASSOCIATION", en: "AGRICULTURE EMPLOYEE W. ASSOCIATION" },
+  "nav.orgName": { hi: "AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)", en: "AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)" },
   "nav.orgNameHi": { hi: "पंजी. सं. 130/2025", en: "Reg. No. 130/2025" },
   "nav.home": { hi: "HOME", en: "HOME" },
   "nav.about": { hi: "ABOUT US", en: "ABOUT US" },
