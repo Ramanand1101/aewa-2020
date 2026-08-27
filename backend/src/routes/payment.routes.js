@@ -24,7 +24,7 @@ router.put("/", ...adminOnly, async (req, res) => {
   }
   if (b.vyawasthaFee !== undefined) cfg.vyawasthaFee = Number(b.vyawasthaFee) || 0;
 
-  for (const k of ["upiId", "accountHolder", "accountNumber", "ifsc", "branch", "bank", "note"]) {
+  for (const k of ["upiId", "upiPayeeName", "accountHolder", "accountNumber", "ifsc", "branch", "bank", "note"]) {
     if (b[k] !== undefined) cfg[k] = b[k];
   }
 

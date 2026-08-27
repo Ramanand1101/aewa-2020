@@ -47,6 +47,7 @@ export default function AdminPaymentsPage() {
           joiningFees: cfg.joiningFees,
           vyawasthaFee: cfg.vyawasthaFee,
           upiId: cfg.upiId,
+          upiPayeeName: cfg.upiPayeeName,
           accountHolder: cfg.accountHolder,
           accountNumber: cfg.accountNumber,
           ifsc: cfg.ifsc,
@@ -165,11 +166,23 @@ export default function AdminPaymentsPage() {
         </div>
       </div>
 
+      {/* UPI — dynamic amount QR */}
+      <div className="mt-6 border border-green/40 bg-green/5 p-5 shadow-sm">
+        <h2 className="font-bold text-navy">UPI (amount auto-fills on scan)</h2>
+        <p className="mt-1 text-xs text-navy/60">
+          Enter a UPI ID here and the site generates a QR per category whose amount is pre-filled in the payer&apos;s
+          UPI app. Leave blank to just show the uploaded QR image (no amount).
+        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {field("upiId", "UPI ID (e.g. name@okhdfcbank)")}
+          {field("upiPayeeName", "Payee name (shown in UPI app)")}
+        </div>
+      </div>
+
       {/* Bank details */}
       <div className="mt-6 border border-navy/10 bg-white p-5 shadow-sm">
-        <h2 className="font-bold text-navy">Bank / UPI details</h2>
+        <h2 className="font-bold text-navy">Bank details</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {field("upiId", "UPI ID")}
           {field("accountHolder", "Account holder name")}
           {field("accountNumber", "Account number")}
           {field("ifsc", "IFSC code")}

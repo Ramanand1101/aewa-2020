@@ -18,7 +18,8 @@ const PaymentConfigSchema = new mongoose.Schema(
     qrImageUrl: { type: String },
     qrPublicId: { type: String },
 
-    upiId: { type: String, trim: true },
+    upiId: { type: String, trim: true }, // e.g. name@okhdfcbank — powers the dynamic amount QR
+    upiPayeeName: { type: String, trim: true }, // shown in the UPI app
     accountHolder: { type: String, trim: true },
     accountNumber: { type: String, trim: true },
     ifsc: { type: String, trim: true },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -11,10 +12,66 @@ const CAT_LABEL = {
   D: { en: "Type D", hi: "टाइप D" }
 };
 
+/** Build a UPI deep link that pre-fills the amount in any UPI app. */
+export function upiLink({ upiId, payeeName, amount, note }) {
+  if (!upiId || !amount) return null;
+  const p = new URLSearchParams({
+    pa: upiId,
+    pn: payeeName || "AEWA",
+    am: Number(amount).toFixed(2),
+    cu: "INR"
+  });
+  if (note) p.set("tn", note);
+  return `upi://pay?${p.toString()}`;
+}
+
+function AmountQr({ cfg, userType, fee, lang }) {
+  const note =
+    (lang === "hi" ? "जॉइनिंग शुल्क " : "Joining fee ") + (CAT_LABEL[userType]?.en || userType || "");
+  const link = upiLink({ upiId: cfg.upiId, payeeName: cfg.upiPayeeName || cfg.accountHolder, amount: fee, note });
+
+  if (link) {
+    return (
+      <div className="flex flex-col items-center gap-2">
+        <div className="bg-white p-2">
+          <QRCodeSVG value={link} size={148} level="M" />
+        </div>
+        <p className="text-center text-[11px] font-semibold text-green">
+          {lang === "hi" ? `स्कैन करें — ₹${fee} अपने आप भर जाएगा` : `Scan — ₹${fee} auto-fills`}
+        </p>
+        <a
+          href={link}
+          className="bg-green px-4 py-2 text-center text-sm font-bold text-white transition hover:brightness-95"
+        >
+          {lang === "hi" ? `₹${fee} भुगतान करें` : `Pay ₹${fee}`}
+        </a>
+      </div>
+    );
+  }
+
+  // No UPI ID configured — fall back to the static uploaded QR (no amount).
+  if (cfg.qrImageUrl) {
+    return (
+      <div className="flex flex-col items-center gap-1">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={assetUrl(cfg.qrImageUrl)}
+          alt="Payment QR"
+          className="h-36 w-36 border border-navy/10 bg-white object-contain p-1"
+        />
+        <p className="text-center text-[11px] text-navy/50">
+          {lang === "hi" ? `राशि दर्ज करें: ₹${fee}` : `Enter amount: ₹${fee}`}
+        </p>
+      </div>
+    );
+  }
+  return null;
+}
+
 /**
- * Shows the joining fee for the selected category + the payment QR / bank
- * details. Pass `userType` ("A".."D"); renders nothing until a category is
- * chosen. Set `showAll` to list every category's fee (used on the fee page).
+ * Shows the joining fee for the selected category + a QR that pre-fills that
+ * exact amount in the payer's UPI app. Pass `userType` ("A".."D").
+ * `showAll` lists every category (used on the fee page).
  */
 export default function JoiningFeeInfo({ userType, showAll = false }) {
   const { lang } = useLanguage();
@@ -29,7 +86,6 @@ export default function JoiningFeeInfo({ userType, showAll = false }) {
   if (!cfg) return null;
   if (!showAll && !userType) return null;
 
-  const fee = userType ? cfg.joiningFees?.[userType] ?? 0 : null;
   const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
   const L = (o) => (o && (o[lang] || o.en)) || "";
 
@@ -37,44 +93,69 @@ export default function JoiningFeeInfo({ userType, showAll = false }) {
     <div className="border border-saffron/30 bg-saffron/5 p-4 sm:p-5">
       {showAll ? (
         <>
-          <h3 className="font-bold text-navy">{lang === "hi" ? "श्रेणी अनुसार जॉइनिंग शुल्क" : "Joining fee by category"}</h3>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          <h3 className="font-bold text-navy">
+            {lang === "hi" ? "श्रेणी अनुसार जॉइनिंग शुल्क" : "Joining fee by category"}
+          </h3>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {["A", "B", "C", "D"].map((k) => (
-              <li key={k} className="flex items-center justify-between border-b border-navy/10 pb-1.5 text-sm">
-                <span className="text-navy/70">{L(CAT_LABEL[k])}</span>
-                <span className="font-bold text-navy">{inr(cfg.joiningFees?.[k])}</span>
-              </li>
+              <div key={k} className="flex items-center justify-between gap-3 border border-navy/10 bg-white p-3">
+                <div>
+                  <p className="text-sm font-semibold text-navy">{L(CAT_LABEL[k])}</p>
+                  <p className="text-xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[k])}</p>
+                  {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
+                    <a
+                      href={upiLink({
+                        upiId: cfg.upiId,
+                        payeeName: cfg.upiPayeeName || cfg.accountHolder,
+                        amount: cfg.joiningFees?.[k],
+                        note: "Joining fee " + k
+                      })}
+                      className="mt-1 inline-block bg-green px-3 py-1 text-xs font-bold text-white"
+                    >
+                      {lang === "hi" ? "भुगतान करें" : "Pay"}
+                    </a>
+                  )}
+                </div>
+                {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
+                  <div className="bg-white p-1">
+                    <QRCodeSVG
+                      value={upiLink({
+                        upiId: cfg.upiId,
+                        payeeName: cfg.upiPayeeName || cfg.accountHolder,
+                        amount: cfg.joiningFees?.[k],
+                        note: "Joining fee " + k
+                      })}
+                      size={92}
+                      level="M"
+                    />
+                  </div>
+                )}
+              </div>
             ))}
-          </ul>
+          </div>
         </>
       ) : (
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="text-sm font-semibold text-navy/70">
-            {lang === "hi"
-              ? `${L(CAT_LABEL[userType])} के लिए जॉइनिंग शुल्क`
-              : `Joining fee for ${L(CAT_LABEL[userType])}`}
-          </span>
-          <span className="text-2xl font-extrabold text-saffron">{inr(fee)}</span>
+        <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+          <div>
+            <div className="flex items-baseline justify-between gap-3 sm:justify-start">
+              <span className="text-sm font-semibold text-navy/70">
+                {lang === "hi" ? `${L(CAT_LABEL[userType])} जॉइनिंग शुल्क` : `${L(CAT_LABEL[userType])} joining fee`}
+              </span>
+              <span className="text-2xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[userType])}</span>
+            </div>
+            <dl className="mt-3 space-y-1 text-sm">
+              {cfg.upiId && <Row k="UPI ID" v={cfg.upiId} />}
+              {cfg.accountHolder && <Row k={lang === "hi" ? "खाताधारक" : "Account Holder"} v={cfg.accountHolder} />}
+              {cfg.accountNumber && <Row k={lang === "hi" ? "खाता संख्या" : "Account No."} v={cfg.accountNumber} />}
+              {cfg.ifsc && <Row k="IFSC" v={cfg.ifsc} />}
+              {cfg.bank && (
+                <Row k={lang === "hi" ? "बैंक" : "Bank"} v={`${cfg.bank}${cfg.branch ? ", " + cfg.branch : ""}`} />
+              )}
+            </dl>
+          </div>
+          <AmountQr cfg={cfg} userType={userType} fee={cfg.joiningFees?.[userType]} lang={lang} />
         </div>
       )}
-
-      <div className="mt-4 grid gap-4 sm:grid-cols-[auto_1fr]">
-        {cfg.qrImageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={assetUrl(cfg.qrImageUrl)}
-            alt="Payment QR"
-            className="h-36 w-36 shrink-0 border border-navy/10 bg-white object-contain p-1"
-          />
-        )}
-        <dl className="space-y-1 text-sm">
-          {cfg.upiId && <Row k="UPI ID" v={cfg.upiId} />}
-          {cfg.accountHolder && <Row k={lang === "hi" ? "खाताधारक" : "Account Holder"} v={cfg.accountHolder} />}
-          {cfg.accountNumber && <Row k={lang === "hi" ? "खाता संख्या" : "Account No."} v={cfg.accountNumber} />}
-          {cfg.ifsc && <Row k="IFSC" v={cfg.ifsc} />}
-          {cfg.bank && <Row k={lang === "hi" ? "बैंक" : "Bank"} v={`${cfg.bank}${cfg.branch ? ", " + cfg.branch : ""}`} />}
-        </dl>
-      </div>
 
       <p className="mt-3 text-xs text-navy/55">
         {cfg.note ||
