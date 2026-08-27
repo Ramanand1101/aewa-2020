@@ -45,10 +45,10 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   const POST_GROUPS = [
-    { type: "D", fee: 899, posts: ["FA / FO", "MDO (Non-Confirmed Employee)", "MDR"] },
-    { type: "C", fee: 1299, posts: ["ST / Dev. Trainee", "SR", "DO", "MDO (Market Development Officer)", "MO", "BE", "TE", "SO", "SE", "PO / Accountant"] },
+    { type: "A", fee: 2099, posts: ["PD Incharge", "RM", "ZM", "ZSM", "AGM / GM"] },
     { type: "B", fee: 1599, posts: ["TSM", "TM", "TBM", "ARM", "TSS", "SM", "AM", "AASM", "BMD"] },
-    { type: "A", fee: 2099, posts: ["PD Incharge", "RM", "ZM", "ZSM", "AGM / GM"] }
+    { type: "C", fee: 1299, posts: ["ST / Dev. Trainee", "SR", "DO", "MDO (Market Development Officer)", "MO", "BE", "TE", "SO", "SE", "PO / Accountant"] },
+    { type: "D", fee: 899, posts: ["FA / FO", "MDO (Non-Confirmed Employee)", "MDR"] }
   ];
 
   function setPost(postValue, type) {
