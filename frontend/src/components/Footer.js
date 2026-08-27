@@ -280,7 +280,14 @@ export default function Footer() {
             alt={t("nav.orgName")}
             className="logo-round h-16 w-16 rounded-full object-cover ring-1 ring-navy/10"
           />
-          <p className="mt-3 text-sm text-navy/60">Agriculture Employee W. Association</p>
+          <p className="mt-3 text-sm font-semibold text-navy/70">Agriculture Employee Association (AEWA)</p>
+
+          <p className="font-hi mt-2 max-w-md text-sm leading-relaxed text-navy/60">
+            एवा (AEWA) का उद्देश्य कृषि व्यापार करने वाली कम्पनियों में कार्यरत सदस्यों के हितों का संरक्षण एवं संवर्धन करना है।
+          </p>
+          <p className="mt-1 max-w-md text-sm leading-relaxed text-navy/55">
+            AEWA works to protect and promote the interests of members employed in agri-business companies.
+          </p>
 
           <div className="mt-5 text-xs font-bold uppercase tracking-widest text-navy/50">
             {t("footer.followUs")}
