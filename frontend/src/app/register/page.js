@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiFetch, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
+import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 
 const EMPTY_FORM = {
   name: "",
@@ -137,6 +138,11 @@ export default function RegisterPage() {
               {USER_TYPES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </select>
           </div>
+          {form.userType && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <JoiningFeeInfo userType={form.userType} />
+            </div>
+          )}
           <div>
             <label className="label">{t("register.dob")}</label>
             <input required type="date" className="input" value={form.dob} onChange={(e) => set("dob", e.target.value)} />

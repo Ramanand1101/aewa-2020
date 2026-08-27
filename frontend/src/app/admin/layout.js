@@ -17,6 +17,7 @@ const NAV = [
   { href: "/admin/kanyadan", label: "Kanyadan", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" },
   { href: "/admin/messages", label: "Messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
   { href: "/admin/gallery", label: "Gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
+  { href: "/admin/payments", label: "Payments", icon: "M3 6h18v12H3V6zm0 4h18M6 15h4" },
   { href: "/admin/newsletter", label: "Newsletter", icon: "M3 5h18v14H3V5zm2 2v.5l7 4.5 7-4.5V7H5z" },
   { href: "/admin/locations", label: "Locations", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" }
 ];

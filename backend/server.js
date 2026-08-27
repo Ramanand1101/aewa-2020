@@ -20,6 +20,7 @@ const statsRoutes = require("./src/routes/stats.routes");
 const locationsRoutes = require("./src/routes/locations.routes");
 const newsletterRoutes = require("./src/routes/newsletter.routes");
 const galleryRoutes = require("./src/routes/gallery.routes");
+const paymentRoutes = require("./src/routes/payment.routes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -83,6 +84,7 @@ app.use("/api/stats", statsRoutes);
 app.use("/api/locations", locationsRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/gallery", galleryRoutes);
+app.use("/api/payment-config", paymentRoutes);
 
 app.use((req, res) => res.status(404).json({ error: "Route not found" }));
 

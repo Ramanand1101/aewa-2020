@@ -1,0 +1,198 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { apiFetch, assetUrl } from "@/lib/api";
+import { PageHeading, btn, fmtINR } from "@/components/admin/ui";
+
+const CATS = [
+  { k: "A", label: "Type A — Government & Contract" },
+  { k: "B", label: "Type B — Private Employees" },
+  { k: "C", label: "Type C — Professionals" },
+  { k: "D", label: "Type D — Others" }
+];
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+export default function AdminPaymentsPage() {
+  const [cfg, setCfg] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [qrBusy, setQrBusy] = useState(false);
+
+  useEffect(() => {
+    apiFetch("/api/payment-config")
+      .then((d) => setCfg(d.config))
+      .catch(() => setCfg(null));
+  }, []);
+
+  if (!cfg) return <p className="text-navy/55">Loading payment settings…</p>;
+
+  const setFee = (k, v) => setCfg({ ...cfg, joiningFees: { ...cfg.joiningFees, [k]: v } });
+  const setField = (k, v) => setCfg({ ...cfg, [k]: v });
+
+  async function save() {
+    setSaving(true);
+    setMsg("");
+    try {
+      const d = await apiFetch("/api/payment-config", {
+        method: "PUT",
+        body: JSON.stringify({
+          joiningFees: cfg.joiningFees,
+          vyawasthaFee: cfg.vyawasthaFee,
+          upiId: cfg.upiId,
+          accountHolder: cfg.accountHolder,
+          accountNumber: cfg.accountNumber,
+          ifsc: cfg.ifsc,
+          branch: cfg.branch,
+          bank: cfg.bank,
+          note: cfg.note
+        })
+      });
+      setCfg(d.config);
+      setMsg("Saved.");
+    } catch (e) {
+      setMsg(e.message || "Save failed");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function uploadQr(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setQrBusy(true);
+    setMsg("");
+    try {
+      const fileDataUrl = await fileToDataUrl(file);
+      const d = await apiFetch("/api/payment-config/qr", {
+        method: "POST",
+        body: JSON.stringify({ fileDataUrl })
+      });
+      setCfg(d.config);
+      setMsg("QR updated.");
+    } catch (err) {
+      setMsg(err.message || "QR upload failed");
+    } finally {
+      setQrBusy(false);
+      e.target.value = "";
+    }
+  }
+
+  const field = (k, label, props = {}) => (
+    <label className="block text-sm">
+      <span className="mb-1 block font-medium text-navy/70">{label}</span>
+      <input
+        type={props.type || "text"}
+        value={cfg[k] ?? ""}
+        onChange={(e) => setField(k, e.target.value)}
+        className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+      />
+    </label>
+  );
+
+  return (
+    <div>
+      <PageHeading
+        title="Payments"
+        subtitle="Set the joining fee for each category, bank details and the payment QR shown on the registration page."
+      />
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        {/* Fees */}
+        <div className="border border-navy/10 bg-white p-5 shadow-sm">
+          <h2 className="font-bold text-navy">Joining fee by category</h2>
+          <div className="mt-4 space-y-3">
+            {CATS.map((c) => (
+              <label key={c.k} className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-navy/75">{c.label}</span>
+                <span className="flex items-center gap-1">
+                  <span className="text-navy/50">₹</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={cfg.joiningFees?.[c.k] ?? 0}
+                    onChange={(e) => setFee(c.k, e.target.value)}
+                    className="w-28 rounded-lg border border-navy/20 px-2 py-1.5 text-right focus:border-saffron focus:outline-none"
+                  />
+                </span>
+              </label>
+            ))}
+            <label className="flex items-center justify-between gap-3 border-t border-navy/10 pt-3 text-sm">
+              <span className="font-semibold text-navy">Vyawastha (renewal) fee</span>
+              <span className="flex items-center gap-1">
+                <span className="text-navy/50">₹</span>
+                <input
+                  type="number"
+                  min="0"
+                  value={cfg.vyawasthaFee ?? 0}
+                  onChange={(e) => setField("vyawasthaFee", e.target.value)}
+                  className="w-28 rounded-lg border border-navy/20 px-2 py-1.5 text-right focus:border-saffron focus:outline-none"
+                />
+              </span>
+            </label>
+          </div>
+        </div>
+
+        {/* QR */}
+        <div className="border border-navy/10 bg-white p-5 shadow-sm">
+          <h2 className="font-bold text-navy">Payment QR / Scanner</h2>
+          <div className="mt-4 flex items-start gap-4">
+            <div className="flex h-40 w-40 shrink-0 items-center justify-center border border-dashed border-navy/25 bg-navy/5 text-xs text-navy/40">
+              {cfg.qrImageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={assetUrl(cfg.qrImageUrl)} alt="Payment QR" className="h-full w-full object-contain" />
+              ) : (
+                "No QR uploaded"
+              )}
+            </div>
+            <div className="text-sm">
+              <label className={btn("primary") + " cursor-pointer"}>
+                {qrBusy ? "Uploading…" : cfg.qrImageUrl ? "Replace QR" : "Upload QR"}
+                <input type="file" accept="image/*" className="hidden" onChange={uploadQr} disabled={qrBusy} />
+              </label>
+              <p className="mt-2 text-xs text-navy/50">
+                This image is shown to applicants during registration, along with the fee for the category they pick.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bank details */}
+      <div className="mt-6 border border-navy/10 bg-white p-5 shadow-sm">
+        <h2 className="font-bold text-navy">Bank / UPI details</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {field("upiId", "UPI ID")}
+          {field("accountHolder", "Account holder name")}
+          {field("accountNumber", "Account number")}
+          {field("ifsc", "IFSC code")}
+          {field("branch", "Branch")}
+          {field("bank", "Bank")}
+        </div>
+        <label className="mt-4 block text-sm">
+          <span className="mb-1 block font-medium text-navy/70">Note (shown to applicants)</span>
+          <textarea
+            rows={3}
+            value={cfg.note ?? ""}
+            onChange={(e) => setField("note", e.target.value)}
+            className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+          />
+        </label>
+      </div>
+
+      <div className="mt-6 flex items-center gap-4">
+        <button onClick={save} disabled={saving} className={btn("success")}>
+          {saving ? "Saving…" : "Save settings"}
+        </button>
+        {msg && <span className="text-sm font-semibold text-navy/70">{msg}</span>}
+      </div>
+    </div>
+  );
+}

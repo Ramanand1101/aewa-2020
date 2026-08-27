@@ -12,9 +12,10 @@ const USER_TYPE_META = {
 };
 
 export default function CategoryStats() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [counts, setCounts] = useState(null);
   const [total, setTotal] = useState(null);
+  const [fees, setFees] = useState(null);
 
   useEffect(() => {
     apiFetch("/api/stats")
@@ -22,6 +23,9 @@ export default function CategoryStats() {
         setCounts(d.counts);
         setTotal(d.total);
       })
+      .catch(() => {});
+    apiFetch("/api/payment-config")
+      .then((d) => setFees(d.config?.joiningFees || null))
       .catch(() => {});
   }, []);
 
@@ -37,9 +41,17 @@ export default function CategoryStats() {
               <h3 className="font-hi mt-3 text-lg font-bold text-navy">{t(meta.titleKey)}</h3>
               <p className="font-hi text-sm text-navy/60">{t(meta.subtitleKey)}</p>
             </div>
-            <div className="mt-4 text-2xl font-extrabold text-saffron">
-              {counts ? counts[key]?.toLocaleString("en-IN") : "…"}
-              <span className="ml-1 text-xs font-medium text-navy/50">{t("categoryStats.total")}</span>
+            <div className="mt-4">
+              <div className="text-2xl font-extrabold text-saffron">
+                {counts ? counts[key]?.toLocaleString("en-IN") : "…"}
+                <span className="ml-1 text-xs font-medium text-navy/50">{t("categoryStats.total")}</span>
+              </div>
+              {fees && fees[key] > 0 && (
+                <div className="mt-1 text-sm font-semibold text-navy/70">
+                  {lang === "hi" ? "जॉइनिंग शुल्क: " : "Joining fee: "}
+                  <span className="text-navy">₹{Number(fees[key]).toLocaleString("en-IN")}</span>
+                </div>
+              )}
             </div>
           </div>
         ))}
