@@ -69,7 +69,7 @@ export default function HomePage() {
                 {t("home2.hero.cta1")} →
               </Link>
               <Link href="/register" className="rounded-lg bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
-                {t("home2.hero.cta2")} ♥
+                {t("home2.hero.cta2")} →
               </Link>
             </div>
             <div className="mt-10 flex items-center gap-3">
@@ -214,7 +214,7 @@ export default function HomePage() {
             <p className="font-hi mt-1 text-sm text-white/90">{t("home2.cta.text")}</p>
           </div>
           <Link href="/register" className="shrink-0 rounded-lg bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
-            {t("home2.cta.button")} ♥
+            {t("home2.cta.button")} →
           </Link>
         </div>
       </section>

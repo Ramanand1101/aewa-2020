@@ -6,10 +6,10 @@ import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
 const CAT_LABEL = {
-  A: { en: "Type A", hi: "टाइप A" },
-  B: { en: "Type B", hi: "टाइप B" },
-  C: { en: "Type C", hi: "टाइप C" },
-  D: { en: "Type D", hi: "टाइप D" }
+  A: { en: "Type A — DRM, RM & Above", hi: "टाइप A — DRM, RM व ऊपर" },
+  B: { en: "Type B — TSM, TE, AM, ASM", hi: "टाइप B — TSM, TE, AM, ASM" },
+  C: { en: "Type C — ST, SR, SO, SSO, SE", hi: "टाइप C — ST, SR, SO, SSO, SE" },
+  D: { en: "Type D — MDO, FA etc (Non Confirm Employee)", hi: "टाइप D — MDO, FA आदि (Non Confirm Employee)" }
 };
 
 /** Build a UPI deep link that pre-fills the amount in any UPI app. */

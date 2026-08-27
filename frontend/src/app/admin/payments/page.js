@@ -5,10 +5,10 @@ import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn, fmtINR } from "@/components/admin/ui";
 
 const CATS = [
-  { k: "A", label: "Type A — Government & Contract" },
-  { k: "B", label: "Type B — Private Employees" },
-  { k: "C", label: "Type C — Professionals" },
-  { k: "D", label: "Type D — Others" }
+  { k: "A", label: "Type A — DRM, RM & Above" },
+  { k: "B", label: "Type B — TSM, TE, AM, ASM" },
+  { k: "C", label: "Type C — ST, SR, SO, SSO, SE" },
+  { k: "D", label: "Type D — MDO, FA etc (Non Confirm Employee)" }
 ];
 
 function fileToDataUrl(file) {

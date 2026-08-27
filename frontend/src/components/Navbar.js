@@ -52,9 +52,12 @@ export default function Navbar() {
             </button>
             <Link
               href="/login"
-              className="hidden whitespace-nowrap rounded-lg border-2 border-saffron px-4 py-1.5 text-sm font-semibold text-saffron transition hover:bg-saffron hover:text-white sm:inline-block"
+              className="whitespace-nowrap rounded-lg border-2 border-saffron px-2.5 py-1 text-xs font-semibold text-saffron transition hover:bg-saffron hover:text-white sm:px-4 sm:py-1.5 sm:text-sm"
             >
-              {t("nav.login")} / {t("nav.register")}
+              <span className="sm:hidden">{t("nav.login")}</span>
+              <span className="hidden sm:inline">
+                {t("nav.login")} / {t("nav.register")}
+              </span>
             </Link>
             <button
               className="text-navy xl:hidden"

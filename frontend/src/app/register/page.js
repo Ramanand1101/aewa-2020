@@ -11,8 +11,10 @@ const EMPTY_FORM = {
   name: "",
   fatherOrHusbandName: "",
   aadhaarNumber: "",
+  pan: "",
   phone: "",
   userType: "",
+  post: "",
   password: "",
   confirmPassword: "",
   dob: "",
@@ -44,12 +46,16 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const USER_TYPES = [
-    { value: "A", label: t("register.userTypeA") },
-    { value: "B", label: t("register.userTypeB") },
-    { value: "C", label: t("register.userTypeC") },
-    { value: "D", label: t("register.userTypeD") }
+  const POST_GROUPS = [
+    { type: "A", label: t("register.userTypeA"), posts: ["DRM", "RM", t("register.postAbove")] },
+    { type: "B", label: t("register.userTypeB"), posts: ["TSM", "TE", "AM", "ASM"] },
+    { type: "C", label: t("register.userTypeC"), posts: ["ST", "SR", "SO", "SSO", "SE"] },
+    { type: "D", label: t("register.userTypeD"), posts: ["MDO", "FA", t("register.postOtherNonConfirm")] }
   ];
+
+  function setPost(postValue, type) {
+    setForm((f) => ({ ...f, post: postValue, userType: type }));
+  }
 
   const GENDERS = [
     { value: "Male", label: t("register.genderMale") },
@@ -127,15 +133,40 @@ export default function RegisterPage() {
             <input required pattern="\d{12}" maxLength={12} className="input" value={form.aadhaarNumber} onChange={(e) => set("aadhaarNumber", e.target.value.replace(/\D/g, ""))} />
           </div>
           <div>
-            <label className="label">{t("register.mobile")}</label>
-            <input required pattern="\d{10}" maxLength={10} className="input" value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} />
+            <label className="label">{t("register.pan")}</label>
+            <input
+              required
+              pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}"
+              maxLength={10}
+              className="input uppercase"
+              value={form.pan}
+              onChange={(e) => set("pan", e.target.value.toUpperCase())}
+            />
           </div>
 
           <div>
-            <label className="label">{t("register.userType")}</label>
-            <select required className="input" value={form.userType} onChange={(e) => set("userType", e.target.value)}>
+            <label className="label">{t("register.mobile")}</label>
+            <input required pattern="\d{10}" maxLength={10} className="input" value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} />
+          </div>
+          <div>
+            <label className="label">{t("register.post")}</label>
+            <select
+              required
+              className="input"
+              value={form.post}
+              onChange={(e) => {
+                const selected = e.target.options[e.target.selectedIndex];
+                setPost(e.target.value, selected.dataset.type || "");
+              }}
+            >
               <option value="">{t("register.selectPlaceholder")}</option>
-              {USER_TYPES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              {POST_GROUPS.map((g) => (
+                <optgroup key={g.type} label={g.label}>
+                  {g.posts.map((p) => (
+                    <option key={p} value={p} data-type={g.type}>{p}</option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
           </div>
           {form.userType && (

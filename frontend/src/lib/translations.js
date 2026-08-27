@@ -174,7 +174,11 @@ export const TRANSLATIONS = {
   "register.name": { hi: "पूरा नाम *", en: "Full Name *" },
   "register.fatherOrHusband": { hi: "पिता/पति का नाम *", en: "Father's/Husband's Name *" },
   "register.aadhaar": { hi: "आधार नंबर *", en: "Aadhaar Number *" },
+  "register.pan": { hi: "पैन नंबर *", en: "PAN Number *" },
   "register.mobile": { hi: "मोबाइल नंबर * (लॉगिन आईडी हेतु, केवल 10 अंक)", en: "Mobile Number * (for Login ID, 10 digits only)" },
+  "register.post": { hi: "अपना पद चुनें *", en: "Select Your Post *" },
+  "register.postAbove": { hi: "RM से ऊपर", en: "Above RM" },
+  "register.postOtherNonConfirm": { hi: "अन्य (Non Confirm Employee)", en: "Other (Non Confirm Employee)" },
   "register.userType": { hi: "यूज़र टाइप चुनें *", en: "Select User Type *" },
   "register.selectPlaceholder": { hi: "-- चुनें --", en: "-- Select --" },
   "register.dob": { hi: "जन्म तिथि *", en: "Date of Birth *" },
@@ -402,7 +406,7 @@ export const TRANSLATIONS = {
   "home2.hero.heading3": { hi: "हर सदस्य के लिए", en: "for Every Member" },
   "home2.hero.text": { hi: "आकस्मिक मृत्यु, गंभीर बीमारी और बेटियों की शादी में सदस्यों को आर्थिक सुरक्षा देने वाला एक पंजीकृत, पारदर्शी सहयोग नेटवर्क।", en: "A registered, transparent mutual-support network providing members financial security for sudden death, serious illness, and daughters' weddings." },
   "home2.hero.cta1": { hi: "हमारी पहल", en: "Our Initiatives" },
-  "home2.hero.cta2": { hi: "सहयोग करें", en: "Donate Now" },
+  "home2.hero.cta2": { hi: "रजिस्टर करें", en: "Register" },
   "home2.hero.supportersLabel": { hi: "सदस्यों का समुदाय", en: "Supporters" },
   "home2.hero.supportersSub": { hi: "मिलकर बदलाव ला रहे हैं", en: "Making a Difference" },
 
@@ -439,7 +443,7 @@ export const TRANSLATIONS = {
   // Home v2 — CTA banner
   "home2.cta.heading": { hi: "बदलाव का हिस्सा बनें", en: "Be a Part of the Change" },
   "home2.cta.text": { hi: "आपका छोटा सा सहयोग किसी के जीवन में बड़ा बदलाव ला सकता है।", en: "Your small contribution can bring a big change in someone's life." },
-  "home2.cta.button": { hi: "सहयोग करें", en: "Donate Now" },
+  "home2.cta.button": { hi: "रजिस्टर करें", en: "Register" },
 
   // Home — vision / mission
   "home.vision.label": { hi: "हमारा विज़न", en: "OUR VISION" },
