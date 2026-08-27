@@ -1,4 +1,9 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+// Normalise the configured API base: drop a trailing slash and a trailing
+// "/api" (paths in this file already start with "/api/…"), so setting
+// NEXT_PUBLIC_API_URL to ".../api" by mistake still works.
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000")
+  .replace(/\/+$/, "")
+  .replace(/\/api$/, "");
 const TOKEN_KEY = "nsct_token";
 const USER_KEY = "nsct_user";
 
