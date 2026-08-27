@@ -173,8 +173,8 @@ export default function JoiningFeeInfo({ userType, showAll = false }) {
 
 function Row({ k, v }) {
   return (
-    <div className="flex justify-between gap-3 border-b border-navy/10 pb-1">
-      <dt className="text-navy/55">{k}</dt>
+    <div className="flex items-baseline gap-2 border-b border-navy/10 pb-1">
+      <dt className="shrink-0 text-navy/55">{k}:</dt>
       <dd className="break-anywhere font-semibold text-navy">{v}</dd>
     </div>
   );
