@@ -9,8 +9,7 @@ const USER_TYPE_LIST = ["A", "B", "C", "D"];
 
 const LOCATION_POPULATE = [
   { path: "postingDistrict", select: "name" },
-  { path: "postingBlock", select: "name" },
-  { path: "workingDistrict", select: "name" }
+  { path: "postingBlock", select: "name" }
 ];
 
 function signToken(payload) {
@@ -24,7 +23,6 @@ function userResponse(user) {
     userType: user.userType,
     postingDistrict: user.postingDistrict,
     postingBlock: user.postingBlock,
-    workingDistrict: user.workingDistrict,
     membershipId: user.membershipId,
     role: user.role,
     status: user.status
@@ -50,7 +48,6 @@ router.post("/register", async (req, res) => {
       nomineeMobile,
       profession,
       workplace,
-      workingDistrict,
       address,
       pincode,
       postingDistrict,
@@ -75,7 +72,6 @@ router.post("/register", async (req, res) => {
       nomineeRelation,
       nomineeMobile,
       profession,
-      workingDistrict,
       address,
       pincode,
       postingDistrict,
@@ -138,7 +134,6 @@ router.post("/register", async (req, res) => {
       nomineeMobile,
       profession,
       workplace,
-      workingDistrict,
       address,
       pincode,
       postingDistrict,

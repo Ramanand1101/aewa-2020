@@ -27,7 +27,6 @@ const EMPTY_FORM = {
   nomineeMobile: "",
   profession: "",
   workplace: "",
-  workingDistrict: "",
   address: "",
   pincode: "",
   postingDistrict: "",
@@ -80,7 +79,7 @@ export default function RegisterPage() {
       setError(t("register.postRequired"));
       return;
     }
-    if (!form.workingDistrict || !form.postingDistrict) {
+    if (!form.postingDistrict) {
       setError(t("register.districtRequired"));
       return;
     }
@@ -214,15 +213,6 @@ export default function RegisterPage() {
           <div>
             <label className="label">{t("register.workplace")}</label>
             <input className="input" value={form.workplace} onChange={(e) => set("workplace", e.target.value)} />
-          </div>
-          <div>
-            <label className="label">{t("register.workingDistrict")}</label>
-            <CustomSelect
-              options={districts.map((d) => ({ value: d._id, label: d.name }))}
-              value={form.workingDistrict}
-              onChange={(v) => set("workingDistrict", v)}
-              placeholder={t("register.selectDistrict")}
-            />
           </div>
         </div>
 

@@ -47,7 +47,6 @@ async function main() {
       nomineeRelation: "N/A",
       nomineeMobile: "9999999999",
       profession: "Administrator",
-      workingDistrict: prayagraj._id,
       address: "AEWA Head Office, Prayagraj",
       pincode: "211001",
       postingDistrict: prayagraj._id,

@@ -156,7 +156,6 @@ export default function AdminUsersListPage() {
                       <Detail label="State" value={u.state} />
                       <Detail label="Posting District" value={u.postingDistrict?.name} />
                       <Detail label="Posting Block" value={u.postingBlock?.name} />
-                      <Detail label="Working District" value={u.workingDistrict?.name} />
                       <Detail label="Nominee Name" value={u.nomineeName} />
                       <Detail label="Nominee Relation" value={u.nomineeRelation} />
                       <Detail label="Nominee Mobile" value={u.nomineeMobile} />

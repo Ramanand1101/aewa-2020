@@ -26,7 +26,6 @@ const UserSchema = new mongoose.Schema(
 
     profession: { type: String, required: true, trim: true },
     workplace: { type: String, trim: true }, // optional — "if any"
-    workingDistrict: { type: mongoose.Schema.Types.ObjectId, ref: "District", required: true },
 
     state: { type: String, default: "Uttar Pradesh" },
     address: { type: String, required: true, trim: true },
