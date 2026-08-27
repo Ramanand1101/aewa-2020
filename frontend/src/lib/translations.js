@@ -179,6 +179,7 @@ export const TRANSLATIONS = {
   "register.post": { hi: "अपना पद चुनें *", en: "Select Your Post *" },
   "register.postRequired": { hi: "कृपया अपना पद चुनें।", en: "Please select your post." },
   "register.districtRequired": { hi: "कृपया कार्यरत जिला व पोस्टिंग जिला चुनें।", en: "Please select your working and posting district." },
+  "register.genderRequired": { hi: "कृपया लिंग चुनें।", en: "Please select your gender." },
   "register.postAbove": { hi: "RM से ऊपर", en: "Above RM" },
   "register.postOtherNonConfirm": { hi: "अन्य (Non Confirm Employee)", en: "Other (Non Confirm Employee)" },
   "register.userType": { hi: "यूज़र टाइप चुनें *", en: "Select User Type *" },

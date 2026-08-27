@@ -84,6 +84,10 @@ export default function RegisterPage() {
       setError(t("register.districtRequired"));
       return;
     }
+    if (!form.gender) {
+      setError(t("register.genderRequired"));
+      return;
+    }
     if (form.password !== form.confirmPassword) {
       setError(t("register.passwordMismatch"));
       return;
@@ -177,10 +181,12 @@ export default function RegisterPage() {
 
           <div>
             <label className="label">{t("register.gender")}</label>
-            <select required className="input" value={form.gender} onChange={(e) => set("gender", e.target.value)}>
-              <option value="">{t("register.selectPlaceholder")}</option>
-              {GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
-            </select>
+            <CustomSelect
+              options={GENDERS}
+              value={form.gender}
+              onChange={(v) => set("gender", v)}
+              placeholder={t("register.selectPlaceholder")}
+            />
           </div>
           <div>
             <label className="label">{t("register.email")}</label>
