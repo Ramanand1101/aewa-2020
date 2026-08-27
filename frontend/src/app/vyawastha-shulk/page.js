@@ -45,8 +45,9 @@ export default function VyawasthaShulkPage() {
           <p className="mt-2 text-3xl font-extrabold text-saffron">{cfg ? inr(cfg.vyawasthaFee) : "…"}</p>
           {(cfg?.upiId || cfg?.accountNumber) && (
             <dl className="mt-5 space-y-2 border-t border-navy/10 pt-4 text-sm">
-              {cfg.upiId && <Row k="UPI ID" v={cfg.upiId} />}
-              {cfg.accountHolder && <Row k={t("vyawastha.accountHolder")} v={cfg.accountHolder} />}
+              {(cfg.upiPayeeName || cfg.accountHolder) && (
+                <Row k={lang === "hi" ? "प्राप्तकर्ता" : "Pay to"} v={cfg.upiPayeeName || cfg.accountHolder} />
+              )}
               {cfg.accountNumber && <Row k={t("vyawastha.accountNumber")} v={cfg.accountNumber} />}
               {cfg.ifsc && <Row k={t("vyawastha.ifsc")} v={cfg.ifsc} />}
               {cfg.branch && <Row k={t("vyawastha.branch")} v={cfg.branch} />}

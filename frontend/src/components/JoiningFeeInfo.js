@@ -144,8 +144,12 @@ export default function JoiningFeeInfo({ userType, showAll = false }) {
               <span className="text-2xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[userType])}</span>
             </div>
             <dl className="mt-3 space-y-1 text-sm">
-              {cfg.upiId && <Row k="UPI ID" v={cfg.upiId} />}
-              {cfg.accountHolder && <Row k={lang === "hi" ? "खाताधारक" : "Account Holder"} v={cfg.accountHolder} />}
+              {(cfg.upiPayeeName || cfg.accountHolder) && (
+                <Row
+                  k={lang === "hi" ? "प्राप्तकर्ता" : "Pay to"}
+                  v={cfg.upiPayeeName || cfg.accountHolder}
+                />
+              )}
               {cfg.accountNumber && <Row k={lang === "hi" ? "खाता संख्या" : "Account No."} v={cfg.accountNumber} />}
               {cfg.ifsc && <Row k="IFSC" v={cfg.ifsc} />}
               {cfg.bank && (
