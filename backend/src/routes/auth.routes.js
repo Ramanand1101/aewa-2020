@@ -37,6 +37,7 @@ router.post("/register", async (req, res) => {
       name,
       fatherOrHusbandName,
       aadhaarNumber,
+      pan,
       email,
       phone,
       password,
@@ -62,6 +63,7 @@ router.post("/register", async (req, res) => {
       name,
       fatherOrHusbandName,
       aadhaarNumber,
+      pan,
       email,
       phone,
       password,
@@ -93,6 +95,9 @@ router.post("/register", async (req, res) => {
     if (!/^\d{12}$/.test(aadhaarNumber)) {
       return res.status(400).json({ error: "आधार नंबर 12 अंकों का होना चाहिए." });
     }
+    if (!/^[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}$/.test(pan)) {
+      return res.status(400).json({ error: "अमान्य पैन नंबर (Invalid PAN number)." });
+    }
     if (!/^\d{10}$/.test(phone)) {
       return res.status(400).json({ error: "मोबाइल नंबर 10 अंकों का होना चाहिए." });
     }
@@ -109,9 +114,9 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ error: "पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते." });
     }
 
-    const existing = await User.findOne({ $or: [{ email }, { phone }, { aadhaarNumber }] });
+    const existing = await User.findOne({ $or: [{ email }, { phone }, { aadhaarNumber }, { pan: pan.toUpperCase() }] });
     if (existing) {
-      return res.status(409).json({ error: "इस ईमेल/मोबाइल/आधार नंबर से पहले से एक खाता मौजूद है." });
+      return res.status(409).json({ error: "इस ईमेल/मोबाइल/आधार/पैन नंबर से पहले से एक खाता मौजूद है." });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
@@ -122,6 +127,7 @@ router.post("/register", async (req, res) => {
       name,
       fatherOrHusbandName,
       aadhaarNumber,
+      pan: pan.toUpperCase(),
       email,
       phone,
       passwordHash,

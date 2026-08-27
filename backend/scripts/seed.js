@@ -36,6 +36,7 @@ async function main() {
       name: "State Admin",
       fatherOrHusbandName: "N/A",
       aadhaarNumber: "999999999999",
+      pan: "AAAAA9999A",
       email: "admin@nsctup.com",
       phone: "9999999999",
       passwordHash,
