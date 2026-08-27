@@ -29,9 +29,18 @@ const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:3001")
   .map((s) => s.trim())
   .filter(Boolean);
 
-const isProduction = process.env.NODE_ENV === "production";
 // In dev, accept any localhost / 127.0.0.1 port (Next picks 3000/3001/... freely).
 const localhostOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+// Any Vercel deployment (production alias + rotating preview URLs).
+const vercelOrigin = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i;
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true; // curl / Postman / server-to-server
+  if (allowedOrigins.includes(origin)) return true;
+  if (localhostOrigin.test(origin)) return true;
+  if (vercelOrigin.test(origin)) return true;
+  return false;
+}
 
 app.use(helmet());
 app.use(morgan("dev"));
@@ -39,10 +48,9 @@ app.use(express.json({ limit: "8mb" })); // 8mb to allow base64 image uploads
 app.use(
   cors({
     origin(origin, callback) {
-      // allow non-browser tools (curl/Postman) with no origin header
-      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-      if (!isProduction && localhostOrigin.test(origin)) return callback(null, true);
-      callback(new Error(`Not allowed by CORS: ${origin}`));
+      if (isAllowedOrigin(origin)) return callback(null, true);
+      // Don't throw (that yields a 500 with no CORS headers); just deny.
+      return callback(null, false);
     },
     credentials: true
   })
