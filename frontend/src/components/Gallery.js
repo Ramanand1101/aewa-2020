@@ -43,7 +43,7 @@ export default function Gallery() {
 
   return (
     <section className="w-full bg-cream py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4 px-8 sm:px-16 lg:px-32">
+      <div className="flex flex-wrap items-end justify-between gap-4 px-4 sm:px-10 lg:px-32">
         <div>
           <p className="text-sm font-bold uppercase tracking-wide text-green">
             {lang === "hi" ? "गैलरी" : "Gallery"}
@@ -71,7 +71,7 @@ export default function Gallery() {
         )}
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-3 px-8 sm:grid-cols-3 sm:px-16 lg:grid-cols-4 lg:px-32">
+      <div className="mt-8 grid grid-cols-2 gap-2 px-4 sm:grid-cols-3 sm:gap-3 sm:px-10 lg:grid-cols-4 lg:px-32">
         {shown.map((it) => (
           <button
             key={it._id}

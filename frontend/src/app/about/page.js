@@ -249,19 +249,19 @@ export default function AboutPage() {
         <p className="max-w-3xl text-lg font-medium text-navy/70">{L(T.tagline)}</p>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
-          {/* Sidebar — jumps to sections on this page */}
+          {/* Sidebar — jumps to sections; horizontal chip bar on mobile */}
           <aside>
-            <div className="bg-rust p-5 text-white shadow-sm lg:sticky lg:top-24">
-              <p className="text-center text-lg font-bold uppercase tracking-widest">{L(T.aboutUs)}</p>
-              <div className="my-4 h-px bg-white/30" />
-              <nav className="space-y-2.5">
+            <div className="bg-rust p-4 text-white shadow-sm sm:p-5 lg:sticky lg:top-24">
+              <p className="text-center text-base font-bold uppercase tracking-widest sm:text-lg">{L(T.aboutUs)}</p>
+              <div className="my-3 h-px bg-white/30 sm:my-4" />
+              <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-2.5 lg:overflow-visible lg:px-0 lg:pb-0">
                 {SECTIONS.map((s) => {
                   const active = activeId === s.id;
                   return (
                     <a
                       key={s.id}
                       href={`#${s.id}`}
-                      className={`flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold transition ${
+                      className={`flex shrink-0 items-center justify-between gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition lg:shrink lg:py-3 ${
                         active ? "bg-white text-rust" : "bg-white/10 text-white hover:bg-white/20"
                       }`}
                     >
@@ -269,14 +269,14 @@ export default function AboutPage() {
                         <Icon d={s.icon} />
                         {L(s.label)}
                       </span>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg className="hidden lg:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 6l6 6-6 6" />
                       </svg>
                     </a>
                   );
                 })}
               </nav>
-              <div className="my-4 h-px bg-white/30" />
+              <div className="my-3 h-px bg-white/30 sm:my-4" />
               <Link
                 href="/register"
                 className="block bg-navy px-4 py-3 text-center text-sm font-bold text-white transition hover:brightness-110"

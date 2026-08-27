@@ -59,7 +59,7 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/20 to-transparent" />
         <div className="section relative">
           <div className="max-w-xl">
-            <h1 className="font-serif text-4xl font-extrabold leading-tight sm:text-5xl">
+            <h1 className="font-serif text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
               {t("home2.hero.heading1")} <span className="block">{t("home2.hero.heading2")}</span>
               <span className="block text-green">{t("home2.hero.heading3")}</span>
             </h1>

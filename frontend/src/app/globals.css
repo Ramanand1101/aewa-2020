@@ -20,6 +20,19 @@ html {
 
 body {
   @apply bg-cream text-navy font-body;
+  overflow-x: hidden; /* never let a stray wide element scroll the whole page */
+}
+
+/* Media never overflows its container on small screens. */
+img,
+video {
+  max-width: 100%;
+}
+
+/* Long unbreakable strings (emails, Aadhaar, URLs) wrap instead of overflowing. */
+.break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .font-hi {
