@@ -25,16 +25,18 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur">
       {/* Row 1 — branding + utilities */}
       <div className="border-b border-navy/10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" className="flex shrink-0 items-center gap-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
             <img
               src="/img/logo-aewa.jpg"
               alt={t("nav.orgName")}
-              className="logo-round h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-navy/10"
+              className="logo-round h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-navy/10 sm:h-12 sm:w-12"
             />
-            <div className="leading-tight">
-              <div className="font-serif text-sm font-bold tracking-wide text-navy sm:text-base">{t("nav.orgName")}</div>
-              <div className="text-[11px] text-navy/50 sm:text-xs">{t("nav.orgNameHi")}</div>
+            <div className="min-w-0 leading-tight">
+              <div className="line-clamp-2 font-serif text-[13px] font-bold leading-tight tracking-wide text-navy sm:text-sm md:text-base">
+                {t("nav.orgName")}
+              </div>
+              <div className="truncate text-[10px] text-navy/50 sm:text-xs">{t("nav.orgNameHi")}</div>
             </div>
           </Link>
 
