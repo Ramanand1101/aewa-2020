@@ -1,0 +1,59 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * Custom dropdown for the long post/designation list on the register form.
+ * A native <select> with 25+ options renders its popup wherever the browser
+ * decides (often covering the top of the page) — this renders a small,
+ * scrollable panel anchored directly under the trigger instead.
+ */
+export default function PostSelect({ groups, value, onSelect, placeholder }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    function onClickOutside(e) {
+      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        className="input flex items-center justify-between text-left"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className={value ? "" : "text-navy/40"}>{value || placeholder}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-navy/20 bg-white shadow-lg">
+          {groups.map((g) => (
+            <div key={g.type}>
+              {g.posts.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => {
+                    onSelect(p, g.type);
+                    setOpen(false);
+                  }}
+                  className={`block w-full px-3 py-2 text-left text-sm hover:bg-saffron/10 ${p === value ? "bg-saffron/10 font-semibold text-navy" : "text-navy/80"}`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { apiFetch, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
+import PostSelect from "@/components/PostSelect";
 
 const EMPTY_FORM = {
   name: "",
@@ -74,6 +75,10 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
 
+    if (!form.post || !form.userType) {
+      setError(t("register.postRequired"));
+      return;
+    }
     if (form.password !== form.confirmPassword) {
       setError(t("register.passwordMismatch"));
       return;
@@ -134,24 +139,7 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="label">{t("register.post")}</label>
-            <select
-              required
-              className="input"
-              value={form.post}
-              onChange={(e) => {
-                const selected = e.target.options[e.target.selectedIndex];
-                setPost(e.target.value, selected.dataset.type || "");
-              }}
-            >
-              <option value="">{t("register.selectPlaceholder")}</option>
-              {POST_GROUPS.flatMap((g) =>
-                g.posts.map((p) => (
-                  <option key={p} value={p} data-type={g.type}>
-                    {p}
-                  </option>
-                ))
-              )}
-            </select>
+            <PostSelect groups={POST_GROUPS} value={form.post} onSelect={setPost} placeholder={t("register.selectPlaceholder")} />
           </div>
           {form.userType && (
             <div className="sm:col-span-2 lg:col-span-3">

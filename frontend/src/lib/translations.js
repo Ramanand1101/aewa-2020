@@ -177,6 +177,7 @@ export const TRANSLATIONS = {
   "register.pan": { hi: "पैन नंबर *", en: "PAN Number *" },
   "register.mobile": { hi: "मोबाइल नंबर * (लॉगिन आईडी हेतु, केवल 10 अंक)", en: "Mobile Number * (for Login ID, 10 digits only)" },
   "register.post": { hi: "अपना पद चुनें *", en: "Select Your Post *" },
+  "register.postRequired": { hi: "कृपया अपना पद चुनें।", en: "Please select your post." },
   "register.postAbove": { hi: "RM से ऊपर", en: "Above RM" },
   "register.postOtherNonConfirm": { hi: "अन्य (Non Confirm Employee)", en: "Other (Non Confirm Employee)" },
   "register.userType": { hi: "यूज़र टाइप चुनें *", en: "Select User Type *" },
