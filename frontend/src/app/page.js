@@ -68,7 +68,7 @@ export default function HomePage() {
               <Link href="/about" className="rounded-lg bg-green px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95">
                 {t("home2.hero.cta1")} →
               </Link>
-              <Link href="/vyawastha-shulk" className="rounded-lg bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
+              <Link href="/register" className="rounded-lg bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
                 {t("home2.hero.cta2")} ♥
               </Link>
             </div>
@@ -213,7 +213,7 @@ export default function HomePage() {
             <h3 className="font-serif text-xl font-bold text-white">{t("home2.cta.heading")}</h3>
             <p className="font-hi mt-1 text-sm text-white/90">{t("home2.cta.text")}</p>
           </div>
-          <Link href="/vyawastha-shulk" className="shrink-0 rounded-lg bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
+          <Link href="/register" className="shrink-0 rounded-lg bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
             {t("home2.cta.button")} ♥
           </Link>
         </div>
