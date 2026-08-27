@@ -29,7 +29,6 @@ const EMPTY_FORM = {
   address: "",
   pincode: "",
   postingDistrict: "",
-  postingBlock: "",
   referralSource: "",
   termsAccepted: false
 };
@@ -39,7 +38,6 @@ export default function RegisterPage() {
   const { t } = useLanguage();
   const [form, setForm] = useState(EMPTY_FORM);
   const [districts, setDistricts] = useState([]);
-  const [postingBlocks, setPostingBlocks] = useState([]);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
@@ -66,25 +64,11 @@ export default function RegisterPage() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
-  function setPostingDistrict(value) {
-    setForm((f) => ({ ...f, postingDistrict: value, postingBlock: "" }));
-  }
-
   useEffect(() => {
     apiFetch("/api/locations/districts")
       .then((d) => setDistricts(d.districts || []))
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (!form.postingDistrict) {
-      setPostingBlocks([]);
-      return;
-    }
-    apiFetch(`/api/locations/districts/${form.postingDistrict}/blocks`)
-      .then((d) => setPostingBlocks(d.blocks || []))
-      .catch(() => setPostingBlocks([]));
-  }, [form.postingDistrict]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -253,16 +237,9 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="label">{t("register.postingDistrict")}</label>
-            <select required className="input" value={form.postingDistrict} onChange={(e) => setPostingDistrict(e.target.value)}>
+            <select required className="input" value={form.postingDistrict} onChange={(e) => set("postingDistrict", e.target.value)}>
               <option value="">{t("register.selectDistrict")}</option>
               {districts.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="label">{t("register.postingBlock")}</label>
-            <select required disabled={!form.postingDistrict} className="input" value={form.postingBlock} onChange={(e) => set("postingBlock", e.target.value)}>
-              <option value="">{t("register.selectBlock")}</option>
-              {postingBlocks.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
             </select>
           </div>
         </div>

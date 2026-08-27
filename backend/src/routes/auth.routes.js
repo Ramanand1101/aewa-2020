@@ -79,7 +79,6 @@ router.post("/register", async (req, res) => {
       address,
       pincode,
       postingDistrict,
-      postingBlock,
       referralSource
     };
     const missing = Object.entries(requiredFields).some(([, v]) => v === undefined || v === null || v === "");
@@ -143,7 +142,7 @@ router.post("/register", async (req, res) => {
       address,
       pincode,
       postingDistrict,
-      postingBlock,
+      postingBlock: postingBlock || undefined,
       referralSource,
       termsAccepted: true,
       membershipId,

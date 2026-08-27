@@ -32,7 +32,7 @@ const UserSchema = new mongoose.Schema(
     address: { type: String, required: true, trim: true },
     pincode: { type: String, required: true, trim: true, match: /^\d{6}$/ },
     postingDistrict: { type: mongoose.Schema.Types.ObjectId, ref: "District", required: true },
-    postingBlock: { type: mongoose.Schema.Types.ObjectId, ref: "Block", required: true },
+    postingBlock: { type: mongoose.Schema.Types.ObjectId, ref: "Block" },
 
     referralSource: { type: String, required: true, trim: true },
     termsAccepted: { type: Boolean, required: true },
