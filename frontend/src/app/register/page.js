@@ -7,6 +7,7 @@ import { apiFetch, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import PostSelect from "@/components/PostSelect";
+import CustomSelect from "@/components/CustomSelect";
 
 const EMPTY_FORM = {
   name: "",
@@ -77,6 +78,10 @@ export default function RegisterPage() {
 
     if (!form.post || !form.userType) {
       setError(t("register.postRequired"));
+      return;
+    }
+    if (!form.workingDistrict || !form.postingDistrict) {
+      setError(t("register.districtRequired"));
       return;
     }
     if (form.password !== form.confirmPassword) {
@@ -206,10 +211,12 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="label">{t("register.workingDistrict")}</label>
-            <select required className="input" value={form.workingDistrict} onChange={(e) => set("workingDistrict", e.target.value)}>
-              <option value="">{t("register.selectDistrict")}</option>
-              {districts.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
-            </select>
+            <CustomSelect
+              options={districts.map((d) => ({ value: d._id, label: d.name }))}
+              value={form.workingDistrict}
+              onChange={(v) => set("workingDistrict", v)}
+              placeholder={t("register.selectDistrict")}
+            />
           </div>
         </div>
 
@@ -225,10 +232,12 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="label">{t("register.postingDistrict")}</label>
-            <select required className="input" value={form.postingDistrict} onChange={(e) => set("postingDistrict", e.target.value)}>
-              <option value="">{t("register.selectDistrict")}</option>
-              {districts.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
-            </select>
+            <CustomSelect
+              options={districts.map((d) => ({ value: d._id, label: d.name }))}
+              value={form.postingDistrict}
+              onChange={(v) => set("postingDistrict", v)}
+              placeholder={t("register.selectDistrict")}
+            />
           </div>
         </div>
 
