@@ -41,19 +41,23 @@ export default function PostSelect({ groups, value, onSelect, placeholder }) {
               <div className="sticky top-0 z-10 border-y border-navy/10 bg-navy/5 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-navy/60 first:border-t-0">
                 {g.label}
               </div>
-              {g.posts.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => {
-                    onSelect(p, g.type);
-                    setOpen(false);
-                  }}
-                  className={`block w-full px-4 py-2 text-left text-sm hover:bg-saffron/10 ${p === value ? "bg-saffron/10 font-semibold text-navy" : "text-navy/80"}`}
-                >
-                  {p}
-                </button>
-              ))}
+              <div className="flex flex-wrap items-center gap-x-0.5 gap-y-1 px-3 py-2">
+                {g.posts.map((p, i) => (
+                  <span key={p} className="flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelect(p, g.type);
+                        setOpen(false);
+                      }}
+                      className={`rounded px-1 py-0.5 text-sm hover:bg-saffron/10 ${p === value ? "font-bold text-saffron" : "text-navy/80"}`}
+                    >
+                      {p}
+                    </button>
+                    {i < g.posts.length - 1 && <span className="text-navy/30">/</span>}
+                  </span>
+                ))}
+              </div>
             </div>
           ))}
         </div>
