@@ -5,8 +5,14 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 
 const router = express.Router();
 
-router.get("/districts", async (_req, res) => {
-  const districts = await District.find().select("name").sort({ name: 1 });
+router.get("/states", async (_req, res) => {
+  const states = await District.distinct("state");
+  res.json({ states: states.sort((a, b) => a.localeCompare(b)) });
+});
+
+router.get("/districts", async (req, res) => {
+  const filter = req.query.state ? { state: req.query.state } : {};
+  const districts = await District.find(filter).select("name state").sort({ name: 1 });
   res.json({ districts });
 });
 
@@ -34,7 +40,7 @@ router.get(
 router.post("/districts", requireAuth, requireRole("state_admin"), async (req, res) => {
   const { name, state } = req.body;
   if (!name) return res.status(400).json({ error: "District name is required." });
-  const exists = await District.findOne({ name: name.trim() });
+  const exists = await District.findOne({ name: name.trim(), state: state || "Uttar Pradesh" });
   if (exists) return res.status(409).json({ error: "District already exists." });
   const district = await District.create({ name: name.trim(), state });
   res.status(201).json({ district });

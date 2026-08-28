@@ -37,6 +37,8 @@ export default function RegisterPage() {
   const router = useRouter();
   const { t } = useLanguage();
   const [form, setForm] = useState(EMPTY_FORM);
+  const [states, setStates] = useState([]);
+  const [postingState, setPostingState] = useState("Uttar Pradesh");
   const [districts, setDistricts] = useState([]);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -67,11 +69,26 @@ export default function RegisterPage() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  function setPostingStateValue(value) {
+    setPostingState(value);
+    setForm((f) => ({ ...f, postingDistrict: "" }));
+  }
+
   useEffect(() => {
-    apiFetch("/api/locations/districts")
-      .then((d) => setDistricts(d.districts || []))
+    apiFetch("/api/locations/states")
+      .then((d) => setStates(d.states || []))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!postingState) {
+      setDistricts([]);
+      return;
+    }
+    apiFetch(`/api/locations/districts?state=${encodeURIComponent(postingState)}`)
+      .then((d) => setDistricts(d.districts || []))
+      .catch(() => {});
+  }, [postingState]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -242,6 +259,15 @@ export default function RegisterPage() {
           <div>
             <label className="label">{t("register.pincode")}</label>
             <input required pattern="\d{6}" maxLength={6} className="input" value={form.pincode} onChange={(e) => set("pincode", e.target.value.replace(/\D/g, ""))} />
+          </div>
+          <div>
+            <label className="label">{t("register.state")}</label>
+            <CustomSelect
+              options={states.map((s) => ({ value: s, label: s }))}
+              value={postingState}
+              onChange={setPostingStateValue}
+              placeholder={t("register.selectPlaceholder")}
+            />
           </div>
           <div>
             <label className="label">{t("register.postingDistrict")}</label>

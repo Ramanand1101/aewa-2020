@@ -201,6 +201,7 @@ export const TRANSLATIONS = {
   "register.selectDistrict": { hi: "-- जिला चुनें --", en: "-- Select District --" },
   "register.address": { hi: "पता *", en: "Address *" },
   "register.pincode": { hi: "पिनकोड *", en: "Pincode *" },
+  "register.state": { hi: "राज्य *", en: "State *" },
   "register.postingDistrict": { hi: "पोस्टिंग जिला *", en: "Posting District *" },
   "register.postingBlock": { hi: "पोस्टिंग ब्लॉक *", en: "Posting Block *" },
   "register.selectBlock": { hi: "-- ब्लॉक चुनें --", en: "-- Select Block --" },
