@@ -266,18 +266,16 @@ export default function PaymentProofUpload({
 
       <div>
         <label className="label">{t("register.paidAmount")}</label>
-        <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy/50">₹</span>
-          <input
-            required
-            type="number"
-            min="1"
-            inputMode="numeric"
-            className={`input pl-7 ${amountMismatch ? "border-rust" : ""}`}
-            value={paidAmount ?? ""}
-            onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
-          />
-        </div>
+        <input
+          required
+          type="text"
+          inputMode="numeric"
+          pattern="\d*"
+          placeholder="0"
+          className={`input ${amountMismatch ? "border-rust" : ""}`}
+          value={paidAmount ?? ""}
+          onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
+        />
         {expectedAmount ? (
           <p className={`mt-1 text-xs ${amountMismatch ? "font-semibold text-rust" : "text-navy/50"}`}>
             {t("register.paidAmountHint").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
