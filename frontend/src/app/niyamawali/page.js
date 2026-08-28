@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/lib/LanguageContext";
 
-const RULE_KEYS = ["niyamawali.r1", "niyamawali.r2", "niyamawali.r3", "niyamawali.r4", "niyamawali.r5", "niyamawali.r6", "niyamawali.r7", "niyamawali.r8"];
+const RULE_KEYS = ["niyamawali.r1", "niyamawali.r2", "niyamawali.r3", "niyamawali.r5", "niyamawali.r6", "niyamawali.r7", "niyamawali.r8"];
 
 export default function NiyamawaliPage() {
   const { t } = useLanguage();
