@@ -7,7 +7,7 @@ import { apiFetch, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
-import PostSelect from "@/components/PostSelect";
+import CategorySelect from "@/components/CategorySelect";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 
 const EMPTY_FORM = {
@@ -17,7 +17,6 @@ const EMPTY_FORM = {
   pan: "",
   phone: "",
   userType: "",
-  post: "",
   password: "",
   confirmPassword: "",
   dob: "",
@@ -55,27 +54,27 @@ export default function RegisterPage() {
     {
       type: "A",
       label: t("register.postCategoryA"),
-      posts: ["RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)", "ETC"]
+      posts: ["RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)", "etc."]
     },
     {
       type: "B",
       label: t("register.postCategoryB"),
-      posts: ["DRM", "ARM", "ASM", "AM", "AASM", "TM", "TSM", "TBL", "TL", "BE", "BMD", "ETC"]
+      posts: ["DRM", "ARM", "ASM", "AM", "AASM", "TM", "TSM", "TBL", "TL", "BE", "BMD", "etc."]
     },
     {
       type: "C",
       label: t("register.postCategoryC"),
-      posts: ["ST", "SR", "SO", "SSO", "TE", "TSR", "SE", "SSE", "DO", "MO", "MDO (Confirm Emp)", "Accountant", "ETC"]
+      posts: ["ST", "SR", "SO", "SSO", "TE", "TSR", "SE", "SSE", "DO", "MO", "MDO (Confirm Emp)", "Accountant", "etc."]
     },
     {
       type: "D",
       label: t("register.postCategoryD"),
-      posts: ["FA", "FDA", "FO", "MDR", "SCO", "CDO", "SDA", "NFA", "MDO (Non Confirm Emp)", "ETC"]
+      posts: ["FA", "FDA", "FO", "MDR", "SCO", "CDO", "SDA", "NFA", "MDO (Non Confirm Emp)", "etc."]
     }
   ];
 
-  function setPost(postValue, type) {
-    setForm((f) => ({ ...f, post: postValue, userType: type }));
+  function selectCategory(type) {
+    setForm((f) => ({ ...f, userType: type }));
   }
 
   const GENDERS = [
@@ -112,7 +111,7 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
 
-    if (!form.post || !form.userType) {
+    if (!form.userType) {
       setError(t("register.postRequired"));
       return;
     }
@@ -187,11 +186,11 @@ export default function RegisterPage() {
             <input required pattern="\d{10}" maxLength={10} className="input" value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} />
           </div>
           <div className="sm:col-span-2">
-            <label className="label">{t("register.post")}</label>
-            <PostSelect
+            <label className="label">{t("register.selectType")}</label>
+            <CategorySelect
               groups={POST_GROUPS}
-              value={form.post}
-              onSelect={setPost}
+              value={form.userType}
+              onSelect={selectCategory}
               placeholder={t("register.selectPlaceholder")}
             />
           </div>
