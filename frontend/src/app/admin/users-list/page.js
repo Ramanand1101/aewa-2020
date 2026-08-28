@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
+import { useAdminUser } from "../layout";
 import {
   PageHeading,
   TableShell,
@@ -20,6 +21,7 @@ import {
 const USER_TYPES = ["A", "B", "C", "D"];
 const TYPE_LABEL = { A: "Government", B: "Private", C: "Professional", D: "Others" };
 const STATUS_OPTS = ["pending", "active", "suspended"];
+const ROLE_LABEL = { member: "Member", district_admin: "District Admin", state_admin: "Super Admin" };
 
 function maskAadhaar(a) {
   const s = String(a || "");
@@ -37,6 +39,7 @@ function Detail({ label, value }) {
 }
 
 export default function AdminUsersListPage() {
+  const admin = useAdminUser();
   const [filters, setFilters] = useState({ status: "", userType: "", district: "", q: "" });
   const [page, setPage] = useState(1);
   const [districts, setDistricts] = useState([]);
@@ -91,12 +94,14 @@ export default function AdminUsersListPage() {
           onChange={(v) => setFilter("userType", v)}
           options={USER_TYPES.map((c) => ({ value: c, label: `${c} — ${TYPE_LABEL[c]}` }))}
         />
-        <SelectField
-          label="District"
-          value={filters.district}
-          onChange={(v) => setFilter("district", v)}
-          options={districts.map((d) => ({ value: d._id, label: d.name }))}
-        />
+        {admin?.role === "state_admin" && (
+          <SelectField
+            label="District"
+            value={filters.district}
+            onChange={(v) => setFilter("district", v)}
+            options={districts.map((d) => ({ value: d._id, label: d.name }))}
+          />
+        )}
         <SearchField value={filters.q} onChange={(v) => setFilter("q", v)} placeholder="Name, ID, Aadhaar, phone, email" />
       </Toolbar>
 
@@ -160,9 +165,10 @@ export default function AdminUsersListPage() {
                       <Detail label="Nominee Relation" value={u.nomineeRelation} />
                       <Detail label="Nominee Mobile" value={u.nomineeMobile} />
                       <Detail label="Referral Source" value={u.referralSource} />
-                      <Detail label="Role" value={u.role} />
+                      <Detail label="Role" value={ROLE_LABEL[u.role] || u.role} />
                       <Detail label="Registered At" value={fmtDateTime(u.joinedAt || u.createdAt)} />
                       <Detail label="Transaction ID" value={u.paymentTransactionId} />
+                      <Detail label="Amount Paid" value={u.paymentAmount ? "₹" + Number(u.paymentAmount).toLocaleString("en-IN") : "—"} />
                       <Detail label="OCR Verified" value={u.paymentOcrVerified ? "Yes" : "No — needs manual check"} />
                     </dl>
                     {u.paymentScreenshotUrl && (

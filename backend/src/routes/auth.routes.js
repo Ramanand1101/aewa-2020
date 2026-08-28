@@ -56,6 +56,7 @@ router.post("/register", async (req, res) => {
       termsAccepted,
       paymentScreenshotUrl,
       paymentTransactionId,
+      paymentAmount,
       paymentOcrVerified
     } = req.body;
 
@@ -159,6 +160,7 @@ router.post("/register", async (req, res) => {
       termsAccepted: true,
       paymentScreenshotUrl,
       paymentTransactionId,
+      paymentAmount: paymentAmount ? Number(paymentAmount) : undefined,
       paymentOcrVerified: Boolean(paymentOcrVerified),
       membershipId,
       status: "pending"

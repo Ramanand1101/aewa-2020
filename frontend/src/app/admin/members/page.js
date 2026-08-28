@@ -23,9 +23,10 @@ const STATUS_OPTS = ["pending", "active", "suspended"];
 const TYPE_OPTS = ["A", "B", "C", "D"];
 const ROLE_OPTS = [
   { value: "member", label: "Member" },
-  { value: "district_admin", label: "District admin" },
-  { value: "state_admin", label: "State admin" }
+  { value: "district_admin", label: "District Admin" },
+  { value: "state_admin", label: "Super Admin" }
 ];
+const ROLE_LABEL = Object.fromEntries(ROLE_OPTS.map((o) => [o.value, o.label]));
 
 export default function MembersPage() {
   return (
@@ -168,7 +169,7 @@ function MembersInner() {
                     ))}
                   </select>
                 ) : (
-                  <span className="text-xs capitalize text-navy/60">{u.role.replace("_", " ")}</span>
+                  <span className="text-xs text-navy/60">{ROLE_LABEL[u.role] || u.role}</span>
                 )}
               </Td>
               <Td className="text-right">

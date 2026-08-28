@@ -34,6 +34,7 @@ const EMPTY_FORM = {
   termsAccepted: false,
   paymentScreenshotUrl: "",
   paymentTransactionId: "",
+  paymentAmount: "",
   paymentOcrVerified: false,
   paymentTxnDuplicate: false
 };
@@ -217,6 +218,8 @@ export default function RegisterPage() {
                 onScreenshotUploaded={(url) => set("paymentScreenshotUrl", url)}
                 onOcrVerifiedChange={(v) => set("paymentOcrVerified", v)}
                 onDuplicateChange={(v) => set("paymentTxnDuplicate", v)}
+                paidAmount={form.paymentAmount}
+                onPaidAmountChange={(v) => set("paymentAmount", v)}
               />
             </div>
           )}

@@ -41,6 +41,7 @@ const UserSchema = new mongoose.Schema(
     // (e.g. cash-paid) members via POST /api/users without a screenshot.
     paymentScreenshotUrl: { type: String, trim: true },
     paymentTransactionId: { type: String, trim: true },
+    paymentAmount: { type: Number },
     paymentOcrVerified: { type: Boolean, default: false },
 
     profilePhotoUrl: { type: String },

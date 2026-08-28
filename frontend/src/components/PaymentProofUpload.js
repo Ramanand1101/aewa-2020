@@ -124,7 +124,9 @@ export default function PaymentProofUpload({
   onTransactionIdChange,
   onScreenshotUploaded,
   onOcrVerifiedChange,
-  onDuplicateChange
+  onDuplicateChange,
+  paidAmount,
+  onPaidAmountChange
 }) {
   const { t } = useLanguage();
   const [cfg, setCfg] = useState(null);
@@ -168,6 +170,15 @@ export default function PaymentProofUpload({
   }, [transactionId]);
 
   const expectedAmount = cfg?.joiningFees?.[userType];
+
+  // Prefill the paid-amount field with this category's fee once it's known.
+  useEffect(() => {
+    if (expectedAmount && !paidAmount) onPaidAmountChange?.(String(expectedAmount));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expectedAmount]);
+
+  const amountEntered = Number(paidAmount) || 0;
+  const amountMismatch = Boolean(expectedAmount) && amountEntered > 0 && amountEntered !== Number(expectedAmount);
 
   const idMatch = Boolean(transactionId) && Boolean(ocrText) && fuzzyIncludes(alnum(ocrText), alnum(transactionId));
   const amountMatch = Boolean(expectedAmount) && Boolean(ocrText) && digitsOnly(ocrText).includes(String(expectedAmount));
@@ -251,6 +262,27 @@ export default function PaymentProofUpload({
         {txnCheck === "available" && (
           <p className="mt-1 text-xs font-semibold text-green">{t("register.txnAvailable")}</p>
         )}
+      </div>
+
+      <div>
+        <label className="label">{t("register.paidAmount")}</label>
+        <div className="relative">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy/50">₹</span>
+          <input
+            required
+            type="number"
+            min="1"
+            inputMode="numeric"
+            className={`input pl-7 ${amountMismatch ? "border-rust" : ""}`}
+            value={paidAmount ?? ""}
+            onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
+          />
+        </div>
+        {expectedAmount ? (
+          <p className={`mt-1 text-xs ${amountMismatch ? "font-semibold text-rust" : "text-navy/50"}`}>
+            {t("register.paidAmountHint").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
+          </p>
+        ) : null}
       </div>
 
       {ocrStatus === "reading" && <p className="text-xs text-navy/50">{t("register.ocrChecking")}</p>}

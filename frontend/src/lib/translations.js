@@ -213,6 +213,8 @@ export const TRANSLATIONS = {
   "register.txnChecking": { hi: "जाँच हो रही है…", en: "Checking…" },
   "register.txnDuplicate": { hi: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है।", en: "This transaction ID has already been used." },
   "register.txnAvailable": { hi: "✓ ट्रांजेक्शन आईडी मान्य है", en: "✓ Transaction ID is valid" },
+  "register.paidAmount": { hi: "भुगतान की गई राशि (₹) *", en: "Amount Paid (₹) *" },
+  "register.paidAmountHint": { hi: "इस श्रेणी का निर्धारित शुल्क: ₹{amt}", en: "Fee set for this category: ₹{amt}" },
   "register.ocrChecking": { hi: "स्क्रीनशॉट जांची जा रही है...", en: "Checking screenshot..." },
   "register.ocrMatched": { hi: "✓ ट्रांजेक्शन आईडी और राशि स्क्रीनशॉट में मिल गई।", en: "✓ Transaction ID and amount matched in screenshot." },
   "register.ocrMismatch": {

@@ -23,7 +23,7 @@ router.post("/", async (req, res) => {
 });
 
 // Admin-only: list subscribers, searchable + paginated.
-router.get("/", requireAuth, requireRole("district_admin", "state_admin"), async (req, res) => {
+router.get("/", requireAuth, requireRole("state_admin"), async (req, res) => {
   const { q, page = 1, limit = 50 } = req.query;
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 50, 200);
@@ -47,7 +47,7 @@ router.get("/", requireAuth, requireRole("district_admin", "state_admin"), async
   res.json({ subscribers, total, page: pageNum, pages: Math.ceil(total / limitNum) });
 });
 
-router.delete("/:id", requireAuth, requireRole("district_admin", "state_admin"), async (req, res) => {
+router.delete("/:id", requireAuth, requireRole("state_admin"), async (req, res) => {
   await Newsletter.findByIdAndDelete(req.params.id);
   res.json({ message: "Subscriber removed" });
 });

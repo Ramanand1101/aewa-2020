@@ -1,6 +1,7 @@
 const express = require("express");
 const User = require("../models/User");
 const { attachUser, requireAuth, requireRole } = require("../middleware/auth");
+const { attachDistrictScope } = require("../middleware/districtScope");
 
 const router = express.Router();
 
@@ -35,6 +36,7 @@ router.get(
   "/admin/all",
   requireAuth,
   requireRole("district_admin", "state_admin"),
+  attachDistrictScope,
   async (req, res) => {
     const { status, userType, district, role, q, page = 1, limit = 20 } = req.query;
     const pageNum = parseInt(page, 10) || 1;
@@ -44,7 +46,10 @@ router.get(
     if (status) filter.status = status;
     if (userType) filter.userType = userType;
     if (role) filter.role = role;
-    if (district) filter.postingDistrict = district;
+    // A district_admin is hard-locked to their own district — the query
+    // param is ignored for them rather than trusted.
+    if (req.districtScope) filter.postingDistrict = req.districtScope.id;
+    else if (district) filter.postingDistrict = district;
     if (q) {
       filter.$or = [
         { name: { $regex: q, $options: "i" } },
@@ -62,7 +67,7 @@ router.get(
             "gender dob profession workplace address pincode state referralSource " +
             "nomineeName nomineeRelation nomineeMobile " +
             "postingDistrict postingBlock joinedAt createdAt " +
-            "paymentScreenshotUrl paymentTransactionId paymentOcrVerified"
+            "paymentScreenshotUrl paymentTransactionId paymentAmount paymentOcrVerified"
         )
         .populate([
           { path: "postingDistrict", select: "name" },
@@ -80,22 +85,37 @@ router.get(
 
 // Admin-only: members awaiting approval (the public GET / above only ever
 // returns status:"active" members, so admins need a dedicated endpoint).
-router.get("/admin/pending", requireAuth, requireRole("district_admin", "state_admin"), async (_req, res) => {
-  const users = await User.find({ status: "pending" })
-    .select("name membershipId userType postingDistrict joinedAt")
-    .populate(DISTRICT_POPULATE)
-    .sort({ joinedAt: -1 })
-    .limit(200);
-  res.json({ users });
-});
+router.get(
+  "/admin/pending",
+  requireAuth,
+  requireRole("district_admin", "state_admin"),
+  attachDistrictScope,
+  async (req, res) => {
+    const filter = { status: "pending" };
+    if (req.districtScope) filter.postingDistrict = req.districtScope.id;
+    const users = await User.find(filter)
+      .select("name membershipId userType postingDistrict joinedAt")
+      .populate(DISTRICT_POPULATE)
+      .sort({ joinedAt: -1 })
+      .limit(200);
+    res.json({ users });
+  }
+);
 
-router.get("/admin/summary", requireAuth, requireRole("district_admin", "state_admin"), async (_req, res) => {
-  const [activeCount, pendingCount] = await Promise.all([
-    User.countDocuments({ status: "active" }),
-    User.countDocuments({ status: "pending" })
-  ]);
-  res.json({ activeCount, pendingCount });
-});
+router.get(
+  "/admin/summary",
+  requireAuth,
+  requireRole("district_admin", "state_admin"),
+  attachDistrictScope,
+  async (req, res) => {
+    const base = req.districtScope ? { postingDistrict: req.districtScope.id } : {};
+    const [activeCount, pendingCount] = await Promise.all([
+      User.countDocuments({ ...base, status: "active" }),
+      User.countDocuments({ ...base, status: "pending" })
+    ]);
+    res.json({ activeCount, pendingCount });
+  }
+);
 
 router.get("/:id", async (req, res) => {
   const user = await User.findById(req.params.id).select("-passwordHash").populate(DISTRICT_POPULATE);
@@ -103,10 +123,18 @@ router.get("/:id", async (req, res) => {
   res.json({ user });
 });
 
-router.patch("/:id", attachUser, requireAuth, async (req, res) => {
+router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, res) => {
   const isSelf = req.user.id === req.params.id;
   const isAdmin = ["district_admin", "state_admin"].includes(req.user.role);
   if (!isSelf && !isAdmin) return res.status(403).json({ error: "Unauthorized" });
+
+  // A district_admin may only manage members in their own district.
+  if (isAdmin && !isSelf && req.districtScope) {
+    const target = await User.findById(req.params.id).select("postingDistrict");
+    if (!target || String(target.postingDistrict) !== req.districtScope.id) {
+      return res.status(403).json({ error: "यह सदस्य आपके जिले का नहीं है (This member is outside your district)." });
+    }
+  }
 
   const body = { ...req.body };
   if (isSelf && !isAdmin) {
@@ -128,8 +156,11 @@ router.delete("/:id", requireAuth, requireRole("state_admin"), async (req, res) 
 });
 
 // Admin-only: create a member directly (e.g. offline registration entry).
-router.post("/", requireAuth, requireRole("district_admin", "state_admin"), async (req, res) => {
-  const user = await User.create(req.body);
+router.post("/", requireAuth, requireRole("district_admin", "state_admin"), attachDistrictScope, async (req, res) => {
+  const body = { ...req.body };
+  // A district_admin can only add members to their own district.
+  if (req.districtScope) body.postingDistrict = req.districtScope.id;
+  const user = await User.create(body);
   res.status(201).json({ user });
 });
 

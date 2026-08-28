@@ -5,6 +5,7 @@ const Kanyadan = require("../models/Kanyadan");
 const ContactMessage = require("../models/ContactMessage");
 const Newsletter = require("../models/Newsletter");
 const { requireAuth, requireRole } = require("../middleware/auth");
+const { attachDistrictScope } = require("../middleware/districtScope");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
@@ -24,7 +25,13 @@ router.get(
   "/admin/overview",
   requireAuth,
   requireRole("district_admin", "state_admin"),
-  async (_req, res) => {
+  attachDistrictScope,
+  async (req, res) => {
+    const scope = req.districtScope;
+    const userFilter = scope ? { postingDistrict: scope.id } : {};
+    const districtFilter = scope ? { district: scope.name } : {};
+    // Messages/newsletter have no district concept, and their admin pages
+    // are state_admin-only — a scoped district_admin doesn't see these.
     const [
       membersActive,
       membersPending,
@@ -38,11 +45,12 @@ router.get(
       recentMembers,
       recentMessages
     ] = await Promise.all([
-      User.countDocuments({ status: "active" }),
-      User.countDocuments({ status: "pending" }),
-      User.countDocuments({ status: "suspended" }),
-      User.aggregate([{ $group: { _id: "$userType", count: { $sum: 1 } } }]),
+      User.countDocuments({ ...userFilter, status: "active" }),
+      User.countDocuments({ ...userFilter, status: "pending" }),
+      User.countDocuments({ ...userFilter, status: "suspended" }),
+      User.aggregate([{ $match: userFilter }, { $group: { _id: "$userType", count: { $sum: 1 } } }]),
       Sahyog.aggregate([
+        { $match: districtFilter },
         {
           $group: {
             _id: "$status",
@@ -51,16 +59,16 @@ router.get(
           }
         }
       ]),
-      Kanyadan.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
-      ContactMessage.countDocuments({ status: "new" }),
-      ContactMessage.countDocuments({}),
-      Newsletter.countDocuments({}),
-      User.find({ status: "pending" })
+      Kanyadan.aggregate([{ $match: districtFilter }, { $group: { _id: "$status", count: { $sum: 1 } } }]),
+      scope ? Promise.resolve(0) : ContactMessage.countDocuments({ status: "new" }),
+      scope ? Promise.resolve(0) : ContactMessage.countDocuments({}),
+      scope ? Promise.resolve(0) : Newsletter.countDocuments({}),
+      User.find({ ...userFilter, status: "pending" })
         .select("name membershipId userType postingDistrict createdAt")
         .populate({ path: "postingDistrict", select: "name" })
         .sort({ createdAt: -1 })
         .limit(5),
-      ContactMessage.find({}).sort({ createdAt: -1 }).limit(5)
+      scope ? Promise.resolve([]) : ContactMessage.find({}).sort({ createdAt: -1 }).limit(5)
     ]);
 
     const sahyog = { ongoing: 0, completed: 0, totalAmount: 0 };

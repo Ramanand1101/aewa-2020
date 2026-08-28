@@ -25,7 +25,7 @@ router.get("/districts/:districtId/blocks", async (req, res) => {
 router.get(
   "/admin/districts",
   requireAuth,
-  requireRole("district_admin", "state_admin"),
+  requireRole("state_admin"),
   async (_req, res) => {
     const districts = await District.find().sort({ name: 1 }).lean();
     const counts = await Block.aggregate([{ $group: { _id: "$district", count: { $sum: 1 } } }]);
