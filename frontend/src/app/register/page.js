@@ -150,7 +150,7 @@ export default function RegisterPage() {
             <PostSelect groups={POST_GROUPS} value={form.post} onSelect={setPost} placeholder={t("register.selectPlaceholder")} />
           </div>
           {form.userType && (
-            <div className="sm:col-span-2 lg:col-span-3">
+            <div className="sm:col-span-2">
               <JoiningFeeInfo userType={form.userType} />
             </div>
           )}
