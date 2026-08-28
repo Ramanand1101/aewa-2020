@@ -55,22 +55,22 @@ export default function RegisterPage() {
     {
       type: "A",
       label: t("register.postCategoryA"),
-      posts: ["RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)"]
+      posts: ["RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)", "ETC"]
     },
     {
       type: "B",
       label: t("register.postCategoryB"),
-      posts: ["DRM", "ARM", "ASM", "AM", "AASM", "TM", "TSM", "TBL", "TL", "BE", "BMD"]
+      posts: ["DRM", "ARM", "ASM", "AM", "AASM", "TM", "TSM", "TBL", "TL", "BE", "BMD", "ETC"]
     },
     {
       type: "C",
       label: t("register.postCategoryC"),
-      posts: ["ST", "SR", "SO", "SSO", "TE", "TSR", "SE", "SSE", "DO", "MO", "MDO (Confirm Emp)", "Accountant"]
+      posts: ["ST", "SR", "SO", "SSO", "TE", "TSR", "SE", "SSE", "DO", "MO", "MDO (Confirm Emp)", "Accountant", "ETC"]
     },
     {
       type: "D",
       label: t("register.postCategoryD"),
-      posts: ["FA", "FDA", "FO", "MDR", "SCO", "CDO", "SDA", "NFA", "MDO (Non Confirm Emp)"]
+      posts: ["FA", "FDA", "FO", "MDR", "SCO", "CDO", "SDA", "NFA", "MDO (Non Confirm Emp)", "ETC"]
     }
   ];
 
