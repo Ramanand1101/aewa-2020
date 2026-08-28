@@ -5,10 +5,10 @@ import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn, fmtINR } from "@/components/admin/ui";
 
 const CATS = [
-  { k: "A", label: "Type A — ₹2099 (PD Incharge, RM, ZM, ZSM, AGM/GM)" },
-  { k: "B", label: "Type B — ₹1599 (TSM, TM, TBM, ARM, TSS, SM, AM, AASM, BMD)" },
-  { k: "C", label: "Type C — ₹1299 (ST/Dev.Trainee, SR, DO, MDO-Market Dev. Officer, MO, BE, TE, SO, SE, PO/Accountant)" },
-  { k: "D", label: "Type D — ₹899 (FA/FO, MDO-Non-Confirmed, MDR)" }
+  { k: "A", label: "Category A — ₹2099 (RSM, RM, BM, ZM, ZSM, AGM, GM, VP, CO, State Head, PD Incharge, Zone Incharge)" },
+  { k: "B", label: "Category B — ₹1599 (DRM, ARM, ASM, AM, AASM, TM, TSM, TBL, TL, BE, BMD)" },
+  { k: "C", label: "Category C — ₹1299 (ST, SR, SO, SSO, TE, TSR, SE, SSE, DO, MO, MDO-Confirm Emp, Accountant)" },
+  { k: "D", label: "Category D — ₹899 (FA, FDA, FO, MDR, SCO, CDO, SDA, NFA, MDO-Non Confirm Emp)" }
 ];
 
 function fileToDataUrl(file) {

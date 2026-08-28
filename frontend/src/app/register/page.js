@@ -49,15 +49,41 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [feeCfg, setFeeCfg] = useState(null);
+
+  useEffect(() => {
+    apiFetch("/api/payment-config")
+      .then((d) => setFeeCfg(d.config))
+      .catch(() => {});
+  }, []);
 
   const POST_GROUPS = [
-    { type: "A", label: t("register.postCategoryA"), posts: ["PD Incharge", "RM", "ZM", "ZSM", "AGM", "GM"] },
-    { type: "B", label: t("register.postCategoryB"), posts: ["TSM", "TM", "TBM", "ARM", "TSS", "SM", "AM", "AASM", "BMD"] },
-    { type: "C", label: t("register.postCategoryC"), posts: ["ST", "Dev. Trainee", "SR", "DO", "MDO (Market Development Officer)", "MO", "BE", "TE", "SO", "SE", "PO", "Accountant"] },
-    { type: "D", label: t("register.postCategoryD"), posts: ["FA", "FO", "MDO (Non-Confirmed Employee)", "MDR"] }
+    {
+      type: "A",
+      label: t("register.postCategoryA"),
+      posts: ["RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)"]
+    },
+    {
+      type: "B",
+      label: t("register.postCategoryB"),
+      posts: ["DRM", "ARM", "ASM", "AM", "AASM", "TM", "TSM", "TBL", "TL", "BE", "BMD"]
+    },
+    {
+      type: "C",
+      label: t("register.postCategoryC"),
+      posts: ["ST", "SR", "SO", "SSO", "TE", "TSR", "SE", "SSE", "DO", "MO", "MDO (Confirm Emp)", "Accountant"]
+    },
+    {
+      type: "D",
+      label: t("register.postCategoryD"),
+      posts: ["FA", "FDA", "FO", "MDR", "SCO", "CDO", "SDA", "NFA", "MDO (Non Confirm Emp)"]
+    }
   ];
 
-  const TYPE_OPTIONS = POST_GROUPS.map((g) => ({ value: g.type, label: g.label }));
+  const TYPE_OPTIONS = POST_GROUPS.map((g) => ({
+    value: g.type,
+    label: feeCfg?.joiningFees?.[g.type] ? `${g.label} ${feeCfg.joiningFees[g.type]}` : g.label
+  }));
   const postOptionsForType = (POST_GROUPS.find((g) => g.type === form.userType)?.posts || []).map((p) => ({ value: p, label: p }));
 
   function setUserType(type) {
