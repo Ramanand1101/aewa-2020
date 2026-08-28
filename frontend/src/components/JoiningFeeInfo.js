@@ -73,7 +73,7 @@ function AmountQr({ cfg, userType, fee, lang }) {
  * exact amount in the payer's UPI app. Pass `userType` ("A".."D").
  * `showAll` lists every category (used on the fee page).
  */
-export default function JoiningFeeInfo({ userType, showAll = false }) {
+export default function JoiningFeeInfo({ userType, showAll = false, paymentProvided = false }) {
   const { lang } = useLanguage();
   const [cfg, setCfg] = useState(null);
 
@@ -161,12 +161,14 @@ export default function JoiningFeeInfo({ userType, showAll = false }) {
         </div>
       )}
 
-      <p className="mt-3 text-xs font-semibold text-rust">
-        {cfg.note ||
-          (lang === "hi"
-            ? "भुगतान के बाद नीचे स्क्रीनशॉट अपलोड करें और ट्रांजेक्शन आईडी भरें — इसके बिना रजिस्ट्रेशन पूरा नहीं होगा।"
-            : "After paying, upload the screenshot and enter the transaction ID below — registration can't be completed without it.")}
-      </p>
+      {!paymentProvided && (
+        <p className="mt-3 text-xs font-semibold text-rust">
+          {cfg.note ||
+            (lang === "hi"
+              ? "भुगतान के बाद नीचे स्क्रीनशॉट अपलोड करें और ट्रांजेक्शन आईडी भरें — इसके बिना रजिस्ट्रेशन पूरा नहीं होगा।"
+              : "After paying, upload the screenshot and enter the transaction ID below — registration can't be completed without it.")}
+        </p>
+      )}
     </div>
   );
 }

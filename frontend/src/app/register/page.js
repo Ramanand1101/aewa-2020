@@ -196,7 +196,10 @@ export default function RegisterPage() {
           </div>
           {form.userType && (
             <div className="sm:col-span-2">
-              <JoiningFeeInfo userType={form.userType} />
+              <JoiningFeeInfo
+                userType={form.userType}
+                paymentProvided={Boolean(form.paymentScreenshotUrl && form.paymentTransactionId)}
+              />
             </div>
           )}
           {form.userType && (
