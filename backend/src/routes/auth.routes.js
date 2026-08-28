@@ -119,6 +119,18 @@ router.post("/register", async (req, res) => {
       return res.status(409).json({ error: "इस ईमेल/मोबाइल/आधार/पैन नंबर से पहले से एक खाता मौजूद है." });
     }
 
+    // A payment transaction ID can only be used for one registration.
+    const txn = String(paymentTransactionId || "").trim();
+    if (txn) {
+      const escaped = txn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const txnUsed = await User.findOne({ paymentTransactionId: { $regex: `^${escaped}$`, $options: "i" } });
+      if (txnUsed) {
+        return res
+          .status(409)
+          .json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
+      }
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
     const countInType = await User.countDocuments({ userType });
     const membershipId = `AEWA-${userType}-${String(countInType + 1).padStart(6, "0")}`;
@@ -196,6 +208,15 @@ router.post("/login", async (req, res) => {
 router.get("/me", requireAuth, async (req, res) => {
   const user = await User.findById(req.user.id).select("-passwordHash").populate(LOCATION_POPULATE);
   res.json({ user });
+});
+
+// Public: has this payment transaction ID already been used for a registration?
+router.get("/txn-available", async (req, res) => {
+  const txn = String(req.query.txnId || "").trim();
+  if (!txn) return res.json({ available: true });
+  const escaped = txn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const used = await User.exists({ paymentTransactionId: { $regex: `^${escaped}$`, $options: "i" } });
+  res.json({ available: !used });
 });
 
 module.exports = router;

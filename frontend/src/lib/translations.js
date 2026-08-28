@@ -210,6 +210,9 @@ export const TRANSLATIONS = {
   "register.uploading": { hi: "अपलोड हो रहा है...", en: "Uploading..." },
   "register.uploadError": { hi: "अपलोड असफल, पुनः प्रयास करें।", en: "Upload failed, please try again." },
   "register.transactionId": { hi: "ट्रांजेक्शन आईडी *", en: "Transaction ID *" },
+  "register.txnChecking": { hi: "जाँच हो रही है…", en: "Checking…" },
+  "register.txnDuplicate": { hi: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है।", en: "This transaction ID has already been used." },
+  "register.txnAvailable": { hi: "✓ ट्रांजेक्शन आईडी मान्य है", en: "✓ Transaction ID is valid" },
   "register.ocrChecking": { hi: "स्क्रीनशॉट जांची जा रही है...", en: "Checking screenshot..." },
   "register.ocrMatched": { hi: "✓ ट्रांजेक्शन आईडी और राशि स्क्रीनशॉट में मिल गई।", en: "✓ Transaction ID and amount matched in screenshot." },
   "register.ocrMismatch": {

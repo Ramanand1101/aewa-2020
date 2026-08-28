@@ -123,7 +123,8 @@ export default function PaymentProofUpload({
   transactionId,
   onTransactionIdChange,
   onScreenshotUploaded,
-  onOcrVerifiedChange
+  onOcrVerifiedChange,
+  onDuplicateChange
 }) {
   const { t } = useLanguage();
   const [cfg, setCfg] = useState(null);
@@ -133,12 +134,38 @@ export default function PaymentProofUpload({
   const [ocrText, setOcrText] = useState("");
   const [idCandidates, setIdCandidates] = useState([]);
   const [showIdPopup, setShowIdPopup] = useState(false);
+  const [txnCheck, setTxnCheck] = useState("idle"); // idle | checking | available | taken
 
   useEffect(() => {
     apiFetch("/api/payment-config")
       .then((d) => setCfg(d.config))
       .catch(() => setCfg(null));
   }, []);
+
+  // Debounced duplicate check — a transaction ID can only be used once.
+  useEffect(() => {
+    const txn = (transactionId || "").trim();
+    if (txn.length < 6) {
+      setTxnCheck("idle");
+      onDuplicateChange?.(false);
+      return;
+    }
+    setTxnCheck("checking");
+    const h = setTimeout(() => {
+      apiFetch(`/api/auth/txn-available?txnId=${encodeURIComponent(txn)}`)
+        .then((d) => {
+          const taken = !d.available;
+          setTxnCheck(taken ? "taken" : "available");
+          onDuplicateChange?.(taken);
+        })
+        .catch(() => {
+          setTxnCheck("idle");
+          onDuplicateChange?.(false);
+        });
+    }, 500);
+    return () => clearTimeout(h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transactionId]);
 
   const expectedAmount = cfg?.joiningFees?.[userType];
 
@@ -213,10 +240,17 @@ export default function PaymentProofUpload({
         <label className="label">{t("register.transactionId")}</label>
         <input
           required
-          className="input"
+          className={`input ${txnCheck === "taken" ? "border-red-500" : ""}`}
           value={transactionId}
           onChange={(e) => onTransactionIdChange(e.target.value)}
         />
+        {txnCheck === "checking" && <p className="mt-1 text-xs text-navy/50">{t("register.txnChecking")}</p>}
+        {txnCheck === "taken" && (
+          <p className="mt-1 text-xs font-semibold text-red-600">{t("register.txnDuplicate")}</p>
+        )}
+        {txnCheck === "available" && (
+          <p className="mt-1 text-xs font-semibold text-green">{t("register.txnAvailable")}</p>
+        )}
       </div>
 
       {ocrStatus === "reading" && <p className="text-xs text-navy/50">{t("register.ocrChecking")}</p>}

@@ -55,6 +55,7 @@ const UserSchema = new mongoose.Schema(
 );
 
 UserSchema.index({ userType: 1, postingDistrict: 1 });
+UserSchema.index({ paymentTransactionId: 1 }); // fast duplicate lookup on registration
 
 module.exports = mongoose.models.User || mongoose.model("User", UserSchema);
 module.exports.USER_TYPE_LIST = USER_TYPES;

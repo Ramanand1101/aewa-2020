@@ -34,7 +34,8 @@ const EMPTY_FORM = {
   termsAccepted: false,
   paymentScreenshotUrl: "",
   paymentTransactionId: "",
-  paymentOcrVerified: false
+  paymentOcrVerified: false,
+  paymentTxnDuplicate: false
 };
 
 export default function RegisterPage() {
@@ -127,6 +128,10 @@ export default function RegisterPage() {
       setError(t("register.passwordMismatch"));
       return;
     }
+    if (form.paymentTxnDuplicate) {
+      setError(t("register.txnDuplicate"));
+      return;
+    }
     if (!form.paymentScreenshotUrl || !form.paymentTransactionId) {
       setError(t("register.paymentRequired"));
       return;
@@ -210,6 +215,7 @@ export default function RegisterPage() {
                 onTransactionIdChange={(v) => set("paymentTransactionId", v)}
                 onScreenshotUploaded={(url) => set("paymentScreenshotUrl", url)}
                 onOcrVerifiedChange={(v) => set("paymentOcrVerified", v)}
+                onDuplicateChange={(v) => set("paymentTxnDuplicate", v)}
               />
             </div>
           )}
