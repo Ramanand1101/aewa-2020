@@ -25,7 +25,7 @@ router.get("/districts/:districtId/blocks", async (req, res) => {
 router.get(
   "/admin/districts",
   requireAuth,
-  requireRole("state_admin"),
+  requireRole("super_admin"),
   async (_req, res) => {
     const districts = await District.find().sort({ name: 1 }).lean();
     const counts = await Block.aggregate([{ $group: { _id: "$district", count: { $sum: 1 } } }]);
@@ -37,7 +37,7 @@ router.get(
   }
 );
 
-router.post("/districts", requireAuth, requireRole("state_admin"), async (req, res) => {
+router.post("/districts", requireAuth, requireRole("super_admin"), async (req, res) => {
   const { name, state } = req.body;
   if (!name) return res.status(400).json({ error: "District name is required." });
   const exists = await District.findOne({ name: name.trim(), state: state || "Uttar Pradesh" });
@@ -49,7 +49,7 @@ router.post("/districts", requireAuth, requireRole("state_admin"), async (req, r
 router.post(
   "/districts/:districtId/blocks",
   requireAuth,
-  requireRole("state_admin"),
+  requireRole("super_admin"),
   async (req, res) => {
     const { name } = req.body;
     if (!name) return res.status(400).json({ error: "Block name is required." });
@@ -60,7 +60,7 @@ router.post(
   }
 );
 
-router.delete("/blocks/:id", requireAuth, requireRole("state_admin"), async (req, res) => {
+router.delete("/blocks/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
   await Block.findByIdAndDelete(req.params.id);
   res.json({ message: "Block deleted" });
 });

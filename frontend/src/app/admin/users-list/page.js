@@ -21,7 +21,7 @@ import {
 const USER_TYPES = ["A", "B", "C", "D"];
 const TYPE_LABEL = { A: "Government", B: "Private", C: "Professional", D: "Others" };
 const STATUS_OPTS = ["pending", "active", "suspended"];
-const ROLE_LABEL = { member: "Member", district_admin: "District Admin", state_admin: "Super Admin" };
+const ROLE_LABEL = { member: "Member", district_team: "District Team", state_team: "State Team", super_admin: "Super Admin" };
 
 function maskAadhaar(a) {
   const s = String(a || "");
@@ -94,7 +94,7 @@ export default function AdminUsersListPage() {
           onChange={(v) => setFilter("userType", v)}
           options={USER_TYPES.map((c) => ({ value: c, label: `${c} — ${TYPE_LABEL[c]}` }))}
         />
-        {admin?.role === "state_admin" && (
+        {admin?.role !== "district_team" && (
           <SelectField
             label="District"
             value={filters.district}

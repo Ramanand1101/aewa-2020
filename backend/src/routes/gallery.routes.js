@@ -5,7 +5,7 @@ const { saveImage, deleteImage } = require("../config/storage");
 
 const router = express.Router();
 const CATEGORIES = ["news_cutting", "event", "photo", "about"];
-const adminOnly = [requireAuth, requireRole("state_admin")];
+const adminOnly = [requireAuth, requireRole("super_admin")];
 
 // Public: visible gallery items, optionally filtered by category.
 // Without a category the "about" photos (About-page only) are excluded so they

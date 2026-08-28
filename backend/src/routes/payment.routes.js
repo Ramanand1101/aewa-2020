@@ -4,7 +4,7 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 const { saveImage, deleteImage } = require("../config/storage");
 
 const router = express.Router();
-const adminOnly = [requireAuth, requireRole("state_admin")];
+const adminOnly = [requireAuth, requireRole("super_admin")];
 
 // Public: joining fees per category, renewal fee, bank details, payment QR.
 router.get("/", async (_req, res) => {

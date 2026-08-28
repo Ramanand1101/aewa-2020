@@ -23,8 +23,9 @@ const STATUS_OPTS = ["pending", "active", "suspended"];
 const TYPE_OPTS = ["A", "B", "C", "D"];
 const ROLE_OPTS = [
   { value: "member", label: "Member" },
-  { value: "district_admin", label: "District Admin" },
-  { value: "state_admin", label: "Super Admin" }
+  { value: "district_team", label: "District Team" },
+  { value: "state_team", label: "State Team" },
+  { value: "super_admin", label: "Super Admin" }
 ];
 const ROLE_LABEL = Object.fromEntries(ROLE_OPTS.map((o) => [o.value, o.label]));
 
@@ -155,7 +156,7 @@ function MembersInner() {
                 <Badge>{u.status}</Badge>
               </Td>
               <Td>
-                {admin?.role === "state_admin" ? (
+                {admin?.role === "super_admin" ? (
                   <select
                     value={u.role}
                     disabled={busyId === u._id || u._id === admin._id}
@@ -192,7 +193,7 @@ function MembersInner() {
                       Suspend
                     </button>
                   )}
-                  {admin?.role === "state_admin" && (
+                  {admin?.role === "super_admin" && (
                     <button
                       disabled={busyId === u._id}
                       onClick={() => remove(u._id, u.name)}

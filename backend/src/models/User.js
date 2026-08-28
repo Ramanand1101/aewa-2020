@@ -46,7 +46,10 @@ const UserSchema = new mongoose.Schema(
 
     profilePhotoUrl: { type: String },
     idProofUrl: { type: String },
-    role: { type: String, enum: ["member", "district_admin", "state_admin"], default: "member" },
+    // district_team manages one district (their own postingDistrict);
+    // state_team manages every district within one state (their `state`
+    // field); super_admin is unrestricted.
+    role: { type: String, enum: ["member", "district_team", "state_team", "super_admin"], default: "member" },
     status: { type: String, enum: ["pending", "active", "suspended"], default: "pending" },
     lastContributionAt: { type: Date },
     validUntil: { type: Date },

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, getToken } from "@/lib/api";
 
-const ADMIN_ROLES = ["district_admin", "state_admin"];
+const ADMIN_ROLES = ["district_team", "state_team", "super_admin"];
 
 /**
  * Client-side guard for admin-only pages that live outside /admin.

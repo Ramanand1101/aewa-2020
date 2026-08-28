@@ -221,7 +221,7 @@ export default function SahyogPage() {
                   >
                     Mark {c.status === "ongoing" ? "completed" : "ongoing"}
                   </button>
-                  {admin?.role === "state_admin" && (
+                  {admin?.role === "super_admin" && (
                     <button
                       disabled={busyId === c._id}
                       onClick={() => remove(c._id)}

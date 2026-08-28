@@ -87,7 +87,7 @@ async function main() {
       referralSource: "Seed script",
       termsAccepted: true,
       membershipId: "AEWA-ADMIN-000001",
-      role: "state_admin",
+      role: "super_admin",
       status: "active"
     });
     console.log("✔ Admin created — email: admin@nsctup.com / password: Admin@123 (change immediately)");

@@ -24,14 +24,14 @@ router.get("/", async (_req, res) => {
 router.get(
   "/admin/overview",
   requireAuth,
-  requireRole("district_admin", "state_admin"),
+  requireRole("district_team", "state_team", "super_admin"),
   attachDistrictScope,
   async (req, res) => {
-    const scope = req.districtScope;
-    const userFilter = scope ? { postingDistrict: scope.id } : {};
-    const districtFilter = scope ? { district: scope.name } : {};
+    const scope = req.scope;
+    const userFilter = scope ? { postingDistrict: { $in: scope.districtIds } } : {};
+    const districtFilter = scope ? { district: { $in: scope.districtNames } } : {};
     // Messages/newsletter have no district concept, and their admin pages
-    // are state_admin-only — a scoped district_admin doesn't see these.
+    // are super_admin-only — a scoped district_team/state_team doesn't see these.
     const [
       membersActive,
       membersPending,

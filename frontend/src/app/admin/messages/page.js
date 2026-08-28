@@ -124,7 +124,7 @@ export default function MessagesPage() {
                       Resolve
                     </button>
                   )}
-                  {admin?.role === "state_admin" && (
+                  {admin?.role === "super_admin" && (
                     <button disabled={busyId === m._id} onClick={() => remove(m._id)} className={btn("danger") + " !px-2.5 !py-1 text-xs"}>
                       Delete
                     </button>

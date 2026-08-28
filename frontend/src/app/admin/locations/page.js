@@ -7,7 +7,7 @@ import { TableShell, Th, Td, EmptyRow, PageHeading, btn } from "@/components/adm
 
 export default function LocationsPage() {
   const admin = useAdminUser();
-  const canEdit = admin?.role === "state_admin";
+  const canEdit = admin?.role === "super_admin";
   const [districts, setDistricts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newDistrict, setNewDistrict] = useState("");

@@ -19,7 +19,7 @@ router.post("/", async (req, res) => {
 });
 
 // Admin-only: list contact messages, filterable by status + paginated.
-router.get("/", requireAuth, requireRole("state_admin"), async (req, res) => {
+router.get("/", requireAuth, requireRole("super_admin"), async (req, res) => {
   const { status, q, page = 1, limit = 20 } = req.query;
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
@@ -46,7 +46,7 @@ router.get("/", requireAuth, requireRole("state_admin"), async (req, res) => {
   res.json({ messages, total, page: pageNum, pages: Math.ceil(total / limitNum) });
 });
 
-router.patch("/:id", requireAuth, requireRole("state_admin"), async (req, res) => {
+router.patch("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
   const { status } = req.body;
   const message = await ContactMessage.findByIdAndUpdate(
     req.params.id,
@@ -56,7 +56,7 @@ router.patch("/:id", requireAuth, requireRole("state_admin"), async (req, res) =
   res.json({ message });
 });
 
-router.delete("/:id", requireAuth, requireRole("state_admin"), async (req, res) => {
+router.delete("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
   await ContactMessage.findByIdAndDelete(req.params.id);
   res.json({ message: "Message deleted" });
 });

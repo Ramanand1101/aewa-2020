@@ -134,7 +134,7 @@ export default function KanyadanPage() {
               <Td className="text-right">
                 <div className="flex items-center justify-end gap-1.5">
                   <Badge>{k.status}</Badge>
-                  {admin?.role === "state_admin" && (
+                  {admin?.role === "super_admin" && (
                     <button
                       disabled={busyId === k._id}
                       onClick={() => remove(k._id)}
