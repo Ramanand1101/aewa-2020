@@ -12,6 +12,32 @@ function digitsOnly(s) {
   return (s || "").replace(/\D/g, "");
 }
 
+// Look for a UPI transaction/reference ID in the raw OCR text: prefer values
+// sitting right after a recognisable label (works across GPay/PhonePe/Paytm/
+// BHIM wording), then fall back to any bare 9-16 digit run — UPI ref numbers/
+// UTRs are typically 12 digits.
+function extractTransactionIdCandidates(text) {
+  const found = [];
+  const seen = new Set();
+  const add = (v) => {
+    const clean = (v || "").trim().replace(/^[:#-]+/, "").trim();
+    if (clean.length >= 6 && !seen.has(clean)) {
+      seen.add(clean);
+      found.push(clean);
+    }
+  };
+
+  const labelPattern =
+    /(?:UPI\s*(?:transaction\s*)?(?:ref(?:erence)?\.?\s*)?(?:id|no\.?)|Transaction\s*ID|Txn\s*ID|UTR(?:\s*No\.?)?|Reference\s*(?:No\.?|Number))[:\s#-]*([A-Za-z0-9]{6,25})/gi;
+  let m;
+  while ((m = labelPattern.exec(text))) add(m[1]);
+
+  const barePattern = /\b\d{9,16}\b/g;
+  while ((m = barePattern.exec(text))) add(m[0]);
+
+  return found;
+}
+
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -105,6 +131,8 @@ export default function PaymentProofUpload({
   const [uploadStatus, setUploadStatus] = useState(null); // uploading | uploaded | error
   const [ocrStatus, setOcrStatus] = useState("idle"); // idle | reading | done | error
   const [ocrText, setOcrText] = useState("");
+  const [idCandidates, setIdCandidates] = useState([]);
+  const [showIdPopup, setShowIdPopup] = useState(false);
 
   useEffect(() => {
     apiFetch("/api/payment-config")
@@ -129,6 +157,8 @@ export default function PaymentProofUpload({
 
     setOcrStatus("idle");
     setOcrText("");
+    setIdCandidates([]);
+    setShowIdPopup(false);
     setUploadStatus("uploading");
     let didUpload = false;
 
@@ -150,8 +180,12 @@ export default function PaymentProofUpload({
         preprocessForOcr(fileDataUrl)
       ]);
       const { data } = await recognize(ocrSource, "eng");
-      setOcrText(data.text || "");
+      const text = data.text || "";
+      setOcrText(text);
       setOcrStatus("done");
+      const candidates = extractTransactionIdCandidates(text);
+      setIdCandidates(candidates);
+      setShowIdPopup(candidates.length > 0);
     } catch (err) {
       console.error(err);
       if (!didUpload) setUploadStatus("error");
@@ -193,6 +227,43 @@ export default function PaymentProofUpload({
         <p className="text-xs font-semibold text-rust">{t("register.ocrMismatch")}</p>
       )}
       {ocrStatus === "error" && <p className="text-xs text-navy/50">{t("register.ocrError")}</p>}
+      {ocrStatus === "done" && idCandidates.length > 0 && !showIdPopup && (
+        <button type="button" onClick={() => setShowIdPopup(true)} className="text-xs font-semibold text-saffron underline">
+          {t("register.ocrShowDetected")}
+        </button>
+      )}
+
+      {showIdPopup && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-navy/80 p-4"
+          onClick={() => setShowIdPopup(false)}
+        >
+          <div className="w-full max-w-sm rounded-xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
+            <p className="font-bold text-navy">{t("register.ocrDetectedTitle")}</p>
+            <p className="mt-1 text-xs text-navy/60">{t("register.ocrDetectedHint")}</p>
+            <div className="mt-3 space-y-2">
+              {idCandidates.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => {
+                    onTransactionIdChange(c);
+                    setShowIdPopup(false);
+                  }}
+                  className={`block w-full border px-3 py-2 text-left font-mono text-sm ${
+                    c === transactionId ? "border-saffron bg-saffron/10 font-semibold text-navy" : "border-navy/15 text-navy/80 hover:bg-navy/5"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setShowIdPopup(false)} className="btn-outline mt-4 w-full text-sm">
+              {t("register.ocrEnterManually")}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

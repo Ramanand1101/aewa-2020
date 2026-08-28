@@ -217,6 +217,13 @@ export const TRANSLATIONS = {
     en: "⚠ Couldn't auto-match the screenshot — that's fine, go ahead, an admin will verify it manually."
   },
   "register.ocrError": { hi: "स्वतः जांच नहीं हो पाई, आगे बढ़ें।", en: "Automatic check unavailable, please continue." },
+  "register.ocrShowDetected": { hi: "स्क्रीनशॉट में मिली ID दोबारा देखें", en: "View ID detected in screenshot" },
+  "register.ocrDetectedTitle": { hi: "स्क्रीनशॉट में यह ट्रांजेक्शन ID मिली", en: "Transaction ID found in screenshot" },
+  "register.ocrDetectedHint": {
+    hi: "सही वाली पर क्लिक करें, यह अपने आप भर जाएगी। अगर सही न दिखे तो नीचे मैन्युअली लिखें।",
+    en: "Tap the correct one to auto-fill it. If none look right, close this and type it in manually below."
+  },
+  "register.ocrEnterManually": { hi: "मैं खुद लिखूंगा/लिखूंगी", en: "I'll type it myself" },
   "register.paymentRequired": {
     hi: "कृपया भुगतान स्क्रीनशॉट अपलोड करें और ट्रांजेक्शन आईडी भरें।",
     en: "Please upload the payment screenshot and enter the transaction ID."
