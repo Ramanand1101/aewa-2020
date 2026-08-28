@@ -6,7 +6,6 @@ import Link from "next/link";
 import { apiFetch, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
-import PostSelect from "@/components/PostSelect";
 import CustomSelect from "@/components/CustomSelect";
 
 const EMPTY_FORM = {
@@ -52,8 +51,11 @@ export default function RegisterPage() {
     { type: "D", label: t("register.postCategoryD"), posts: ["FA", "FO", "MDO (Non-Confirmed Employee)", "MDR"] }
   ];
 
-  function setPost(postValue, type) {
-    setForm((f) => ({ ...f, post: postValue, userType: type }));
+  const TYPE_OPTIONS = POST_GROUPS.map((g) => ({ value: g.type, label: g.label }));
+  const postOptionsForType = (POST_GROUPS.find((g) => g.type === form.userType)?.posts || []).map((p) => ({ value: p, label: p }));
+
+  function setUserType(type) {
+    setForm((f) => ({ ...f, userType: type, post: "" }));
   }
 
   const GENDERS = [
@@ -146,8 +148,23 @@ export default function RegisterPage() {
             <input required pattern="\d{10}" maxLength={10} className="input" value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} />
           </div>
           <div>
+            <label className="label">{t("register.selectType")}</label>
+            <CustomSelect
+              options={TYPE_OPTIONS}
+              value={form.userType}
+              onChange={setUserType}
+              placeholder={t("register.selectPlaceholder")}
+            />
+          </div>
+          <div>
             <label className="label">{t("register.post")}</label>
-            <PostSelect groups={POST_GROUPS} value={form.post} onSelect={setPost} placeholder={t("register.selectPlaceholder")} />
+            <CustomSelect
+              options={postOptionsForType}
+              value={form.post}
+              onChange={(v) => set("post", v)}
+              placeholder={form.userType ? t("register.selectPlaceholder") : t("register.selectTypeFirst")}
+              disabled={!form.userType}
+            />
           </div>
           {form.userType && (
             <div className="sm:col-span-2">
