@@ -54,22 +54,22 @@ export default function RegisterPage() {
     {
       type: "A",
       label: t("register.postCategoryA"),
-      posts: ["RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)", "etc."]
+      posts: ["RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)", "etc. & equivalent posts"]
     },
     {
       type: "B",
       label: t("register.postCategoryB"),
-      posts: ["DRM", "ARM", "ASM", "AM", "AASM", "TM", "TSM", "TBL", "TL", "BE", "BMD", "etc."]
+      posts: ["DRM", "ARM", "ASM", "AM", "AASM", "TM", "TSM", "TBL", "TL", "BE", "BMD", "etc. & equivalent posts"]
     },
     {
       type: "C",
       label: t("register.postCategoryC"),
-      posts: ["ST", "SR", "SO", "SSO", "TE", "TSR", "SE", "SSE", "DO", "MO", "MDO (Confirm Emp)", "Accountant", "etc."]
+      posts: ["ST", "SR", "SO", "SSO", "TE", "TSR", "SE", "SSE", "DO", "MO", "MDO (Confirm Emp)", "Accountant", "etc. & equivalent posts"]
     },
     {
       type: "D",
       label: t("register.postCategoryD"),
-      posts: ["FA", "FDA", "FO", "MDR", "SCO", "CDO", "SDA", "NFA", "MDO (Non Confirm Emp)", "etc."]
+      posts: ["FA", "FDA", "FO", "MDR", "SCO", "CDO", "SDA", "NFA", "MDO (Non Confirm Emp)", "etc. & equivalent posts"]
     }
   ];
 
