@@ -95,7 +95,7 @@ export const TRANSLATIONS = {
   "home.bePart.c1.title": { hi: "सदस्य बनें", en: "Become a Member" },
   "home.bePart.c1.desc": { hi: "अभी रजिस्टर करें और संस्था से जुड़ें।", en: "Register now and join the organization." },
   "home.bePart.c2.title": { hi: "व्यवस्था शुल्क जमा करें", en: "Pay Vyawastha Shulk" },
-  "home.bePart.c2.desc": { hi: "सदस्यता को एक वर्ष के लिए सक्रिय रखें।", en: "Keep your membership active for a year." },
+  "home.bePart.c2.desc": { hi: "हर वर्ष जनवरी में शुल्क जमा कर बीमा सक्रिय रखें (अवधि 7 दिसम्बर तक)।", en: "Pay the fee every January to keep your insurance active (valid up to 7 December)." },
   "home.bePart.c3.title": { hi: "जिला टीम से जुड़ें", en: "Join Your District Team" },
   "home.bePart.c3.desc": { hi: "अपनी जिला टीम से सम्पर्क करें और सहयोग करें।", en: "Contact your district team and help out." },
 
@@ -399,7 +399,7 @@ export const TRANSLATIONS = {
 
   // Vyawastha Shulk page
   "vyawastha.title": { hi: "Vyawastha Shulk (व्यवस्था शुल्क)", en: "Vyawastha Shulk" },
-  "vyawastha.intro": { hi: "व्यवस्था संचालन हेतु सहयोग शुल्क कभी भी जमा किया जा सकता है — यह जमा करने की तिथि से एक वर्ष तक के लिए मान्य रहेगा।", en: "The operating support fee can be paid anytime — it remains valid for one year from the date of payment." },
+  "vyawastha.intro": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है और सहयोग शुल्क कभी भी जमा किया जा सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है। हर वर्ष जनवरी माह में नवीनीकरण आवश्यक है।", en: "An employee can join anytime and the support fee can be paid anytime, but the insurance cover is valid only up to 7 December each year. Renewal is required every year in January." },
   "vyawastha.paymentDetails": { hi: "भुगतान विवरण", en: "Payment Details" },
   "vyawastha.accountHolder": { hi: "Account Holder Name", en: "Account Holder Name" },
   "vyawastha.accountNumber": { hi: "Account Number", en: "Account Number" },
@@ -412,13 +412,13 @@ export const TRANSLATIONS = {
   "vyawastha.qrUploadNote": { hi: "(Cloudinary से अपलोड करें)", en: "(upload via Cloudinary)" },
   "vyawastha.screenshotNote": { hi: "भुगतान के बाद स्क्रीनशॉट डैशबोर्ड में अपलोड करना अनिवार्य है — इसके बिना आपकी सदस्यता स्वीकृत (approve) नहीं होगी।", en: "After paying, you must upload the payment screenshot in your dashboard — your membership will not be approved without it." },
   "vyawastha.noteTitle": { hi: "नोट", en: "Note" },
-  "vyawastha.noteText": { hi: "शुल्क जमा करने की तिथि से एक वर्ष तक सदस्यता वैध रहती है। समय पर नवीनीकरण न करने पर सहयोग योजनाओं का लाभ अस्थायी रूप से रोका जा सकता है। किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "Membership is valid for one year from the date the fee is paid. If not renewed on time, the benefits of sahyog schemes may be temporarily suspended. For any issue, contact your district team." },
+  "vyawastha.noteText": { hi: "जॉइनिंग व शुल्क किसी भी तिथि को हो, बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है (जॉइनिंग तिथि से एक वर्ष तक नहीं)। सभी सदस्यों को हर वर्ष जनवरी माह में नवीनीकरण कराना होता है। समय पर नवीनीकरण न करने पर सहयोग योजनाओं का लाभ अस्थायी रूप से रोका जा सकता है। किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "Whichever date you join or pay, the insurance cover is valid only up to 7 December each year (not one year from the joining date). Every member renews in January each year. If not renewed on time, the benefits of sahyog schemes may be temporarily suspended. For any issue, contact your district team." },
 
   // Niyamawali page
   "niyamawali.title": { hi: "Niyamawali (नियमावली)", en: "Niyamawali (Rules)" },
   "niyamawali.intro": { hi: "AEWA से जुड़ने वाले सभी सदस्यों के लिए निम्नलिखित नियम व शर्तें लागू होती हैं।", en: "The following rules and conditions apply to all members joining AEWA." },
   "niyamawali.r1": { hi: "सदस्यता पूर्णतः स्वैच्छिक है और कोई भी पात्र नागरिक निर्धारित संवर्ग के अनुसार पंजीकरण करा सकता है।", en: "Membership is entirely voluntary, and any eligible citizen can register according to the designated category." },
-  "niyamawali.r2": { hi: "सहयोग शुल्क जमा करने की तिथि से एक वर्ष तक सदस्यता मान्य रहेगी; समय पर नवीनीकरण आवश्यक है।", en: "Membership is valid for one year from the date the sahyog shulk is paid; timely renewal is required." },
+  "niyamawali.r2": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है — जॉइनिंग की तिथि से पूरे एक वर्ष तक नहीं। सभी सदस्यों को हर वर्ष जनवरी माह में नवीनीकरण कराना अनिवार्य है।", en: "An employee can join at any time, but the insurance cover is valid only up to 7 December each year — not a full year from the joining date. Every member must renew in January each year." },
   "niyamawali.r3": { hi: "आकस्मिक मृत्यु की स्थिति में, सूचना प्राप्त होने के बाद जिला टीम सत्यापन कर प्रदेश टीम को रिपोर्ट भेजेगी।", en: "In case of sudden death, the district team will verify and send a report to the state team upon receiving notice." },
   "niyamawali.r4": { hi: "सहयोग राशि सीधे दिवंगत सदस्य के नामित (nominee) आश्रित के बैंक खाते में भेजी जाएगी।", en: "The support amount will be sent directly to the bank account of the deceased member's nominated dependent." },
   "niyamawali.r5": { hi: "कन्यादान योजना का लाभ केवल सक्रिय (active) सदस्यों की बेटियों को ही मिलेगा।", en: "The Kanyadan scheme benefit is available only to daughters of active members." },
