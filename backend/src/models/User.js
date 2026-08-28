@@ -24,8 +24,14 @@ const UserSchema = new mongoose.Schema(
     nomineeRelation: { type: String, required: true, trim: true },
     nomineeMobile: { type: String, required: true, trim: true, match: /^\d{10}$/ },
 
-    profession: { type: String, required: true, trim: true },
-    workplace: { type: String, trim: true }, // optional — "if any"
+    // Legacy fields — no longer collected at registration (replaced by
+    // designation/headQuarter/companyName below), kept for older members.
+    profession: { type: String, trim: true },
+    workplace: { type: String, trim: true },
+
+    designation: { type: String, required: true, trim: true },
+    headQuarter: { type: String, required: true, trim: true },
+    companyName: { type: String, required: true, trim: true },
 
     state: { type: String, default: "Uttar Pradesh" },
     address: { type: String, required: true, trim: true },

@@ -71,7 +71,7 @@ router.get(
       User.find(filter)
         .select(
           "name fatherOrHusbandName membershipId aadhaarNumber userType role status email phone " +
-            "gender dob profession workplace address pincode state referralSource " +
+            "gender dob profession workplace designation headQuarter companyName address pincode state referralSource " +
             "nomineeName nomineeRelation nomineeMobile " +
             "postingDistrict postingBlock joinedAt createdAt " +
             "paymentScreenshotUrl paymentTransactionId paymentAmount paymentOcrVerified"

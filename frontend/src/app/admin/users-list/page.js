@@ -154,8 +154,15 @@ export default function AdminUsersListPage() {
                       <Detail label="Email" value={u.email} />
                       <Detail label="Gender" value={u.gender} />
                       <Detail label="Date of Birth" value={u.dob ? fmtDate(u.dob) : "—"} />
-                      <Detail label="Profession" value={u.profession} />
-                      <Detail label="Workplace" value={u.workplace} />
+                      <Detail label="Designation" value={u.designation} />
+                      <Detail label="Head Quarter" value={u.headQuarter} />
+                      <Detail label="Company Name" value={u.companyName} />
+                      {(u.profession || u.workplace) && (
+                        <>
+                          <Detail label="Profession (legacy)" value={u.profession} />
+                          <Detail label="Workplace (legacy)" value={u.workplace} />
+                        </>
+                      )}
                       <Detail label="Full Address" value={u.address} />
                       <Detail label="Pincode" value={u.pincode} />
                       <Detail label="State" value={u.state} />

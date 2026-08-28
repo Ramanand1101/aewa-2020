@@ -25,8 +25,10 @@ const EMPTY_FORM = {
   nomineeName: "",
   nomineeRelation: "",
   nomineeMobile: "",
-  profession: "",
-  workplace: "",
+  designation: "",
+  headQuarter: "",
+  state: "",
+  companyName: "",
   address: "",
   pincode: "",
   postingDistrict: "",
@@ -191,6 +193,22 @@ export default function RegisterPage() {
             <label className="label">{t("register.mobile")}</label>
             <input required pattern="\d{10}" maxLength={10} className="input" value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} />
           </div>
+          <div>
+            <label className="label">{t("register.designation")}</label>
+            <input required className="input" value={form.designation} onChange={(e) => set("designation", e.target.value)} />
+          </div>
+          <div>
+            <label className="label">{t("register.headQuarter")}</label>
+            <input required className="input" value={form.headQuarter} onChange={(e) => set("headQuarter", e.target.value)} />
+          </div>
+          <div>
+            <label className="label">{t("register.companyState")}</label>
+            <input required className="input" value={form.state} onChange={(e) => set("state", e.target.value)} />
+          </div>
+          <div>
+            <label className="label">{t("register.companyName")}</label>
+            <input required className="input" value={form.companyName} onChange={(e) => set("companyName", e.target.value)} />
+          </div>
           <div className="sm:col-span-2">
             <label className="label">{t("register.selectType")}</label>
             <CategorySelect
@@ -273,15 +291,6 @@ export default function RegisterPage() {
           <div>
             <label className="label">{t("register.nomineeMobile")}</label>
             <input required pattern="\d{10}" maxLength={10} className="input" value={form.nomineeMobile} onChange={(e) => set("nomineeMobile", e.target.value.replace(/\D/g, ""))} />
-          </div>
-          <div>
-            <label className="label">{t("register.profession")}</label>
-            <input required className="input" value={form.profession} onChange={(e) => set("profession", e.target.value)} />
-          </div>
-
-          <div>
-            <label className="label">{t("register.workplace")}</label>
-            <input className="input" value={form.workplace} onChange={(e) => set("workplace", e.target.value)} />
           </div>
         </div>
 
