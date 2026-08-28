@@ -21,6 +21,71 @@ function fileToDataUrl(file) {
   });
 }
 
+function levenshtein(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] =
+        a[i - 1] === b[j - 1]
+          ? dp[i - 1][j - 1]
+          : 1 + Math.min(dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+// OCR on a phone screenshot commonly flips look-alike characters (0/O, 1/I/l,
+// 5/S, 8/B). Instead of requiring an exact substring match, slide a
+// needle-sized window across the extracted text and accept the best match if
+// it's within a small edit-distance budget.
+function fuzzyIncludes(haystack, needle, maxDistRatio = 0.2) {
+  if (!needle) return false;
+  const n = needle.length;
+  const budget = Math.max(1, Math.ceil(n * maxDistRatio));
+  if (haystack.length <= n) {
+    return levenshtein(haystack, needle) <= budget;
+  }
+  for (let len = Math.max(1, n - 2); len <= n + 2; len++) {
+    for (let i = 0; i + len <= haystack.length; i++) {
+      if (levenshtein(haystack.substr(i, len), needle) <= budget) return true;
+    }
+  }
+  return false;
+}
+
+// Upscale + grayscale the image before handing it to Tesseract — screenshots
+// straight off a phone are often small/low-contrast, and this measurably
+// improves digit recognition.
+function preprocessForOcr(dataUrl) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = img.width < 1200 ? 1200 / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const gray = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
+          d[i] = d[i + 1] = d[i + 2] = gray;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        resolve(canvas.toDataURL("image/png"));
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
 /**
  * Payment screenshot + transaction ID capture for the registration form.
  * Runs OCR on the screenshot in-browser (tesseract.js) as a soft check that
@@ -49,7 +114,7 @@ export default function PaymentProofUpload({
 
   const expectedAmount = cfg?.joiningFees?.[userType];
 
-  const idMatch = Boolean(transactionId) && Boolean(ocrText) && alnum(ocrText).includes(alnum(transactionId));
+  const idMatch = Boolean(transactionId) && Boolean(ocrText) && fuzzyIncludes(alnum(ocrText), alnum(transactionId));
   const amountMatch = Boolean(expectedAmount) && Boolean(ocrText) && digitsOnly(ocrText).includes(String(expectedAmount));
   const ocrVerified = ocrStatus === "done" && idMatch && amountMatch;
 
@@ -80,8 +145,11 @@ export default function PaymentProofUpload({
       setUploadStatus("uploaded");
 
       setOcrStatus("reading");
-      const { recognize } = await import("tesseract.js");
-      const { data } = await recognize(fileDataUrl, "eng");
+      const [{ recognize }, ocrSource] = await Promise.all([
+        import("tesseract.js"),
+        preprocessForOcr(fileDataUrl)
+      ]);
+      const { data } = await recognize(ocrSource, "eng");
       setOcrText(data.text || "");
       setOcrStatus("done");
     } catch (err) {
