@@ -216,12 +216,16 @@ export const TRANSLATIONS = {
     hi: "⚠ स्क्रीनशॉट में स्वतः मिलान नहीं हुआ — कोई बात नहीं, आगे बढ़ें, admin मैन्युअली जांच करेंगे।",
     en: "⚠ Couldn't auto-match the screenshot — that's fine, go ahead, an admin will verify it manually."
   },
+  "register.ocrMismatchConfirm": {
+    hi: "⚠ स्वतः मिलान नहीं हुआ — यहां क्लिक करके सही ID कन्फर्म करें, फिर आगे बढ़ें।",
+    en: "⚠ Couldn't auto-match — tap here to confirm the correct ID, then continue."
+  },
   "register.ocrError": { hi: "स्वतः जांच नहीं हो पाई, आगे बढ़ें।", en: "Automatic check unavailable, please continue." },
   "register.ocrShowDetected": { hi: "स्क्रीनशॉट में मिली ID दोबारा देखें", en: "View ID detected in screenshot" },
   "register.ocrDetectedTitle": { hi: "स्क्रीनशॉट में यह ट्रांजेक्शन ID मिली", en: "Transaction ID found in screenshot" },
   "register.ocrDetectedHint": {
-    hi: "सही वाली पर क्लिक करें, यह अपने आप भर जाएगी। अगर सही न दिखे तो नीचे मैन्युअली लिखें।",
-    en: "Tap the correct one to auto-fill it. If none look right, close this and type it in manually below."
+    hi: "सही ID पर क्लिक करके कन्फर्म करें, फिर आगे बढ़ें। अगर सही न दिखे तो नीचे मैन्युअली लिखें।",
+    en: "Tap the correct ID to confirm it, then continue. If none look right, close this and type it in manually below."
   },
   "register.ocrEnterManually": { hi: "मैं खुद लिखूंगा/लिखूंगी", en: "I'll type it myself" },
   "register.paymentRequired": {

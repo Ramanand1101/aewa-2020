@@ -223,11 +223,20 @@ export default function PaymentProofUpload({
       {ocrStatus === "done" && ocrVerified && (
         <p className="text-xs font-semibold text-green">{t("register.ocrMatched")}</p>
       )}
-      {ocrStatus === "done" && !ocrVerified && (
+      {ocrStatus === "done" && !ocrVerified && idCandidates.length > 0 && !showIdPopup && (
+        <button
+          type="button"
+          onClick={() => setShowIdPopup(true)}
+          className="block text-left text-xs font-semibold text-rust underline"
+        >
+          {t("register.ocrMismatchConfirm")}
+        </button>
+      )}
+      {ocrStatus === "done" && !ocrVerified && idCandidates.length === 0 && (
         <p className="text-xs font-semibold text-rust">{t("register.ocrMismatch")}</p>
       )}
       {ocrStatus === "error" && <p className="text-xs text-navy/50">{t("register.ocrError")}</p>}
-      {ocrStatus === "done" && idCandidates.length > 0 && !showIdPopup && (
+      {ocrStatus === "done" && ocrVerified && idCandidates.length > 0 && !showIdPopup && (
         <button type="button" onClick={() => setShowIdPopup(true)} className="text-xs font-semibold text-saffron underline">
           {t("register.ocrShowDetected")}
         </button>
