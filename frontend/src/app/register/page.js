@@ -7,6 +7,7 @@ import { apiFetch, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
+import PostSelect from "@/components/PostSelect";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 
 const EMPTY_FORM = {
@@ -49,13 +50,6 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [feeCfg, setFeeCfg] = useState(null);
-
-  useEffect(() => {
-    apiFetch("/api/payment-config")
-      .then((d) => setFeeCfg(d.config))
-      .catch(() => {});
-  }, []);
 
   const POST_GROUPS = [
     {
@@ -80,14 +74,8 @@ export default function RegisterPage() {
     }
   ];
 
-  const TYPE_OPTIONS = POST_GROUPS.map((g) => ({
-    value: g.type,
-    label: feeCfg?.joiningFees?.[g.type] ? `${g.label} ${feeCfg.joiningFees[g.type]}` : g.label
-  }));
-  const postOptionsForType = (POST_GROUPS.find((g) => g.type === form.userType)?.posts || []).map((p) => ({ value: p, label: p }));
-
-  function setUserType(type) {
-    setForm((f) => ({ ...f, userType: type, post: "" }));
+  function setPost(postValue, type) {
+    setForm((f) => ({ ...f, post: postValue, userType: type }));
   }
 
   const GENDERS = [
@@ -198,23 +186,13 @@ export default function RegisterPage() {
             <label className="label">{t("register.mobile")}</label>
             <input required pattern="\d{10}" maxLength={10} className="input" value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} />
           </div>
-          <div>
-            <label className="label">{t("register.selectType")}</label>
-            <CustomSelect
-              options={TYPE_OPTIONS}
-              value={form.userType}
-              onChange={setUserType}
-              placeholder={t("register.selectPlaceholder")}
-            />
-          </div>
-          <div>
+          <div className="sm:col-span-2">
             <label className="label">{t("register.post")}</label>
-            <CustomSelect
-              options={postOptionsForType}
+            <PostSelect
+              groups={POST_GROUPS}
               value={form.post}
-              onChange={(v) => set("post", v)}
-              placeholder={form.userType ? t("register.selectPlaceholder") : t("register.selectTypeFirst")}
-              disabled={!form.userType}
+              onSelect={setPost}
+              placeholder={t("register.selectPlaceholder")}
             />
           </div>
           {form.userType && (
