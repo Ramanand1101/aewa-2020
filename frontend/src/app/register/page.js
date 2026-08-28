@@ -203,6 +203,7 @@ export default function RegisterPage() {
             <div className="sm:col-span-2">
               <JoiningFeeInfo
                 userType={form.userType}
+                screenshotUploaded={Boolean(form.paymentScreenshotUrl)}
                 paymentProvided={Boolean(form.paymentScreenshotUrl && form.paymentTransactionId)}
               />
             </div>

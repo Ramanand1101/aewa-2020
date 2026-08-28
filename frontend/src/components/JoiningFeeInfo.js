@@ -73,7 +73,12 @@ function AmountQr({ cfg, userType, fee, lang }) {
  * exact amount in the payer's UPI app. Pass `userType` ("A".."D").
  * `showAll` lists every category (used on the fee page).
  */
-export default function JoiningFeeInfo({ userType, showAll = false, paymentProvided = false }) {
+export default function JoiningFeeInfo({
+  userType,
+  showAll = false,
+  paymentProvided = false,
+  screenshotUploaded = false
+}) {
   const { lang } = useLanguage();
   const [cfg, setCfg] = useState(null);
 
@@ -157,7 +162,13 @@ export default function JoiningFeeInfo({ userType, showAll = false, paymentProvi
               )}
             </dl>
           </div>
-          <AmountQr cfg={cfg} userType={userType} fee={cfg.joiningFees?.[userType]} lang={lang} />
+          {screenshotUploaded ? (
+            <p className="text-center text-xs font-semibold text-green sm:text-left">
+              {lang === "hi" ? "✓ भुगतान स्क्रीनशॉट अपलोड हो गया" : "✓ Payment screenshot uploaded"}
+            </p>
+          ) : (
+            <AmountQr cfg={cfg} userType={userType} fee={cfg.joiningFees?.[userType]} lang={lang} />
+          )}
         </div>
       )}
 
