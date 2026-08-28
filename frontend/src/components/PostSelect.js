@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
  * Custom dropdown for the long post/designation list on the register form.
  * A native <select> with 25+ options renders its popup wherever the browser
  * decides (often covering the top of the page) — this renders a small,
- * scrollable panel anchored directly under the trigger instead.
+ * scrollable panel anchored directly under the trigger instead, with posts
+ * grouped by category (sticky group headers, no pricing shown).
  */
 export default function PostSelect({ groups, value, onSelect, placeholder }) {
   const [open, setOpen] = useState(false);
@@ -34,9 +35,12 @@ export default function PostSelect({ groups, value, onSelect, placeholder }) {
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-navy/20 bg-white shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-lg border border-navy/20 bg-white shadow-lg">
           {groups.map((g) => (
             <div key={g.type}>
+              <div className="sticky top-0 z-10 border-y border-navy/10 bg-navy/5 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-navy/60 first:border-t-0">
+                {g.label}
+              </div>
               {g.posts.map((p) => (
                 <button
                   key={p}
@@ -45,7 +49,7 @@ export default function PostSelect({ groups, value, onSelect, placeholder }) {
                     onSelect(p, g.type);
                     setOpen(false);
                   }}
-                  className={`block w-full px-3 py-2 text-left text-sm hover:bg-saffron/10 ${p === value ? "bg-saffron/10 font-semibold text-navy" : "text-navy/80"}`}
+                  className={`block w-full px-4 py-2 text-left text-sm hover:bg-saffron/10 ${p === value ? "bg-saffron/10 font-semibold text-navy" : "text-navy/80"}`}
                 >
                   {p}
                 </button>

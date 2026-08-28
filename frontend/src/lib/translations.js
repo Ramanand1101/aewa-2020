@@ -216,6 +216,10 @@ export const TRANSLATIONS = {
   "register.userTypeB": { hi: "प्राइवेट कर्मी", en: "Private Employees" },
   "register.userTypeC": { hi: "प्रोफेशनल", en: "Professionals" },
   "register.userTypeD": { hi: "अन्य", en: "Others" },
+  "register.postCategoryA": { hi: "टाइप A", en: "Type A" },
+  "register.postCategoryB": { hi: "टाइप B", en: "Type B" },
+  "register.postCategoryC": { hi: "टाइप C", en: "Type C" },
+  "register.postCategoryD": { hi: "टाइप D", en: "Type D" },
   "register.genderMale": { hi: "पुरुष", en: "Male" },
   "register.genderFemale": { hi: "महिला", en: "Female" },
 
