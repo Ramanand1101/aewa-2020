@@ -36,6 +36,13 @@ const UserSchema = new mongoose.Schema(
     referralSource: { type: String, required: true, trim: true },
     termsAccepted: { type: Boolean, required: true },
 
+    // Required for public self-registration (enforced in auth.routes.js),
+    // but left optional at the schema level so admins can still add offline
+    // (e.g. cash-paid) members via POST /api/users without a screenshot.
+    paymentScreenshotUrl: { type: String, trim: true },
+    paymentTransactionId: { type: String, trim: true },
+    paymentOcrVerified: { type: Boolean, default: false },
+
     profilePhotoUrl: { type: String },
     idProofUrl: { type: String },
     role: { type: String, enum: ["member", "district_admin", "state_admin"], default: "member" },

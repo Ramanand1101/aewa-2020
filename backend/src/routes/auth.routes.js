@@ -53,7 +53,10 @@ router.post("/register", async (req, res) => {
       postingDistrict,
       postingBlock,
       referralSource,
-      termsAccepted
+      termsAccepted,
+      paymentScreenshotUrl,
+      paymentTransactionId,
+      paymentOcrVerified
     } = req.body;
 
     const requiredFields = {
@@ -75,7 +78,9 @@ router.post("/register", async (req, res) => {
       address,
       pincode,
       postingDistrict,
-      referralSource
+      referralSource,
+      paymentScreenshotUrl,
+      paymentTransactionId
     };
     const missing = Object.entries(requiredFields).some(([, v]) => v === undefined || v === null || v === "");
     if (missing) {
@@ -140,6 +145,9 @@ router.post("/register", async (req, res) => {
       postingBlock: postingBlock || undefined,
       referralSource,
       termsAccepted: true,
+      paymentScreenshotUrl,
+      paymentTransactionId,
+      paymentOcrVerified: Boolean(paymentOcrVerified),
       membershipId,
       status: "pending"
     });

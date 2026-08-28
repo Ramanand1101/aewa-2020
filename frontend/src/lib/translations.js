@@ -205,6 +205,22 @@ export const TRANSLATIONS = {
   "register.postingDistrict": { hi: "पोस्टिंग जिला *", en: "Posting District *" },
   "register.postingBlock": { hi: "पोस्टिंग ब्लॉक *", en: "Posting Block *" },
   "register.selectBlock": { hi: "-- ब्लॉक चुनें --", en: "-- Select Block --" },
+  "register.paymentScreenshot": { hi: "भुगतान स्क्रीनशॉट *", en: "Payment Screenshot *" },
+  "register.chooseFile": { hi: "फाइल चुनें", en: "Choose File" },
+  "register.uploading": { hi: "अपलोड हो रहा है...", en: "Uploading..." },
+  "register.uploadError": { hi: "अपलोड असफल, पुनः प्रयास करें।", en: "Upload failed, please try again." },
+  "register.transactionId": { hi: "ट्रांजेक्शन आईडी *", en: "Transaction ID *" },
+  "register.ocrChecking": { hi: "स्क्रीनशॉट जांची जा रही है...", en: "Checking screenshot..." },
+  "register.ocrMatched": { hi: "✓ ट्रांजेक्शन आईडी और राशि स्क्रीनशॉट में मिल गई।", en: "✓ Transaction ID and amount matched in screenshot." },
+  "register.ocrMismatch": {
+    hi: "⚠ स्क्रीनशॉट में स्वतः मिलान नहीं हुआ — कोई बात नहीं, आगे बढ़ें, admin मैन्युअली जांच करेंगे।",
+    en: "⚠ Couldn't auto-match the screenshot — that's fine, go ahead, an admin will verify it manually."
+  },
+  "register.ocrError": { hi: "स्वतः जांच नहीं हो पाई, आगे बढ़ें।", en: "Automatic check unavailable, please continue." },
+  "register.paymentRequired": {
+    hi: "कृपया भुगतान स्क्रीनशॉट अपलोड करें और ट्रांजेक्शन आईडी भरें।",
+    en: "Please upload the payment screenshot and enter the transaction ID."
+  },
   "register.referralSource": { hi: "आपको हमारे बारे में कैसे पता चला? *", en: "Where did you get to know about us? *" },
   "register.termsAccept": { hi: "मैं सभी नियम व शर्तें स्वीकार करता/करती हूँ *", en: "I accept all Terms & Conditions *" },
   "register.submit": { hi: "रजिस्टर करें", en: "Register" },

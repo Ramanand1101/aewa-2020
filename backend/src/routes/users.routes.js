@@ -61,7 +61,8 @@ router.get(
           "name fatherOrHusbandName membershipId aadhaarNumber userType role status email phone " +
             "gender dob profession workplace address pincode state referralSource " +
             "nomineeName nomineeRelation nomineeMobile " +
-            "postingDistrict postingBlock joinedAt createdAt"
+            "postingDistrict postingBlock joinedAt createdAt " +
+            "paymentScreenshotUrl paymentTransactionId paymentOcrVerified"
         )
         .populate([
           { path: "postingDistrict", select: "name" },

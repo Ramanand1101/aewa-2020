@@ -164,8 +164,8 @@ export default function JoiningFeeInfo({ userType, showAll = false }) {
       <p className="mt-3 text-xs font-semibold text-rust">
         {cfg.note ||
           (lang === "hi"
-            ? "भुगतान के बाद स्क्रीनशॉट डैशबोर्ड में अपलोड करना अनिवार्य है — इसके बिना सदस्यता approve नहीं होगी।"
-            : "After paying, uploading the payment screenshot in your dashboard is mandatory — membership will not be approved without it.")}
+            ? "भुगतान के बाद नीचे स्क्रीनशॉट अपलोड करें और ट्रांजेक्शन आईडी भरें — इसके बिना रजिस्ट्रेशन पूरा नहीं होगा।"
+            : "After paying, upload the screenshot and enter the transaction ID below — registration can't be completed without it.")}
       </p>
     </div>
   );

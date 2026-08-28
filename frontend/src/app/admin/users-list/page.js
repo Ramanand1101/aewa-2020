@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, assetUrl } from "@/lib/api";
 import {
   PageHeading,
   TableShell,
@@ -162,7 +162,22 @@ export default function AdminUsersListPage() {
                       <Detail label="Referral Source" value={u.referralSource} />
                       <Detail label="Role" value={u.role} />
                       <Detail label="Registered At" value={fmtDateTime(u.joinedAt || u.createdAt)} />
+                      <Detail label="Transaction ID" value={u.paymentTransactionId} />
+                      <Detail label="OCR Verified" value={u.paymentOcrVerified ? "Yes" : "No — needs manual check"} />
                     </dl>
+                    {u.paymentScreenshotUrl && (
+                      <div className="mt-4">
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-navy/45">Payment Screenshot</dt>
+                        <a href={assetUrl(u.paymentScreenshotUrl)} target="_blank" rel="noopener noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={assetUrl(u.paymentScreenshotUrl)}
+                            alt="Payment screenshot"
+                            className="mt-1 max-h-48 border border-navy/10"
+                          />
+                        </a>
+                      </div>
+                    )}
                   </td>
                 </tr>
               )}

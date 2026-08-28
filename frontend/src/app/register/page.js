@@ -7,6 +7,7 @@ import { apiFetch, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
+import PaymentProofUpload from "@/components/PaymentProofUpload";
 
 const EMPTY_FORM = {
   name: "",
@@ -30,7 +31,10 @@ const EMPTY_FORM = {
   pincode: "",
   postingDistrict: "",
   referralSource: "",
-  termsAccepted: false
+  termsAccepted: false,
+  paymentScreenshotUrl: "",
+  paymentTransactionId: "",
+  paymentOcrVerified: false
 };
 
 export default function RegisterPage() {
@@ -110,6 +114,10 @@ export default function RegisterPage() {
       setError(t("register.passwordMismatch"));
       return;
     }
+    if (!form.paymentScreenshotUrl || !form.paymentTransactionId) {
+      setError(t("register.paymentRequired"));
+      return;
+    }
     if (!form.termsAccepted) {
       setError(t("register.termsRequired"));
       return;
@@ -186,6 +194,17 @@ export default function RegisterPage() {
           {form.userType && (
             <div className="sm:col-span-2">
               <JoiningFeeInfo userType={form.userType} />
+            </div>
+          )}
+          {form.userType && (
+            <div className="sm:col-span-2">
+              <PaymentProofUpload
+                userType={form.userType}
+                transactionId={form.paymentTransactionId}
+                onTransactionIdChange={(v) => set("paymentTransactionId", v)}
+                onScreenshotUploaded={(url) => set("paymentScreenshotUrl", url)}
+                onOcrVerifiedChange={(v) => set("paymentOcrVerified", v)}
+              />
             </div>
           )}
           <div>
