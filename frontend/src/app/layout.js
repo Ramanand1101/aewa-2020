@@ -2,6 +2,7 @@ import "./globals.css";
 import { Onest, Noto_Serif_Devanagari } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PWARegister from "@/components/PWARegister";
 import { LanguageProvider } from "@/lib/LanguageContext";
 
 // Closest Google Fonts match to General Sans (used in the reference design).
@@ -9,17 +10,39 @@ const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "sw
 const notoSerifDev = Noto_Serif_Devanagari({ subsets: ["devanagari"], variable: "--font-noto-serif-dev", display: "swap" });
 
 export const metadata = {
-  title: "Agriculture Employee W. Association (AEWA) | एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन",
+  applicationName: "AEWA",
+  title: "Agriculture Employee Association (AEWA) | एग्रीकल्चर एम्प्लॉई एसोसिएशन",
   description:
     "AEWA एक पंजीकृत सामाजिक सहयोग टीम है जो सदस्यों की आकस्मिक मृत्यु, गंभीर बीमारी और बेटियों की शादी में आर्थिक सहायता प्रदान करती है। पंजीकरण संख्या: 130/2025",
   keywords: [
     "AEWA",
-    "Agriculture Employee W. Association",
-    "एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन",
+    "Agriculture Employee Association",
+    "एग्रीकल्चर एम्प्लॉई एसोसिएशन",
     "सहयोग",
     "कन्यादान योजना",
     "मृत्यु सहायता"
-  ]
+  ],
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "AEWA"
+  },
+  formatDetection: { telephone: false },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }]
+  }
+};
+
+export const viewport = {
+  themeColor: "#22392B",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover"
 };
 
 export default function RootLayout({ children }) {
@@ -31,6 +54,7 @@ export default function RootLayout({ children }) {
           <main className="flex-1">{children}</main>
           <Footer />
         </LanguageProvider>
+        <PWARegister />
       </body>
     </html>
   );
