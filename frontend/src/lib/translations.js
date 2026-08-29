@@ -171,7 +171,7 @@ export const TRANSLATIONS = {
   // Register page
   "register.title": { hi: "Register", en: "Register" },
   "register.subtitle": { hi: "AEWA सदस्य बनने हेतु फॉर्म भरें।", en: "Fill the form to become an AEWA member." },
-  "register.name": { hi: "पूरा नाम *", en: "Full Name *" },
+  "register.name": { hi: "नाम (आधार अनुसार) *", en: "Name (As per Aadhar) *" },
   "register.fatherOrHusband": { hi: "पिता/पति का नाम *", en: "Father's/Husband's Name *" },
   "register.aadhaar": { hi: "आधार नंबर *", en: "Aadhaar Number *" },
   "register.pan": { hi: "पैन नंबर *", en: "PAN Number *" },
