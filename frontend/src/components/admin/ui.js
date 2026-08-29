@@ -1,5 +1,7 @@
 "use client";
 
+import CustomSelect from "@/components/CustomSelect";
+
 /* Shared presentational bits + formatters for the admin panel. */
 
 export function fmtDate(value) {
@@ -136,7 +138,27 @@ export function Toolbar({ children }) {
   return <div className="mt-6 flex flex-wrap items-end gap-3">{children}</div>;
 }
 
-export function SelectField({ label, value, onChange, options, allLabel = "All" }) {
+export function SelectField({ label, value, onChange, options, allLabel = "All", searchable = false }) {
+  const norm = options.map((o) => (typeof o === "object" ? { value: o.value ?? o, label: o.label ?? o } : { value: o, label: o }));
+
+  // Long lists (districts, states…) get a searchable panel instead of the
+  // browser's giant native dropdown.
+  if (searchable || norm.length > 12) {
+    return (
+      <label className="block text-sm">
+        <span className="mb-1 block font-medium text-navy/70">{label}</span>
+        <div className="w-full sm:w-56">
+          <CustomSelect
+            options={[{ value: "", label: allLabel }, ...norm]}
+            value={value}
+            onChange={onChange}
+            placeholder={allLabel}
+          />
+        </div>
+      </label>
+    );
+  }
+
   return (
     <label className="block text-sm">
       <span className="mb-1 block font-medium text-navy/70">{label}</span>
@@ -146,9 +168,9 @@ export function SelectField({ label, value, onChange, options, allLabel = "All" 
         className="w-full min-w-[9rem] rounded-lg border border-navy/20 bg-white px-3 py-2 text-navy focus:border-saffron focus:outline-none sm:w-auto"
       >
         <option value="">{allLabel}</option>
-        {options.map((o) => (
-          <option key={o.value ?? o} value={o.value ?? o}>
-            {o.label ?? o}
+        {norm.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
           </option>
         ))}
       </select>

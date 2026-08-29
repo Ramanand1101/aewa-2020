@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /**
  * Drop-in replacement for a native <select> with a long option list (75
  * districts, etc). A native select's popup is positioned by the browser and
  * tends to cover the whole page with this many options — this renders a
- * small, scrollable panel anchored directly under the field instead.
+ * small, scrollable, *searchable* panel anchored directly under the field.
  *
  * `options`: [{ value, label }]
  */
 export default function CustomSelect({ options, value, onChange, placeholder, disabled = false }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const rootRef = useRef(null);
+  const searchRef = useRef(null);
 
   useEffect(() => {
     function onClickOutside(e) {
@@ -22,7 +24,20 @@ export default function CustomSelect({ options, value, onChange, placeholder, di
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setTimeout(() => searchRef.current?.focus(), 0);
+    }
+  }, [open]);
+
   const selected = options.find((o) => o.value === value);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((o) => String(o.label).toLowerCase().includes(q));
+  }, [options, query]);
 
   return (
     <div ref={rootRef} className="relative">
@@ -39,20 +54,36 @@ export default function CustomSelect({ options, value, onChange, placeholder, di
       </button>
 
       {open && !disabled && (
-        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-navy/20 bg-white shadow-lg">
-          {options.map((o) => (
-            <button
-              key={o.value}
-              type="button"
-              onClick={() => {
-                onChange(o.value);
-                setOpen(false);
-              }}
-              className={`block w-full px-3 py-2 text-left text-sm hover:bg-saffron/10 ${o.value === value ? "bg-saffron/10 font-semibold text-navy" : "text-navy/80"}`}
-            >
-              {o.label}
-            </button>
-          ))}
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-lg border border-navy/20 bg-white shadow-lg">
+          {options.length > 8 && (
+            <div className="border-b border-navy/10 p-2">
+              <input
+                ref={searchRef}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search…"
+                className="w-full rounded-md border border-navy/20 px-2 py-1.5 text-sm focus:border-saffron focus:outline-none"
+              />
+            </div>
+          )}
+          <div className="max-h-60 overflow-y-auto">
+            {filtered.length === 0 && <p className="px-3 py-2 text-sm text-navy/45">No matches</p>}
+            {filtered.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                onClick={() => {
+                  onChange(o.value);
+                  setOpen(false);
+                }}
+                className={`block w-full px-3 py-2 text-left text-sm hover:bg-saffron/10 ${
+                  o.value === value ? "bg-saffron/10 font-semibold text-navy" : "text-navy/80"
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
