@@ -293,7 +293,7 @@ export default function AboutPage() {
               <P>{L(T.aboutP1)}</P>
               <P>{L(T.aboutP2)}</P>
               <div className="mt-6 inline-block bg-rust/10 px-4 py-2 text-sm font-semibold text-rust">
-                {L(T.regNo)}: 130/2025
+                {L(T.regNo)}: FAI/01041/2020-2021
               </div>
             </div>
 

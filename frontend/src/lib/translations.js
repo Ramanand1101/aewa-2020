@@ -3,7 +3,7 @@
 export const TRANSLATIONS = {
   // Navbar
   "nav.orgName": { hi: "AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)", en: "AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)" },
-  "nav.orgNameHi": { hi: "पंजी. सं. 130/2025", en: "Reg. No. 130/2025" },
+  "nav.orgNameHi": { hi: "पंजी. सं. FAI/01041/2020-2021", en: "Reg. No. FAI/01041/2020-2021" },
   "nav.home": { hi: "HOME", en: "HOME" },
   "nav.about": { hi: "ABOUT US", en: "ABOUT US" },
   "nav.users": { hi: "USER'S LIST", en: "USER'S LIST" },
@@ -18,7 +18,7 @@ export const TRANSLATIONS = {
 
   // Footer
   "footer.tagline": { hi: '"सेवा परमो धर्मः" की भावना से प्रेरित, हम सबका · हम सबके लिए · हम सबके द्वारा।', en: 'Inspired by "Service is the highest duty" — of all, for all, by all.' },
-  "footer.regNo": { hi: "पंजीकरण संख्या: 130/2025", en: "Registration No: 130/2025" },
+  "footer.regNo": { hi: "पंजीकरण संख्या: FAI/01041/2020-2021", en: "Registration No: FAI/01041/2020-2021" },
   "footer.quickLinks": { hi: "Quick Links", en: "Quick Links" },
   "footer.aboutUs": { hi: "About Us", en: "About Us" },
   "footer.niyamawali": { hi: "Niyamawali", en: "Niyamawali" },
@@ -43,8 +43,8 @@ export const TRANSLATIONS = {
   "footer.donateUpi": { hi: "UPI ID: aewa@upi", en: "UPI ID: aewa@upi" },
   "footer.donateCta": { hi: "अभी सहयोग करें", en: "Contribute Now" },
   "footer.badgeTitle": { hi: "पंजीकृत संस्था", en: "Registered Org" },
-  "footer.badgeSub": { hi: "भारत सरकार पंजी. 130/2025", en: "Govt. Reg. 130/2025" },
-  "footer.charityLine": { hi: "पंजीकरण सं. : 130/2025", en: "Registration No. : 130/2025" },
+  "footer.badgeSub": { hi: "भारत सरकार पंजी. FAI/01041/2020-2021", en: "Govt. Reg. FAI/01041/2020-2021" },
+  "footer.charityLine": { hi: "पंजीकरण सं. : FAI/01041/2020-2021", en: "Registration No. : FAI/01041/2020-2021" },
 
   // Logout
   "logout.button": { hi: "Logout", en: "Logout" },
@@ -64,7 +64,7 @@ export const TRANSLATIONS = {
   "home.welcome.readMore": { hi: "और जानें", en: "Read More" },
 
   // Home — CTA strip
-  "home.cta.regNo": { hi: "पंजीकरण संख्या : 130/2025", en: "Registration No : 130/2025" },
+  "home.cta.regNo": { hi: "पंजीकरण संख्या : FAI/01041/2020-2021", en: "Registration No : FAI/01041/2020-2021" },
   "home.cta.heading": { hi: "मिलकर बदलें ज़िंदगियाँ", en: "Together, let's change lives" },
   "home.cta.registerNow": { hi: "अभी रजिस्टर करें", en: "Register Now" },
   "home.cta.login": { hi: "लॉगिन", en: "Login" },
@@ -315,8 +315,8 @@ export const TRANSLATIONS = {
   // About page
   "about.title": { hi: "About Us", en: "About Us" },
   "about.intro": {
-    hi: 'एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन (AEWA) "सेवा परमो धर्मः" की भावना से प्रेरित होकर "हम सबका, हम सबके लिए, हम सबके द्वारा" के समभाव से देश-प्रदेश के सभी संवर्गों के अंतर्गत आने वाले नागरिकों, कर्मचारियों, अधिकारियों, संविदाकर्मियों समेत सभी जनमानस की जरूरी आर्थिक, सामाजिक एवं विभिन्न प्रकार की सहायता हेतु बनाई गई एक पंजीकृत टीम है (पंजीकरण संख्या: 130/2025)।',
-    en: 'Agriculture Employee Association (AEWA), inspired by "service is the highest duty," is a registered team formed with the ideal "of all, for all, by all" to provide essential financial, social, and other assistance to citizens, employees, officials, and contract workers of every category across the country (Registration No: 130/2025).'
+    hi: 'एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन (AEWA) "सेवा परमो धर्मः" की भावना से प्रेरित होकर "हम सबका, हम सबके लिए, हम सबके द्वारा" के समभाव से देश-प्रदेश के सभी संवर्गों के अंतर्गत आने वाले नागरिकों, कर्मचारियों, अधिकारियों, संविदाकर्मियों समेत सभी जनमानस की जरूरी आर्थिक, सामाजिक एवं विभिन्न प्रकार की सहायता हेतु बनाई गई एक पंजीकृत टीम है (पंजीकरण संख्या: FAI/01041/2020-2021)।',
+    en: 'Agriculture Employee Association (AEWA), inspired by "service is the highest duty," is a registered team formed with the ideal "of all, for all, by all" to provide essential financial, social, and other assistance to citizens, employees, officials, and contract workers of every category across the country (Registration No: FAI/01041/2020-2021).'
   },
   "about.p1.title": { hi: "आकस्मिक मृत्यु सहायता", en: "Sudden Death Assistance" },
   "about.p1.desc": { hi: "सदस्य की आकस्मिक मृत्यु पर परिवार/आश्रितों को 50 लाख से 1 करोड़ रुपए तक की आर्थिक सहायता।", en: "Financial assistance of ₹50 lakh to ₹1 crore to the family/dependents on a member's sudden death." },
@@ -509,7 +509,7 @@ export const TRANSLATIONS = {
 
   // Home — trust banner
   "home.trust.heading": { hi: "पंजीकृत, पारदर्शी और भरोसेमंद", en: "Registered, Transparent, and Trusted" },
-  "home.trust.text": { hi: "पंजीकरण संख्या 130/2025 के साथ, AEWA हर सहयोग राशि का विवरण सार्वजनिक रूप से प्रकाशित करता है।", en: "Registered under No. 130/2025, AEWA publishes details of every sahyog amount publicly." },
+  "home.trust.text": { hi: "पंजीकरण संख्या FAI/01041/2020-2021 के साथ, AEWA हर सहयोग राशि का विवरण सार्वजनिक रूप से प्रकाशित करता है।", en: "Registered under No. FAI/01041/2020-2021, AEWA publishes details of every sahyog amount publicly." },
   "home.trust.cta": { hi: "सहयोग सूची देखें", en: "View Sahyog List" },
 
   // Home — announcement banner
