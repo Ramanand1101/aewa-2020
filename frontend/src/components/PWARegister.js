@@ -33,7 +33,7 @@ export default function PWARegister() {
     if (isStandalone()) return; // already installed → nothing to show
 
     try {
-      setDismissed(sessionStorage.getItem("aewa_install_dismissed") === "1");
+      setDismissed(localStorage.getItem("aewa_install_dismissed") === "1");
     } catch {}
 
     const onPrompt = (e) => {
@@ -62,7 +62,7 @@ export default function PWARegister() {
   function close() {
     setDismissed(true);
     try {
-      sessionStorage.setItem("aewa_install_dismissed", "1");
+      localStorage.setItem("aewa_install_dismissed", "1");
     } catch {}
   }
 
@@ -101,20 +101,30 @@ export default function PWARegister() {
           ) : (
             <>
               <p className="font-bold text-navy">{hi ? "होम स्क्रीन पर जोड़ें" : "Add to Home Screen"}</p>
-              <p className="mt-0.5 text-xs text-navy/60">
-                {hi ? (
-                  <>
-                    Safari में <b>Share</b> बटन दबाएँ → <b>“Add to Home Screen”</b> चुनें।
-                  </>
-                ) : (
-                  <>
-                    In Safari, tap the <b>Share</b> button → choose <b>“Add to Home Screen”</b>.
-                  </>
-                )}
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-navy/60">
+                {hi ? "Safari में" : "In Safari, tap"}
+                <span className="inline-flex items-center gap-1 border border-navy/15 bg-navy/5 px-1.5 py-0.5 font-semibold text-navy">
+                  <svg width="12" height="14" viewBox="0 0 24 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2v16M6 8l6-6 6 6M4 14v10a2 2 0 002 2h12a2 2 0 002-2V14" />
+                  </svg>
+                  {hi ? "शेयर" : "Share"}
+                </span>
+                {hi ? "दबाएँ, फिर" : "then"}
+                <b className="text-navy">{hi ? "“Add to Home Screen”" : "“Add to Home Screen”"}</b>
               </p>
               <button onClick={close} className="mt-2 px-3 py-1 text-xs font-semibold text-navy/50">
                 {hi ? "ठीक है" : "Got it"}
               </button>
+              {/* arrow pointing down to Safari's bottom toolbar */}
+              <svg
+                className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-white"
+                width="20"
+                height="10"
+                viewBox="0 0 20 10"
+                aria-hidden="true"
+              >
+                <path d="M0 0 L10 10 L20 0 Z" fill="currentColor" stroke="rgba(11,31,58,0.15)" />
+              </svg>
             </>
           )}
         </div>
