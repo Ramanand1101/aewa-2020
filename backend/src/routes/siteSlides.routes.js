@@ -1,20 +1,26 @@
 const express = require("express");
-const HeroSlide = require("../models/HeroSlide");
+const SiteSlide = require("../models/SiteSlide");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { saveImage, deleteImage } = require("../config/storage");
 
 const router = express.Router();
 const adminOnly = [requireAuth, requireRole("super_admin")];
+const { SECTIONS } = SiteSlide;
 
-// Public: visible slides for the homepage hero, in display order.
-router.get("/", async (_req, res) => {
-  const slides = await HeroSlide.find({ visible: true }).sort({ order: 1, createdAt: 1 });
+function sectionFilter(query) {
+  return SECTIONS.includes(query.section) ? { section: query.section } : {};
+}
+
+// Public: visible slides for a homepage section (hero background, about
+// image, etc.), in display order.
+router.get("/", async (req, res) => {
+  const slides = await SiteSlide.find({ ...sectionFilter(req.query), visible: true }).sort({ order: 1, createdAt: 1 });
   res.json({ slides });
 });
 
 // Admin: every slide (including hidden ones) for the management screen.
-router.get("/admin/all", ...adminOnly, async (_req, res) => {
-  const slides = await HeroSlide.find().sort({ order: 1, createdAt: 1 });
+router.get("/admin/all", ...adminOnly, async (req, res) => {
+  const slides = await SiteSlide.find(sectionFilter(req.query)).sort({ order: 1, createdAt: 1 });
   res.json({ slides });
 });
 
@@ -22,15 +28,19 @@ router.get("/admin/all", ...adminOnly, async (_req, res) => {
 // or a ready `imageUrl`.
 router.post("/", ...adminOnly, async (req, res) => {
   try {
-    const { fileDataUrl, imageUrl, alt, order } = req.body;
+    const { fileDataUrl, imageUrl, section, alt, order } = req.body;
+    if (!SECTIONS.includes(section)) {
+      return res.status(400).json({ error: `section must be one of: ${SECTIONS.join(", ")}` });
+    }
 
     let stored = { url: imageUrl, publicId: undefined };
     if (fileDataUrl) {
-      stored = await saveImage(fileDataUrl, "hero");
+      stored = await saveImage(fileDataUrl, "site");
     }
     if (!stored.url) return res.status(400).json({ error: "An image file or image URL is required." });
 
-    const slide = await HeroSlide.create({
+    const slide = await SiteSlide.create({
+      section,
       imageUrl: stored.url,
       publicId: stored.publicId,
       alt,
@@ -38,7 +48,7 @@ router.post("/", ...adminOnly, async (req, res) => {
     });
     res.status(201).json({ slide });
   } catch (err) {
-    console.error("Hero slide upload failed:", err);
+    console.error("Site slide upload failed:", err);
     res.status(500).json({ error: err.message || "Upload failed" });
   }
 });
@@ -47,12 +57,12 @@ router.patch("/:id", ...adminOnly, async (req, res) => {
   const allowed = (({ alt, order, visible }) => ({ alt, order, visible }))(req.body);
   Object.keys(allowed).forEach((k) => allowed[k] === undefined && delete allowed[k]);
 
-  const slide = await HeroSlide.findByIdAndUpdate(req.params.id, allowed, { new: true });
+  const slide = await SiteSlide.findByIdAndUpdate(req.params.id, allowed, { new: true });
   res.json({ slide });
 });
 
 router.delete("/:id", ...adminOnly, async (req, res) => {
-  const slide = await HeroSlide.findById(req.params.id);
+  const slide = await SiteSlide.findById(req.params.id);
   if (!slide) return res.status(404).json({ error: "Not found" });
   if (slide.publicId) {
     try {
@@ -62,7 +72,7 @@ router.delete("/:id", ...adminOnly, async (req, res) => {
     }
   }
   await slide.deleteOne();
-  res.json({ message: "Hero slide deleted" });
+  res.json({ message: "Slide deleted" });
 });
 
 module.exports = router;

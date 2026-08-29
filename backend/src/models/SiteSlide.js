@@ -1,7 +1,10 @@
 const mongoose = require("mongoose");
 
-const HeroSlideSchema = new mongoose.Schema(
+const SECTIONS = ["hero", "about"];
+
+const SiteSlideSchema = new mongoose.Schema(
   {
+    section: { type: String, enum: SECTIONS, required: true },
     imageUrl: { type: String, required: true },
     publicId: { type: String },
     alt: { type: String, trim: true },
@@ -11,4 +14,5 @@ const HeroSlideSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.models.HeroSlide || mongoose.model("HeroSlide", HeroSlideSchema);
+module.exports = mongoose.models.SiteSlide || mongoose.model("SiteSlide", SiteSlideSchema);
+module.exports.SECTIONS = SECTIONS;

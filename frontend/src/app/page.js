@@ -4,13 +4,30 @@ import Link from "next/link";
 import CategoryStats from "@/components/CategoryStats";
 import ImpactStats from "@/components/ImpactStats";
 import HeroCampaignCard from "@/components/HeroCampaignCard";
-import HeroBackgroundSlider from "@/components/HeroBackgroundSlider";
+import SectionImageSlider from "@/components/SectionImageSlider";
 import LatestUpdates from "@/components/LatestUpdates";
 import Gallery from "@/components/Gallery";
 import { useLanguage } from "@/lib/LanguageContext";
+import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const [homeContent, setHomeContent] = useState(null);
+
+  useEffect(() => {
+    apiFetch("/api/home-content")
+      .then((d) => setHomeContent(d.content))
+      .catch(() => {});
+  }, []);
+
+  const suffix = lang === "hi" ? "Hi" : "En";
+  const about = {
+    eyebrow: (homeContent && homeContent[`aboutEyebrow${suffix}`]) || t("home2.about.eyebrow"),
+    heading1: (homeContent && homeContent[`aboutHeading1${suffix}`]) || t("home2.about.heading1"),
+    heading2: (homeContent && homeContent[`aboutHeading2${suffix}`]) || t("home2.about.heading2"),
+    text: (homeContent && homeContent[`aboutText${suffix}`]) || t("home.welcome.text")
+  };
 
   const ABOUT_PILLARS = [
     {
@@ -50,7 +67,7 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <HeroBackgroundSlider />
+        <SectionImageSlider section="hero" fallback="/img/hero-banner.png" fill />
         <div className="absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/20 to-transparent" />
         <div className="section relative">
           <div className="max-w-xl">
@@ -85,13 +102,13 @@ export default function HomePage() {
       {/* About */}
       <section className="section">
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          <img src="/img/we-believe.png" alt="" className="w-full rounded-2xl object-cover shadow-md" style={{ aspectRatio: "4/3" }} />
+          <SectionImageSlider section="about" fallback="/img/we-believe.png" className="rounded-2xl shadow-md" aspectRatio="4/3" />
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-green">{t("home2.about.eyebrow")}</p>
+            <p className="text-sm font-bold uppercase tracking-wide text-green">{about.eyebrow}</p>
             <h2 className="font-serif mt-3 text-3xl font-bold leading-tight text-navy sm:text-4xl">
-              {t("home2.about.heading1")} <span className="text-green">{t("home2.about.heading2")}</span>
+              {about.heading1} <span className="text-green">{about.heading2}</span>
             </h2>
-            <p className="font-hi mt-5 leading-relaxed text-navy/70">{t("home.welcome.text")}</p>
+            <p className="font-hi mt-5 leading-relaxed text-navy/70">{about.text}</p>
 
             <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {ABOUT_PILLARS.map((p) => (

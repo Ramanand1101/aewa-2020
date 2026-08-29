@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { apiFetch, assetUrl } from "@/lib/api";
+
+const AUTO_ADVANCE_MS = 5000;
+
+/**
+ * Auto-rotating image slot for a homepage section (hero background, About
+ * photo, etc.), managed from the admin "Home Edit" page. Falls back to a
+ * static local image when no slides have been uploaded for `section`.
+ *
+ * Renders a positioned box (sized via `aspectRatio`, styled via
+ * `className`) with each slide absolutely filling it and cross-fading.
+ * Pass `fill` instead when the parent itself already defines the box
+ * (hero-style full-bleed background) — no `aspectRatio`/`className` needed.
+ */
+export default function SectionImageSlider({ section, fallback, alt = "", fill = false, aspectRatio, className = "" }) {
+  const fallbackSlide = { imageUrl: fallback, alt };
+  const [slides, setSlides] = useState([fallbackSlide]);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    apiFetch(`/api/site-slides?section=${encodeURIComponent(section)}`)
+      .then((d) => {
+        if (d.slides?.length) setSlides(d.slides);
+      })
+      .catch(() => {});
+  }, [section]);
+
+  useEffect(() => {
+    setIndex(0);
+  }, [slides]);
+
+  useEffect(() => {
+    if (slides.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setIndex((i) => (i + 1) % slides.length);
+    }, AUTO_ADVANCE_MS);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
+  const images = slides.map((s, i) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      key={s._id || s.imageUrl}
+      src={s._id ? assetUrl(s.imageUrl) : s.imageUrl}
+      alt={s.alt || alt}
+      className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
+      style={{ opacity: i === index ? 1 : 0 }}
+      aria-hidden={i !== index}
+    />
+  ));
+
+  if (fill) return <>{images}</>;
+
+  return (
+    <div className={`relative overflow-hidden ${className}`} style={{ aspectRatio }}>
+      {images}
+    </div>
+  );
+}
