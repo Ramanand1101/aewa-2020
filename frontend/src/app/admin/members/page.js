@@ -43,18 +43,31 @@ function MembersInner() {
   const [filters, setFilters] = useState({
     status: search.get("status") || "",
     userType: "",
+    district: "",
     q: ""
   });
   const [page, setPage] = useState(1);
   const [resp, setResp] = useState({ users: [], pages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
+  const [districts, setDistricts] = useState([]);
+
+  // District filter is only useful above district level (a District Team admin
+  // is already locked to one district on the backend).
+  useEffect(() => {
+    if (!admin || admin.role === "district_team") return;
+    const qs = admin.role === "state_team" && admin.state ? `?state=${encodeURIComponent(admin.state)}` : "";
+    apiFetch(`/api/locations/districts${qs}`)
+      .then((d) => setDistricts(d.districts || []))
+      .catch(() => {});
+  }, [admin]);
 
   const load = useCallback(() => {
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: "20" });
     if (filters.status) params.set("status", filters.status);
     if (filters.userType) params.set("userType", filters.userType);
+    if (filters.district) params.set("district", filters.district);
     if (filters.q) params.set("q", filters.q);
     apiFetch(`/api/users/admin/all?${params}`)
       .then(setResp)
@@ -114,6 +127,14 @@ function MembersInner() {
           onChange={(v) => setFilter("userType", v)}
           options={TYPE_OPTS}
         />
+        {admin?.role !== "district_team" && (
+          <SelectField
+            label="District"
+            value={filters.district}
+            onChange={(v) => setFilter("district", v)}
+            options={districts.map((d) => ({ value: d._id, label: d.name }))}
+          />
+        )}
         <SearchField
           value={filters.q}
           onChange={(v) => setFilter("q", v)}

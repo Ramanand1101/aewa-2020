@@ -124,9 +124,19 @@ router.get(
   }
 );
 
-router.get("/:id", async (req, res) => {
+// Full member record — self, or an admin who's in scope for that member.
+router.get("/:id", attachUser, attachDistrictScope, async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+  const isSelf = req.user.id === req.params.id;
+  const isAdmin = ADMIN_ROLES.includes(req.user.role);
+  if (!isSelf && !isAdmin) return res.status(403).json({ error: "Forbidden" });
+
   const user = await User.findById(req.params.id).select("-passwordHash").populate(DISTRICT_POPULATE);
   if (!user) return res.status(404).json({ error: "Not found" });
+
+  if (isAdmin && !isSelf && req.scope && !req.scope.districtIds.includes(String(user.postingDistrict))) {
+    return res.status(403).json({ error: "यह सदस्य आपके क्षेत्र का नहीं है (This member is outside your area)." });
+  }
   res.json({ user });
 });
 
