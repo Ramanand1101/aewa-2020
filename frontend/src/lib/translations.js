@@ -14,7 +14,7 @@ export const TRANSLATIONS = {
   "nav.contact": { hi: "CONTACT", en: "CONTACT" },
   "nav.login": { hi: "LOGIN", en: "LOGIN" },
   "nav.register": { hi: "REGISTER", en: "REGISTER" },
-  "nav.announcement": { hi: "पंजीकरण अभी खुला है — आज ही सदस्य बनें →", en: "Registration is open now — become a member today →" },
+  "nav.announcement": { hi: "पंजीकरण अभी बंद है", en: "Registration is closed now" },
 
   // Footer
   "footer.tagline": { hi: '"सेवा परमो धर्मः" की भावना से प्रेरित, हम सबका · हम सबके लिए · हम सबके द्वारा।', en: 'Inspired by "Service is the highest duty" — of all, for all, by all.' },
