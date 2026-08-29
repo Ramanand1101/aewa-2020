@@ -12,7 +12,6 @@ const ICONS = {
   people: "M16 11a3 3 0 100-6 3 3 0 000 6zm-8 0a3 3 0 100-6 3 3 0 000 6zm0 2c-3 0-6 1.5-6 3.5V19h8v-2.5c0-1 .3-2 .9-2.8A9 9 0 008 13zm8 0a9 9 0 00-1 .1c.6.8.9 1.8.9 2.8V19h7v-2.5c0-2-3-3.5-6.9-3.5z",
   card: "M3 6h18v12H3V6zm0 4h18M7 15h4",
   eye: "M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 3a4 4 0 110 8 4 4 0 010-8z",
-  check: "M20 7L10 17l-5-5",
   heart: "M12 20s-7-4.4-9.5-8.4C1.5 9 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 3 3.5 5.6C17 15.6 12 20 12 20z"
 };
 
@@ -70,10 +69,6 @@ const T = {
   },
 
   whoTitle: { en: "Who We Support", hi: "हम किनका सहयोग करते हैं" },
-  whoIntro: {
-    en: "AEWA's welfare initiatives are focused on professionals associated with India's agriculture and allied sectors, including:",
-    hi: "AEWA की कल्याण योजनाएँ भारत के कृषि एवं संबद्ध क्षेत्रों से जुड़े पेशेवरों पर केंद्रित हैं, जिनमें शामिल हैं:"
-  },
   approachTitle: { en: "Our Welfare Approach", hi: "हमारा कल्याण दृष्टिकोण" },
   approachIntro: {
     en: "At AEWA, welfare is more than financial assistance. It is about creating a community of people who support one another. Our approach is built around four core principles:",
@@ -155,17 +150,6 @@ const SERVICES = [
       hi: "AEWA मानता है कि कृषि क्षेत्र के कर्मचारियों का योगदान सम्मान का हक़दार है। हम एक ऐसा समुदाय बनाते हैं जहाँ सदस्य ख़ुद को महत्वपूर्ण, सम्मानित और जुड़ा हुआ महसूस करें।"
     }
   }
-];
-
-const AUDIENCE = [
-  { en: "Field Assistants (FAs)", hi: "फ़ील्ड असिस्टेंट (FA)" },
-  { en: "Market Development Officers (MDOs)", hi: "मार्केट डेवलपमेंट ऑफिसर (MDO)" },
-  { en: "Sales and Marketing Professionals", hi: "सेल्स एवं मार्केटिंग पेशेवर" },
-  { en: "Agriculture-sector Employees", hi: "कृषि क्षेत्र के कर्मचारी" },
-  { en: "Seed Industry Professionals", hi: "बीज उद्योग के पेशेवर" },
-  { en: "Fertilizer Industry Professionals", hi: "उर्वरक उद्योग के पेशेवर" },
-  { en: "Pesticide and Crop Protection Professionals", hi: "कीटनाशक एवं फ़सल सुरक्षा पेशेवर" },
-  { en: "Other eligible professionals working in allied agricultural sectors", hi: "संबद्ध कृषि क्षेत्रों में कार्यरत अन्य पात्र पेशेवर" }
 ];
 
 const PRINCIPLES = [
@@ -340,17 +324,22 @@ export default function AboutPage() {
 
             <div id="who" className="scroll-mt-28">
               <SectionTitle>{L(T.whoTitle)}</SectionTitle>
-              <P>{L(T.whoIntro)}</P>
-              <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                {AUDIENCE.map((a) => (
-                  <li key={a.en} className="flex items-start gap-2.5 border border-navy/10 bg-white px-4 py-3 text-sm text-navy/80">
-                    <span className="mt-0.5 text-rust">
-                      <Icon d={ICONS.check} size={16} />
-                    </span>
-                    {L(a)}
-                  </li>
-                ))}
-              </ul>
+              <P>
+                {lang === "hi" ? (
+                  <>
+                    <strong>कृषि क्षेत्र</strong> में कार्यरत कोई भी व्यक्ति, जो संस्था की सभी पात्रता शर्तों एवं आवश्यकताओं
+                    को पूरा करता है, और समय पर अपनी सदस्यता का नवीनीकरण सुनिश्चित करता है, संस्था की लागू नीतियों के
+                    अनुसार <strong>संस्था से सहयोग एवं सहायता</strong> प्राप्त करने का पात्र है।
+                  </>
+                ) : (
+                  <>
+                    Any person who is employed in the <strong>agriculture sector</strong>, fulfills all the eligibility
+                    criteria and requirements of the organization, and ensures timely renewal of their membership is
+                    eligible to receive <strong>support and assistance from the organization</strong>, as per its
+                    applicable policies.
+                  </>
+                )}
+              </P>
 
               <h3 className="font-serif mt-10 text-xl font-bold text-navy">{L(T.approachTitle)}</h3>
               <P>{L(T.approachIntro)}</P>
