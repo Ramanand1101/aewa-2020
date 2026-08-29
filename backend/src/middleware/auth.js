@@ -1,4 +1,19 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+
+// Feature areas that can be individually granted to district_team / state_team.
+const PERMISSION_KEYS = [
+  "members",
+  "users-list",
+  "sahyog",
+  "sahyog-list",
+  "kanyadan",
+  "messages",
+  "gallery",
+  "payments",
+  "newsletter",
+  "locations"
+];
 
 function getTokenFromHeader(req) {
   const header = req.headers.authorization || "";
@@ -42,4 +57,28 @@ function requireRole(...roles) {
   };
 }
 
-module.exports = { attachUser, requireAuth, requireRole };
+/**
+ * Rejects unless the signed-in admin may manage `key` (a PERMISSION_KEYS value).
+ * super_admin always passes; district_team / state_team pass only if the key is
+ * in their assigned `permissions`. Must run after requireAuth.
+ */
+function requirePermission(key) {
+  return async (req, res, next) => {
+    if (!req.user) return res.status(401).json({ error: "Unauthorized" });
+    if (req.user.role === "super_admin") return next();
+    if (!["district_team", "state_team"].includes(req.user.role)) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+    try {
+      const admin = await User.findById(req.user.id).select("permissions");
+      if (admin && Array.isArray(admin.permissions) && admin.permissions.includes(key)) {
+        return next();
+      }
+      return res.status(403).json({ error: "You don't have permission to manage this section." });
+    } catch {
+      return res.status(500).json({ error: "Permission check failed" });
+    }
+  };
+}
+
+module.exports = { attachUser, requireAuth, requireRole, requirePermission, PERMISSION_KEYS };

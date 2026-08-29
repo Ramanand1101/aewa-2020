@@ -56,6 +56,9 @@ const UserSchema = new mongoose.Schema(
     // state_team manages every district within one state (their `state`
     // field); super_admin is unrestricted.
     role: { type: String, enum: ["member", "district_team", "state_team", "super_admin"], default: "member" },
+    // Feature areas a district_team / state_team admin may manage. super_admin
+    // ignores this and can do everything. Assigned by super_admin.
+    permissions: { type: [String], default: [] },
     status: { type: String, enum: ["pending", "active", "suspended"], default: "pending" },
     lastContributionAt: { type: Date },
     validUntil: { type: Date },

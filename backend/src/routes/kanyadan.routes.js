@@ -1,6 +1,6 @@
 const express = require("express");
 const Kanyadan = require("../models/Kanyadan");
-const { attachUser, requireAuth, requireRole } = require("../middleware/auth");
+const { attachUser, requireAuth, requireRole, requirePermission } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 
 const router = express.Router();
@@ -24,7 +24,7 @@ router.post("/", requireAuth, async (req, res) => {
   res.status(201).json({ entry });
 });
 
-router.patch("/:id", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+router.patch("/:id", requireAuth, requireRole(...ADMIN_ROLES), requirePermission("kanyadan"), attachDistrictScope, async (req, res) => {
   if (req.scope) {
     const existing = await Kanyadan.findById(req.params.id).select("district");
     if (!existing || !req.scope.districtNames.includes(existing.district)) {

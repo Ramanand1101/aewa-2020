@@ -1,6 +1,6 @@
 const express = require("express");
 const Sahyog = require("../models/Sahyog");
-const { attachUser, requireAuth, requireRole } = require("../middleware/auth");
+const { attachUser, requireAuth, requireRole, requirePermission } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 
 const router = express.Router();
@@ -25,7 +25,7 @@ router.get("/", attachUser, attachDistrictScope, async (req, res) => {
   res.json({ cases, totalDisbursed: totalAgg[0]?.total || 0 });
 });
 
-router.post("/", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+router.post("/", requireAuth, requireRole(...ADMIN_ROLES), requirePermission("sahyog"), attachDistrictScope, async (req, res) => {
   const body = { ...req.body };
   if (req.scope) {
     // district_team can only log cases for their own district; state_team
@@ -40,7 +40,7 @@ router.post("/", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, 
   res.status(201).json({ record });
 });
 
-router.patch("/:id", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+router.patch("/:id", requireAuth, requireRole(...ADMIN_ROLES), requirePermission("sahyog"), attachDistrictScope, async (req, res) => {
   if (req.scope) {
     const existing = await Sahyog.findById(req.params.id).select("district");
     if (!existing || !req.scope.districtNames.includes(existing.district)) {

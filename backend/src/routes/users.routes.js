@@ -1,6 +1,6 @@
 const express = require("express");
 const User = require("../models/User");
-const { attachUser, requireAuth, requireRole } = require("../middleware/auth");
+const { attachUser, requireAuth, requireRole, PERMISSION_KEYS } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 
 const router = express.Router();
@@ -160,6 +160,26 @@ router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, r
 router.delete("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
   await User.findByIdAndDelete(req.params.id);
   res.json({ message: "Member deleted" });
+});
+
+// super_admin only: list the admin accounts (for access control) …
+router.get("/admin/team", requireAuth, requireRole("super_admin"), async (_req, res) => {
+  const admins = await User.find({ role: { $in: ["district_team", "state_team"] } })
+    .select("name email phone role permissions postingDistrict state membershipId")
+    .populate({ path: "postingDistrict", select: "name" })
+    .sort({ createdAt: -1 });
+  res.json({ admins, permissionKeys: PERMISSION_KEYS });
+});
+
+// … and set which feature areas one admin may manage.
+router.patch("/:id/permissions", requireAuth, requireRole("super_admin"), async (req, res) => {
+  const list = Array.isArray(req.body.permissions) ? req.body.permissions : [];
+  const permissions = [...new Set(list.filter((p) => PERMISSION_KEYS.includes(p)))];
+  const user = await User.findByIdAndUpdate(req.params.id, { permissions }, { new: true }).select(
+    "name role permissions"
+  );
+  if (!user) return res.status(404).json({ error: "Not found" });
+  res.json({ user });
 });
 
 // Admin-only: create a member directly (e.g. offline registration entry).
