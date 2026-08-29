@@ -16,16 +16,26 @@ const AUTO_ADVANCE_MS = 5000;
  * (hero-style full-bleed background) — no `aspectRatio`/`className` needed.
  */
 export default function SectionImageSlider({ section, fallback, alt = "", fill = false, aspectRatio, className = "" }) {
-  const initialSlides = fallback ? [{ imageUrl: fallback, alt }] : [];
-  const [slides, setSlides] = useState(initialSlides);
+  const fallbackSlides = fallback ? [{ imageUrl: fallback, alt }] : [];
+  const [slides, setSlides] = useState(fallbackSlides);
+  // Hold rendering until the admin slides have loaded — otherwise the static
+  // fallback flashes on every refresh before the real photo swaps in.
+  const [loaded, setLoaded] = useState(false);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    let active = true;
     apiFetch(`/api/site-slides?section=${encodeURIComponent(section)}`)
       .then((d) => {
-        if (d.slides?.length) setSlides(d.slides);
+        if (active && d.slides?.length) setSlides(d.slides);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [section]);
 
   useEffect(() => {
@@ -52,13 +62,13 @@ export default function SectionImageSlider({ section, fallback, alt = "", fill =
     />
   ));
 
-  if (!slides.length) return null;
+  const ready = loaded && slides.length > 0;
 
-  if (fill) return <>{images}</>;
+  if (fill) return ready ? <>{images}</> : null;
 
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ aspectRatio }}>
-      {images}
+      {ready ? images : null}
     </div>
   );
 }
