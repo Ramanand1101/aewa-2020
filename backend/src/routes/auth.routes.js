@@ -34,7 +34,6 @@ router.post("/register", async (req, res) => {
     const {
       name,
       fatherOrHusbandName,
-      aadhaarNumber,
       pan,
       email,
       phone,
@@ -65,7 +64,6 @@ router.post("/register", async (req, res) => {
     const requiredFields = {
       name,
       fatherOrHusbandName,
-      aadhaarNumber,
       pan,
       email,
       phone,
@@ -98,9 +96,6 @@ router.post("/register", async (req, res) => {
     if (!USER_TYPE_LIST.includes(userType)) {
       return res.status(400).json({ error: "अमान्य यूज़र टाइप (Invalid user type)." });
     }
-    if (!/^\d{12}$/.test(aadhaarNumber)) {
-      return res.status(400).json({ error: "आधार नंबर 12 अंकों का होना चाहिए." });
-    }
     if (!/^[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}$/.test(pan)) {
       return res.status(400).json({ error: "अमान्य पैन नंबर (Invalid PAN number)." });
     }
@@ -120,9 +115,9 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ error: "पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते." });
     }
 
-    const existing = await User.findOne({ $or: [{ email }, { phone }, { aadhaarNumber }, { pan: pan.toUpperCase() }] });
+    const existing = await User.findOne({ $or: [{ email }, { phone }, { pan: pan.toUpperCase() }] });
     if (existing) {
-      return res.status(409).json({ error: "इस ईमेल/मोबाइल/आधार/पैन नंबर से पहले से एक खाता मौजूद है." });
+      return res.status(409).json({ error: "इस ईमेल/मोबाइल/पैन नंबर से पहले से एक खाता मौजूद है." });
     }
 
     // A payment transaction ID can only be used for one registration.
@@ -144,7 +139,6 @@ router.post("/register", async (req, res) => {
     const user = await User.create({
       name,
       fatherOrHusbandName,
-      aadhaarNumber,
       pan: pan.toUpperCase(),
       email,
       phone,

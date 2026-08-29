@@ -10,7 +10,9 @@ const UserSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     fatherOrHusbandName: { type: String, required: true, trim: true },
-    aadhaarNumber: { type: String, required: true, unique: true, trim: true, match: /^\d{12}$/ },
+    // No longer collected at registration — kept for older members who have
+    // it. sparse so multiple new members without one don't collide on null.
+    aadhaarNumber: { type: String, unique: true, sparse: true, trim: true, match: /^\d{12}$/ },
     pan: { type: String, required: true, unique: true, trim: true, uppercase: true, match: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/ },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     phone: { type: String, required: true, unique: true, trim: true, match: /^\d{10}$/ },
