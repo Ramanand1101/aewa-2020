@@ -59,7 +59,7 @@ export const TRANSLATIONS = {
   "home.welcome.heading2": { hi: "आपका स्वागत है", en: "AEWA" },
   "home.welcome.text": {
     hi: 'एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन (AEWA) की शुरुआत "सेवा परमो धर्मः" की भावना से हुई। "हम सबका, हम सबके लिए, हम सबके द्वारा" के समभाव से देश-प्रदेश के सभी नागरिकों / कर्मचारियों / अधिकारियों / संविदाकर्मियों की आकस्मिक मृत्यु, गंभीर बीमारी और बेटियों की शादी में आर्थिक सहायता प्रदान करने के उद्देश्य से यह टीम कार्यरत है। हर जिले में सक्रिय टीमें सदस्यों की सहायता के लिए हमेशा तैयार रहती हैं।',
-    en: 'Agriculture Employee W. Association (AEWA) began with the spirit of "service is the highest duty." Working with the ideal "of all, for all, by all," the team provides financial assistance to citizens, employees, officials and contract workers across the country for sudden death, serious illness, and daughters\' weddings. Active teams in every district are always ready to support members.'
+    en: 'Agriculture Employee Association (AEWA) began with the spirit of "service is the highest duty." Working with the ideal "of all, for all, by all," the team provides financial assistance to citizens, employees, officials and contract workers across the country for sudden death, serious illness, and daughters\' weddings. Active teams in every district are always ready to support members.'
   },
   "home.welcome.readMore": { hi: "और जानें", en: "Read More" },
 
@@ -95,7 +95,7 @@ export const TRANSLATIONS = {
   "home.bePart.c1.title": { hi: "सदस्य बनें", en: "Become a Member" },
   "home.bePart.c1.desc": { hi: "अभी रजिस्टर करें और संस्था से जुड़ें।", en: "Register now and join the organization." },
   "home.bePart.c2.title": { hi: "व्यवस्था शुल्क जमा करें", en: "Pay Vyawastha Shulk" },
-  "home.bePart.c2.desc": { hi: "हर वर्ष जनवरी में शुल्क जमा कर बीमा सक्रिय रखें (अवधि 7 दिसम्बर तक)।", en: "Pay the fee every January to keep your insurance active (valid up to 7 December)." },
+  "home.bePart.c2.desc": { hi: "हर वर्ष नवम्बर में शुल्क जमा कर बीमा सक्रिय रखें (अवधि 7 दिसम्बर तक)।", en: "Pay the fee every November to keep your insurance active (valid up to 7 December)." },
   "home.bePart.c3.title": { hi: "जिला टीम से जुड़ें", en: "Join Your District Team" },
   "home.bePart.c3.desc": { hi: "अपनी जिला टीम से सम्पर्क करें और सहयोग करें।", en: "Contact your district team and help out." },
 
@@ -316,7 +316,7 @@ export const TRANSLATIONS = {
   "about.title": { hi: "About Us", en: "About Us" },
   "about.intro": {
     hi: 'एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन (AEWA) "सेवा परमो धर्मः" की भावना से प्रेरित होकर "हम सबका, हम सबके लिए, हम सबके द्वारा" के समभाव से देश-प्रदेश के सभी संवर्गों के अंतर्गत आने वाले नागरिकों, कर्मचारियों, अधिकारियों, संविदाकर्मियों समेत सभी जनमानस की जरूरी आर्थिक, सामाजिक एवं विभिन्न प्रकार की सहायता हेतु बनाई गई एक पंजीकृत टीम है (पंजीकरण संख्या: 130/2025)।',
-    en: 'Agriculture Employee W. Association (AEWA), inspired by "service is the highest duty," is a registered team formed with the ideal "of all, for all, by all" to provide essential financial, social, and other assistance to citizens, employees, officials, and contract workers of every category across the country (Registration No: 130/2025).'
+    en: 'Agriculture Employee Association (AEWA), inspired by "service is the highest duty," is a registered team formed with the ideal "of all, for all, by all" to provide essential financial, social, and other assistance to citizens, employees, officials, and contract workers of every category across the country (Registration No: 130/2025).'
   },
   "about.p1.title": { hi: "आकस्मिक मृत्यु सहायता", en: "Sudden Death Assistance" },
   "about.p1.desc": { hi: "सदस्य की आकस्मिक मृत्यु पर परिवार/आश्रितों को 50 लाख से 1 करोड़ रुपए तक की आर्थिक सहायता।", en: "Financial assistance of ₹50 lakh to ₹1 crore to the family/dependents on a member's sudden death." },
@@ -405,7 +405,7 @@ export const TRANSLATIONS = {
 
   // Vyawastha Shulk page
   "vyawastha.title": { hi: "Vyawastha Shulk (व्यवस्था शुल्क)", en: "Vyawastha Shulk" },
-  "vyawastha.intro": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है और सहयोग शुल्क कभी भी जमा किया जा सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है। हर वर्ष जनवरी माह में नवीनीकरण आवश्यक है।", en: "An employee can join anytime and the support fee can be paid anytime, but the insurance cover is valid only up to 7 December each year. Renewal is required every year in January." },
+  "vyawastha.intro": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है और सहयोग शुल्क कभी भी जमा किया जा सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है। हर वर्ष नवम्बर माह में नवीनीकरण आवश्यक है।", en: "An employee can join anytime and the support fee can be paid anytime, but the insurance cover is valid only up to 7 December each year. Renewal is required every year in November." },
   "vyawastha.paymentDetails": { hi: "भुगतान विवरण", en: "Payment Details" },
   "vyawastha.accountHolder": { hi: "Account Holder Name", en: "Account Holder Name" },
   "vyawastha.accountNumber": { hi: "Account Number", en: "Account Number" },
@@ -418,7 +418,7 @@ export const TRANSLATIONS = {
   "vyawastha.qrUploadNote": { hi: "(Cloudinary से अपलोड करें)", en: "(upload via Cloudinary)" },
   "vyawastha.screenshotNote": { hi: "भुगतान के बाद स्क्रीनशॉट डैशबोर्ड में अपलोड करना अनिवार्य है — इसके बिना आपकी सदस्यता स्वीकृत (approve) नहीं होगी।", en: "After paying, you must upload the payment screenshot in your dashboard — your membership will not be approved without it." },
   "vyawastha.noteTitle": { hi: "नोट", en: "Note" },
-  "vyawastha.noteText": { hi: "जॉइनिंग व शुल्क किसी भी तिथि को हो, बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है (जॉइनिंग तिथि से एक वर्ष तक नहीं)। सभी सदस्यों को हर वर्ष जनवरी माह में नवीनीकरण कराना होता है। समय पर नवीनीकरण न करने पर सहयोग योजनाओं का लाभ अस्थायी रूप से रोका जा सकता है। किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "Whichever date you join or pay, the insurance cover is valid only up to 7 December each year (not one year from the joining date). Every member renews in January each year. If not renewed on time, the benefits of sahyog schemes may be temporarily suspended. For any issue, contact your district team." },
+  "vyawastha.noteText": { hi: "जॉइनिंग व शुल्क किसी भी तिथि को हो, बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है (जॉइनिंग तिथि से एक वर्ष तक नहीं)। सभी सदस्यों को हर वर्ष नवम्बर माह में नवीनीकरण कराना होता है। समय पर नवीनीकरण न करने पर सहयोग योजनाओं का लाभ अस्थायी रूप से रोका जा सकता है। किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "Whichever date you join or pay, the insurance cover is valid only up to 7 December each year (not one year from the joining date). Every member renews in November each year. If not renewed on time, the benefits of sahyog schemes may be temporarily suspended. For any issue, contact your district team." },
 
   // Niyamawali page
   "niyamawali.title": { hi: "Niyamawali (नियमावली)", en: "Niyamawali (Rules)" },
