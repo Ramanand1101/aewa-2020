@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const SECTIONS = ["hero", "about"];
+const SECTIONS = ["hero", "about", "cause1", "cause2", "cause3", "cause4"];
 
 const SiteSlideSchema = new mongoose.Schema(
   {

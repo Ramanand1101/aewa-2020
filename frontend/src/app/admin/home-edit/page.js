@@ -229,24 +229,53 @@ function SlideManager({ section, title, hint, aspect }) {
   );
 }
 
-const BLANK_CONTENT = {
-  aboutEyebrowHi: "", aboutEyebrowEn: "",
-  aboutHeading1Hi: "", aboutHeading1En: "",
-  aboutHeading2Hi: "", aboutHeading2En: "",
-  aboutTextHi: "", aboutTextEn: ""
-};
+const ABOUT_FIELDS = [
+  ["aboutEyebrowHi", "Eyebrow — Hindi"],
+  ["aboutEyebrowEn", "Eyebrow — English"],
+  ["aboutHeading1Hi", "Heading (part 1) — Hindi"],
+  ["aboutHeading1En", "Heading (part 1) — English"],
+  ["aboutHeading2Hi", "Heading (part 2, green) — Hindi"],
+  ["aboutHeading2En", "Heading (part 2, green) — English"],
+  ["aboutTextHi", "Paragraph — Hindi", true],
+  ["aboutTextEn", "Paragraph — English", true]
+];
 
-function AboutTextEditor() {
-  const [form, setForm] = useState(BLANK_CONTENT);
+const CAUSES_FIELDS = [
+  ["causesEyebrowHi", "Eyebrow — Hindi"],
+  ["causesEyebrowEn", "Eyebrow — English"],
+  ["causesHeadingHi", "Heading — Hindi"],
+  ["causesHeadingEn", "Heading — English"],
+  ["cause1TitleHi", "Card 1 title — Hindi"],
+  ["cause1TitleEn", "Card 1 title — English"],
+  ["cause2TitleHi", "Card 2 title — Hindi"],
+  ["cause2TitleEn", "Card 2 title — English"],
+  ["cause3TitleHi", "Card 3 title — Hindi"],
+  ["cause3TitleEn", "Card 3 title — English"],
+  ["cause4TitleHi", "Card 4 title — Hindi"],
+  ["cause4TitleEn", "Card 4 title — English"]
+];
+
+// Reusable text editor for a group of HomeContent fields. `fields` is a list
+// of [key, label, multiline?]. Only its own keys are loaded and saved, so
+// several editors can share the single /api/home-content document.
+function HomeTextEditor({ fields, saveLabel = "Save Text" }) {
+  const keys = fields.map(([k]) => k);
+  const blank = Object.fromEntries(keys.map((k) => [k, ""]));
+  const [form, setForm] = useState(blank);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     apiFetch("/api/home-content")
-      .then((d) => setForm({ ...BLANK_CONTENT, ...d.content }))
+      .then((d) => {
+        const own = {};
+        for (const k of keys) if (d.content?.[k] !== undefined) own[k] = d.content[k];
+        setForm({ ...blank, ...own });
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function set(key, value) {
@@ -268,7 +297,7 @@ function AboutTextEditor() {
   }
 
   const field = (key, label, multiline = false) => (
-    <label className="text-sm">
+    <label key={key} className="text-sm">
       <span className="mb-1 block font-medium text-navy/70">{label}</span>
       {multiline ? (
         <textarea
@@ -292,18 +321,11 @@ function AboutTextEditor() {
   return (
     <form onSubmit={save} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        {field("aboutEyebrowHi", "Eyebrow — Hindi")}
-        {field("aboutEyebrowEn", "Eyebrow — English")}
-        {field("aboutHeading1Hi", "Heading (part 1) — Hindi")}
-        {field("aboutHeading1En", "Heading (part 1) — English")}
-        {field("aboutHeading2Hi", "Heading (part 2, green) — Hindi")}
-        {field("aboutHeading2En", "Heading (part 2, green) — English")}
-        {field("aboutTextHi", "Paragraph — Hindi", true)}
-        {field("aboutTextEn", "Paragraph — English", true)}
+        {fields.map(([key, label, multiline]) => field(key, label, multiline))}
       </div>
       <div className="flex items-center gap-3">
         <button type="submit" disabled={saving} className={btn("success")}>
-          {saving ? "Saving…" : "Save Text"}
+          {saving ? "Saving…" : saveLabel}
         </button>
         {saved && <span className="text-sm font-semibold text-green">Saved.</span>}
       </div>
@@ -314,7 +336,7 @@ function AboutTextEditor() {
 export default function AdminHomeEditPage() {
   return (
     <div className="space-y-6">
-      <PageHeading title="Home Edit" subtitle="Manage everything shown on the homepage — hero banner, About section text and photos." />
+      <PageHeading title="Home Edit" subtitle="Manage everything shown on the homepage — hero banner, About section, and the ‘Areas We Work In’ cards." />
 
       <SlideManager
         section="hero"
@@ -327,7 +349,7 @@ export default function AdminHomeEditPage() {
         <h2 className="text-lg font-bold text-navy">About Section — Text</h2>
         <p className="mt-1 text-sm text-navy/55">The eyebrow, heading and paragraph shown next to the About photo.</p>
         <div className="mt-4">
-          <AboutTextEditor />
+          <HomeTextEditor fields={ABOUT_FIELDS} />
         </div>
       </section>
 
@@ -337,6 +359,24 @@ export default function AdminHomeEditPage() {
         hint="Roughly 4:3 photos. With more than one, they auto-rotate."
         aspect="4/3"
       />
+
+      <section className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-bold text-navy">&ldquo;Areas We Work In&rdquo; — Text</h2>
+        <p className="mt-1 text-sm text-navy/55">The eyebrow, heading and the four card titles in the causes grid.</p>
+        <div className="mt-4">
+          <HomeTextEditor fields={CAUSES_FIELDS} />
+        </div>
+      </section>
+
+      {[1, 2, 3, 4].map((n) => (
+        <SlideManager
+          key={n}
+          section={`cause${n}`}
+          title={`Areas We Work In — Card ${n} Photo(s)`}
+          hint="Tall photo (roughly 3:4). With more than one, they auto-rotate."
+          aspect="3/4"
+        />
+      ))}
     </div>
   );
 }

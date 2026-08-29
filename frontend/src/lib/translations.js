@@ -435,10 +435,13 @@ export const TRANSLATIONS = {
   "niyamawali.r2": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है। समय पर और पूरे वर्ष (365 दिन) की सुविधा पाने के लिए नवम्बर माह में व्यवस्था शुल्क जमा करके जॉइन करें, जिससे आपका बीमा पूरे वर्ष चले।", en: "An employee can join at any time, but the insurance cover is valid only up to 7 December each year. To get the benefit on time and for the full year (365 days), pay the vyawastha shulk and join in November so that your insurance runs for the whole year." },
   "niyamawali.r3": { hi: "आकस्मिक मृत्यु की स्थिति में, सूचना प्राप्त होने के बाद मंडल टीम सत्यापन कर प्रदेश टीम को रिपोर्ट भेजेगी।", en: "In case of sudden death, the division team will verify and send a report to the state team upon receiving notice." },
   "niyamawali.r4": { hi: "सहयोग राशि सीधे दिवंगत सदस्य के नामित (nominee) आश्रित के बैंक खाते में भेजी जाएगी।", en: "The support amount will be sent directly to the bank account of the deceased member's nominated dependent." },
-  "niyamawali.r5": { hi: "कन्यादान योजना का लाभ केवल सक्रिय (active) सदस्यों की बेटियों को ही मिलेगा।", en: "The Kanyadan scheme benefit is available only to daughters of active members." },
+  "niyamawali.r5": { hi: "कन्यादान योजना का लाभ केवल सक्रिय (Active) सदस्यों की बेटियों को मिलेगा, बशर्ते सदस्यता अवधि कम से कम 2 वर्ष पूर्ण हो।", en: "The Kanyadan scheme benefit is available only to daughters of active members, provided the membership period is at least 2 years." },
   "niyamawali.r6": { hi: "गलत जानकारी देकर पंजीकरण करने वाले सदस्य की सदस्यता बिना सूचना के निरस्त की जा सकती है।", en: "A member who registers with false information may have their membership cancelled without notice." },
   "niyamawali.r7": { hi: "सभी सहयोग राशि का विवरण पारदर्शिता हेतु 'सहयोग लिस्ट' पेज पर सार्वजनिक किया जाएगा।", en: "Details of all sahyog amounts will be made public on the 'Sahyog List' page for transparency." },
   "niyamawali.r8": { hi: "संस्था प्रशासन को नियमों में समय-समय पर आवश्यक संशोधन का अधिकार सुरक्षित है।", en: "The organization's administration reserves the right to make necessary amendments to the rules from time to time." },
+  "niyamawali.r9": { hi: "₹5 लाख का दुर्घटना बीमा।", en: "₹5 Lakh Accidental Insurance." },
+  "niyamawali.r10": { hi: "₹1 लाख तक का दुर्घटना मेडिक्लेम (अस्पताल में भर्ती होने पर)।", en: "Up to ₹1 Lakh Accidental Mediclaim (Hospitalization)." },
+  "niyamawali.r11": { hi: "दुर्घटना की ऐसी स्थिति में जहाँ सदस्य अस्पताल में भर्ती नहीं होता और खर्च ₹10,000 से अधिक होता है, AEWA स्वेच्छा से ₹5,000 की तत्काल सहायता प्रदान करती है।", en: "In case of an accident where the member is not hospitalized and expenses exceed ₹10,000, AEWA voluntarily provides ₹5,000 immediate assistance." },
 
   // Sahyog list page
   "sahyogList.title": { hi: "Sahyog List", en: "Sahyog List" },

@@ -24,7 +24,22 @@ const HomeContentSchema = new mongoose.Schema(
       trim: true,
       default:
         'Agriculture Employee Welfare Association (AEWA) began with the spirit of "service is the highest duty." Guided by the ideal "of all, for all, by all," the team works to provide financial assistance to eligible agriculture-sector employees in cases of sudden death, serious illness, and daughters\' weddings. Active teams in every district are always ready to help members connected with the agriculture sector.'
-    }
+    },
+
+    // "Areas we work in" causes grid: eyebrow, heading and the four card
+    // titles (card images live in SiteSlide, sections "cause1".."cause4").
+    causesEyebrowHi: { type: String, default: "हमारे कार्यक्षेत्र", trim: true },
+    causesEyebrowEn: { type: String, default: "OUR CAUSES", trim: true },
+    causesHeadingHi: { type: String, default: "जिन क्षेत्रों में हम कार्यरत हैं", trim: true },
+    causesHeadingEn: { type: String, default: "Areas We Work In", trim: true },
+    cause1TitleHi: { type: String, default: "आकस्मिक मृत्यु सहायता", trim: true },
+    cause1TitleEn: { type: String, default: "Sudden Death Assistance", trim: true },
+    cause2TitleHi: { type: String, default: "कन्यादान योजना", trim: true },
+    cause2TitleEn: { type: String, default: "Kanyadan Scheme", trim: true },
+    cause3TitleHi: { type: String, default: "मेडिकल सहायता", trim: true },
+    cause3TitleEn: { type: String, default: "Medical Assistance", trim: true },
+    cause4TitleHi: { type: String, default: "व्यवस्था शुल्क सदस्यता", trim: true },
+    cause4TitleEn: { type: String, default: "Vyawastha Shulk Membership", trim: true }
   },
   { timestamps: true }
 );

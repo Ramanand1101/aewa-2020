@@ -13,7 +13,19 @@ const EDITABLE_FIELDS = [
   "aboutHeading2Hi",
   "aboutHeading2En",
   "aboutTextHi",
-  "aboutTextEn"
+  "aboutTextEn",
+  "causesEyebrowHi",
+  "causesEyebrowEn",
+  "causesHeadingHi",
+  "causesHeadingEn",
+  "cause1TitleHi",
+  "cause1TitleEn",
+  "cause2TitleHi",
+  "cause2TitleEn",
+  "cause3TitleHi",
+  "cause3TitleEn",
+  "cause4TitleHi",
+  "cause4TitleEn"
 ];
 
 // Public: editable homepage text (About section heading/paragraph).

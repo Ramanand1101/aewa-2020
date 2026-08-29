@@ -22,11 +22,16 @@ export default function HomePage() {
   }, []);
 
   const suffix = lang === "hi" ? "Hi" : "En";
+  const hc = (key) => homeContent && homeContent[`${key}${suffix}`];
   const about = {
-    eyebrow: (homeContent && homeContent[`aboutEyebrow${suffix}`]) || t("home2.about.eyebrow"),
-    heading1: (homeContent && homeContent[`aboutHeading1${suffix}`]) || t("home2.about.heading1"),
-    heading2: (homeContent && homeContent[`aboutHeading2${suffix}`]) || t("home2.about.heading2"),
-    text: (homeContent && homeContent[`aboutText${suffix}`]) || t("home.welcome.text")
+    eyebrow: hc("aboutEyebrow") || t("home2.about.eyebrow"),
+    heading1: hc("aboutHeading1") || t("home2.about.heading1"),
+    heading2: hc("aboutHeading2") || t("home2.about.heading2"),
+    text: hc("aboutText") || t("home.welcome.text")
+  };
+  const causes = {
+    eyebrow: hc("causesEyebrow") || t("home2.causes.eyebrow"),
+    heading: hc("causesHeading") || t("home2.causes.heading")
   };
 
   const ABOUT_PILLARS = [
@@ -57,10 +62,10 @@ export default function HomePage() {
   ];
 
   const CAUSES = [
-    { title: t("home.programs.p1.title"), desc: t("home.programs.p1.desc"), img: "/img/sudden-death-assistance.png", color: "bg-green", href: "/about" },
-    { title: t("home.programs.p2.title"), desc: t("home.programs.p2.desc"), img: "/img/kanyadan-yojana.png", color: "bg-rose", href: "/kanyadan" },
-    { title: t("home.programs.p3.title"), desc: t("home.programs.p3.desc"), img: "/img/medical-assistance.png", color: "bg-gold", href: "/about" },
-    { title: t("home.programs.p4.title"), desc: t("home.programs.p4.desc"), img: "/img/vyawastha-shulk-membership.png", color: "bg-sky", href: "/vyawastha-shulk" }
+    { section: "cause1", title: hc("cause1Title") || t("home.programs.p1.title"), img: "/img/sudden-death-assistance.png", href: "/about" },
+    { section: "cause2", title: hc("cause2Title") || t("home.programs.p2.title"), img: "/img/kanyadan-yojana.png", href: "/kanyadan" },
+    { section: "cause3", title: hc("cause3Title") || t("home.programs.p3.title"), img: "/img/medical-assistance.png", href: "/about" },
+    { section: "cause4", title: hc("cause4Title") || t("home.programs.p4.title"), img: "/img/vyawastha-shulk-membership.png", href: "/vyawastha-shulk" }
   ];
 
   return (
@@ -130,8 +135,8 @@ export default function HomePage() {
       <section className="section bg-cream">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-green">{t("home2.causes.eyebrow")}</p>
-            <h2 className="font-serif mt-2 text-3xl font-bold text-navy sm:text-4xl">{t("home2.causes.heading")}</h2>
+            <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
+            <h2 className="font-serif mt-2 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
           </div>
           <Link href="/about" className="rounded-full border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
             {t("home2.causes.viewAll")}
@@ -140,8 +145,8 @@ export default function HomePage() {
 
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {CAUSES.map((c) => (
-            <div key={c.title} className="group relative h-[280px] overflow-hidden shadow-lg sm:h-[320px] lg:h-[360px]">
-              <img src={c.img} alt={c.title} className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            <div key={c.section} className="group relative h-[280px] overflow-hidden shadow-lg sm:h-[320px] lg:h-[360px]">
+              <SectionImageSlider section={c.section} fallback={c.img} alt={c.title} fill />
               <div className="absolute inset-0 bg-navy/60" />
               <div className="absolute inset-0 flex flex-col items-center px-6 pt-10 text-center text-white">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{t("home2.causes.tag")}</p>
