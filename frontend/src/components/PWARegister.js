@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 function isStandalone() {
   if (typeof window === "undefined") return false;
@@ -13,6 +14,8 @@ function isStandalone() {
 /** Registers the service worker and shows an "Install app" button when the
  *  browser allows it (Android/Chrome) or an iOS hint. */
 export default function PWARegister() {
+  const { lang } = useLanguage();
+  const hi = lang === "hi";
   const [deferred, setDeferred] = useState(null);
   const [installed, setInstalled] = useState(false);
   const [iosHint, setIosHint] = useState(false);
@@ -82,25 +85,35 @@ export default function PWARegister() {
         <div className="min-w-0 flex-1 text-sm">
           {deferred ? (
             <>
-              <p className="font-bold text-navy">AEWA ऐप इंस्टॉल करें</p>
-              <p className="mt-0.5 text-xs text-navy/60">होम स्क्रीन पर ऐप की तरह खोलें।</p>
+              <p className="font-bold text-navy">{hi ? "AEWA ऐप इंस्टॉल करें" : "Install the AEWA app"}</p>
+              <p className="mt-0.5 text-xs text-navy/60">
+                {hi ? "होम स्क्रीन पर ऐप की तरह खोलें।" : "Open it like an app from your home screen."}
+              </p>
               <div className="mt-2 flex gap-2">
                 <button onClick={install} className="bg-navy px-3 py-1.5 text-xs font-bold text-white">
-                  इंस्टॉल करें
+                  {hi ? "इंस्टॉल करें" : "Install"}
                 </button>
                 <button onClick={close} className="px-3 py-1.5 text-xs font-semibold text-navy/50">
-                  बाद में
+                  {hi ? "बाद में" : "Later"}
                 </button>
               </div>
             </>
           ) : (
             <>
-              <p className="font-bold text-navy">होम स्क्रीन पर जोड़ें</p>
+              <p className="font-bold text-navy">{hi ? "होम स्क्रीन पर जोड़ें" : "Add to Home Screen"}</p>
               <p className="mt-0.5 text-xs text-navy/60">
-                Safari में <b>Share</b> बटन दबाएँ → <b>“Add to Home Screen”</b> चुनें।
+                {hi ? (
+                  <>
+                    Safari में <b>Share</b> बटन दबाएँ → <b>“Add to Home Screen”</b> चुनें।
+                  </>
+                ) : (
+                  <>
+                    In Safari, tap the <b>Share</b> button → choose <b>“Add to Home Screen”</b>.
+                  </>
+                )}
               </p>
               <button onClick={close} className="mt-2 px-3 py-1 text-xs font-semibold text-navy/50">
-                ठीक है
+                {hi ? "ठीक है" : "Got it"}
               </button>
             </>
           )}
