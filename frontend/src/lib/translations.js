@@ -88,7 +88,7 @@ export const TRANSLATIONS = {
   "home.programs.p4.desc": { hi: "मात्र ₹51 वार्षिक शुल्क में संस्था की सभी योजनाओं की सदस्यता।", en: "Membership to all of the organization's schemes for just ₹51 a year." },
 
   // Home — user type selector
-  "home.userType.heading": { hi: "अपना यूज़र टाइप चुनें 👇🏻", en: "Choose Your User Type 👇🏻" },
+  "home.userType.heading": { hi: "अपनी श्रेणी चुनें 👇🏻", en: "Choose Your Category 👇🏻" },
 
   // Home — be part cards
   "home.bePart.heading": { hi: "किसी सार्थक कार्य का हिस्सा बनें", en: "Be Part Of Something Meaningful" },
@@ -146,13 +146,13 @@ export const TRANSLATIONS = {
   "heroCard.payShulk": { hi: "शुल्क जमा करें", en: "Pay Shulk" },
 
   // Category stats (user type selector)
-  "categoryStats.a.title": { hi: "यूज़र टाइप A", en: "User Type A" },
+  "categoryStats.a.title": { hi: "श्रेणी A", en: "Category A" },
   "categoryStats.a.subtitle": { hi: "सरकारी व संविदाकर्मी", en: "Government & Contract Staff" },
-  "categoryStats.b.title": { hi: "यूज़र टाइप B", en: "User Type B" },
+  "categoryStats.b.title": { hi: "श्रेणी B", en: "Category B" },
   "categoryStats.b.subtitle": { hi: "प्राइवेट कर्मी", en: "Private Employees" },
-  "categoryStats.c.title": { hi: "यूज़र टाइप C", en: "User Type C" },
+  "categoryStats.c.title": { hi: "श्रेणी C", en: "Category C" },
   "categoryStats.c.subtitle": { hi: "प्रोफेशनल", en: "Professionals" },
-  "categoryStats.d.title": { hi: "यूज़र टाइप D", en: "User Type D" },
+  "categoryStats.d.title": { hi: "श्रेणी D", en: "Category D" },
   "categoryStats.d.subtitle": { hi: "अन्य", en: "Others" },
   "categoryStats.total": { hi: "Total", en: "Total" },
   "categoryStats.totalUsers": { hi: "Total Users :", en: "Total Users :" },
@@ -184,7 +184,7 @@ export const TRANSLATIONS = {
   "register.genderRequired": { hi: "कृपया लिंग चुनें।", en: "Please select your gender." },
   "register.postAbove": { hi: "RM से ऊपर", en: "Above RM" },
   "register.postOtherNonConfirm": { hi: "अन्य (Non Confirm Employee)", en: "Other (Non Confirm Employee)" },
-  "register.userType": { hi: "यूज़र टाइप चुनें *", en: "Select User Type *" },
+  "register.userType": { hi: "श्रेणी चुनें *", en: "Select Category *" },
   "register.selectPlaceholder": { hi: "-- चुनें --", en: "-- Select --" },
   "register.dob": { hi: "जन्म तिथि *", en: "Date of Birth *" },
   "register.password": { hi: "पासवर्ड *", en: "Password *" },
@@ -283,7 +283,7 @@ export const TRANSLATIONS = {
   "users.title": { hi: "User's List", en: "User's List" },
   "users.subtitle": { hi: "पंजीकृत सदस्यों की सूची — यूज़र टाइप व जिले अनुसार खोजें।", en: "List of registered members — search by user type and district." },
   "users.allUserTypes": { hi: "सभी यूज़र टाइप", en: "All User Types" },
-  "users.userType": { hi: "यूज़र टाइप", en: "User Type" },
+  "users.userType": { hi: "श्रेणी", en: "Category" },
   "users.allDistricts": { hi: "सभी जिले", en: "All Districts" },
   "users.searchName": { hi: "नाम खोजें (Search name)", en: "Search name" },
   "users.memberId": { hi: "सदस्य आईडी", en: "Member ID" },
@@ -301,7 +301,7 @@ export const TRANSLATIONS = {
   "admin.pendingReview": { hi: "समीक्षाधीन", en: "Pending Review" },
   "admin.memberId": { hi: "सदस्य आईडी", en: "Member ID" },
   "admin.name": { hi: "नाम", en: "Name" },
-  "admin.userType": { hi: "संवर्ग", en: "User Type" },
+  "admin.userType": { hi: "श्रेणी", en: "Category" },
   "admin.district": { hi: "जिला", en: "District" },
   "admin.action": { hi: "कार्रवाई", en: "Action" },
   "admin.noPending": { hi: "कोई समीक्षाधीन सदस्य नहीं है।", en: "No members pending review." },
@@ -435,7 +435,7 @@ export const TRANSLATIONS = {
   "sahyogList.loading": { hi: "लोड हो रहा है...", en: "Loading..." },
   "sahyogList.none": { hi: "अभी कोई सहयोग रिकॉर्ड उपलब्ध नहीं है।", en: "No sahyog records are available yet." },
   "sahyogList.district": { hi: "जिला:", en: "District:" },
-  "sahyogList.userType": { hi: "यूज़र टाइप:", en: "User Type:" },
+  "sahyogList.userType": { hi: "श्रेणी:", en: "Category:" },
   "sahyogList.completed": { hi: "✅ पूर्ण", en: "✅ Completed" },
   "sahyogList.ongoing": { hi: "⏳ जारी", en: "⏳ Ongoing" },
   "sahyogList.alertPrefix": { hi: "सहयोग अलर्ट #", en: "Sahyog Alert #" },

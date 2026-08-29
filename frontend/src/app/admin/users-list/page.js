@@ -89,7 +89,7 @@ export default function AdminUsersListPage() {
       <Toolbar>
         <SelectField label="Status" value={filters.status} onChange={(v) => setFilter("status", v)} options={STATUS_OPTS} />
         <SelectField
-          label="Type"
+          label="Category"
           value={filters.userType}
           onChange={(v) => setFilter("userType", v)}
           options={USER_TYPES.map((c) => ({ value: c, label: `${c} — ${TYPE_LABEL[c]}` }))}
@@ -114,7 +114,7 @@ export default function AdminUsersListPage() {
             <Th>Address</Th>
             <Th>District</Th>
             <Th>Block</Th>
-            <Th>Type</Th>
+            <Th>Category</Th>
             <Th>Status</Th>
             <Th>Registered</Th>
           </>

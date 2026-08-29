@@ -40,7 +40,7 @@ export default function AdminOverviewPage() {
             {["A", "B", "C", "D"].map((k) => (
               <div key={k} className="rounded-lg bg-navy/5 py-3">
                 <p className="text-lg font-extrabold text-navy">{data.members.byType[k] ?? 0}</p>
-                <p className="text-xs text-navy/50">Type {k}</p>
+                <p className="text-xs text-navy/50">Category {k}</p>
               </div>
             ))}
           </div>

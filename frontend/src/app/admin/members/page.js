@@ -127,7 +127,7 @@ function MembersInner() {
             <Th>Member ID</Th>
             <Th>Name</Th>
             <Th>Contact</Th>
-            <Th>Type</Th>
+            <Th>Category</Th>
             <Th>District</Th>
             <Th>Joined</Th>
             <Th>Status</Th>
