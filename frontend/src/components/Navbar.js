@@ -16,6 +16,7 @@ const LINK_KEYS = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [announce, setAnnounce] = useState(true);
   const { lang, toggleLang, t } = useLanguage();
   const pathname = usePathname();
 
@@ -115,9 +116,21 @@ export default function Navbar() {
         </nav>
       )}
 
-      <Link href="/register" className="block bg-rust px-4 py-2 text-center text-xs font-semibold text-white transition hover:brightness-95 sm:text-sm">
-        {t("nav.announcement")}
-      </Link>
+      {announce && (
+        <div className="flex items-center justify-center gap-2 bg-rust px-4 py-2 text-xs font-semibold text-white sm:text-sm">
+          <Link href="/register" className="text-center transition hover:brightness-95">
+            {t("nav.announcement")}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setAnnounce(false)}
+            aria-label={lang === "hi" ? "बंद करें" : "Close"}
+            className="shrink-0 leading-none text-white/80 transition hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
+      )}
     </header>
   );
 }
