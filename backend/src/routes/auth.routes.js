@@ -81,7 +81,6 @@ router.post("/register", async (req, res) => {
       state,
       address,
       pincode,
-      postingDistrict,
       referralSource,
       paymentScreenshotUrl,
       paymentTransactionId
@@ -155,7 +154,7 @@ router.post("/register", async (req, res) => {
       state,
       address,
       pincode,
-      postingDistrict,
+      postingDistrict: postingDistrict || undefined,
       postingBlock: postingBlock || undefined,
       referralSource,
       termsAccepted: true,

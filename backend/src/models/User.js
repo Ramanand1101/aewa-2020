@@ -38,7 +38,7 @@ const UserSchema = new mongoose.Schema(
     state: { type: String, default: "Uttar Pradesh" },
     address: { type: String, required: true, trim: true },
     pincode: { type: String, required: true, trim: true, match: /^\d{6}$/ },
-    postingDistrict: { type: mongoose.Schema.Types.ObjectId, ref: "District", required: true },
+    postingDistrict: { type: mongoose.Schema.Types.ObjectId, ref: "District" },
     postingBlock: { type: mongoose.Schema.Types.ObjectId, ref: "Block" },
 
     referralSource: { type: String, required: true, trim: true },

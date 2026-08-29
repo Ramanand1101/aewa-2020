@@ -47,6 +47,7 @@ export default function RegisterPage() {
   const [states, setStates] = useState([]);
   const [postingState, setPostingState] = useState("Uttar Pradesh");
   const [districts, setDistricts] = useState([]);
+  const [stateIsOther, setStateIsOther] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
@@ -89,7 +90,16 @@ export default function RegisterPage() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
+  const OTHER = "__other__";
+
   function setStateValue(value) {
+    if (value === OTHER) {
+      setStateIsOther(true);
+      setPostingState("");
+      setForm((f) => ({ ...f, state: "", headQuarter: "", postingDistrict: "" }));
+      return;
+    }
+    setStateIsOther(false);
     setPostingState(value);
     setForm((f) => ({ ...f, state: value, headQuarter: "", postingDistrict: "" }));
   }
@@ -123,7 +133,7 @@ export default function RegisterPage() {
       setError(t("register.postRequired"));
       return;
     }
-    if (!form.state || !form.postingDistrict) {
+    if (!form.state || !form.headQuarter) {
       setError(t("register.districtRequired"));
       return;
     }
@@ -199,21 +209,50 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="label">{t("register.companyState")}</label>
-            <CustomSelect
-              options={states.map((s) => ({ value: s, label: s }))}
-              value={form.state}
-              onChange={setStateValue}
-              placeholder={t("register.selectPlaceholder")}
-            />
+            {stateIsOther ? (
+              <div className="space-y-1">
+                <input
+                  required
+                  className="input"
+                  placeholder={t("register.typeStateName")}
+                  value={form.state}
+                  onChange={(e) => set("state", e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setStateValue("Uttar Pradesh")}
+                  className="text-xs font-semibold text-saffron underline"
+                >
+                  {t("register.chooseFromList")}
+                </button>
+              </div>
+            ) : (
+              <CustomSelect
+                options={[...states.map((s) => ({ value: s, label: s })), { value: OTHER, label: t("register.otherState") }]}
+                value={form.state}
+                onChange={setStateValue}
+                placeholder={t("register.selectPlaceholder")}
+              />
+            )}
           </div>
           <div>
             <label className="label">{t("register.headQuarter")}</label>
-            <CustomSelect
-              options={districts.map((d) => ({ value: d._id, label: d.name }))}
-              value={form.postingDistrict}
-              onChange={setHeadQuarter}
-              placeholder={t("register.selectPlaceholder")}
-            />
+            {stateIsOther ? (
+              <input
+                required
+                className="input"
+                placeholder={t("register.typeHeadQuarter")}
+                value={form.headQuarter}
+                onChange={(e) => set("headQuarter", e.target.value)}
+              />
+            ) : (
+              <CustomSelect
+                options={districts.map((d) => ({ value: d._id, label: d.name }))}
+                value={form.postingDistrict}
+                onChange={setHeadQuarter}
+                placeholder={t("register.selectPlaceholder")}
+              />
+            )}
           </div>
           <div>
             <label className="label">{t("register.companyName")}</label>
