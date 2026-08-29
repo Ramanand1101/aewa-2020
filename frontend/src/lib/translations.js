@@ -459,7 +459,7 @@ export const TRANSLATIONS = {
 
   // Home v2 — about
   "home2.about.eyebrow": { hi: "हमारे बारे में", en: "ABOUT US" },
-  "home2.about.heading1": { hi: "प्रत्येक पात्र कृषि कर्मचारी को मिले", en: "Every Eligible Agriculture Employee" },
+  "home2.about.heading1": { hi: "प्रत्येक पात्र कृषि कर्मचारियों को मिले", en: "Every Eligible Agriculture Employee" },
   "home2.about.heading2": { hi: "सुरक्षा का भरोसा", en: "Deserves Security" },
 
   // Home v2 — causes grid
