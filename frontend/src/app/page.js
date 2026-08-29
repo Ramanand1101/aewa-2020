@@ -4,6 +4,7 @@ import Link from "next/link";
 import CategoryStats from "@/components/CategoryStats";
 import ImpactStats from "@/components/ImpactStats";
 import HeroCampaignCard from "@/components/HeroCampaignCard";
+import HeroBackgroundSlider from "@/components/HeroBackgroundSlider";
 import LatestUpdates from "@/components/LatestUpdates";
 import Gallery from "@/components/Gallery";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -49,7 +50,7 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <img src="/img/hero-banner.png" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <HeroBackgroundSlider />
         <div className="absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/20 to-transparent" />
         <div className="section relative">
           <div className="max-w-xl">
