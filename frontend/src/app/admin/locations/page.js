@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
-import { TableShell, Th, Td, EmptyRow, PageHeading, btn } from "@/components/admin/ui";
+import { TableShell, Th, Td, EmptyRow, PageHeading, SelectField, btn } from "@/components/admin/ui";
 
 export default function LocationsPage() {
   const admin = useAdminUser();
   const canEdit = admin?.role === "super_admin";
   const [districts, setDistricts] = useState([]);
+  const [states, setStates] = useState([]);
+  const [stateFilter, setStateFilter] = useState("Uttar Pradesh");
   const [loading, setLoading] = useState(true);
   const [newDistrict, setNewDistrict] = useState("");
   const [selected, setSelected] = useState(null);
@@ -27,6 +29,14 @@ export default function LocationsPage() {
 
   useEffect(loadDistricts, [loadDistricts]);
 
+  useEffect(() => {
+    apiFetch("/api/locations/states")
+      .then((d) => setStates(d.states || []))
+      .catch(() => {});
+  }, []);
+
+  const visibleDistricts = stateFilter ? districts.filter((d) => d.state === stateFilter) : districts;
+
   const loadBlocks = useCallback((districtId) => {
     apiFetch(`/api/locations/districts/${districtId}/blocks`)
       .then((d) => setBlocks(d.blocks || []))
@@ -44,7 +54,10 @@ export default function LocationsPage() {
     setBusy(true);
     setError("");
     try {
-      await apiFetch("/api/locations/districts", { method: "POST", body: JSON.stringify({ name: newDistrict }) });
+      await apiFetch("/api/locations/districts", {
+        method: "POST",
+        body: JSON.stringify({ name: newDistrict, state: stateFilter || "Uttar Pradesh" })
+      });
       setNewDistrict("");
       loadDistricts();
     } catch (err) {
@@ -100,13 +113,22 @@ export default function LocationsPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {/* Districts */}
         <div>
+          <div className="mb-3">
+            <SelectField
+              label="State"
+              value={stateFilter}
+              onChange={setStateFilter}
+              options={states}
+              allLabel="All States"
+            />
+          </div>
           {canEdit && (
             <form onSubmit={addDistrict} className="mb-3 flex gap-2">
               <input
                 required
                 value={newDistrict}
                 onChange={(e) => setNewDistrict(e.target.value)}
-                placeholder="New district name"
+                placeholder={`New district name${stateFilter ? ` (${stateFilter})` : ""}`}
                 className="flex-1 rounded-lg border border-navy/20 px-3 py-2 text-sm focus:border-saffron focus:outline-none"
               />
               <button type="submit" disabled={busy} className={btn("primary")}>
@@ -118,23 +140,25 @@ export default function LocationsPage() {
             head={
               <>
                 <Th>District</Th>
+                <Th>State</Th>
                 <Th>Blocks</Th>
                 <Th className="text-right">.</Th>
               </>
             }
           >
             {loading ? (
-              <EmptyRow colSpan={3}>Loading…</EmptyRow>
-            ) : districts.length === 0 ? (
-              <EmptyRow colSpan={3}>No districts.</EmptyRow>
+              <EmptyRow colSpan={4}>Loading…</EmptyRow>
+            ) : visibleDistricts.length === 0 ? (
+              <EmptyRow colSpan={4}>No districts.</EmptyRow>
             ) : (
-              districts.map((d) => (
+              visibleDistricts.map((d) => (
                 <tr
                   key={d._id}
                   className={`cursor-pointer hover:bg-navy/[0.03] ${selected?._id === d._id ? "bg-navy/5" : ""}`}
                   onClick={() => selectDistrict(d)}
                 >
                   <Td className="font-medium text-navy">{d.name}</Td>
+                  <Td className="text-navy/60">{d.state}</Td>
                   <Td>{d.blockCount}</Td>
                   <Td className="text-right text-xs font-semibold text-saffron">View →</Td>
                 </tr>
