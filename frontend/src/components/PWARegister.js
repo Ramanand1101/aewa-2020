@@ -31,10 +31,9 @@ export default function PWARegister() {
     }
 
     if (isStandalone()) return; // running as an installed app already
-    try {
-      if (localStorage.getItem("aewa_install_dismissed") === "1") return;
-    } catch {}
 
+    // No persistent dismissal — closing only hides the banner for the current
+    // page view, so it comes back on every refresh until the app is installed.
     const ua = window.navigator.userAgent;
     const isIOS = /iphone|ipad|ipod/i.test(ua);
     const isSafari = /^((?!chrome|crios|fxios|android).)*safari/i.test(ua);
@@ -59,9 +58,6 @@ export default function PWARegister() {
 
   function close() {
     setHidden(true);
-    try {
-      localStorage.setItem("aewa_install_dismissed", "1");
-    } catch {}
   }
 
   async function install() {
