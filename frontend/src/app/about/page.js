@@ -245,8 +245,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <p className="max-w-3xl text-lg font-medium text-navy/70">{L(T.tagline)}</p>
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <p className="max-w-3xl text-base font-medium text-navy/70 sm:text-lg">{L(T.tagline)}</p>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
           {/* Sidebar — jumps to sections; horizontal chip bar on mobile */}
@@ -287,7 +287,7 @@ export default function AboutPage() {
           </aside>
 
           {/* Full content — all sections visible */}
-          <div className="min-w-0 space-y-14">
+          <div className="min-w-0 space-y-10 sm:space-y-14">
             <div id="about" className="scroll-mt-28">
               <SectionTitle>{L(T.aboutTitle)}</SectionTitle>
               <P>{L(T.aboutP1)}</P>

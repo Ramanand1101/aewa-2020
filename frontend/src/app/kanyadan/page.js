@@ -122,7 +122,7 @@ export default function KanyadanPage() {
         <div className="relative mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="max-w-xl">
             <p className="font-hi text-xs font-bold uppercase tracking-widest text-rust">{t("kanyadan.heroKicker")}</p>
-            <h1 className="font-hi mt-3 text-4xl font-bold leading-tight text-navy sm:text-5xl">
+            <h1 className="font-hi mt-3 text-3xl font-bold leading-tight text-navy sm:text-4xl lg:text-5xl">
               {t("kanyadan.heroTitleA")} <span className="text-saffron">{t("kanyadan.heroTitleB")}</span>
             </h1>
             <p className="font-hi mt-4 text-lg text-navy/75">{t("kanyadan.heroTagline")}</p>

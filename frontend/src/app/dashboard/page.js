@@ -35,9 +35,9 @@ export default function DashboardPage() {
 
   return (
     <div className="section">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-navy">{t("dashboard.title")}</h1>
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-navy sm:text-3xl">{t("dashboard.title")}</h1>
+        <div className="flex items-center gap-2 sm:gap-3">
           {["district_team", "state_team", "super_admin"].includes(user.role) && (
             <a href="/admin" className="rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">
               Admin Panel

@@ -32,10 +32,10 @@ export const TRANSLATIONS = {
   "footer.contactUs": { hi: "Contact Us", en: "Contact Us" },
   "footer.contactNote": { hi: "किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "For any issue, please contact your district team." },
   "footer.contactForm": { hi: "Contact Form →", en: "Contact Form →" },
-  "footer.copyright": { hi: "Copyright © {year} Agriculture Employee W. Association | All Rights Reserved", en: "Copyright © {year} Agriculture Employee W. Association | All Rights Reserved" },
+  "footer.copyright": { hi: "Copyright © {year} Agriculture Employee Association (AEWA) | All Rights Reserved", en: "Copyright © {year} Agriculture Employee Association (AEWA) | All Rights Reserved" },
   "footer.orgDesc": {
     hi: "एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन एक पंजीकृत सामाजिक सहयोग टीम है, जो सदस्यों की आकस्मिक मृत्यु, गंभीर बीमारी और बेटियों की शादी में आर्थिक सहायता प्रदान करती है।",
-    en: "Agriculture Employee W. Association is a registered mutual-support team providing financial help to members in cases of accidental death, serious illness and daughters' weddings."
+    en: "Agriculture Employee Association (AEWA) is a registered mutual-support team providing financial help to members in cases of accidental death, serious illness and daughters' weddings."
   },
   "footer.followUs": { hi: "हमसे जुड़ें", en: "Follow Us" },
   "footer.donateTitle": { hi: "सहयोग करें", en: "Support Us" },
