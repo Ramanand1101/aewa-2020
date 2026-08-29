@@ -4,7 +4,6 @@ const bcrypt = require("bcryptjs");
 const User = require("../src/models/User");
 const Sahyog = require("../src/models/Sahyog");
 const District = require("../src/models/District");
-const Block = require("../src/models/Block");
 const UP_LOCATIONS = require("./data/upLocations");
 const NEIGHBOURING_STATE_DISTRICTS = require("./data/neighbouringStates");
 
@@ -15,11 +14,8 @@ async function seedLocations() {
     return;
   }
 
-  for (const [districtName, blockNames] of Object.entries(UP_LOCATIONS)) {
-    const district = await District.create({ name: districtName });
-    await Block.insertMany(blockNames.map((name) => ({ name, district: district._id })));
-  }
-  console.log(`✔ Seeded ${Object.keys(UP_LOCATIONS).length} districts and their blocks`);
+  await District.insertMany(Object.keys(UP_LOCATIONS).map((name) => ({ name })));
+  console.log(`✔ Seeded ${Object.keys(UP_LOCATIONS).length} districts`);
 }
 
 // Districts (no blocks) for the states bordering UP. Runs every time and is
@@ -60,7 +56,6 @@ async function main() {
   await seedNeighbouringStates();
 
   const prayagraj = await District.findOne({ name: "Prayagraj" });
-  const prayagrajBlock = await Block.findOne({ district: prayagraj._id });
 
   const existingAdmin = await User.findOne({ email: "admin@nsctup.com" });
   if (!existingAdmin) {
@@ -85,7 +80,6 @@ async function main() {
       address: "AEWA Head Office, Prayagraj",
       pincode: "211001",
       postingDistrict: prayagraj._id,
-      postingBlock: prayagrajBlock._id,
       referralSource: "Seed script",
       termsAccepted: true,
       membershipId: "AEWA-ADMIN-000001",
