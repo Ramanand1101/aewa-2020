@@ -67,7 +67,7 @@ export default function HomePage() {
     <div>
       {/* Hero */}
       <section className="relative overflow-hidden bg-navy text-white">
-        <SectionImageSlider section="hero" fallback="/img/hero-banner.png" fill />
+        <SectionImageSlider section="hero" fill />
         <div className="absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/20 to-transparent" />
         <div className="section relative">
           <div className="max-w-xl">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -34,6 +34,31 @@ function extractTransactionIdCandidates(text) {
 
   const barePattern = /\b\d{9,16}\b/g;
   while ((m = barePattern.exec(text))) add(m[0]);
+
+  return found;
+}
+
+// Look for a paid amount in the raw OCR text: prefer values sitting right
+// after a currency symbol or an "Amount"/"Paid" label (works across GPay/
+// PhonePe/Paytm/BHIM wording). Ignores amounts that are implausibly large
+// (e.g. a phone number or UTR digit run the currency regex mis-grabbed).
+function extractAmountCandidates(text) {
+  const found = [];
+  const seen = new Set();
+  const add = (raw) => {
+    const num = parseInt(String(raw).replace(/[^\d]/g, ""), 10);
+    if (num > 0 && num < 1000000 && !seen.has(num)) {
+      seen.add(num);
+      found.push(num);
+    }
+  };
+
+  const currencyPattern = /(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d{1,2})?)/gi;
+  let m;
+  while ((m = currencyPattern.exec(text))) add(m[1]);
+
+  const labelPattern = /(?:Amount(?:\s*Paid)?|Paid|Total)[:\s]*₹?\s*([\d,]+(?:\.\d{1,2})?)/gi;
+  while ((m = labelPattern.exec(text))) add(m[1]);
 
   return found;
 }
@@ -135,6 +160,7 @@ export default function PaymentProofUpload({
   const [ocrStatus, setOcrStatus] = useState("idle"); // idle | reading | done | error
   const [ocrText, setOcrText] = useState("");
   const [idCandidates, setIdCandidates] = useState([]);
+  const [amountCandidates, setAmountCandidates] = useState([]);
   const [showIdPopup, setShowIdPopup] = useState(false);
   const [txnCheck, setTxnCheck] = useState("idle"); // idle | checking | available | taken
 
@@ -171,11 +197,18 @@ export default function PaymentProofUpload({
 
   const expectedAmount = cfg?.joiningFees?.[userType];
 
-  // Prefill the paid-amount field with this category's fee once it's known.
+  // Prefill the paid-amount field with this category's fee. Re-fills on an
+  // actual category change (the old amount belonged to a different fee), but
+  // leaves a value alone if the user edited it without switching category.
+  const prevUserTypeRef = useRef(userType);
   useEffect(() => {
-    if (expectedAmount && !paidAmount) onPaidAmountChange?.(String(expectedAmount));
+    const categoryChanged = prevUserTypeRef.current !== userType;
+    if (expectedAmount && (categoryChanged || !paidAmount)) {
+      onPaidAmountChange?.(String(expectedAmount));
+    }
+    prevUserTypeRef.current = userType;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expectedAmount]);
+  }, [userType, expectedAmount]);
 
   const amountEntered = Number(paidAmount) || 0;
   const amountMismatch = Boolean(expectedAmount) && amountEntered > 0 && amountEntered !== Number(expectedAmount);
@@ -196,6 +229,7 @@ export default function PaymentProofUpload({
     setOcrStatus("idle");
     setOcrText("");
     setIdCandidates([]);
+    setAmountCandidates([]);
     setShowIdPopup(false);
     setUploadStatus("uploading");
     let didUpload = false;
@@ -224,6 +258,16 @@ export default function PaymentProofUpload({
       const candidates = extractTransactionIdCandidates(text);
       setIdCandidates(candidates);
       setShowIdPopup(candidates.length > 0);
+
+      const amounts = extractAmountCandidates(text);
+      setAmountCandidates(amounts);
+      if (amounts.length > 0) {
+        // Prefer a candidate matching this category's expected fee (most
+        // likely the real one, not a stray number on the screenshot);
+        // otherwise take the first amount found near a currency symbol.
+        const best = amounts.find((a) => a === Number(expectedAmount)) ?? amounts[0];
+        onPaidAmountChange?.(String(best));
+      }
     } catch (err) {
       console.error(err);
       if (!didUpload) setUploadStatus("error");
@@ -281,6 +325,14 @@ export default function PaymentProofUpload({
             {t("register.paidAmountHint").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
           </p>
         ) : null}
+        {ocrStatus === "done" && amountCandidates.length > 0 && (
+          <p className="mt-1 text-xs font-semibold text-green">
+            {t("register.amountAutoFilled").replace("{amt}", Number(paidAmount || 0).toLocaleString("en-IN"))}
+          </p>
+        )}
+        {ocrStatus === "done" && amountCandidates.length === 0 && (
+          <p className="mt-1 text-xs text-navy/50">{t("register.amountNotFound")}</p>
+        )}
       </div>
 
       {ocrStatus === "reading" && <p className="text-xs text-navy/50">{t("register.ocrChecking")}</p>}

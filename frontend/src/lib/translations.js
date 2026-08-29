@@ -221,6 +221,14 @@ export const TRANSLATIONS = {
   "register.txnAvailable": { hi: "✓ ट्रांजेक्शन आईडी मान्य है", en: "✓ Transaction ID is valid" },
   "register.paidAmount": { hi: "भुगतान की गई राशि (₹) *", en: "Amount Paid (₹) *" },
   "register.paidAmountHint": { hi: "इस श्रेणी का निर्धारित शुल्क: ₹{amt}", en: "Fee set for this category: ₹{amt}" },
+  "register.amountAutoFilled": {
+    hi: "✓ स्क्रीनशॉट से राशि मिली — ₹{amt} अपने आप भर दी गई है, ज़रूरत हो तो बदल लें।",
+    en: "✓ Amount found in screenshot — filled in as ₹{amt}, edit it if that's wrong."
+  },
+  "register.amountNotFound": {
+    hi: "स्क्रीनशॉट में राशि नहीं मिली, कृपया ऊपर खुद भरें।",
+    en: "Couldn't find an amount in the screenshot, please enter it above."
+  },
   "register.ocrChecking": { hi: "स्क्रीनशॉट जांची जा रही है...", en: "Checking screenshot..." },
   "register.ocrMatched": { hi: "✓ ट्रांजेक्शन आईडी और राशि स्क्रीनशॉट में मिल गई।", en: "✓ Transaction ID and amount matched in screenshot." },
   "register.ocrMismatch": {
@@ -425,7 +433,7 @@ export const TRANSLATIONS = {
   "niyamawali.intro": { hi: "AEWA से जुड़ने वाले सभी सदस्यों के लिए निम्नलिखित नियम व शर्तें लागू होती हैं।", en: "The following rules and conditions apply to all members joining AEWA." },
   "niyamawali.r1": { hi: "सदस्यता पूर्णतः स्वैच्छिक है और कोई भी एग्रीकल्चर कर्मचारी निर्धारित संवर्ग के अनुसार पंजीकरण करा सकता है।", en: "Membership is entirely voluntary, and any agriculture employee can register according to the designated category." },
   "niyamawali.r2": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है। समय पर और पूरे वर्ष (365 दिन) की सुविधा पाने के लिए नवम्बर माह में व्यवस्था शुल्क जमा करके जॉइन करें, जिससे आपका बीमा पूरे वर्ष चले।", en: "An employee can join at any time, but the insurance cover is valid only up to 7 December each year. To get the benefit on time and for the full year (365 days), pay the vyawastha shulk and join in November so that your insurance runs for the whole year." },
-  "niyamawali.r3": { hi: "आकस्मिक मृत्यु की स्थिति में, सूचना प्राप्त होने के बाद जिला टीम सत्यापन कर प्रदेश टीम को रिपोर्ट भेजेगी।", en: "In case of sudden death, the district team will verify and send a report to the state team upon receiving notice." },
+  "niyamawali.r3": { hi: "आकस्मिक मृत्यु की स्थिति में, सूचना प्राप्त होने के बाद मंडल टीम सत्यापन कर प्रदेश टीम को रिपोर्ट भेजेगी।", en: "In case of sudden death, the division team will verify and send a report to the state team upon receiving notice." },
   "niyamawali.r4": { hi: "सहयोग राशि सीधे दिवंगत सदस्य के नामित (nominee) आश्रित के बैंक खाते में भेजी जाएगी।", en: "The support amount will be sent directly to the bank account of the deceased member's nominated dependent." },
   "niyamawali.r5": { hi: "कन्यादान योजना का लाभ केवल सक्रिय (active) सदस्यों की बेटियों को ही मिलेगा।", en: "The Kanyadan scheme benefit is available only to daughters of active members." },
   "niyamawali.r6": { hi: "गलत जानकारी देकर पंजीकरण करने वाले सदस्य की सदस्यता बिना सूचना के निरस्त की जा सकती है।", en: "A member who registers with false information may have their membership cancelled without notice." },

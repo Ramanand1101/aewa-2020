@@ -16,8 +16,8 @@ const AUTO_ADVANCE_MS = 5000;
  * (hero-style full-bleed background) — no `aspectRatio`/`className` needed.
  */
 export default function SectionImageSlider({ section, fallback, alt = "", fill = false, aspectRatio, className = "" }) {
-  const fallbackSlide = { imageUrl: fallback, alt };
-  const [slides, setSlides] = useState([fallbackSlide]);
+  const initialSlides = fallback ? [{ imageUrl: fallback, alt }] : [];
+  const [slides, setSlides] = useState(initialSlides);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -51,6 +51,8 @@ export default function SectionImageSlider({ section, fallback, alt = "", fill =
       aria-hidden={i !== index}
     />
   ));
+
+  if (!slides.length) return null;
 
   if (fill) return <>{images}</>;
 
