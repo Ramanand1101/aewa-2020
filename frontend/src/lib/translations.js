@@ -58,8 +58,8 @@ export const TRANSLATIONS = {
   "home.welcome.heading1": { hi: "AEWA में", en: "Welcome to" },
   "home.welcome.heading2": { hi: "आपका स्वागत है", en: "AEWA" },
   "home.welcome.text": {
-    hi: 'एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन (AEWA) की शुरुआत "सेवा परमो धर्मः" की भावना से हुई। "हम सबका, हम सबके लिए, हम सबके द्वारा" के समभाव से देश-प्रदेश के सभी नागरिकों / कर्मचारियों / अधिकारियों / संविदाकर्मियों की आकस्मिक मृत्यु, गंभीर बीमारी और बेटियों की शादी में आर्थिक सहायता प्रदान करने के उद्देश्य से यह टीम कार्यरत है। हर जिले में सक्रिय टीमें सदस्यों की सहायता के लिए हमेशा तैयार रहती हैं।',
-    en: 'Agriculture Employee Association (AEWA) began with the spirit of "service is the highest duty." Working with the ideal "of all, for all, by all," the team provides financial assistance to citizens, employees, officials and contract workers across the country for sudden death, serious illness, and daughters\' weddings. Active teams in every district are always ready to support members.'
+    hi: 'एग्रीकल्चर एम्प्लॉई वेलफेयर एसोसिएशन (AEWA) की शुरुआत "सेवा परमो धर्मः" की भावना से हुई। "हम सबका, हम सबके लिए, हम सबके द्वारा" के समभाव से कृषि क्षेत्र से जुड़े पात्र कर्मचारियों की आकस्मिक मृत्यु, गंभीर बीमारी और बेटियों की शादी में आर्थिक सहायता प्रदान करने के उद्देश्य से यह टीम कार्यरत है। हर जिले में सक्रिय टीमें कृषि क्षेत्र से जुड़े सदस्यों की सहायता के लिए हमेशा तैयार रहती हैं।',
+    en: 'Agriculture Employee Welfare Association (AEWA) began with the spirit of "service is the highest duty." Guided by the ideal "of all, for all, by all," the team works to provide financial assistance to eligible agriculture-sector employees in cases of sudden death, serious illness, and daughters\' weddings. Active teams in every district are always ready to help members connected with the agriculture sector.'
   },
   "home.welcome.readMore": { hi: "और जानें", en: "Read More" },
 
