@@ -18,14 +18,20 @@ const EDITABLE_FIELDS = [
   "causesEyebrowEn",
   "causesHeadingHi",
   "causesHeadingEn",
-  "cause1TitleHi",
-  "cause1TitleEn",
-  "cause2TitleHi",
-  "cause2TitleEn",
-  "cause3TitleHi",
-  "cause3TitleEn",
-  "cause4TitleHi",
-  "cause4TitleEn"
+  "causesViewAllHi",
+  "causesViewAllEn",
+  "causesViewAllHref",
+  "causesTagHi",
+  "causesTagEn",
+  "causesReadMoreHi",
+  "causesReadMoreEn",
+  ...[1, 2, 3, 4].flatMap((n) => [
+    `cause${n}TitleHi`,
+    `cause${n}TitleEn`,
+    `cause${n}DescHi`,
+    `cause${n}DescEn`,
+    `cause${n}Href`
+  ])
 ];
 
 // Public: editable homepage text (About section heading/paragraph).

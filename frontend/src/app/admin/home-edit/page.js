@@ -245,14 +245,20 @@ const CAUSES_FIELDS = [
   ["causesEyebrowEn", "Eyebrow — English"],
   ["causesHeadingHi", "Heading — Hindi"],
   ["causesHeadingEn", "Heading — English"],
-  ["cause1TitleHi", "Card 1 title — Hindi"],
-  ["cause1TitleEn", "Card 1 title — English"],
-  ["cause2TitleHi", "Card 2 title — Hindi"],
-  ["cause2TitleEn", "Card 2 title — English"],
-  ["cause3TitleHi", "Card 3 title — Hindi"],
-  ["cause3TitleEn", "Card 3 title — English"],
-  ["cause4TitleHi", "Card 4 title — Hindi"],
-  ["cause4TitleEn", "Card 4 title — English"]
+  ["causesViewAllHi", "“View all” button — Hindi"],
+  ["causesViewAllEn", "“View all” button — English"],
+  ["causesViewAllHref", "“View all” link (URL or path)"],
+  ["causesTagHi", "Card tag label — Hindi"],
+  ["causesTagEn", "Card tag label — English"],
+  ["causesReadMoreHi", "“Read more” button — Hindi"],
+  ["causesReadMoreEn", "“Read more” button — English"],
+  ...[1, 2, 3, 4].flatMap((n) => [
+    [`cause${n}TitleHi`, `Card ${n} title — Hindi`],
+    [`cause${n}TitleEn`, `Card ${n} title — English`],
+    [`cause${n}DescHi`, `Card ${n} text — Hindi`, true],
+    [`cause${n}DescEn`, `Card ${n} text — English`, true],
+    [`cause${n}Href`, `Card ${n} link (URL or path)`]
+  ])
 ];
 
 // Reusable text editor for a group of HomeContent fields. `fields` is a list

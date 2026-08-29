@@ -441,7 +441,7 @@ export const TRANSLATIONS = {
   "niyamawali.r8": { hi: "संस्था प्रशासन को नियमों में समय-समय पर आवश्यक संशोधन का अधिकार सुरक्षित है।", en: "The organization's administration reserves the right to make necessary amendments to the rules from time to time." },
   "niyamawali.r9": { hi: "₹5 लाख का दुर्घटना बीमा।", en: "₹5 Lakh Accidental Insurance." },
   "niyamawali.r10": { hi: "₹1 लाख तक का दुर्घटना मेडिक्लेम (अस्पताल में भर्ती होने पर)।", en: "Up to ₹1 Lakh Accidental Mediclaim (Hospitalization)." },
-  "niyamawali.r11": { hi: "दुर्घटना की ऐसी स्थिति में जहाँ सदस्य अस्पताल में भर्ती नहीं होता और खर्च ₹10,000 से अधिक होता है, AEWA स्वेच्छा से ₹5,000 की तत्काल सहायता प्रदान करती है।", en: "In case of an accident where the member is not hospitalized and expenses exceed ₹10,000, AEWA voluntarily provides ₹5,000 immediate assistance." },
+  "niyamawali.r11": { hi: "दुर्घटना की ऐसी स्थिति में जहाँ सदस्य अस्पताल में भर्ती नहीं होता और रसीद/बिल के अनुसार चिकित्सा खर्च ₹10,000 से अधिक होता है, AEWA स्वेच्छा से ₹5,000 की तत्काल सहायता प्रदान करती है।", en: "In case of an accident where the member is not hospitalized and medical expenses per receipts/bills exceed ₹10,000, AEWA voluntarily provides ₹5,000 immediate assistance." },
 
   // Sahyog list page
   "sahyogList.title": { hi: "Sahyog List", en: "Sahyog List" },

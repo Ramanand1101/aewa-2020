@@ -31,7 +31,11 @@ export default function HomePage() {
   };
   const causes = {
     eyebrow: hc("causesEyebrow") || t("home2.causes.eyebrow"),
-    heading: hc("causesHeading") || t("home2.causes.heading")
+    heading: hc("causesHeading") || t("home2.causes.heading"),
+    viewAll: hc("causesViewAll") || t("home2.causes.viewAll"),
+    viewAllHref: (homeContent && homeContent.causesViewAllHref) || "/about",
+    tag: hc("causesTag") || t("home2.causes.tag"),
+    readMore: hc("causesReadMore") || t("home2.causes.readMoreBtn")
   };
 
   const ABOUT_PILLARS = [
@@ -61,11 +65,18 @@ export default function HomePage() {
     }
   ];
 
+  const cause = (n, pKey, img, defHref) => ({
+    section: `cause${n}`,
+    title: hc(`cause${n}Title`) || t(`home.programs.${pKey}.title`),
+    desc: hc(`cause${n}Desc`) || t(`home.programs.${pKey}.desc`),
+    href: (homeContent && homeContent[`cause${n}Href`]) || defHref,
+    img
+  });
   const CAUSES = [
-    { section: "cause1", title: hc("cause1Title") || t("home.programs.p1.title"), img: "/img/sudden-death-assistance.png", href: "/about" },
-    { section: "cause2", title: hc("cause2Title") || t("home.programs.p2.title"), img: "/img/kanyadan-yojana.png", href: "/kanyadan" },
-    { section: "cause3", title: hc("cause3Title") || t("home.programs.p3.title"), img: "/img/medical-assistance.png", href: "/about" },
-    { section: "cause4", title: hc("cause4Title") || t("home.programs.p4.title"), img: "/img/vyawastha-shulk-membership.png", href: "/vyawastha-shulk" }
+    cause(1, "p1", "/img/sudden-death-assistance.png", "/about"),
+    cause(2, "p2", "/img/kanyadan-yojana.png", "/kanyadan"),
+    cause(3, "p3", "/img/medical-assistance.png", "/about"),
+    cause(4, "p4", "/img/vyawastha-shulk-membership.png", "/vyawastha-shulk")
   ];
 
   return (
@@ -138,8 +149,8 @@ export default function HomePage() {
             <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
             <h2 className="font-serif mt-2 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
           </div>
-          <Link href="/about" className="rounded-full border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
-            {t("home2.causes.viewAll")}
+          <Link href={causes.viewAllHref} className="rounded-full border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
+            {causes.viewAll}
           </Link>
         </div>
 
@@ -149,14 +160,15 @@ export default function HomePage() {
               <SectionImageSlider section={c.section} fallback={c.img} alt={c.title} fill />
               <div className="absolute inset-0 bg-navy/60" />
               <div className="absolute inset-0 flex flex-col items-center px-6 pt-10 text-center text-white">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{t("home2.causes.tag")}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{causes.tag}</p>
                 <h3 className="font-serif mt-4 text-2xl font-bold leading-tight sm:text-3xl">{c.title}</h3>
+                {c.desc && <p className="font-hi mt-3 line-clamp-4 text-sm leading-relaxed text-white/85">{c.desc}</p>}
               </div>
               <Link
                 href={c.href}
                 className="absolute bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded border-2 border-white px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-navy"
               >
-                {t("home2.causes.readMoreBtn")}
+                {causes.readMore}
               </Link>
             </div>
           ))}
