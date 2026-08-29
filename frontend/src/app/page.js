@@ -45,12 +45,6 @@ export default function HomePage() {
     { title: t("home.programs.p4.title"), desc: t("home.programs.p4.desc"), img: "/img/vyawastha-shulk-membership.png", color: "bg-sky", href: "/vyawastha-shulk" }
   ];
 
-  const VOICES = [
-    { quote: t("home.testimonials.t1.quote"), by: t("home.testimonials.t1.by") },
-    { quote: t("home.testimonials.t2.quote"), by: t("home.testimonials.t2.by") },
-    { quote: t("home.testimonials.t3.quote"), by: t("home.testimonials.t3.by") }
-  ];
-
   return (
     <div>
       {/* Hero */}
@@ -154,20 +148,6 @@ export default function HomePage() {
           <div className="mt-10">
             <ImpactStats />
           </div>
-        </div>
-      </section>
-
-      {/* Voices of change */}
-      <section className="section">
-        <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home2.voices.heading")}</h2>
-        <div className="mt-10 grid gap-5 sm:grid-cols-3">
-          {VOICES.map((v) => (
-            <div key={v.by} className="rounded-xl bg-green/5 p-6">
-              <p className="text-3xl leading-none text-green/40">"</p>
-              <p className="font-hi mt-2 text-sm text-navy/70">{v.quote}</p>
-              <p className="font-hi mt-4 text-sm font-bold text-navy">{v.by}</p>
-            </div>
-          ))}
         </div>
       </section>
 
