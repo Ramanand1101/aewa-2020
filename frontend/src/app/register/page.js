@@ -13,7 +13,6 @@ import PaymentProofUpload from "@/components/PaymentProofUpload";
 const EMPTY_FORM = {
   name: "",
   fatherOrHusbandName: "",
-  aadhaarNumber: "",
   pan: "",
   phone: "",
   userType: "",
@@ -27,7 +26,7 @@ const EMPTY_FORM = {
   nomineeMobile: "",
   designation: "",
   headQuarter: "",
-  state: "",
+  state: "Uttar Pradesh",
   companyName: "",
   address: "",
   pincode: "",
@@ -90,9 +89,14 @@ export default function RegisterPage() {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
-  function setPostingStateValue(value) {
+  function setStateValue(value) {
     setPostingState(value);
-    setForm((f) => ({ ...f, postingDistrict: "" }));
+    setForm((f) => ({ ...f, state: value, headQuarter: "", postingDistrict: "" }));
+  }
+
+  function setHeadQuarter(districtId) {
+    const d = districts.find((x) => x._id === districtId);
+    setForm((f) => ({ ...f, postingDistrict: districtId, headQuarter: d?.name || "" }));
   }
 
   useEffect(() => {
@@ -119,7 +123,7 @@ export default function RegisterPage() {
       setError(t("register.postRequired"));
       return;
     }
-    if (!form.postingDistrict) {
+    if (!form.state || !form.postingDistrict) {
       setError(t("register.districtRequired"));
       return;
     }
@@ -174,10 +178,6 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="label">{t("register.aadhaar")}</label>
-            <input required pattern="\d{12}" maxLength={12} className="input" value={form.aadhaarNumber} onChange={(e) => set("aadhaarNumber", e.target.value.replace(/\D/g, ""))} />
-          </div>
-          <div>
             <label className="label">{t("register.pan")}</label>
             <input
               required
@@ -198,12 +198,22 @@ export default function RegisterPage() {
             <input required className="input" value={form.designation} onChange={(e) => set("designation", e.target.value)} />
           </div>
           <div>
-            <label className="label">{t("register.headQuarter")}</label>
-            <input required className="input" value={form.headQuarter} onChange={(e) => set("headQuarter", e.target.value)} />
+            <label className="label">{t("register.companyState")}</label>
+            <CustomSelect
+              options={states.map((s) => ({ value: s, label: s }))}
+              value={form.state}
+              onChange={setStateValue}
+              placeholder={t("register.selectPlaceholder")}
+            />
           </div>
           <div>
-            <label className="label">{t("register.companyState")}</label>
-            <input required className="input" value={form.state} onChange={(e) => set("state", e.target.value)} />
+            <label className="label">{t("register.headQuarter")}</label>
+            <CustomSelect
+              options={districts.map((d) => ({ value: d._id, label: d.name }))}
+              value={form.postingDistrict}
+              onChange={setHeadQuarter}
+              placeholder={t("register.selectPlaceholder")}
+            />
           </div>
           <div>
             <label className="label">{t("register.companyName")}</label>
@@ -299,29 +309,9 @@ export default function RegisterPage() {
           <input required className="input" value={form.address} onChange={(e) => set("address", e.target.value)} />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label className="label">{t("register.pincode")}</label>
-            <input required pattern="\d{6}" maxLength={6} className="input" value={form.pincode} onChange={(e) => set("pincode", e.target.value.replace(/\D/g, ""))} />
-          </div>
-          <div>
-            <label className="label">{t("register.state")}</label>
-            <CustomSelect
-              options={states.map((s) => ({ value: s, label: s }))}
-              value={postingState}
-              onChange={setPostingStateValue}
-              placeholder={t("register.selectPlaceholder")}
-            />
-          </div>
-          <div>
-            <label className="label">{t("register.postingDistrict")}</label>
-            <CustomSelect
-              options={districts.map((d) => ({ value: d._id, label: d.name }))}
-              value={form.postingDistrict}
-              onChange={(v) => set("postingDistrict", v)}
-              placeholder={t("register.selectDistrict")}
-            />
-          </div>
+        <div>
+          <label className="label">{t("register.pincode")}</label>
+          <input required pattern="\d{6}" maxLength={6} className="input sm:max-w-xs" value={form.pincode} onChange={(e) => set("pincode", e.target.value.replace(/\D/g, ""))} />
         </div>
 
         <div>

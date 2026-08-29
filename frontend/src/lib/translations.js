@@ -180,7 +180,7 @@ export const TRANSLATIONS = {
   "register.selectType": { hi: "अपनी श्रेणी चुनें *", en: "Select Your Category *" },
   "register.selectTypeFirst": { hi: "-- पहले श्रेणी चुनें --", en: "-- Select category first --" },
   "register.postRequired": { hi: "कृपया अपनी श्रेणी चुनें।", en: "Please select your category." },
-  "register.districtRequired": { hi: "कृपया पोस्टिंग जिला चुनें।", en: "Please select your posting district." },
+  "register.districtRequired": { hi: "कृपया राज्य और हेड क्वार्टर (जिला) चुनें।", en: "Please select your State and Head Quarter (district)." },
   "register.genderRequired": { hi: "कृपया लिंग चुनें।", en: "Please select your gender." },
   "register.postAbove": { hi: "RM से ऊपर", en: "Above RM" },
   "register.postOtherNonConfirm": { hi: "अन्य (Non Confirm Employee)", en: "Other (Non Confirm Employee)" },
