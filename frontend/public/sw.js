@@ -3,7 +3,7 @@
    - Navigations (HTML): network-first, fall back to cache, then /offline
    - API calls (/api/*, other origins): never cached (always live) */
 
-const VERSION = "aewa-v3";
+const VERSION = "aewa-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const PRECACHE = ["/", "/offline", "/manifest.webmanifest", "/icons/icon-192.png", "/apple-touch-icon.png"];
