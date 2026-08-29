@@ -248,20 +248,39 @@ export default function AboutPage() {
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <p className="max-w-3xl text-base font-medium text-navy/70 sm:text-lg">{L(T.tagline)}</p>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
-          {/* Sidebar — jumps to sections; horizontal chip bar on mobile */}
-          <aside>
-            <div className="bg-rust p-4 text-white shadow-sm sm:p-5 lg:sticky lg:top-24">
-              <p className="text-center text-base font-bold uppercase tracking-widest sm:text-lg">{L(T.aboutUs)}</p>
-              <div className="my-3 h-px bg-white/30 sm:my-4" />
-              <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:gap-2.5 lg:overflow-visible lg:px-0 lg:pb-0">
+        {/* Mobile: compact "jump to section" dropdown */}
+        <div className="mt-6 flex gap-2 lg:hidden">
+          <select
+            aria-label={L(T.aboutUs)}
+            value={activeId}
+            onChange={(e) => document.getElementById(e.target.value)?.scrollIntoView({ behavior: "smooth" })}
+            className="min-w-0 flex-1 rounded-lg border border-navy/20 bg-white px-3 py-2.5 text-sm font-semibold text-navy focus:border-rust focus:outline-none"
+          >
+            {SECTIONS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {L(s.label)}
+              </option>
+            ))}
+          </select>
+          <Link href="/register" className="shrink-0 bg-rust px-4 py-2.5 text-sm font-bold text-white">
+            {t("nav.register")}
+          </Link>
+        </div>
+
+        <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[280px_1fr]">
+          {/* Desktop sidebar — sticky jump nav */}
+          <aside className="hidden lg:block">
+            <div className="bg-rust p-5 text-white shadow-sm lg:sticky lg:top-24">
+              <p className="text-center text-lg font-bold uppercase tracking-widest">{L(T.aboutUs)}</p>
+              <div className="my-4 h-px bg-white/30" />
+              <nav className="flex flex-col gap-2.5">
                 {SECTIONS.map((s) => {
                   const active = activeId === s.id;
                   return (
                     <a
                       key={s.id}
                       href={`#${s.id}`}
-                      className={`flex shrink-0 items-center justify-between gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-semibold transition lg:shrink lg:py-3 ${
+                      className={`flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold transition ${
                         active ? "bg-white text-rust" : "bg-white/10 text-white hover:bg-white/20"
                       }`}
                     >
@@ -269,14 +288,14 @@ export default function AboutPage() {
                         <Icon d={s.icon} />
                         {L(s.label)}
                       </span>
-                      <svg className="hidden lg:block" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 6l6 6-6 6" />
                       </svg>
                     </a>
                   );
                 })}
               </nav>
-              <div className="my-3 h-px bg-white/30 sm:my-4" />
+              <div className="my-4 h-px bg-white/30" />
               <Link
                 href="/register"
                 className="block bg-navy px-4 py-3 text-center text-sm font-bold text-white transition hover:brightness-110"
