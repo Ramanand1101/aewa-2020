@@ -66,7 +66,7 @@ async function main() {
   if (!existingAdmin) {
     const passwordHash = await bcrypt.hash("Admin@123", 10);
     await User.create({
-      name: "State Admin",
+      name: "Super Admin",
       fatherOrHusbandName: "N/A",
       aadhaarNumber: "999999999999",
       pan: "AAAAA9999A",
