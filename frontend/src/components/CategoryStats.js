@@ -39,7 +39,6 @@ export default function CategoryStats() {
                 {key}
               </span>
               <h3 className="font-hi mt-3 text-lg font-bold text-navy">{t(meta.titleKey)}</h3>
-              <p className="font-hi text-sm text-navy/60">{t(meta.subtitleKey)}</p>
             </div>
             <div className="mt-4">
               <div className="text-2xl font-extrabold text-saffron">
