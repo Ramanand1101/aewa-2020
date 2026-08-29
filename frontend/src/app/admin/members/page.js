@@ -132,7 +132,7 @@ function MembersInner() {
             <Th>Joined</Th>
             <Th>Status</Th>
             <Th>Role</Th>
-            <Th className="text-right">Actions</Th>
+            <Th>Actions</Th>
           </>
         }
       >
@@ -173,8 +173,8 @@ function MembersInner() {
                   <span className="text-xs text-navy/60">{ROLE_LABEL[u.role] || u.role}</span>
                 )}
               </Td>
-              <Td className="text-right">
-                <div className="flex justify-end gap-1.5">
+              <Td>
+                <div className="flex gap-1.5">
                   {u.status !== "active" && (
                     <button
                       disabled={busyId === u._id}
