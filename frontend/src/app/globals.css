@@ -36,7 +36,7 @@ video {
 }
 
 .font-hi {
-  font-family: "Noto Sans Devanagari", var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-noto-sans-dev), var(--font-onest), ui-sans-serif, system-ui, sans-serif;
 }
 
 .font-hero {

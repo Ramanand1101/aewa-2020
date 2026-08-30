@@ -187,13 +187,10 @@ export default function HomePage() {
       </section>
 
       {/* Impact band */}
-      <section className="relative overflow-hidden bg-green/5">
-        <img src="/img/impact-banner.png" alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="section relative">
-          <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home2.impact.heading")}</h2>
-          <div className="mt-10">
-            <ImpactStats />
-          </div>
+      <section className="section bg-green/[0.07]">
+        <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home2.impact.heading")}</h2>
+        <div className="mt-10">
+          <ImpactStats />
         </div>
       </section>
 

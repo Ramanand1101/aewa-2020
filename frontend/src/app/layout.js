@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Onest, Noto_Serif_Devanagari, Baloo_2 } from "next/font/google";
+import { Onest, Noto_Serif_Devanagari, Noto_Sans_Devanagari, Baloo_2 } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
@@ -9,6 +9,10 @@ import { LanguageProvider } from "@/lib/LanguageContext";
 // Closest Google Fonts match to General Sans (used in the reference design).
 const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
 const notoSerifDev = Noto_Serif_Devanagari({ subsets: ["devanagari"], variable: "--font-noto-serif-dev", display: "swap" });
+// .font-hi (most Hindi body text sitewide) names this font, but nothing ever
+// actually loaded it — text silently fell back to the browser's plain system
+// Devanagari font. Loading it here is what fixes that inconsistency.
+const notoSansDev = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-noto-sans-dev", display: "swap" });
 // Chunky Devanagari display face for the hero heading.
 const hero = Baloo_2({ subsets: ["devanagari", "latin"], weight: ["600", "700", "800"], variable: "--font-hero", display: "swap" });
 
@@ -50,7 +54,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="hi" className={`${onest.variable} ${notoSerifDev.variable} ${hero.variable}`}>
+    <html lang="hi" className={`${onest.variable} ${notoSerifDev.variable} ${notoSansDev.variable} ${hero.variable}`}>
       <body className="flex min-h-screen flex-col pb-14 sm:pb-0">
         <LanguageProvider>
           <Navbar />
