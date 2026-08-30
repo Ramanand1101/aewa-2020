@@ -81,58 +81,47 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero — dark faded text panel on the left, photo on the right */}
-      <section className="bg-navy text-white">
-        <div className="grid lg:grid-cols-2">
-          {/* Left: dark faded panel */}
-          <div className="relative flex items-center overflow-hidden bg-navy">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.12),transparent_60%)]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-br from-black/30 via-transparent to-black/40" />
-            <div className="section relative w-full py-14 lg:py-24">
-              <h1 className="font-hero text-4xl font-extrabold leading-[1.12] sm:text-5xl lg:text-[3.5rem]">
-                <span className="block">{t("home2.hero.heading1")}</span>
-                <span className="block">{t("home2.hero.heading2")}</span>
-                <span className="block">
-                  {t("home2.hero.heading3")
-                    .split(" ")
-                    .map((w, i) => (
-                      <span key={i} className={i % 2 ? "text-white" : "text-gold"}>
-                        {w}{" "}
-                      </span>
-                    ))}
-                </span>
-              </h1>
-              <p className="font-hi mt-5 max-w-md text-white/85">{t("home2.hero.text")}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/about" className="bg-green px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95">
-                  {t("home2.hero.cta1")} →
-                </Link>
-                <Link href="/register" className="bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
-                  {t("home2.hero.cta2")} →
-                </Link>
-              </div>
-              <div className="mt-10 flex items-center gap-3">
-                <div className="flex -space-x-3">
-                  {[0, 1, 2].map((i) => (
-                    <div key={i} className="h-9 w-9 rounded-full border-2 border-navy bg-white/20" />
+      {/* Hero — full-bleed photo with a dark fade on the left for the text */}
+      <section className="relative flex min-h-[460px] items-center overflow-hidden bg-navy text-white sm:min-h-[560px]">
+        <SectionImageSlider section="hero" fill />
+        {/* dark on the left, clearing toward the photo on the right */}
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-navy via-navy/75 to-navy/10 sm:to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 bg-navy/25" />
+        <div className="section relative w-full py-14 lg:py-20">
+          <div className="max-w-xl">
+            <h1 className="font-hero text-4xl font-extrabold leading-[1.12] sm:text-5xl lg:text-[3.5rem]">
+              <span className="block">{t("home2.hero.heading1")}</span>
+              <span className="block">{t("home2.hero.heading2")}</span>
+              <span className="block">
+                {t("home2.hero.heading3")
+                  .split(" ")
+                  .map((w, i) => (
+                    <span key={i} className={i % 2 ? "text-white" : "text-gold"}>
+                      {w}{" "}
+                    </span>
                   ))}
-                </div>
-                <div className="text-sm">
-                  <p className="font-semibold">{t("home2.hero.supportersLabel")}</p>
-                  <p className="text-white/60">{t("home2.hero.supportersSub")}</p>
-                </div>
+              </span>
+            </h1>
+            <p className="font-hi mt-5 max-w-md text-white/85">{t("home2.hero.text")}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/about" className="bg-green px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95">
+                {t("home2.hero.cta1")} →
+              </Link>
+              <Link href="/register" className="bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
+                {t("home2.hero.cta2")} →
+              </Link>
+            </div>
+            <div className="mt-10 flex items-center gap-3">
+              <div className="flex -space-x-3">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="h-9 w-9 rounded-full border-2 border-navy bg-white/20" />
+                ))}
+              </div>
+              <div className="text-sm">
+                <p className="font-semibold">{t("home2.hero.supportersLabel")}</p>
+                <p className="text-white/60">{t("home2.hero.supportersSub")}</p>
               </div>
             </div>
-          </div>
-
-          {/* Right: photo only */}
-          <div className="relative min-h-[260px] bg-navy sm:min-h-[360px] lg:min-h-full">
-            <SectionImageSlider section="hero" fill />
-            {/* soft fade where the photo meets the dark panel */}
-            <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-24 bg-gradient-to-r from-navy to-transparent lg:block" />
           </div>
         </div>
       </section>
