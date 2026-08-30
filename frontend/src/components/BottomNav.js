@@ -14,6 +14,13 @@ const TABS = [
     icon: "M3 10.5 12 4l9 6.5M5 9.5V20h14V9.5"
   },
   {
+    href: "/about",
+    hi: "हमारे बारे में",
+    en: "About Us",
+    // info
+    icon: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 11v6M12 7.5h.01"
+  },
+  {
     href: "/register",
     hi: "रजिस्टर",
     en: "Register",
@@ -26,13 +33,6 @@ const TABS = [
     en: "Login",
     // arrow into door
     icon: "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"
-  },
-  {
-    href: "/vyawastha-shulk",
-    hi: "सूची",
-    en: "List",
-    // list
-    icon: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
   }
 ];
 
@@ -53,7 +53,7 @@ export default function BottomNav() {
           <Link
             key={tab.href}
             href={tab.href}
-            className={`flex flex-col items-center gap-1 py-2 text-[11px] font-semibold transition ${
+            className={`flex flex-col items-center gap-1 px-1 py-2 text-center text-[11px] font-semibold leading-tight transition ${
               active ? "bg-gold text-navy" : "text-white/80"
             }`}
           >
