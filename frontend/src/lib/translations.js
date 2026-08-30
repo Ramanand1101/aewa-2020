@@ -348,7 +348,7 @@ export const TRANSLATIONS = {
   // Contact page
   "contact.title": { hi: "Contact Us", en: "Contact Us" },
   "contact.intro": { hi: "किसी भी सहायता, शिकायत या जानकारी के लिए हमसे संपर्क करें। हम कोशिश करेंगे कि आपकी समस्या जल्द से जल्द हल हो।", en: "Contact us for any help, complaint, or information. We'll try to resolve your issue as soon as possible." },
-  "contact.email": { hi: "📧 info@nsctup.com", en: "📧 info@nsctup.com" },
+  "contact.email": { hi: "📧 aewa2020tech@gmail.com", en: "📧 aewa2020tech@gmail.com" },
   "contact.districtNote": { hi: "📍 आप अपनी जिला टीम से भी सीधे सम्पर्क कर सकते हैं।", en: "📍 You can also contact your district team directly." },
   "contact.name": { hi: "नाम", en: "Name" },
   "contact.mobile": { hi: "मोबाइल नंबर", en: "Mobile Number" },

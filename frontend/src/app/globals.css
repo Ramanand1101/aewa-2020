@@ -39,6 +39,11 @@ video {
   font-family: "Noto Sans Devanagari", var(--font-onest), ui-sans-serif, system-ui, sans-serif;
 }
 
+.font-hero {
+  font-family: var(--font-hero), "Noto Serif Devanagari", var(--font-noto-serif-dev), serif;
+  font-weight: 800;
+}
+
 .btn-primary {
   @apply inline-block rounded-lg bg-saffron px-6 py-3 font-semibold text-white shadow-sm transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2;
 }

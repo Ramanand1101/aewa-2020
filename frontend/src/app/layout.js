@@ -1,13 +1,16 @@
 import "./globals.css";
-import { Onest, Noto_Serif_Devanagari } from "next/font/google";
+import { Onest, Noto_Serif_Devanagari, Baloo_2 } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import PWARegister from "@/components/PWARegister";
+import BottomNav from "@/components/BottomNav";
+import PWACleanup from "@/components/PWACleanup";
 import { LanguageProvider } from "@/lib/LanguageContext";
 
 // Closest Google Fonts match to General Sans (used in the reference design).
 const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
 const notoSerifDev = Noto_Serif_Devanagari({ subsets: ["devanagari"], variable: "--font-noto-serif-dev", display: "swap" });
+// Chunky Devanagari display face for the hero heading.
+const hero = Baloo_2({ subsets: ["devanagari", "latin"], weight: ["600", "700", "800"], variable: "--font-hero", display: "swap" });
 
 export const metadata = {
   applicationName: "AEWA",
@@ -22,10 +25,8 @@ export const metadata = {
     "कन्यादान योजना",
     "मृत्यु सहायता"
   ],
-  manifest: "/manifest.webmanifest",
   appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
+    capable: false,
     title: "AEWA"
   },
   formatDetection: { telephone: false },
@@ -47,13 +48,14 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="hi" className={`${onest.variable} ${notoSerifDev.variable}`}>
-      <body className="flex min-h-screen flex-col">
+    <html lang="hi" className={`${onest.variable} ${notoSerifDev.variable} ${hero.variable}`}>
+      <body className="flex min-h-screen flex-col pb-14 sm:pb-0">
         <LanguageProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
-          <PWARegister />
+          <BottomNav />
+          <PWACleanup />
         </LanguageProvider>
       </body>
     </html>

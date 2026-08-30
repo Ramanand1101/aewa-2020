@@ -57,7 +57,7 @@ async function main() {
 
   const prayagraj = await District.findOne({ name: "Prayagraj" });
 
-  const existingAdmin = await User.findOne({ email: "admin@nsctup.com" });
+  const existingAdmin = await User.findOne({ email: "aewa2020tech@gmail.com" });
   if (!existingAdmin) {
     const passwordHash = await bcrypt.hash("Admin@123", 10);
     await User.create({
@@ -65,7 +65,7 @@ async function main() {
       fatherOrHusbandName: "N/A",
       aadhaarNumber: "999999999999",
       pan: "AAAAA9999A",
-      email: "admin@nsctup.com",
+      email: "aewa2020tech@gmail.com",
       phone: "9999999999",
       passwordHash,
       userType: "D",
@@ -86,7 +86,7 @@ async function main() {
       role: "super_admin",
       status: "active"
     });
-    console.log("✔ Admin created — email: admin@nsctup.com / password: Admin@123 (change immediately)");
+    console.log("✔ Admin created — email: aewa2020tech@gmail.com / password: Admin@123 (change immediately)");
   }
 
   const sahyogCount = await Sahyog.countDocuments();
