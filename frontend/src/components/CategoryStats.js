@@ -5,10 +5,10 @@ import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
 const USER_TYPE_META = {
-  A: { titleKey: "categoryStats.a.title", subtitleKey: "categoryStats.a.subtitle", color: "bg-navy" },
-  B: { titleKey: "categoryStats.b.title", subtitleKey: "categoryStats.b.subtitle", color: "bg-green" },
-  C: { titleKey: "categoryStats.c.title", subtitleKey: "categoryStats.c.subtitle", color: "bg-saffron" },
-  D: { titleKey: "categoryStats.d.title", subtitleKey: "categoryStats.d.subtitle", color: "bg-navy/70" }
+  A: { titleKey: "categoryStats.a.title", subtitleKey: "categoryStats.a.subtitle", color: "bg-navy", box: "border-t-navy bg-navy/[0.04]" },
+  B: { titleKey: "categoryStats.b.title", subtitleKey: "categoryStats.b.subtitle", color: "bg-green", box: "border-t-green bg-green/[0.06]" },
+  C: { titleKey: "categoryStats.c.title", subtitleKey: "categoryStats.c.subtitle", color: "bg-saffron", box: "border-t-saffron bg-saffron/[0.06]" },
+  D: { titleKey: "categoryStats.d.title", subtitleKey: "categoryStats.d.subtitle", color: "bg-gold", box: "border-t-gold bg-gold/[0.08]" }
 };
 
 export default function CategoryStats() {
@@ -33,7 +33,7 @@ export default function CategoryStats() {
     <div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(USER_TYPE_META).map(([key, meta]) => (
-          <div key={key} className="card flex flex-col justify-between">
+          <div key={key} className={`card flex flex-col justify-between border-t-4 ${meta.box}`}>
             <div>
               <span className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white ${meta.color}`}>
                 {key}

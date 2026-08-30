@@ -127,7 +127,7 @@ export default function HomePage() {
       </section>
 
       {/* About */}
-      <section className="section">
+      <section className="section bg-saffron/[0.06]">
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <SectionImageSlider section="about" fallback="/img/we-believe.png" className="rounded-2xl shadow-md" aspectRatio="4/3" />
           <div>
@@ -154,7 +154,7 @@ export default function HomePage() {
       </section>
 
       {/* Causes grid */}
-      <section className="section bg-cream">
+      <section className="section bg-navy/[0.04]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
@@ -201,7 +201,7 @@ export default function HomePage() {
       <Gallery />
 
       {/* Latest updates */}
-      <section className="section bg-cream">
+      <section className="section bg-gold/[0.08]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-serif text-3xl font-bold text-navy">{t("home2.updates.heading")}</h2>
         </div>
@@ -220,7 +220,7 @@ export default function HomePage() {
       </section>
 
       {/* User type selector — kept, real functionality */}
-      <section className="section">
+      <section className="section bg-green/[0.07]">
         <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home.userType.heading")}</h2>
         <div className="mt-8">
           <CategoryStats />
@@ -228,8 +228,10 @@ export default function HomePage() {
       </section>
 
       {/* Campaign card */}
-      <section className="section max-w-md">
-        <HeroCampaignCard />
+      <section className="bg-rose/[0.06]">
+        <div className="section max-w-md">
+          <HeroCampaignCard />
+        </div>
       </section>
 
       {/* CTA banner */}
