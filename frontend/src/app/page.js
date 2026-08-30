@@ -88,7 +88,7 @@ export default function HomePage() {
           <div className="relative flex items-center overflow-hidden bg-navy">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-[0.06] [background:repeating-linear-gradient(45deg,#fff_0_2px,transparent_2px_26px)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.12),transparent_60%)]"
             />
             <div className="absolute inset-0 bg-gradient-to-br from-black/30 via-transparent to-black/40" />
             <div className="section relative w-full py-14 lg:py-24">
