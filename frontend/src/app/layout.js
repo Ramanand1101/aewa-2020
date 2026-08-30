@@ -3,7 +3,7 @@ import { Onest, Noto_Serif_Devanagari, Baloo_2 } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
-import PWACleanup from "@/components/PWACleanup";
+import PWARegister from "@/components/PWARegister";
 import { LanguageProvider } from "@/lib/LanguageContext";
 
 // Closest Google Fonts match to General Sans (used in the reference design).
@@ -25,8 +25,10 @@ export const metadata = {
     "कन्यादान योजना",
     "मृत्यु सहायता"
   ],
+  manifest: "/manifest.webmanifest",
   appleWebApp: {
-    capable: false,
+    capable: true,
+    statusBarStyle: "black-translucent",
     title: "AEWA"
   },
   formatDetection: { telephone: false },
@@ -55,7 +57,7 @@ export default function RootLayout({ children }) {
           <main className="flex-1">{children}</main>
           <Footer />
           <BottomNav />
-          <PWACleanup />
+          <PWARegister />
         </LanguageProvider>
       </body>
     </html>
