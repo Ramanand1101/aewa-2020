@@ -203,6 +203,14 @@ export default function HomePage() {
         <div className="mt-10">
           <ImpactStats />
         </div>
+        <div className="mt-8 text-center">
+          <Link
+            href="/sahyog"
+            className="round-lg inline-block border border-green px-6 py-2.5 text-sm font-semibold text-green transition hover:bg-green hover:text-white"
+          >
+            {t("sahyogList.title")} →
+          </Link>
+        </div>
       </section>
 
       {/* Gallery / news coverage — renders only when items exist */}
