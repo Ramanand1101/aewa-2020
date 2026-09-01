@@ -153,36 +153,47 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Causes grid */}
+      {/* Causes — "Areas we work in", shown as one coloured panel */}
       <section className="section bg-navy/[0.04]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
             <h2 className="font-serif mt-2 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
           </div>
-          <Link href={causes.viewAllHref} className="rounded-full border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
+          <Link href={causes.viewAllHref} className="border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
             {causes.viewAll}
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {CAUSES.map((c) => (
-            <div key={c.section} className="group relative h-[280px] overflow-hidden shadow-lg sm:h-[320px] lg:h-[360px]">
-              <SectionImageSlider section={c.section} fallback={c.img} alt={c.title} fill />
-              <div className="absolute inset-0 bg-navy/60" />
-              <div className="absolute inset-0 flex flex-col items-center px-6 pt-10 text-center text-white">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{causes.tag}</p>
-                <h3 className="font-serif mt-4 text-2xl font-bold leading-tight sm:text-3xl">{c.title}</h3>
-                {c.desc && <p className="font-hi mt-3 line-clamp-4 text-sm leading-relaxed text-white/85">{c.desc}</p>}
+        <div className="mt-10 bg-navy p-4 shadow-lg sm:p-6">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {CAUSES.map((c) => (
+              <div key={c.section} className="flex flex-col">
+                <SectionImageSlider
+                  section={c.section}
+                  fallback={c.img}
+                  alt={c.title}
+                  aspectRatio="4/3"
+                  className="w-full"
+                />
+                <div className="flex flex-1 flex-col pt-5 text-white">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{causes.tag}</p>
+                  <h3 className="font-serif mt-2 text-xl font-bold leading-tight sm:text-2xl">{c.title}</h3>
+                  {c.desc && (
+                    <p className="font-hi mt-3 line-clamp-4 text-sm leading-relaxed text-white/75">{c.desc}</p>
+                  )}
+                  <div className="mt-auto pt-5">
+                    <Link
+                      href={c.href}
+                      className="inline-block bg-white px-5 py-2 text-sm font-semibold text-navy transition hover:bg-white/90"
+                    >
+                      {causes.readMore}
+                    </Link>
+                  </div>
+                </div>
               </div>
-              <Link
-                href={c.href}
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded border-2 border-white px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-navy"
-              >
-                {causes.readMore}
-              </Link>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
