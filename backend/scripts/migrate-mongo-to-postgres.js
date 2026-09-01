@@ -38,16 +38,23 @@ function record(collection, doc, err) {
 async function run(label, docs, mapFn, model) {
   process.stdout.write(`• ${label}: ${docs.length} docs … `);
   let ok = 0;
-  for (const doc of docs) {
-    try {
-      const data = mapFn(doc);
-      await prisma[model].upsert({ where: { id: data.id }, create: data, update: data });
-      ok += 1;
-    } catch (err) {
-      record(label, doc, err);
-    }
+  const BATCH = 25;
+  for (let i = 0; i < docs.length; i += BATCH) {
+    const slice = docs.slice(i, i + BATCH);
+    await Promise.all(
+      slice.map(async (doc) => {
+        try {
+          const data = mapFn(doc);
+          await prisma[model].upsert({ where: { id: data.id }, create: data, update: data });
+          ok += 1;
+        } catch (err) {
+          record(label, doc, err);
+        }
+      })
+    );
+    process.stdout.write(".");
   }
-  console.log(`${ok} migrated${ok < docs.length ? `, ${docs.length - ok} skipped` : ""}`);
+  console.log(` ${ok} migrated${ok < docs.length ? `, ${docs.length - ok} skipped` : ""}`);
 }
 
 async function main() {
