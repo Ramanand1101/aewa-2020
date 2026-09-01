@@ -1,6 +1,5 @@
 const crypto = require("crypto");
 const { supabase, SUPABASE_BUCKET, supabaseConfigured } = require("./supabase");
-const { deleteFromCloudinary } = require("./cloudinary");
 
 const EXT_BY_MIME = {
   "image/jpeg": "jpg",
@@ -11,8 +10,7 @@ const EXT_BY_MIME = {
   "image/avif": "avif"
 };
 
-// Storage-path publicIds are tagged so deleteImage() can tell them apart from
-// legacy Cloudinary public ids left on old records.
+// Every stored publicId is the bucket path tagged with this prefix.
 const SB_PREFIX = "sb:";
 
 function parseDataUrl(fileSource) {
@@ -61,24 +59,10 @@ async function saveImage(fileSource, folder = "misc") {
 }
 
 async function deleteImage(publicId) {
-  if (!publicId) return;
-
-  if (publicId.startsWith(SB_PREFIX)) {
-    if (!supabase) return;
-    const path = publicId.slice(SB_PREFIX.length);
-    const { error } = await supabase.storage.from(SUPABASE_BUCKET).remove([path]);
-    if (error) console.error("Supabase asset delete failed:", error.message);
-    return;
-  }
-
-  // Legacy: local-disk ids no longer resolve (files gone on redeploy); older
-  // Cloudinary ids are cleaned up there if credentials are still present.
-  if (publicId.startsWith("local:")) return;
-  try {
-    await deleteFromCloudinary(publicId);
-  } catch (err) {
-    console.error("Legacy Cloudinary asset delete failed:", err.message);
-  }
+  if (!publicId || !publicId.startsWith(SB_PREFIX) || !supabase) return;
+  const path = publicId.slice(SB_PREFIX.length);
+  const { error } = await supabase.storage.from(SUPABASE_BUCKET).remove([path]);
+  if (error) console.error("Supabase asset delete failed:", error.message);
 }
 
 module.exports = { saveImage, deleteImage, SB_PREFIX, supabaseConfigured };

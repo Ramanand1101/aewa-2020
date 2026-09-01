@@ -8,13 +8,12 @@ const router = express.Router();
 const paymentScreenshotLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20 });
 
 // Accepts a base64 data URL (from <input type=file> read via FileReader) and
-// stores it (Cloudinary if configured, otherwise local disk), returning the
-// public URL to save on the user doc.
+// stores it in Supabase Storage, returning the public URL to save on the record.
 router.post("/", requireAuth, async (req, res) => {
   try {
     const { fileDataUrl, folder } = req.body;
     if (!fileDataUrl) return res.status(400).json({ error: "No file provided" });
-    const result = await saveImage(fileDataUrl, (folder || "nsct/users").replace(/^nsct\//, ""));
+    const result = await saveImage(fileDataUrl, (folder || "users").replace(/^nsct\//, ""));
     res.json(result);
   } catch (err) {
     console.error(err);
