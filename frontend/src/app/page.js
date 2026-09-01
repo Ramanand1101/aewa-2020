@@ -160,12 +160,12 @@ export default function HomePage() {
             <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
             <h2 className="font-serif mt-2 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
           </div>
-          <Link href={causes.viewAllHref} className="border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
+          <Link href={causes.viewAllHref} className="round-lg border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
             {causes.viewAll}
           </Link>
         </div>
 
-        <div className="mt-10 bg-navy p-4 shadow-lg sm:p-6">
+        <div className="round-xl mt-10 bg-navy p-4 shadow-lg sm:p-6">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {CAUSES.map((c) => (
               <div key={c.section} className="flex flex-col">
@@ -174,7 +174,7 @@ export default function HomePage() {
                   fallback={c.img}
                   alt={c.title}
                   aspectRatio="4/3"
-                  className="w-full"
+                  className="round-lg w-full"
                 />
                 <div className="flex flex-1 flex-col pt-5 text-white">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{causes.tag}</p>
@@ -185,7 +185,7 @@ export default function HomePage() {
                   <div className="mt-auto pt-5">
                     <Link
                       href={c.href}
-                      className="inline-block bg-white px-5 py-2 text-sm font-semibold text-navy transition hover:bg-white/90"
+                      className="round-lg inline-block bg-white px-5 py-2 text-sm font-semibold text-navy transition hover:bg-white/90"
                     >
                       {causes.readMore}
                     </Link>
