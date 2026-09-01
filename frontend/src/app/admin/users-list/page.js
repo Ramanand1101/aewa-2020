@@ -156,6 +156,7 @@ export default function AdminUsersListPage() {
                       <Detail label="Date of Birth" value={u.dob ? fmtDate(u.dob) : "—"} />
                       <Detail label="Designation" value={u.designation} />
                       <Detail label="Head Quarter" value={u.headQuarter} />
+                      {u.userType === "D" && <Detail label="Sub-Headquarter/Tehsil" value={u.subHeadquarter} />}
                       <Detail label="Company Name" value={u.companyName} />
                       {(u.profession || u.workplace) && (
                         <>

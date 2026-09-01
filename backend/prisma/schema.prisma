@@ -137,6 +137,8 @@ model User {
 
   designation String
   headQuarter String
+  // Free-text, only collected/required for Category D members.
+  subHeadquarter String?
   companyName String
 
   state    String @default("Uttar Pradesh")

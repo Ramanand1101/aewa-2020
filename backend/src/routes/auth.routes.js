@@ -35,7 +35,7 @@ router.post("/register", async (req, res) => {
     const {
       name, fatherOrHusbandName, pan, email, phone, password, confirmPassword,
       userType, dob, gender, nomineeName, nomineeRelation, nomineeMobile,
-      designation, headQuarter, companyName, state, address, pincode,
+      designation, headQuarter, subHeadquarter, companyName, state, address, pincode,
       postingDistrict, postingBlock, referralSource, termsAccepted,
       paymentScreenshotUrl, paymentTransactionId, paymentAmount, paymentOcrVerified
     } = req.body;
@@ -49,6 +49,9 @@ router.post("/register", async (req, res) => {
     const missing = Object.entries(requiredFields).some(([, v]) => v === undefined || v === null || v === "");
     if (missing) {
       return res.status(400).json({ error: "सभी आवश्यक फ़ील्ड भरें (All required fields must be filled)." });
+    }
+    if (userType === "D" && !String(subHeadquarter || "").trim()) {
+      return res.status(400).json({ error: "कृपया उप-मुख्यालय/तहसील दर्ज करें (Please enter Sub-Headquarter/Tehsil)." });
     }
     if (!termsAccepted) {
       return res.status(400).json({ error: "कृपया नियम व शर्तें स्वीकार करें (You must accept the Terms & Conditions)." });
@@ -114,6 +117,7 @@ router.post("/register", async (req, res) => {
         nomineeMobile,
         designation,
         headQuarter,
+        subHeadquarter: subHeadquarter ? String(subHeadquarter).trim() : null,
         companyName,
         state,
         address,

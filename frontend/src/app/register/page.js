@@ -26,6 +26,7 @@ const EMPTY_FORM = {
   nomineeMobile: "",
   designation: "",
   headQuarter: "",
+  subHeadquarter: "",
   state: "Uttar Pradesh",
   companyName: "",
   address: "",
@@ -131,6 +132,10 @@ export default function RegisterPage() {
 
     if (!form.userType) {
       setError(t("register.postRequired"));
+      return;
+    }
+    if (form.userType === "D" && !form.subHeadquarter.trim()) {
+      setError(t("register.subHeadquarterRequired"));
       return;
     }
     if (!form.state || !form.headQuarter) {
@@ -267,6 +272,18 @@ export default function RegisterPage() {
               placeholder={t("register.selectPlaceholder")}
             />
           </div>
+          {form.userType === "D" && (
+            <div className="sm:col-span-2">
+              <label className="label">{t("register.subHeadquarter")}</label>
+              <input
+                required
+                className="input"
+                placeholder={t("register.subHeadquarterPlaceholder")}
+                value={form.subHeadquarter}
+                onChange={(e) => set("subHeadquarter", e.target.value)}
+              />
+            </div>
+          )}
           {form.userType && (
             <div className="sm:col-span-2">
               <JoiningFeeInfo
