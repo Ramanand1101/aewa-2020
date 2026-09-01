@@ -457,6 +457,17 @@ export const TRANSLATIONS = {
   "sahyogList.completed": { hi: "✅ पूर्ण", en: "✅ Completed" },
   "sahyogList.ongoing": { hi: "⏳ जारी", en: "⏳ Ongoing" },
   "sahyogList.alertPrefix": { hi: "सहयोग अलर्ट #", en: "Sahyog Alert #" },
+  "sahyogList.count": { hi: "मामले", en: "cases" },
+  "sahyogList.colName": { hi: "नाम", en: "Name" },
+  "sahyogList.colDistrict": { hi: "जिला", en: "District" },
+  "sahyogList.colDetail": { hi: "विवरण", en: "Detail" },
+  "sahyogList.colAmount": { hi: "राशि", en: "Amount" },
+  "sahyogList.groupTotal": { hi: "उप-योग", en: "Subtotal" },
+  "sahyogList.groupDeath": { hi: "मृत्यु सहयोग", en: "Death Support" },
+  "sahyogList.groupMedical": { hi: "चिकित्सा सहयोग", en: "Medical Support" },
+  "sahyogList.groupOther": { hi: "दुर्घटना सहयोग", en: "Accident Support" },
+  "sahyogList.groupKanyadan": { hi: "कन्यादान सहयोग", en: "Kanyadan Support" },
+  "sahyogList.groupEducation": { hi: "शिक्षा सहयोग", en: "Education Support" },
 
   // Home — intro (replaces old welcome section, reused)
   "home.intro.eyebrow": { hi: "हमारी पहल", en: "Our Initiative" },

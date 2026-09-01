@@ -10,6 +10,7 @@ const LINK_KEYS = [
   { href: "/about", key: "nav.about" },
   { href: "/kanyadan", key: "nav.kanyadan" },
   { href: "/vyawastha-shulk", key: "nav.vyawastha" },
+  { href: "/sahyog", key: "nav.sahyog" },
   { href: "/niyamawali", key: "nav.niyamawali" },
   { href: "/contact", key: "nav.contact" }
 ];
