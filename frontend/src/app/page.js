@@ -166,7 +166,7 @@ export default function HomePage() {
         </div>
 
         <div className="round-xl mt-10 bg-navy p-4 shadow-lg sm:p-6">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-x-[5px] gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {CAUSES.map((c) => (
               <div key={c.section} className="flex flex-col">
                 <SectionImageSlider
