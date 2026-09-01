@@ -1,0 +1,348 @@
+// AEWA — Postgres schema (migrated from MongoDB/Mongoose).
+// Mongo `_id` values are preserved verbatim as `id` text primary keys, so the
+// data migration is a straight copy and every existing reference (and the
+// `user.id` the frontend already stores) keeps working.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")   // pooled (pgBouncer, :6543) — used by the app
+  directUrl = env("DIRECT_URL")     // direct (:5432) — used by `prisma migrate`
+}
+
+// ─────────────────────────── enums ───────────────────────────
+
+enum UserType {
+  A
+  B
+  C
+  D
+}
+
+enum Gender {
+  Male
+  Female
+}
+
+enum Role {
+  member
+  district_team
+  state_team
+  super_admin
+}
+
+enum MemberStatus {
+  pending
+  active
+  suspended
+}
+
+enum SahyogReason {
+  death
+  medical
+  kanyadan
+  education
+  other
+}
+
+enum SahyogStatus {
+  ongoing
+  completed
+}
+
+enum KanyadanStatus {
+  applied
+  under_review
+  approved
+  disbursed
+  rejected
+}
+
+enum ContactStatus {
+  new
+  read
+  resolved
+}
+
+enum GalleryCategory {
+  news_cutting
+  event
+  photo
+  about
+}
+
+enum SiteSection {
+  hero
+  about
+  cause1
+  cause2
+  cause3
+  cause4
+}
+
+// ─────────────────────────── models ───────────────────────────
+
+model District {
+  id        String   @id
+  name      String
+  state     String   @default("Uttar Pradesh")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  blocks Block[]
+  users  User[]
+
+  @@unique([name, state])
+  @@map("districts")
+}
+
+model Block {
+  id         String   @id
+  name       String
+  districtId String
+  district   District @relation(fields: [districtId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  users User[]
+
+  @@index([districtId, name])
+  @@map("blocks")
+}
+
+model User {
+  id                  String    @id
+  name                String
+  fatherOrHusbandName String
+  aadhaarNumber       String?   @unique
+  pan                 String    @unique
+  email               String    @unique
+  phone               String    @unique
+  passwordHash        String
+  membershipId        String?   @unique
+  userType            UserType
+  dob                 DateTime
+  gender              Gender
+
+  nomineeName     String
+  nomineeRelation String
+  nomineeMobile   String
+
+  // legacy, kept for older members
+  profession String?
+  workplace  String?
+
+  designation String
+  headQuarter String
+  companyName String
+
+  state    String @default("Uttar Pradesh")
+  address  String
+  pincode  String
+
+  postingDistrictId String?
+  postingDistrict   District? @relation(fields: [postingDistrictId], references: [id])
+  postingBlockId    String?
+  postingBlock      Block?    @relation(fields: [postingBlockId], references: [id])
+
+  referralSource String
+  termsAccepted  Boolean
+
+  paymentScreenshotUrl String?
+  paymentTransactionId String?
+  paymentAmount        Float?
+  paymentOcrVerified   Boolean @default(false)
+
+  profilePhotoUrl String?
+  idProofUrl      String?
+
+  role        Role         @default(member)
+  permissions String[]     @default([])
+  status      MemberStatus @default(pending)
+
+  lastContributionAt DateTime?
+  validUntil         DateTime?
+  joinedAt           DateTime  @default(now())
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([userType, postingDistrictId])
+  @@index([paymentTransactionId])
+  @@map("users")
+}
+
+model Sahyog {
+  id              String       @id
+  alertNumber     Int
+  memberName      String
+  membershipId    String?
+  district        String
+  category        UserType?
+  reason          SahyogReason @default(death)
+  amountCollected Float
+  beneficiaryName String?
+  status          SahyogStatus @default(ongoing)
+  remarks         String?
+  date            DateTime     @default(now())
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@map("sahyog")
+}
+
+model Kanyadan {
+  id               String         @id
+  applicantName    String
+  membershipId     String
+  daughterName     String
+  district         String
+  marriageDate     DateTime?
+  amountSanctioned Float?
+  status           KanyadanStatus @default(applied)
+  remarks          String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@map("kanyadan")
+}
+
+model ContactMessage {
+  id        String        @id
+  name      String
+  email     String?
+  phone     String
+  district  String?
+  message   String
+  status    ContactStatus @default(new)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@map("contact_messages")
+}
+
+model Newsletter {
+  id        String   @id
+  name      String?
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("newsletter")
+}
+
+model GalleryItem {
+  id            String          @id
+  title         String?
+  imageUrl      String
+  publicId      String?
+  category      GalleryCategory @default(photo)
+  publication   String?
+  publishedDate DateTime?
+  width         Int?
+  height        Int?
+  order         Int             @default(0)
+  visible       Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([category, visible, order, createdAt])
+  @@map("gallery_items")
+}
+
+model SiteSlide {
+  id        String      @id
+  section   SiteSection
+  imageUrl  String
+  publicId  String?
+  alt       String?
+  order     Int         @default(0)
+  visible   Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([section, visible, order])
+  @@map("site_slides")
+}
+
+// Singleton — exactly one row (id = "singleton").
+model HomeContent {
+  id String @id @default("singleton")
+
+  aboutEyebrowHi   String @default("हमारे बारे में")
+  aboutEyebrowEn   String @default("ABOUT US")
+  aboutHeading1Hi  String @default("प्रत्येक पात्र कृषि कर्मचारियों को मिले")
+  aboutHeading1En  String @default("Every Eligible Agriculture Employee")
+  aboutHeading2Hi  String @default("सुरक्षा का भरोसा")
+  aboutHeading2En  String @default("Deserves Security")
+  aboutTextHi      String @default("")
+  aboutTextEn      String @default("")
+
+  causesEyebrowHi   String @default("हमारे कार्यक्षेत्र")
+  causesEyebrowEn   String @default("OUR CAUSES")
+  causesHeadingHi   String @default("जिन क्षेत्रों में हम कार्यरत हैं")
+  causesHeadingEn   String @default("Areas We Work In")
+  causesViewAllHi   String @default("सभी देखें →")
+  causesViewAllEn   String @default("View All Causes →")
+  causesViewAllHref String @default("/about")
+  causesTagHi       String @default("सहयोग")
+  causesTagEn       String @default("CAUSE")
+  causesReadMoreHi  String @default("और पढ़ें")
+  causesReadMoreEn  String @default("Read More")
+
+  cause1TitleHi String @default("आकस्मिक मृत्यु सहायता")
+  cause1TitleEn String @default("Sudden Death Assistance")
+  cause1DescHi  String @default("")
+  cause1DescEn  String @default("")
+  cause1Href    String @default("/about")
+
+  cause2TitleHi String @default("कन्यादान योजना")
+  cause2TitleEn String @default("Kanyadan Scheme")
+  cause2DescHi  String @default("")
+  cause2DescEn  String @default("")
+  cause2Href    String @default("/kanyadan")
+
+  cause3TitleHi String @default("मेडिकल सहायता")
+  cause3TitleEn String @default("Medical Assistance")
+  cause3DescHi  String @default("")
+  cause3DescEn  String @default("")
+  cause3Href    String @default("/about")
+
+  cause4TitleHi String @default("व्यवस्था शुल्क सदस्यता")
+  cause4TitleEn String @default("Vyawastha Shulk Membership")
+  cause4DescHi  String @default("")
+  cause4DescEn  String @default("")
+  cause4Href    String @default("/vyawastha-shulk")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("home_content")
+}
+
+// Singleton — exactly one row (id = "singleton").
+model PaymentConfig {
+  id String @id @default("singleton")
+
+  joiningFees  Json   @default("{\"A\":0,\"B\":0,\"C\":0,\"D\":0}")
+  vyawasthaFee Float  @default(51)
+
+  qrImageUrl String?
+  qrPublicId String?
+
+  upiId         String?
+  upiPayeeName  String?
+  accountHolder String?
+  accountNumber String?
+  ifsc          String?
+  branch        String?
+  bank          String?
+  note          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("payment_config")
+}

@@ -18,9 +18,9 @@ module.exports = {
         sky: "#3E8FD6"
       },
       fontFamily: {
-        display: ["var(--font-onest)", "ui-sans-serif", "system-ui", "sans-serif"],
-        body: ["var(--font-onest)", "ui-sans-serif", "system-ui", "sans-serif"],
-        devanagari: ["'Noto Sans Devanagari'", "sans-serif"],
+        display: ["var(--font-onest)", "var(--font-noto-sans-dev)", "ui-sans-serif", "system-ui", "sans-serif"],
+        body: ["var(--font-onest)", "var(--font-noto-sans-dev)", "ui-sans-serif", "system-ui", "sans-serif"],
+        devanagari: ["var(--font-noto-sans-dev)", "sans-serif"],
         // Latin headings now use the General Sans-style font; Devanagari headings keep the Noto serif.
         serif: ["var(--font-onest)", "var(--font-noto-serif-dev)", "ui-sans-serif", "system-ui", "sans-serif"]
       },

@@ -1,13 +1,10 @@
 require("dotenv").config();
 
-const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const rateLimit = require("express-rate-limit");
-
-const { UPLOAD_ROOT } = require("./src/config/storage");
 
 const connectDB = require("./src/config/db");
 const authRoutes = require("./src/routes/auth.routes");
@@ -65,16 +62,8 @@ app.use("/api/auth", authLimiter);
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
-// Locally-stored uploads (used when Cloudinary env vars are not set). The
-// cross-origin header lets the Next.js frontend embed these images.
-app.use(
-  "/uploads",
-  (_req, res, next) => {
-    res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
-    next();
-  },
-  express.static(UPLOAD_ROOT, { fallthrough: false, maxAge: "7d" })
-);
+// Uploads now live in Supabase Storage and are served from its public CDN —
+// no local static directory to expose here anymore.
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
@@ -103,6 +92,6 @@ connectDB()
     app.listen(PORT, () => console.log(`✔ AEWA backend running on port ${PORT}`));
   })
   .catch((err) => {
-    console.error("Failed to connect to MongoDB:", err.message);
+    console.error("Failed to connect to the database:", err.message);
     process.exit(1);
   });
