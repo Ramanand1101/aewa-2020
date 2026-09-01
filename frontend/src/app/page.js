@@ -165,10 +165,10 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="round-xl mt-10 bg-navy p-4 shadow-lg sm:p-6">
-          <div className="grid gap-x-[5px] gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="round-xl mt-10 overflow-hidden bg-navy p-[5px] shadow-lg">
+          <div className="grid gap-[5px] bg-white sm:grid-cols-2 lg:grid-cols-4">
             {CAUSES.map((c) => (
-              <div key={c.section} className="flex flex-col">
+              <div key={c.section} className="flex flex-col bg-navy p-4 sm:p-5">
                 <SectionImageSlider
                   section={c.section}
                   fallback={c.img}
