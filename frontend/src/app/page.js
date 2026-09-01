@@ -127,8 +127,8 @@ export default function HomePage() {
       </section>
 
       {/* About */}
-      <section className="section bg-saffron/[0.06]">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
+      <section className="bg-saffron/[0.06]">
+        <div className="section grid items-center gap-12 lg:grid-cols-2">
           <SectionImageSlider section="about" fallback="/img/we-believe.png" className="rounded-2xl shadow-md" aspectRatio="4/3" />
           <div>
             <p className="text-sm font-bold uppercase tracking-wide text-green">{about.eyebrow}</p>
