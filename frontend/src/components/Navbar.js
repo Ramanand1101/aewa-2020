@@ -8,6 +8,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 const LINK_KEYS = [
   { href: "/", key: "nav.home" },
   { href: "/about", key: "nav.about" },
+  { href: "/members", key: "nav.users" },
   { href: "/kanyadan", key: "nav.kanyadan" },
   { href: "/vyawastha-shulk", key: "nav.vyawastha" },
   { href: "/sahyog", key: "nav.sahyog" },
