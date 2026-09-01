@@ -1,6 +1,8 @@
 const express = require("express");
-const HomeContent = require("../models/HomeContent");
+const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
+const { getHomeContent } = require("../lib/singletons");
+const { withMongoIds } = require("../lib/serialize");
 
 const router = express.Router();
 const adminOnly = [requireAuth, requireRole("super_admin")];
@@ -34,21 +36,22 @@ const EDITABLE_FIELDS = [
   ])
 ];
 
-// Public: editable homepage text (About section heading/paragraph).
+// Public: editable homepage text.
 router.get("/", async (_req, res) => {
-  const content = await HomeContent.getSingleton();
-  res.json({ content });
+  const content = await getHomeContent();
+  res.json({ content: withMongoIds(content) });
 });
 
 // Admin: update any of the editable fields.
 router.put("/", ...adminOnly, async (req, res) => {
-  const content = await HomeContent.getSingleton();
+  await getHomeContent(); // ensure the row exists
   const b = req.body || {};
+  const data = {};
   for (const key of EDITABLE_FIELDS) {
-    if (b[key] !== undefined) content[key] = b[key];
+    if (b[key] !== undefined) data[key] = b[key];
   }
-  await content.save();
-  res.json({ content });
+  const content = await prisma.homeContent.update({ where: { id: "singleton" }, data });
+  res.json({ content: withMongoIds(content) });
 });
 
 module.exports = router;

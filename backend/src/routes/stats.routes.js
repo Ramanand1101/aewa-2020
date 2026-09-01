@@ -1,11 +1,8 @@
 const express = require("express");
-const User = require("../models/User");
-const Sahyog = require("../models/Sahyog");
-const Kanyadan = require("../models/Kanyadan");
-const ContactMessage = require("../models/ContactMessage");
-const Newsletter = require("../models/Newsletter");
+const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
+const { withMongoIds } = require("../lib/serialize");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
@@ -14,13 +11,13 @@ const USER_TYPE_LIST = ["A", "B", "C", "D"];
 router.get("/", async (_req, res) => {
   const counts = {};
   for (const type of USER_TYPE_LIST) {
-    counts[type] = await User.countDocuments({ userType: type, status: "active" });
+    counts[type] = await prisma.user.count({ where: { userType: type, status: "active" } });
   }
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   res.json({ counts, total });
 });
 
-// Admin dashboard overview — a single call that powers the panel home page.
+// Admin dashboard overview — one call that powers the panel home page.
 router.get(
   "/admin/overview",
   requireAuth,
@@ -28,10 +25,9 @@ router.get(
   attachDistrictScope,
   async (req, res) => {
     const scope = req.scope;
-    const userFilter = scope ? { postingDistrict: { $in: scope.districtIds } } : {};
-    const districtFilter = scope ? { district: { $in: scope.districtNames } } : {};
-    // Messages/newsletter have no district concept, and their admin pages
-    // are super_admin-only — a scoped district_team/state_team doesn't see these.
+    const userWhere = scope ? { postingDistrictId: { in: scope.districtIds } } : {};
+    const districtWhere = scope ? { district: { in: scope.districtNames } } : {};
+
     const [
       membersActive,
       membersPending,
@@ -45,44 +41,46 @@ router.get(
       recentMembers,
       recentMessages
     ] = await Promise.all([
-      User.countDocuments({ ...userFilter, status: "active" }),
-      User.countDocuments({ ...userFilter, status: "pending" }),
-      User.countDocuments({ ...userFilter, status: "suspended" }),
-      User.aggregate([{ $match: userFilter }, { $group: { _id: "$userType", count: { $sum: 1 } } }]),
-      Sahyog.aggregate([
-        { $match: districtFilter },
-        {
-          $group: {
-            _id: "$status",
-            count: { $sum: 1 },
-            amount: { $sum: "$amountCollected" }
-          }
-        }
-      ]),
-      Kanyadan.aggregate([{ $match: districtFilter }, { $group: { _id: "$status", count: { $sum: 1 } } }]),
-      scope ? Promise.resolve(0) : ContactMessage.countDocuments({ status: "new" }),
-      scope ? Promise.resolve(0) : ContactMessage.countDocuments({}),
-      scope ? Promise.resolve(0) : Newsletter.countDocuments({}),
-      User.find({ ...userFilter, status: "pending" })
-        .select("name membershipId userType postingDistrict createdAt")
-        .populate({ path: "postingDistrict", select: "name" })
-        .sort({ createdAt: -1 })
-        .limit(5),
-      scope ? Promise.resolve([]) : ContactMessage.find({}).sort({ createdAt: -1 }).limit(5)
+      prisma.user.count({ where: { ...userWhere, status: "active" } }),
+      prisma.user.count({ where: { ...userWhere, status: "pending" } }),
+      prisma.user.count({ where: { ...userWhere, status: "suspended" } }),
+      prisma.user.groupBy({ by: ["userType"], where: userWhere, _count: { _all: true } }),
+      prisma.sahyog.groupBy({
+        by: ["status"],
+        where: districtWhere,
+        _count: { _all: true },
+        _sum: { amountCollected: true }
+      }),
+      prisma.kanyadan.groupBy({ by: ["status"], where: districtWhere, _count: { _all: true } }),
+      scope ? Promise.resolve(0) : prisma.contactMessage.count({ where: { status: "new" } }),
+      scope ? Promise.resolve(0) : prisma.contactMessage.count(),
+      scope ? Promise.resolve(0) : prisma.newsletter.count(),
+      prisma.user.findMany({
+        where: { ...userWhere, status: "pending" },
+        select: {
+          id: true, name: true, membershipId: true, userType: true, createdAt: true,
+          postingDistrict: { select: { id: true, name: true } }
+        },
+        orderBy: { createdAt: "desc" },
+        take: 5
+      }),
+      scope
+        ? Promise.resolve([])
+        : prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" }, take: 5 })
     ]);
 
     const sahyog = { ongoing: 0, completed: 0, totalAmount: 0 };
     for (const row of sahyogAgg) {
-      if (row._id === "ongoing") sahyog.ongoing = row.count;
-      if (row._id === "completed") sahyog.completed = row.count;
-      sahyog.totalAmount += row.amount || 0;
+      if (row.status === "ongoing") sahyog.ongoing = row._count._all;
+      if (row.status === "completed") sahyog.completed = row._count._all;
+      sahyog.totalAmount += row._sum.amountCollected || 0;
     }
 
     const membersByType = { A: 0, B: 0, C: 0, D: 0 };
-    for (const row of byType) if (row._id) membersByType[row._id] = row.count;
+    for (const row of byType) if (row.userType) membersByType[row.userType] = row._count._all;
 
     const kanyadan = {};
-    for (const row of kanyadanByStatus) kanyadan[row._id] = row.count;
+    for (const row of kanyadanByStatus) kanyadan[row.status] = row._count._all;
 
     res.json({
       members: {
@@ -96,8 +94,8 @@ router.get(
       kanyadan,
       messages: { new: messagesNew, total: messagesTotal },
       newsletter: { total: newsletterTotal },
-      recentMembers,
-      recentMessages
+      recentMembers: withMongoIds(recentMembers),
+      recentMessages: withMongoIds(recentMessages)
     });
   }
 );

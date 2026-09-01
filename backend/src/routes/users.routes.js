@@ -1,12 +1,22 @@
 const express = require("express");
-const User = require("../models/User");
+const prisma = require("../prisma");
 const { attachUser, requireAuth, requireRole, PERMISSION_KEYS } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
+const { withMongoIds, ci, mapUserWrite } = require("../lib/serialize");
 
 const router = express.Router();
 
-const DISTRICT_POPULATE = { path: "postingDistrict", select: "name" };
+const DISTRICT_INCLUDE = { postingDistrict: { select: { id: true, name: true } } };
+const DISTRICT_BLOCK_INCLUDE = {
+  postingDistrict: { select: { id: true, name: true } },
+  postingBlock: { select: { id: true, name: true } }
+};
 const ADMIN_ROLES = ["district_team", "state_team", "super_admin"];
+
+const stripHash = (u) => {
+  if (u) delete u.passwordHash;
+  return u;
+};
 
 // Public: paginated, filterable member directory (no sensitive fields exposed).
 router.get("/", async (req, res) => {
@@ -14,115 +24,111 @@ router.get("/", async (req, res) => {
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 20, 50);
 
-  const filter = { status: "active" };
-  if (userType) filter.userType = userType;
-  if (district) filter.postingDistrict = district;
-  if (q) filter.name = { $regex: q, $options: "i" };
+  const where = { status: "active" };
+  if (userType) where.userType = userType;
+  if (district) where.postingDistrictId = district;
+  if (ci(q)) where.name = ci(q);
 
   const [users, total] = await Promise.all([
-    User.find(filter)
-      .select("name membershipId userType postingDistrict joinedAt")
-      .populate(DISTRICT_POPULATE)
-      .sort({ joinedAt: -1 })
-      .skip((pageNum - 1) * limitNum)
-      .limit(limitNum),
-    User.countDocuments(filter)
+    prisma.user.findMany({
+      where,
+      select: {
+        id: true, name: true, membershipId: true, userType: true, joinedAt: true,
+        postingDistrict: { select: { id: true, name: true } }
+      },
+      orderBy: { joinedAt: "desc" },
+      skip: (pageNum - 1) * limitNum,
+      take: limitNum
+    }),
+    prisma.user.count({ where })
   ]);
 
-  res.json({ users, total, page: pageNum, pages: Math.ceil(total / limitNum) });
+  res.json({ users: withMongoIds(users), total, page: pageNum, pages: Math.ceil(total / limitNum) });
 });
 
 // Admin-only: full member list across every status, filterable + paginated.
-router.get(
-  "/admin/all",
-  requireAuth,
-  requireRole(...ADMIN_ROLES),
-  attachDistrictScope,
-  async (req, res) => {
-    const { status, userType, district, role, q, page = 1, limit = 20 } = req.query;
-    const pageNum = parseInt(page, 10) || 1;
-    const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
+router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+  const { status, userType, district, role, q, page = 1, limit = 20 } = req.query;
+  const pageNum = parseInt(page, 10) || 1;
+  const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
 
-    const filter = {};
-    if (status) filter.status = status;
-    if (userType) filter.userType = userType;
-    if (role) filter.role = role;
-    // district_team/state_team are hard-locked to their scope — the query
-    // param is ignored for them rather than trusted, though a state_team
-    // admin may still narrow within their own scope via the param.
-    if (req.scope) {
-      filter.postingDistrict = district && req.scope.districtIds.includes(district)
-        ? district
-        : { $in: req.scope.districtIds };
-    } else if (district) {
-      filter.postingDistrict = district;
-    }
-    if (q) {
-      filter.$or = [
-        { name: { $regex: q, $options: "i" } },
-        { membershipId: { $regex: q, $options: "i" } },
-        { email: { $regex: q, $options: "i" } },
-        { phone: { $regex: q, $options: "i" } },
-        { aadhaarNumber: { $regex: q, $options: "i" } }
-      ];
-    }
-
-    const [users, total] = await Promise.all([
-      User.find(filter)
-        .select(
-          "name fatherOrHusbandName membershipId aadhaarNumber userType role status email phone " +
-            "gender dob profession workplace designation headQuarter companyName address pincode state referralSource " +
-            "nomineeName nomineeRelation nomineeMobile " +
-            "postingDistrict postingBlock joinedAt createdAt " +
-            "paymentScreenshotUrl paymentTransactionId paymentAmount paymentOcrVerified"
-        )
-        .populate([
-          { path: "postingDistrict", select: "name" },
-          { path: "postingBlock", select: "name" }
-        ])
-        .sort({ createdAt: -1 })
-        .skip((pageNum - 1) * limitNum)
-        .limit(limitNum),
-      User.countDocuments(filter)
-    ]);
-
-    res.json({ users, total, page: pageNum, pages: Math.ceil(total / limitNum) });
+  const where = {};
+  if (status) where.status = status;
+  if (userType) where.userType = userType;
+  if (role) where.role = role;
+  if (req.scope) {
+    where.postingDistrictId =
+      district && req.scope.districtIds.includes(district) ? district : { in: req.scope.districtIds };
+  } else if (district) {
+    where.postingDistrictId = district;
   }
-);
-
-// Admin-only: members awaiting approval (the public GET / above only ever
-// returns status:"active" members, so admins need a dedicated endpoint).
-router.get(
-  "/admin/pending",
-  requireAuth,
-  requireRole(...ADMIN_ROLES),
-  attachDistrictScope,
-  async (req, res) => {
-    const filter = { status: "pending" };
-    if (req.scope) filter.postingDistrict = { $in: req.scope.districtIds };
-    const users = await User.find(filter)
-      .select("name membershipId userType postingDistrict joinedAt")
-      .populate(DISTRICT_POPULATE)
-      .sort({ joinedAt: -1 })
-      .limit(200);
-    res.json({ users });
+  if (ci(q)) {
+    where.OR = [
+      { name: ci(q) },
+      { membershipId: ci(q) },
+      { email: ci(q) },
+      { phone: ci(q) },
+      { aadhaarNumber: ci(q) }
+    ];
   }
-);
 
-router.get(
-  "/admin/summary",
-  requireAuth,
-  requireRole(...ADMIN_ROLES),
-  attachDistrictScope,
-  async (req, res) => {
-    const base = req.scope ? { postingDistrict: { $in: req.scope.districtIds } } : {};
-    const [activeCount, pendingCount] = await Promise.all([
-      User.countDocuments({ ...base, status: "active" }),
-      User.countDocuments({ ...base, status: "pending" })
-    ]);
-    res.json({ activeCount, pendingCount });
-  }
-);
+  const [users, total] = await Promise.all([
+    prisma.user.findMany({
+      where,
+      include: DISTRICT_BLOCK_INCLUDE,
+      orderBy: { createdAt: "desc" },
+      skip: (pageNum - 1) * limitNum,
+      take: limitNum
+    }),
+    prisma.user.count({ where })
+  ]);
+
+  res.json({
+    users: withMongoIds(users.map(stripHash)),
+    total,
+    page: pageNum,
+    pages: Math.ceil(total / limitNum)
+  });
+});
+
+// Admin-only: members awaiting approval.
+router.get("/admin/pending", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+  const where = { status: "pending" };
+  if (req.scope) where.postingDistrictId = { in: req.scope.districtIds };
+  const users = await prisma.user.findMany({
+    where,
+    select: {
+      id: true, name: true, membershipId: true, userType: true, joinedAt: true,
+      postingDistrict: { select: { id: true, name: true } }
+    },
+    orderBy: { joinedAt: "desc" },
+    take: 200
+  });
+  res.json({ users: withMongoIds(users) });
+});
+
+router.get("/admin/summary", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+  const base = req.scope ? { postingDistrictId: { in: req.scope.districtIds } } : {};
+  const [activeCount, pendingCount] = await Promise.all([
+    prisma.user.count({ where: { ...base, status: "active" } }),
+    prisma.user.count({ where: { ...base, status: "pending" } })
+  ]);
+  res.json({ activeCount, pendingCount });
+});
+
+// super_admin only: list the admin accounts (for access control) …
+router.get("/admin/team", requireAuth, requireRole("super_admin"), async (_req, res) => {
+  const admins = await prisma.user.findMany({
+    where: { role: { in: ["district_team", "state_team"] } },
+    select: {
+      id: true, name: true, email: true, phone: true, role: true, permissions: true,
+      state: true, membershipId: true,
+      postingDistrict: { select: { id: true, name: true } }
+    },
+    orderBy: { createdAt: "desc" }
+  });
+  res.json({ admins: withMongoIds(admins), permissionKeys: PERMISSION_KEYS });
+});
 
 // Full member record — self, or an admin who's in scope for that member.
 router.get("/:id", attachUser, attachDistrictScope, async (req, res) => {
@@ -131,13 +137,13 @@ router.get("/:id", attachUser, attachDistrictScope, async (req, res) => {
   const isAdmin = ADMIN_ROLES.includes(req.user.role);
   if (!isSelf && !isAdmin) return res.status(403).json({ error: "Forbidden" });
 
-  const user = await User.findById(req.params.id).select("-passwordHash").populate(DISTRICT_POPULATE);
+  const user = await prisma.user.findUnique({ where: { id: req.params.id }, include: DISTRICT_INCLUDE });
   if (!user) return res.status(404).json({ error: "Not found" });
 
-  if (isAdmin && !isSelf && req.scope && !req.scope.districtIds.includes(String(user.postingDistrict))) {
+  if (isAdmin && !isSelf && req.scope && !req.scope.districtIds.includes(String(user.postingDistrictId))) {
     return res.status(403).json({ error: "यह सदस्य आपके क्षेत्र का नहीं है (This member is outside your area)." });
   }
-  res.json({ user });
+  res.json({ user: withMongoIds(stripHash(user)) });
 });
 
 router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, res) => {
@@ -145,67 +151,68 @@ router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, r
   const isAdmin = ADMIN_ROLES.includes(req.user.role);
   if (!isSelf && !isAdmin) return res.status(403).json({ error: "Unauthorized" });
 
-  // A district_team/state_team admin may only manage members in their scope.
   if (isAdmin && !isSelf && req.scope) {
-    const target = await User.findById(req.params.id).select("postingDistrict");
-    if (!target || !req.scope.districtIds.includes(String(target.postingDistrict))) {
+    const target = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { postingDistrictId: true }
+    });
+    if (!target || !req.scope.districtIds.includes(String(target.postingDistrictId))) {
       return res.status(403).json({ error: "यह सदस्य आपके क्षेत्र का नहीं है (This member is outside your area)." });
     }
   }
 
-  const body = { ...req.body };
+  const body = mapUserWrite(req.body);
   if (isSelf && !isAdmin) {
     delete body.role;
     delete body.status;
     delete body.userType;
   }
-  // Only a super_admin may change roles (promote/demote admins).
   if (body.role && req.user.role !== "super_admin") delete body.role;
 
-  const user = await User.findByIdAndUpdate(req.params.id, body, { new: true }).select("-passwordHash");
-  res.json({ user });
+  try {
+    const user = await prisma.user.update({ where: { id: req.params.id }, data: body });
+    res.json({ user: withMongoIds(stripHash(user)) });
+  } catch (err) {
+    if (err.code === "P2025") return res.status(404).json({ error: "Not found" });
+    throw err;
+  }
 });
 
 // super_admin only: hard-delete a member record.
 router.delete("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
-  await User.findByIdAndDelete(req.params.id);
+  await prisma.user.deleteMany({ where: { id: req.params.id } });
   res.json({ message: "Member deleted" });
 });
 
-// super_admin only: list the admin accounts (for access control) …
-router.get("/admin/team", requireAuth, requireRole("super_admin"), async (_req, res) => {
-  const admins = await User.find({ role: { $in: ["district_team", "state_team"] } })
-    .select("name email phone role permissions postingDistrict state membershipId")
-    .populate({ path: "postingDistrict", select: "name" })
-    .sort({ createdAt: -1 });
-  res.json({ admins, permissionKeys: PERMISSION_KEYS });
-});
-
-// … and set which feature areas one admin may manage.
+// super_admin only: set which feature areas one admin may manage.
 router.patch("/:id/permissions", requireAuth, requireRole("super_admin"), async (req, res) => {
   const list = Array.isArray(req.body.permissions) ? req.body.permissions : [];
   const permissions = [...new Set(list.filter((p) => PERMISSION_KEYS.includes(p)))];
-  const user = await User.findByIdAndUpdate(req.params.id, { permissions }, { new: true }).select(
-    "name role permissions"
-  );
-  if (!user) return res.status(404).json({ error: "Not found" });
-  res.json({ user });
+  try {
+    const user = await prisma.user.update({
+      where: { id: req.params.id },
+      data: { permissions },
+      select: { id: true, name: true, role: true, permissions: true }
+    });
+    res.json({ user: withMongoIds(user) });
+  } catch (err) {
+    if (err.code === "P2025") return res.status(404).json({ error: "Not found" });
+    throw err;
+  }
 });
 
 // Admin-only: create a member directly (e.g. offline registration entry).
 router.post("/", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
-  const body = { ...req.body };
+  const body = mapUserWrite(req.body);
   if (req.scope) {
-    // district_team can only add to their single district; state_team must
-    // name a district that's actually inside their state.
     if (req.user.role === "district_team") {
-      body.postingDistrict = req.scope.districtIds[0];
-    } else if (!body.postingDistrict || !req.scope.districtIds.includes(String(body.postingDistrict))) {
+      body.postingDistrictId = req.scope.districtIds[0];
+    } else if (!body.postingDistrictId || !req.scope.districtIds.includes(String(body.postingDistrictId))) {
       return res.status(400).json({ error: "कृपया अपने राज्य के अंदर का जिला चुनें (Please pick a district within your state)." });
     }
   }
-  const user = await User.create(body);
-  res.status(201).json({ user });
+  const user = await prisma.user.create({ data: body });
+  res.status(201).json({ user: withMongoIds(stripHash(user)) });
 });
 
 module.exports = router;

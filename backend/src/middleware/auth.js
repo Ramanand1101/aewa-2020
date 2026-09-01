@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
+const prisma = require("../prisma");
 
 // Feature areas that can be individually granted to district_team / state_team.
 const PERMISSION_KEYS = [
@@ -70,7 +70,10 @@ function requirePermission(key) {
       return res.status(403).json({ error: "Forbidden" });
     }
     try {
-      const admin = await User.findById(req.user.id).select("permissions");
+      const admin = await prisma.user.findUnique({
+        where: { id: req.user.id },
+        select: { permissions: true }
+      });
       if (admin && Array.isArray(admin.permissions) && admin.permissions.includes(key)) {
         return next();
       }

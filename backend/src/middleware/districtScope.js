@@ -1,11 +1,10 @@
-const User = require("../models/User");
-const District = require("../models/District");
+const prisma = require("../prisma");
 
 /**
  * Must run after requireAuth/attachUser (req.user set). Attaches req.scope
  * describing which districts this admin may see/act on:
  *   - super_admin: req.scope = null (no restriction)
- *   - state_team: req.scope = { districtIds, districtNames } for every
+ *   - state_team: req.scope = { state, districtIds, districtNames } for every
  *     district in their own `state`
  *   - district_team: req.scope = { districtIds, districtNames } containing
  *     just their own posting district
@@ -17,15 +16,21 @@ async function attachDistrictScope(req, res, next) {
     return next();
   }
   try {
-    const admin = await User.findById(req.user.id).select("postingDistrict state");
+    const admin = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { postingDistrictId: true, state: true }
+    });
 
     if (req.user.role === "district_team") {
-      if (!admin?.postingDistrict) {
+      if (!admin?.postingDistrictId) {
         return res.status(403).json({ error: "आपका जिला सेट नहीं है, कृपया सुपर एडमिन से संपर्क करें।" });
       }
-      const district = await District.findById(admin.postingDistrict).select("name");
+      const district = await prisma.district.findUnique({
+        where: { id: admin.postingDistrictId },
+        select: { name: true }
+      });
       req.scope = {
-        districtIds: [String(admin.postingDistrict)],
+        districtIds: [admin.postingDistrictId],
         districtNames: district?.name ? [district.name] : []
       };
       return next();
@@ -35,10 +40,13 @@ async function attachDistrictScope(req, res, next) {
     if (!admin?.state) {
       return res.status(403).json({ error: "आपका राज्य सेट नहीं है, कृपया सुपर एडमिन से संपर्क करें।" });
     }
-    const districts = await District.find({ state: admin.state }).select("name");
+    const districts = await prisma.district.findMany({
+      where: { state: admin.state },
+      select: { id: true, name: true }
+    });
     req.scope = {
       state: admin.state,
-      districtIds: districts.map((d) => String(d._id)),
+      districtIds: districts.map((d) => d.id),
       districtNames: districts.map((d) => d.name)
     };
     next();

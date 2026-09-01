@@ -1,42 +1,71 @@
 const express = require("express");
-const Kanyadan = require("../models/Kanyadan");
+const prisma = require("../prisma");
 const { attachUser, requireAuth, requireRole, requirePermission } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
+const { withMongoIds } = require("../lib/serialize");
 
 const router = express.Router();
 const ADMIN_ROLES = ["district_team", "state_team", "super_admin"];
 
 router.get("/", attachUser, attachDistrictScope, async (req, res) => {
-  const filter = {};
-  if (req.query.status) filter.status = req.query.status;
-  // Members only see their own applications unless they are admins.
+  const where = {};
+  if (req.query.status) where.status = req.query.status;
   if (req.user && !ADMIN_ROLES.includes(req.user.role)) {
-    filter.membershipId = req.query.membershipId || "__none__";
+    where.membershipId = req.query.membershipId || "__none__";
   }
-  // district_team/state_team only see applications within their scope.
-  if (req.scope) filter.district = { $in: req.scope.districtNames };
-  const entries = await Kanyadan.find(filter).sort({ createdAt: -1 }).limit(200);
-  res.json({ entries });
+  if (req.scope) where.district = { in: req.scope.districtNames };
+
+  const entries = await prisma.kanyadan.findMany({ where, orderBy: { createdAt: "desc" }, take: 200 });
+  res.json({ entries: withMongoIds(entries) });
 });
 
 router.post("/", requireAuth, async (req, res) => {
-  const entry = await Kanyadan.create(req.body);
-  res.status(201).json({ entry });
+  const body = { ...req.body };
+  delete body._id;
+  delete body.id;
+  if (typeof body.marriageDate === "string" && body.marriageDate) body.marriageDate = new Date(body.marriageDate);
+  if (body.amountSanctioned !== undefined && body.amountSanctioned !== null && body.amountSanctioned !== "") {
+    body.amountSanctioned = Number(body.amountSanctioned);
+  }
+  const entry = await prisma.kanyadan.create({ data: body });
+  res.status(201).json({ entry: withMongoIds(entry) });
 });
 
-router.patch("/:id", requireAuth, requireRole(...ADMIN_ROLES), requirePermission("kanyadan"), attachDistrictScope, async (req, res) => {
-  if (req.scope) {
-    const existing = await Kanyadan.findById(req.params.id).select("district");
-    if (!existing || !req.scope.districtNames.includes(existing.district)) {
-      return res.status(403).json({ error: "यह आवेदन आपके क्षेत्र का नहीं है (This application is outside your area)." });
+router.patch(
+  "/:id",
+  requireAuth,
+  requireRole(...ADMIN_ROLES),
+  requirePermission("kanyadan"),
+  attachDistrictScope,
+  async (req, res) => {
+    if (req.scope) {
+      const existing = await prisma.kanyadan.findUnique({
+        where: { id: req.params.id },
+        select: { district: true }
+      });
+      if (!existing || !req.scope.districtNames.includes(existing.district)) {
+        return res.status(403).json({ error: "यह आवेदन आपके क्षेत्र का नहीं है (This application is outside your area)." });
+      }
+    }
+    const body = { ...req.body };
+    delete body._id;
+    delete body.id;
+    if (typeof body.marriageDate === "string" && body.marriageDate) body.marriageDate = new Date(body.marriageDate);
+    if (body.amountSanctioned !== undefined && body.amountSanctioned !== null && body.amountSanctioned !== "") {
+      body.amountSanctioned = Number(body.amountSanctioned);
+    }
+    try {
+      const entry = await prisma.kanyadan.update({ where: { id: req.params.id }, data: body });
+      res.json({ entry: withMongoIds(entry) });
+    } catch (err) {
+      if (err.code === "P2025") return res.status(404).json({ error: "Not found" });
+      throw err;
     }
   }
-  const entry = await Kanyadan.findByIdAndUpdate(req.params.id, req.body, { new: true });
-  res.json({ entry });
-});
+);
 
 router.delete("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
-  await Kanyadan.findByIdAndDelete(req.params.id);
+  await prisma.kanyadan.deleteMany({ where: { id: req.params.id } });
   res.json({ message: "Kanyadan application deleted" });
 });
 

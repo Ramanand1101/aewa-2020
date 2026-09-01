@@ -1,35 +1,38 @@
 const express = require("express");
-const PaymentConfig = require("../models/PaymentConfig");
+const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { saveImage, deleteImage } = require("../config/storage");
+const { getPaymentConfig } = require("../lib/singletons");
+const { withMongoIds } = require("../lib/serialize");
 
 const router = express.Router();
 const adminOnly = [requireAuth, requireRole("super_admin")];
+const SCALARS = ["upiId", "upiPayeeName", "accountHolder", "accountNumber", "ifsc", "branch", "bank", "note"];
 
 // Public: joining fees per category, renewal fee, bank details, payment QR.
 router.get("/", async (_req, res) => {
-  const cfg = await PaymentConfig.getSingleton();
-  res.json({ config: cfg });
+  const cfg = await getPaymentConfig();
+  res.json({ config: withMongoIds(cfg) });
 });
 
 // Admin: update fees / bank details / note.
 router.put("/", ...adminOnly, async (req, res) => {
-  const cfg = await PaymentConfig.getSingleton();
+  const cfg = await getPaymentConfig();
   const b = req.body || {};
+  const data = {};
 
   if (b.joiningFees && typeof b.joiningFees === "object") {
+    const fees = { ...(cfg.joiningFees || {}) };
     for (const k of ["A", "B", "C", "D"]) {
-      if (b.joiningFees[k] !== undefined) cfg.joiningFees[k] = Number(b.joiningFees[k]) || 0;
+      if (b.joiningFees[k] !== undefined) fees[k] = Number(b.joiningFees[k]) || 0;
     }
+    data.joiningFees = fees;
   }
-  if (b.vyawasthaFee !== undefined) cfg.vyawasthaFee = Number(b.vyawasthaFee) || 0;
+  if (b.vyawasthaFee !== undefined) data.vyawasthaFee = Number(b.vyawasthaFee) || 0;
+  for (const k of SCALARS) if (b[k] !== undefined) data[k] = b[k];
 
-  for (const k of ["upiId", "upiPayeeName", "accountHolder", "accountNumber", "ifsc", "branch", "bank", "note"]) {
-    if (b[k] !== undefined) cfg[k] = b[k];
-  }
-
-  await cfg.save();
-  res.json({ config: cfg });
+  const updated = await prisma.paymentConfig.update({ where: { id: "singleton" }, data });
+  res.json({ config: withMongoIds(updated) });
 });
 
 // Admin: upload / replace the payment QR image (base64 data URL).
@@ -38,20 +41,21 @@ router.post("/qr", ...adminOnly, async (req, res) => {
     const { fileDataUrl } = req.body;
     if (!fileDataUrl) return res.status(400).json({ error: "No image provided" });
 
-    const cfg = await PaymentConfig.getSingleton();
+    const cfg = await getPaymentConfig();
     const oldPublicId = cfg.qrPublicId;
 
     const stored = await saveImage(fileDataUrl, "payment");
-    cfg.qrImageUrl = stored.url;
-    cfg.qrPublicId = stored.publicId;
-    await cfg.save();
+    const updated = await prisma.paymentConfig.update({
+      where: { id: "singleton" },
+      data: { qrImageUrl: stored.url, qrPublicId: stored.publicId }
+    });
 
     if (oldPublicId) {
       try {
         await deleteImage(oldPublicId);
       } catch {}
     }
-    res.json({ config: cfg });
+    res.json({ config: withMongoIds(updated) });
   } catch (err) {
     console.error("QR upload failed:", err);
     res.status(500).json({ error: err.message || "Upload failed" });

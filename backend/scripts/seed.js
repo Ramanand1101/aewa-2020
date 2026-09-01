@@ -1,115 +1,105 @@
 require("dotenv").config();
-const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
-const User = require("../src/models/User");
-const Sahyog = require("../src/models/Sahyog");
-const District = require("../src/models/District");
+const prisma = require("../src/prisma");
 const UP_LOCATIONS = require("./data/upLocations");
 const NEIGHBOURING_STATE_DISTRICTS = require("./data/neighbouringStates");
 
 async function seedLocations() {
-  const existingCount = await District.countDocuments();
-  if (existingCount > 0) {
-    console.log("↷ Districts already seeded, skipping location seed.");
+  const existing = await prisma.district.count();
+  if (existing > 0) {
+    console.log("↷ Districts already seeded, skipping UP location seed.");
     return;
   }
-
-  await District.insertMany(Object.keys(UP_LOCATIONS).map((name) => ({ name })));
-  console.log(`✔ Seeded ${Object.keys(UP_LOCATIONS).length} districts`);
+  await prisma.district.createMany({
+    data: Object.keys(UP_LOCATIONS).map((name) => ({ name, state: "Uttar Pradesh" })),
+    skipDuplicates: true
+  });
+  console.log(`✔ Seeded ${Object.keys(UP_LOCATIONS).length} UP districts`);
 }
 
-// Districts (no blocks) for the states bordering UP. Runs every time and is
-// idempotent — safe to re-run against a DB that already has UP districts.
+// Districts (no blocks) for the states bordering UP. Idempotent.
 async function seedNeighbouringStates() {
-  // Older deployments have a stale unique index on `name` alone, which would
-  // reject districts that share a name with a UP district (e.g. Pratapgarh,
-  // Balrampur). District.js now indexes on {name, state} instead.
-  try {
-    await District.collection.dropIndex("name_1");
-  } catch (err) {
-    if (err.codeName !== "IndexNotFound") throw err;
-  }
-  await District.syncIndexes();
-
-  let created = 0;
+  let ensured = 0;
   for (const [state, districtNames] of Object.entries(NEIGHBOURING_STATE_DISTRICTS)) {
     for (const name of districtNames) {
-      const res = await District.updateOne(
-        { name, state },
-        { $setOnInsert: { name, state } },
-        { upsert: true }
-      );
-      if (res.upsertedCount) created += 1;
+      await prisma.district.upsert({
+        where: { name_state: { name, state } },
+        create: { name, state },
+        update: {}
+      });
+      ensured += 1;
     }
   }
-  if (created > 0) {
-    console.log(`✔ Seeded ${created} new districts across ${Object.keys(NEIGHBOURING_STATE_DISTRICTS).length} neighbouring states`);
-  } else {
-    console.log("↷ Neighbouring state districts already seeded, skipping.");
-  }
+  console.log(`✔ Ensured ${ensured} neighbouring-state districts`);
 }
 
 async function main() {
-  await mongoose.connect(process.env.MONGODB_URI);
-
   await seedLocations();
   await seedNeighbouringStates();
 
-  const prayagraj = await District.findOne({ name: "Prayagraj" });
+  const prayagraj = await prisma.district.findFirst({ where: { name: "Prayagraj" } });
 
-  const existingAdmin = await User.findOne({ email: "aewa2020tech@gmail.com" });
+  const adminEmail = "aewa2020tech@gmail.com";
+  const existingAdmin = await prisma.user.findFirst({ where: { email: adminEmail } });
   if (!existingAdmin) {
     const passwordHash = await bcrypt.hash("Admin@123", 10);
-    await User.create({
-      name: "Super Admin",
-      fatherOrHusbandName: "N/A",
-      aadhaarNumber: "999999999999",
-      pan: "AAAAA9999A",
-      email: "aewa2020tech@gmail.com",
-      phone: "9999999999",
-      passwordHash,
-      userType: "D",
-      dob: new Date("1990-01-01"),
-      gender: "Male",
-      nomineeName: "N/A",
-      nomineeRelation: "N/A",
-      nomineeMobile: "9999999999",
-      designation: "Administrator",
-      headQuarter: "Prayagraj",
-      companyName: "AEWA",
-      address: "AEWA Head Office, Prayagraj",
-      pincode: "211001",
-      postingDistrict: prayagraj._id,
-      referralSource: "Seed script",
-      termsAccepted: true,
-      membershipId: "AEWA-ADMIN-000001",
-      role: "super_admin",
-      status: "active"
+    await prisma.user.create({
+      data: {
+        name: "Super Admin",
+        fatherOrHusbandName: "N/A",
+        aadhaarNumber: "999999999999",
+        pan: "AAAAA9999A",
+        email: adminEmail,
+        phone: "9999999999",
+        passwordHash,
+        userType: "D",
+        dob: new Date("1990-01-01"),
+        gender: "Male",
+        nomineeName: "N/A",
+        nomineeRelation: "N/A",
+        nomineeMobile: "9999999999",
+        designation: "Administrator",
+        headQuarter: "Prayagraj",
+        companyName: "AEWA",
+        address: "AEWA Head Office, Prayagraj",
+        pincode: "211001",
+        postingDistrictId: prayagraj ? prayagraj.id : null,
+        referralSource: "Seed script",
+        termsAccepted: true,
+        membershipId: "AEWA-ADMIN-000001",
+        role: "super_admin",
+        status: "active"
+      }
     });
-    console.log("✔ Admin created — email: aewa2020tech@gmail.com / password: Admin@123 (change immediately)");
+    console.log(`✔ Admin created — email: ${adminEmail} / password: Admin@123 (change immediately)`);
+  } else {
+    console.log("↷ Admin already exists, skipping.");
   }
 
-  const sahyogCount = await Sahyog.countDocuments();
+  const sahyogCount = await prisma.sahyog.count();
   if (sahyogCount === 0) {
-    await Sahyog.create({
-      alertNumber: 7,
-      memberName: "Sample Member",
-      district: "Prayagraj",
-      category: "A",
-      reason: "death",
-      amountCollected: 1430010,
-      status: "completed",
-      remarks: "परिवार को समय पर सहायता प्राप्त हुई।",
-      date: new Date()
+    await prisma.sahyog.create({
+      data: {
+        alertNumber: 7,
+        memberName: "Sample Member",
+        district: "Prayagraj",
+        category: "A",
+        reason: "death",
+        amountCollected: 1430010,
+        status: "completed",
+        remarks: "परिवार को समय पर सहायता प्राप्त हुई।",
+        date: new Date()
+      }
     });
     console.log("✔ Sample Sahyog record inserted");
   }
 
-  await mongoose.disconnect();
+  await prisma.$disconnect();
   console.log("Seed complete.");
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error(err);
+  await prisma.$disconnect();
   process.exit(1);
 });

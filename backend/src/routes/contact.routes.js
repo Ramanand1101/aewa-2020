@@ -1,8 +1,11 @@
 const express = require("express");
-const ContactMessage = require("../models/ContactMessage");
+const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
+const { withMongoIds, ci } = require("../lib/serialize");
 
 const router = express.Router();
+
+const ALLOWED_CREATE = ["name", "email", "phone", "district", "message"];
 
 router.post("/", async (req, res) => {
   try {
@@ -10,7 +13,9 @@ router.post("/", async (req, res) => {
     if (!name || !phone || !message) {
       return res.status(400).json({ error: "नाम, मोबाइल और संदेश आवश्यक हैं." });
     }
-    await ContactMessage.create(req.body);
+    const data = {};
+    for (const k of ALLOWED_CREATE) if (req.body[k] !== undefined) data[k] = req.body[k];
+    await prisma.contactMessage.create({ data });
     res.json({ message: "धन्यवाद! हमारी टीम जल्द ही संपर्क करेगी." });
   } catch (err) {
     console.error(err);
@@ -24,40 +29,38 @@ router.get("/", requireAuth, requireRole("super_admin"), async (req, res) => {
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
 
-  const filter = {};
-  if (status) filter.status = status;
-  if (q) {
-    filter.$or = [
-      { name: { $regex: q, $options: "i" } },
-      { phone: { $regex: q, $options: "i" } },
-      { email: { $regex: q, $options: "i" } },
-      { message: { $regex: q, $options: "i" } }
-    ];
-  }
+  const where = {};
+  if (status) where.status = status;
+  if (ci(q)) where.OR = [{ name: ci(q) }, { phone: ci(q) }, { email: ci(q) }, { message: ci(q) }];
 
   const [messages, total] = await Promise.all([
-    ContactMessage.find(filter)
-      .sort({ createdAt: -1 })
-      .skip((pageNum - 1) * limitNum)
-      .limit(limitNum),
-    ContactMessage.countDocuments(filter)
+    prisma.contactMessage.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (pageNum - 1) * limitNum,
+      take: limitNum
+    }),
+    prisma.contactMessage.count({ where })
   ]);
 
-  res.json({ messages, total, page: pageNum, pages: Math.ceil(total / limitNum) });
+  res.json({ messages: withMongoIds(messages), total, page: pageNum, pages: Math.ceil(total / limitNum) });
 });
 
 router.patch("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
-  const { status } = req.body;
-  const message = await ContactMessage.findByIdAndUpdate(
-    req.params.id,
-    { status },
-    { new: true }
-  );
-  res.json({ message });
+  try {
+    const message = await prisma.contactMessage.update({
+      where: { id: req.params.id },
+      data: { status: req.body.status }
+    });
+    res.json({ message: withMongoIds(message) });
+  } catch (err) {
+    if (err.code === "P2025") return res.status(404).json({ error: "Not found" });
+    throw err;
+  }
 });
 
 router.delete("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
-  await ContactMessage.findByIdAndDelete(req.params.id);
+  await prisma.contactMessage.deleteMany({ where: { id: req.params.id } });
   res.json({ message: "Message deleted" });
 });
 

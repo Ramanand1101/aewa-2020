@@ -86,7 +86,7 @@ enum SiteSection {
 // ─────────────────────────── models ───────────────────────────
 
 model District {
-  id        String   @id
+  id        String   @id @default(cuid())
   name      String
   state     String   @default("Uttar Pradesh")
   createdAt DateTime @default(now())
@@ -100,7 +100,7 @@ model District {
 }
 
 model Block {
-  id         String   @id
+  id         String   @id @default(cuid())
   name       String
   districtId String
   district   District @relation(fields: [districtId], references: [id], onDelete: Cascade)
@@ -114,7 +114,7 @@ model Block {
 }
 
 model User {
-  id                  String    @id
+  id                  String    @id @default(cuid())
   name                String
   fatherOrHusbandName String
   aadhaarNumber       String?   @unique
@@ -175,7 +175,7 @@ model User {
 }
 
 model Sahyog {
-  id              String       @id
+  id              String       @id @default(cuid())
   alertNumber     Int
   memberName      String
   membershipId    String?
@@ -194,7 +194,7 @@ model Sahyog {
 }
 
 model Kanyadan {
-  id               String         @id
+  id               String         @id @default(cuid())
   applicantName    String
   membershipId     String
   daughterName     String
@@ -210,7 +210,7 @@ model Kanyadan {
 }
 
 model ContactMessage {
-  id        String        @id
+  id        String        @id @default(cuid())
   name      String
   email     String?
   phone     String
@@ -224,7 +224,7 @@ model ContactMessage {
 }
 
 model Newsletter {
-  id        String   @id
+  id        String   @id @default(cuid())
   name      String?
   email     String   @unique
   createdAt DateTime @default(now())
@@ -234,7 +234,7 @@ model Newsletter {
 }
 
 model GalleryItem {
-  id            String          @id
+  id            String          @id @default(cuid())
   title         String?
   imageUrl      String
   publicId      String?
@@ -253,7 +253,7 @@ model GalleryItem {
 }
 
 model SiteSlide {
-  id        String      @id
+  id        String      @id @default(cuid())
   section   SiteSection
   imageUrl  String
   publicId  String?

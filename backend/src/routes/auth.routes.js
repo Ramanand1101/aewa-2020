@@ -1,24 +1,25 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
+const prisma = require("../prisma");
 const { requireAuth } = require("../middleware/auth");
+const { withMongoIds } = require("../lib/serialize");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
 
-const LOCATION_POPULATE = [
-  { path: "postingDistrict", select: "name" },
-  { path: "postingBlock", select: "name" }
-];
+const LOCATION_INCLUDE = {
+  postingDistrict: { select: { id: true, name: true } },
+  postingBlock: { select: { id: true, name: true } }
+};
 
 function signToken(payload) {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "30d" });
 }
 
 function userResponse(user) {
-  return {
-    id: user._id,
+  return withMongoIds({
+    id: user.id,
     name: user.name,
     userType: user.userType,
     postingDistrict: user.postingDistrict,
@@ -26,64 +27,24 @@ function userResponse(user) {
     membershipId: user.membershipId,
     role: user.role,
     status: user.status
-  };
+  });
 }
 
 router.post("/register", async (req, res) => {
   try {
     const {
-      name,
-      fatherOrHusbandName,
-      pan,
-      email,
-      phone,
-      password,
-      confirmPassword,
-      userType,
-      dob,
-      gender,
-      nomineeName,
-      nomineeRelation,
-      nomineeMobile,
-      designation,
-      headQuarter,
-      companyName,
-      state,
-      address,
-      pincode,
-      postingDistrict,
-      postingBlock,
-      referralSource,
-      termsAccepted,
-      paymentScreenshotUrl,
-      paymentTransactionId,
-      paymentAmount,
-      paymentOcrVerified
+      name, fatherOrHusbandName, pan, email, phone, password, confirmPassword,
+      userType, dob, gender, nomineeName, nomineeRelation, nomineeMobile,
+      designation, headQuarter, companyName, state, address, pincode,
+      postingDistrict, postingBlock, referralSource, termsAccepted,
+      paymentScreenshotUrl, paymentTransactionId, paymentAmount, paymentOcrVerified
     } = req.body;
 
     const requiredFields = {
-      name,
-      fatherOrHusbandName,
-      pan,
-      email,
-      phone,
-      password,
-      confirmPassword,
-      userType,
-      dob,
-      gender,
-      nomineeName,
-      nomineeRelation,
-      nomineeMobile,
-      designation,
-      headQuarter,
-      companyName,
-      state,
-      address,
-      pincode,
-      referralSource,
-      paymentScreenshotUrl,
-      paymentTransactionId
+      name, fatherOrHusbandName, pan, email, phone, password, confirmPassword,
+      userType, dob, gender, nomineeName, nomineeRelation, nomineeMobile,
+      designation, headQuarter, companyName, state, address, pincode,
+      referralSource, paymentScreenshotUrl, paymentTransactionId
     };
     const missing = Object.entries(requiredFields).some(([, v]) => v === undefined || v === null || v === "");
     if (missing) {
@@ -114,16 +75,18 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ error: "पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते." });
     }
 
-    const existing = await User.findOne({ $or: [{ email }, { phone }, { pan: pan.toUpperCase() }] });
+    const existing = await prisma.user.findFirst({
+      where: { OR: [{ email }, { phone }, { pan: pan.toUpperCase() }] }
+    });
     if (existing) {
       return res.status(409).json({ error: "इस ईमेल/मोबाइल/पैन नंबर से पहले से एक खाता मौजूद है." });
     }
 
-    // A payment transaction ID can only be used for one registration.
     const txn = String(paymentTransactionId || "").trim();
     if (txn) {
-      const escaped = txn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const txnUsed = await User.findOne({ paymentTransactionId: { $regex: `^${escaped}$`, $options: "i" } });
+      const txnUsed = await prisma.user.findFirst({
+        where: { paymentTransactionId: { equals: txn, mode: "insensitive" } }
+      });
       if (txnUsed) {
         return res
           .status(409)
@@ -132,48 +95,46 @@ router.post("/register", async (req, res) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const countInType = await User.countDocuments({ userType });
+    const countInType = await prisma.user.count({ where: { userType } });
     const membershipId = `AEWA-${userType}-${String(countInType + 1).padStart(6, "0")}`;
 
-    const user = await User.create({
-      name,
-      fatherOrHusbandName,
-      pan: pan.toUpperCase(),
-      email,
-      phone,
-      passwordHash,
-      userType,
-      dob,
-      gender,
-      nomineeName,
-      nomineeRelation,
-      nomineeMobile,
-      designation,
-      headQuarter,
-      companyName,
-      state,
-      address,
-      pincode,
-      postingDistrict: postingDistrict || undefined,
-      postingBlock: postingBlock || undefined,
-      referralSource,
-      termsAccepted: true,
-      paymentScreenshotUrl,
-      paymentTransactionId,
-      paymentAmount: paymentAmount ? Number(paymentAmount) : undefined,
-      paymentOcrVerified: Boolean(paymentOcrVerified),
-      membershipId,
-      status: "pending"
+    const user = await prisma.user.create({
+      data: {
+        name,
+        fatherOrHusbandName,
+        pan: pan.toUpperCase(),
+        email,
+        phone,
+        passwordHash,
+        userType,
+        dob: new Date(dob),
+        gender,
+        nomineeName,
+        nomineeRelation,
+        nomineeMobile,
+        designation,
+        headQuarter,
+        companyName,
+        state,
+        address,
+        pincode,
+        postingDistrictId: postingDistrict || null,
+        postingBlockId: postingBlock || null,
+        referralSource,
+        termsAccepted: true,
+        paymentScreenshotUrl,
+        paymentTransactionId,
+        paymentAmount: paymentAmount ? Number(paymentAmount) : null,
+        paymentOcrVerified: Boolean(paymentOcrVerified),
+        membershipId,
+        status: "pending"
+      },
+      include: LOCATION_INCLUDE
     });
-    await user.populate(LOCATION_POPULATE);
 
-    const token = signToken({ id: user._id.toString(), role: user.role });
+    const token = signToken({ id: user.id, role: user.role });
 
-    res.json({
-      message: "रजिस्ट्रेशन सफल!",
-      token,
-      user: userResponse(user)
-    });
+    res.json({ message: "रजिस्ट्रेशन सफल!", token, user: userResponse(user) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "सर्वर त्रुटि, कृपया पुनः प्रयास करें." });
@@ -188,19 +149,18 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ error: "ईमेल/मोबाइल और पासवर्ड दर्ज करें." });
     }
 
-    const user = await User.findOne({ $or: [{ email: identifier }, { phone: identifier }] }).populate(LOCATION_POPULATE);
+    const user = await prisma.user.findFirst({
+      where: { OR: [{ email: identifier }, { phone: identifier }] },
+      include: LOCATION_INCLUDE
+    });
     if (!user) return res.status(404).json({ error: "खाता नहीं मिला." });
 
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) return res.status(401).json({ error: "पासवर्ड गलत है." });
 
-    const token = signToken({ id: user._id.toString(), role: user.role });
+    const token = signToken({ id: user.id, role: user.role });
 
-    res.json({
-      message: "लॉगिन सफल",
-      token,
-      user: userResponse(user)
-    });
+    res.json({ message: "लॉगिन सफल", token, user: userResponse(user) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "सर्वर त्रुटि, कृपया पुनः प्रयास करें." });
@@ -208,16 +168,22 @@ router.post("/login", async (req, res) => {
 });
 
 router.get("/me", requireAuth, async (req, res) => {
-  const user = await User.findById(req.user.id).select("-passwordHash").populate(LOCATION_POPULATE);
-  res.json({ user });
+  const user = await prisma.user.findUnique({
+    where: { id: req.user.id },
+    include: LOCATION_INCLUDE
+  });
+  if (user) delete user.passwordHash;
+  res.json({ user: withMongoIds(user) });
 });
 
 // Public: has this payment transaction ID already been used for a registration?
 router.get("/txn-available", async (req, res) => {
   const txn = String(req.query.txnId || "").trim();
   if (!txn) return res.json({ available: true });
-  const escaped = txn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const used = await User.exists({ paymentTransactionId: { $regex: `^${escaped}$`, $options: "i" } });
+  const used = await prisma.user.findFirst({
+    where: { paymentTransactionId: { equals: txn, mode: "insensitive" } },
+    select: { id: true }
+  });
   res.json({ available: !used });
 });
 
