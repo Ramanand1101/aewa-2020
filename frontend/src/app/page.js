@@ -145,8 +145,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Causes — "Areas we work in", shown as one coloured panel */}
-      <section className="section bg-navy/[0.04]">
+      {/* Causes — story-card grid (Bal Raksha Bharat style) */}
+      <section className="section bg-white">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
@@ -157,35 +157,30 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="round-xl mt-10 overflow-hidden bg-navy p-[5px] shadow-lg">
-          <div className="grid gap-[5px] bg-white sm:grid-cols-2 lg:grid-cols-4">
-            {CAUSES.map((c) => (
-              <div key={c.section} className="flex flex-col bg-navy p-4 sm:p-5">
-                <SectionImageSlider
-                  section={c.section}
-                  fallback={c.img}
-                  alt={c.title}
-                  aspectRatio="4/3"
-                  className="round-lg w-full"
-                />
-                <div className="flex flex-1 flex-col pt-5 text-white">
-                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">{causes.tag}</p>
-                  <h3 className="font-serif mt-2 text-xl font-bold leading-tight sm:text-2xl">{c.title}</h3>
-                  {c.desc && (
-                    <p className="font-hi mt-3 line-clamp-4 text-sm leading-relaxed text-white/75">{c.desc}</p>
-                  )}
-                  <div className="mt-auto pt-5">
-                    <Link
-                      href={c.href}
-                      className="round-lg inline-block bg-white px-5 py-2 text-sm font-semibold text-navy transition hover:bg-white/90"
-                    >
-                      {causes.readMore}
-                    </Link>
-                  </div>
-                </div>
+        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {CAUSES.map((c) => (
+            <div key={c.section} className="flex flex-col">
+              <SectionImageSlider
+                section={c.section}
+                fallback={c.img}
+                alt={c.title}
+                aspectRatio="3/4"
+                className="round-lg w-full"
+              />
+              <h3 className="font-serif mt-5 text-lg font-bold leading-snug text-rust sm:text-xl">{c.title}</h3>
+              {c.desc && (
+                <p className="font-hi mt-3 line-clamp-5 text-sm leading-relaxed text-navy/70">{c.desc}</p>
+              )}
+              <div className="mt-auto pt-5">
+                <Link
+                  href={c.href}
+                  className="round-lg inline-block bg-navy/55 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-navy/75"
+                >
+                  {causes.readMore}
+                </Link>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </section>
 
