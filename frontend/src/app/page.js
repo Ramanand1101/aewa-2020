@@ -186,22 +186,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Impact — heading + CTA on the left, inline stats on the right */}
-      <section className="section bg-green/[0.07]">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-16">
-          <div>
-            <h2 className="font-serif text-3xl font-extrabold uppercase leading-tight text-green sm:text-4xl">
-              {t("home2.impact.heading")}
-            </h2>
-            <p className="font-hi mt-4 leading-relaxed text-navy/75">{t("home2.impact.sub")}</p>
-            <Link
-              href="/sahyog"
-              className="round-lg mt-7 inline-block bg-green px-8 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:brightness-110"
-            >
-              {t("sahyogList.title")} →
-            </Link>
+      {/* Impact — full-width band: heading + CTA left, inline stats right */}
+      <section className="w-full bg-green/[0.07]">
+        <div className="px-4 py-12 sm:px-8 sm:py-16 lg:px-14 xl:px-20">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:gap-16">
+            <div>
+              <h2 className="font-serif text-3xl font-extrabold uppercase leading-tight text-green sm:text-4xl">
+                {t("home2.impact.heading")}
+              </h2>
+              <p className="font-hi mt-4 leading-relaxed text-navy/75">{t("home2.impact.sub")}</p>
+              <Link
+                href="/sahyog"
+                className="round-lg mt-7 inline-block bg-green px-8 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:brightness-110"
+              >
+                {t("sahyogList.title")} →
+              </Link>
+            </div>
+            <ImpactStats />
           </div>
-          <ImpactStats />
         </div>
       </section>
 
