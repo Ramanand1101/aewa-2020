@@ -127,13 +127,13 @@ export default function HomePage() {
       </section>
 
       {/* About — image bleeds left, coloured panel bleeds right */}
-      <section className="bg-cream">
+      <section className="mt-[10px] bg-cream">
         <div className="grid lg:grid-cols-2 lg:items-stretch">
           <div className="relative min-h-[300px] lg:min-h-[520px]">
             <SectionImageSlider section="about" fallback="/img/we-believe.png" fill />
           </div>
 
-          <div className="bg-green/[0.12] px-5 py-12 sm:px-10 lg:py-16">
+          <div className="round-xl bg-green/[0.12] p-[30px]">
             <div className="mx-auto max-w-xl lg:mx-0">
               <p className="text-sm font-bold uppercase tracking-wide text-green">{about.eyebrow}</p>
               <h2 className="font-serif mt-3 text-3xl font-bold leading-tight text-saffron sm:text-4xl">
