@@ -269,6 +269,25 @@ model SiteSlide {
   @@map("site_slides")
 }
 
+// Year-wise batches of the flat "road accident, minor injury, no insurance
+// payout" support (₹5,000 each). Admin-managed. `members` is a JSON array of
+// { name, detail } — bulk-editable as one line per member.
+model AccidentAidBatch {
+  id        String   @id @default(cuid())
+  periodHi  String
+  periodEn  String
+  noteHi    String   @default("")
+  noteEn    String   @default("")
+  perMember Float     @default(5000)
+  members   Json      @default("[]")
+  order     Int       @default(0)
+  visible   Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("accident_aid_batches")
+}
+
 // Singleton — exactly one row (id = "singleton").
 model HomeContent {
   id String @id @default("singleton")

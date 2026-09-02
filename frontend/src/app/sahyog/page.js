@@ -15,14 +15,20 @@ const GROUPS = [
 ];
 
 export default function SahyogListPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [data, setData] = useState({ cases: [], totalDisbursed: 0 });
+  const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiFetch("/api/sahyog")
-      .then(setData)
-      .catch(() => setData({ cases: [], totalDisbursed: 0 }))
+    Promise.all([
+      apiFetch("/api/sahyog").catch(() => ({ cases: [], totalDisbursed: 0 })),
+      apiFetch("/api/accident-aid").catch(() => ({ batches: [] }))
+    ])
+      .then(([s, a]) => {
+        setData(s);
+        setBatches(a.batches || []);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -33,6 +39,11 @@ export default function SahyogListPage() {
       .sort((a, b) => (a.alertNumber || 0) - (b.alertNumber || 0))
   })).filter((g) => g.rows.length > 0);
 
+  const batchList = (m) => (Array.isArray(m) ? m : []);
+  const batchTotal = (b) => batchList(b.members).length * (b.perMember || 0);
+  const grandTotal = (data.totalDisbursed || 0) + batches.reduce((s, b) => s + batchTotal(b), 0);
+  const grandCount = data.cases.length + batches.reduce((s, b) => s + batchList(b.members).length, 0);
+
   return (
     <div className="section">
       <h1 className="text-2xl font-bold text-navy sm:text-3xl">{t("sahyogList.title")}</h1>
@@ -42,9 +53,9 @@ export default function SahyogListPage() {
         <span className="block text-xs font-semibold uppercase tracking-wide text-navy/50">
           {t("sahyogList.totalDisbursed")}
         </span>
-        <span className="mt-1 block text-2xl font-extrabold text-green sm:text-3xl">{inr(data.totalDisbursed)}</span>
+        <span className="mt-1 block text-2xl font-extrabold text-green sm:text-3xl">{inr(grandTotal)}</span>
         <span className="mt-1 block text-xs text-navy/45">
-          {data.cases.length} {t("sahyogList.count")}
+          {grandCount} {t("sahyogList.count")}
         </span>
       </div>
 
@@ -86,6 +97,40 @@ export default function SahyogListPage() {
                   <span className="text-green">{inr(subtotal)}</span>
                 </div>
               )}
+            </section>
+          );
+        })}
+
+        {batches.map((b) => {
+          const members = batchList(b.members);
+          const period = (lang === "hi" ? b.periodHi : b.periodEn) || b.periodHi || b.periodEn;
+          const note = (lang === "hi" ? b.noteHi : b.noteEn) || b.noteHi || b.noteEn;
+          return (
+            <section key={b._id}>
+              <h2 className="font-hi text-lg font-bold text-navy sm:text-xl">
+                {t("sahyogList.groupAccidentAid")} <span className="text-navy/40">({members.length})</span>
+              </h2>
+              {period && <p className="font-hi mt-1 text-sm font-semibold text-green">{period}</p>}
+              {note && <p className="font-hi mt-2 max-w-3xl text-sm leading-relaxed text-navy/70">{note}</p>}
+
+              <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10">
+                {members.map((m, i) => (
+                  <div key={i} className="py-2.5">
+                    <p className="font-hi">
+                      <span className="mr-2 text-sm text-navy/40">{i + 1}.</span>
+                      <span className="font-semibold text-navy">{m.name}</span>
+                      {m.detail && <span className="text-navy/55"> — {m.detail}</span>}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-1 text-sm font-bold sm:justify-end">
+                <span className="text-navy/55">
+                  {members.length} {t("sahyogList.membersWord")} × {inr(b.perMember)}
+                </span>
+                <span className="text-green">{inr(batchTotal(b))}</span>
+              </div>
             </section>
           );
         })}

@@ -468,6 +468,8 @@ export const TRANSLATIONS = {
   "sahyogList.groupOther": { hi: "दुर्घटना सहयोग", en: "Accident Support" },
   "sahyogList.groupKanyadan": { hi: "कन्यादान सहयोग", en: "Kanyadan Support" },
   "sahyogList.groupEducation": { hi: "शिक्षा सहयोग", en: "Education Support" },
+  "sahyogList.groupAccidentAid": { hi: "सड़क दुर्घटना में घायल सदस्यों को सहायता", en: "Aid for members injured in road accidents" },
+  "sahyogList.membersWord": { hi: "सदस्य", en: "members" },
   "userList.title": { hi: "सदस्य सूची", en: "Members List" },
   "userList.subtitle": { hi: "संस्था के सक्रिय सदस्यों की सूची। आधार या मोबाइल नंबर से खोजें।", en: "List of the organisation's active members. Search by Aadhaar or Mobile number." },
   "userList.searchPlaceholder": { hi: "आधार या मोबाइल नंबर से खोजें", en: "Search by Aadhaar or Mobile" },

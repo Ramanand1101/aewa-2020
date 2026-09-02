@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { href: "/admin/users-list", label: "Users List", perm: "users-list", icon: "M4 6h16M4 12h16M4 18h16" },
   { href: "/admin/sahyog", label: "Sahyog Cases", perm: "sahyog", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
   { href: "/admin/sahyog-list", label: "Sahyog List", perm: "sahyog-list", icon: "M4 6h16M4 12h16M4 18h16" },
+  { href: "/admin/accident-aid", label: "Accident Aid", perm: "sahyog-list", icon: "M12 2l3 6 6 1-4.5 4.3 1 6-5.5-3-5.5 3 1-6L3 9l6-1 3-6z" },
   { href: "/admin/kanyadan", label: "Kanyadan", perm: "kanyadan", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" },
   { href: "/admin/messages", label: "Messages", perm: "messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
   { href: "/admin/gallery", label: "Gallery", perm: "gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
