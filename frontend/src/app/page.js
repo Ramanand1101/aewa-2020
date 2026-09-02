@@ -126,47 +126,44 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* About — image + coloured panel as one rounded card */}
+      {/* About — ditto of the "Shiksha ki Raksha" split-card layout */}
       <section className="bg-cream">
         <div className="section">
-          <div className="round-xl mt-[10px] overflow-hidden shadow-md">
+          <div className="round-xl mt-[10px] overflow-hidden">
             <div className="grid lg:grid-cols-2 lg:items-stretch">
-              <div className="relative min-h-[300px] lg:min-h-[460px]">
+              <div className="relative min-h-[280px] lg:min-h-[440px]">
                 <SectionImageSlider section="about" fallback="/img/we-believe.png" fill />
               </div>
 
-              <div className="bg-green/[0.12] p-[30px]">
-                <div className="mx-auto max-w-xl lg:mx-0">
-              <p className="text-sm font-bold uppercase tracking-wide text-green">{about.eyebrow}</p>
-              <h2 className="font-serif mt-3 text-3xl font-bold leading-tight text-saffron sm:text-4xl">
-                {about.heading1} {about.heading2}
-              </h2>
-              <p className="font-hi mt-5 leading-relaxed text-navy/75">{about.text}</p>
-
-              <div className="mt-7">
-                <Link
-                  href="/about"
-                  className="round-lg inline-block bg-green px-7 py-3 text-sm font-bold text-white transition hover:brightness-110"
-                >
-                  {t("home2.about.more")}
-                </Link>
-              </div>
-
-              <div className="mt-9 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {ABOUT_PILLARS.map((p) => (
-                  <div key={p.title} className="text-center">
-                    <div className={`round-lg mx-auto flex h-12 w-12 items-center justify-center ${p.color}`}>
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        {p.icon}
-                      </svg>
-                    </div>
-                    <p className="font-hi mt-2 text-xs font-semibold text-navy/70">{p.title}</p>
-                  </div>
-                ))}
-              </div>
+              <div className="flex flex-col justify-center bg-[#d5eef6] p-8 sm:p-10 lg:p-12">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#3fa9c4]">{about.eyebrow}</p>
+                <h2 className="mt-2 text-2xl font-extrabold leading-snug text-[#3fa9c4] sm:text-3xl">
+                  {about.heading1} {about.heading2}
+                </h2>
+                <p className="font-hi mt-4 leading-relaxed text-navy/75">{about.text}</p>
+                <div className="mt-6">
+                  <Link
+                    href="/about"
+                    className="round-lg inline-block bg-[#3fa9c4] px-7 py-3 text-sm font-bold text-white transition hover:brightness-110"
+                  >
+                    {t("home2.about.more")}
+                  </Link>
                 </div>
               </div>
             </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {ABOUT_PILLARS.map((p) => (
+              <div key={p.title} className="text-center">
+                <div className={`round-lg mx-auto flex h-12 w-12 items-center justify-center ${p.color}`}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    {p.icon}
+                  </svg>
+                </div>
+                <p className="font-hi mt-2 text-xs font-semibold text-navy/70">{p.title}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
