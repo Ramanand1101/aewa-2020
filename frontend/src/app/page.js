@@ -186,25 +186,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Impact — rounded green panel: heading + CTA left, inline stats right */}
-      <section className="bg-cream">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-          <div className="round-xl bg-green/[0.07] px-6 py-12 sm:px-10 sm:py-14 lg:px-16">
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:gap-16">
-              <div>
-                <h2 className="font-serif text-3xl font-extrabold uppercase leading-tight text-green sm:text-4xl">
-                  {t("home2.impact.heading")}
-                </h2>
-                <p className="font-hi mt-4 leading-relaxed text-navy/75">{t("home2.impact.sub")}</p>
-                <Link
-                  href="/sahyog"
-                  className="round-lg mt-7 inline-block bg-green px-8 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:brightness-110"
-                >
-                  {t("sahyogList.title")} →
-                </Link>
-              </div>
-              <ImpactStats />
+      {/* Impact — full-width band: heading + CTA left, inline stats right */}
+      <section className="w-full bg-green/[0.07]">
+        <div className="px-4 py-12 sm:px-8 sm:py-16 lg:px-14 xl:px-20">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:gap-16">
+            <div>
+              <h2 className="font-serif text-3xl font-extrabold uppercase leading-tight text-green sm:text-4xl">
+                {t("home2.impact.heading")}
+              </h2>
+              <p className="font-hi mt-4 leading-relaxed text-navy/75">{t("home2.impact.sub")}</p>
+              <Link
+                href="/sahyog"
+                className="round-lg mt-7 inline-block bg-green px-8 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:brightness-110"
+              >
+                {t("sahyogList.title")} →
+              </Link>
             </div>
+            <ImpactStats />
           </div>
         </div>
       </section>
