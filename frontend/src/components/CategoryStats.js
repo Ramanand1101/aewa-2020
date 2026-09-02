@@ -5,10 +5,10 @@ import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
 const USER_TYPE_META = {
-  A: { titleKey: "categoryStats.a.title", subtitleKey: "categoryStats.a.subtitle", color: "bg-navy", box: "border-t-navy bg-navy/[0.04]" },
-  B: { titleKey: "categoryStats.b.title", subtitleKey: "categoryStats.b.subtitle", color: "bg-green", box: "border-t-green bg-green/[0.06]" },
-  C: { titleKey: "categoryStats.c.title", subtitleKey: "categoryStats.c.subtitle", color: "bg-saffron", box: "border-t-saffron bg-saffron/[0.06]" },
-  D: { titleKey: "categoryStats.d.title", subtitleKey: "categoryStats.d.subtitle", color: "bg-gold", box: "border-t-gold bg-gold/[0.08]" }
+  A: { titleKey: "categoryStats.a.title", ring: "text-navy" },
+  B: { titleKey: "categoryStats.b.title", ring: "text-green" },
+  C: { titleKey: "categoryStats.c.title", ring: "text-saffron" },
+  D: { titleKey: "categoryStats.d.title", ring: "text-gold" }
 };
 
 export default function CategoryStats() {
@@ -31,32 +31,28 @@ export default function CategoryStats() {
 
   return (
     <div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(USER_TYPE_META).map(([key, meta]) => (
-          <div key={key} className={`card flex flex-col justify-between border-t-4 ${meta.box}`}>
-            <div>
-              <span className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white ${meta.color}`}>
-                {key}
-              </span>
-              <h3 className="font-hi mt-3 text-lg font-bold text-navy">{t(meta.titleKey)}</h3>
+          <div key={key} className="flex flex-col items-center text-center">
+            <div className={`round-full flex h-24 w-24 items-center justify-center border-[5px] border-gold bg-white ${meta.ring}`}>
+              <span className="text-3xl font-extrabold">{key}</span>
             </div>
-            <div className="mt-4">
-              <div className="text-2xl font-extrabold text-saffron">
-                {counts ? counts[key]?.toLocaleString("en-IN") : "…"}
-                <span className="ml-1 text-xs font-medium text-navy/50">{t("categoryStats.total")}</span>
-              </div>
-              {fees && fees[key] > 0 && (
-                <div className="mt-1 text-sm font-semibold text-navy/70">
-                  {lang === "hi" ? "जॉइनिंग शुल्क: " : "Joining fee: "}
-                  <span className="text-navy">₹{Number(fees[key]).toLocaleString("en-IN")}</span>
-                </div>
-              )}
-            </div>
+            <h3 className="font-hi mt-4 text-lg font-bold">{t(meta.titleKey)}</h3>
+            <p className="mt-1 text-sm text-white/85">
+              <span className="text-xl font-extrabold">{counts ? counts[key]?.toLocaleString("en-IN") : "…"}</span>{" "}
+              {t("categoryStats.total")}
+            </p>
+            {fees && fees[key] > 0 && (
+              <p className="mt-1 text-sm font-semibold text-white/90">
+                {lang === "hi" ? "जॉइनिंग शुल्क: " : "Joining fee: "}₹{Number(fees[key]).toLocaleString("en-IN")}
+              </p>
+            )}
           </div>
         ))}
       </div>
-      <p className="mt-6 text-center text-sm font-semibold text-navy/70">
-        {t("categoryStats.totalUsers")} <span className="text-green">{total !== null ? total.toLocaleString("en-IN") : "…"}</span>
+      <p className="mt-10 text-center text-sm font-semibold text-white/90">
+        {t("categoryStats.totalUsers")}{" "}
+        <span className="text-lg font-extrabold">{total !== null ? total.toLocaleString("en-IN") : "…"}</span>
       </p>
     </div>
   );
