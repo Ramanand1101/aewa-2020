@@ -23,19 +23,21 @@ export default function ImpactStats() {
   }, []);
 
   const stats = [
-    { label: t("home.impact.members"), value: members, box: "border-t-green bg-green/[0.06]", num: "text-green" },
-    { label: t("home.impact.completedCases"), value: completedCases, box: "border-t-saffron bg-saffron/[0.06]", num: "text-saffron" },
-    { label: t("home.impact.totalDisbursed"), value: totalDisbursed, prefix: "₹", box: "border-t-gold bg-gold/[0.08]", num: "text-gold" }
+    { label: t("home.impact.members"), value: members },
+    { label: t("home.impact.completedCases"), value: completedCases },
+    { label: t("home.impact.totalDisbursed"), value: totalDisbursed, prefix: "₹" }
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
       {stats.map((s) => (
-        <div key={s.label} className={`card border-t-4 text-center ${s.box}`}>
-          <div className={`text-3xl font-extrabold ${s.num}`}>
-            {s.value !== null && s.value !== undefined ? `${s.prefix || ""}${s.value.toLocaleString("en-IN")}` : "…"}
+        <div key={s.label} className="text-center sm:text-left">
+          <div className="text-4xl font-extrabold leading-none text-green sm:text-5xl">
+            {s.value !== null && s.value !== undefined
+              ? `${s.prefix || ""}${s.value.toLocaleString("en-IN")}`
+              : "…"}
           </div>
-          <p className="font-hi mt-1 text-sm text-navy/60">{s.label}</p>
+          <p className="font-hi mt-3 text-sm font-semibold text-navy/70">{s.label}</p>
         </div>
       ))}
     </div>

@@ -186,19 +186,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Impact band */}
+      {/* Impact — heading + CTA on the left, inline stats on the right */}
       <section className="section bg-green/[0.07]">
-        <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home2.impact.heading")}</h2>
-        <div className="mt-10">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-16">
+          <div>
+            <h2 className="font-serif text-3xl font-extrabold uppercase leading-tight text-green sm:text-4xl">
+              {t("home2.impact.heading")}
+            </h2>
+            <p className="font-hi mt-4 leading-relaxed text-navy/75">{t("home2.impact.sub")}</p>
+            <Link
+              href="/sahyog"
+              className="round-lg mt-7 inline-block bg-green px-8 py-3 text-sm font-bold uppercase tracking-wide text-white transition hover:brightness-110"
+            >
+              {t("sahyogList.title")} →
+            </Link>
+          </div>
           <ImpactStats />
-        </div>
-        <div className="mt-8 text-center">
-          <Link
-            href="/sahyog"
-            className="round-lg inline-block border border-green px-6 py-2.5 text-sm font-semibold text-green transition hover:bg-green hover:text-white"
-          >
-            {t("sahyogList.title")} →
-          </Link>
         </div>
       </section>
 

@@ -515,6 +515,7 @@ export const TRANSLATIONS = {
 
   // Home v2 — impact band
   "home2.impact.heading": { hi: "आंकड़ों में हमारा प्रभाव", en: "Our Impact in Numbers" },
+  "home2.impact.sub": { hi: "ग्रामीण भारत में जीवन बदलते हुए। आपका सहयोग किसी परिवार के सबसे मुश्किल वक़्त में सहारा बनता है।", en: "Transforming lives across rural India. Your support becomes a family's anchor in their hardest hour." },
   "home2.impact.districts": { hi: "जिलों में सक्रिय टीमें", en: "Districts Active" },
 
   // Home v2 — testimonials
