@@ -86,7 +86,7 @@ export default function HomePage() {
         <SectionImageSlider section="hero" fill />
         <div aria-hidden="true" className="absolute inset-0 bg-black/15" />
         <div className="section relative w-full">
-          <div className="max-w-lg bg-gold p-8 shadow-xl sm:p-10">
+          <div className="max-w-lg bg-navy/70 p-8 shadow-xl backdrop-blur-sm sm:p-10">
             <h1 className="font-hero text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
               {t("home2.hero.heading1")} {t("home2.hero.heading2")} {t("home2.hero.heading3")}
             </h1>
