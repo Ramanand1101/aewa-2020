@@ -146,19 +146,20 @@ export default function HomePage() {
       </section>
 
       {/* Causes — story-card grid (Bal Raksha Bharat style) */}
-      <section className="section bg-white">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
-            <h2 className="font-serif mt-2 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
+      <section className="bg-white">
+        <div className="mx-auto max-w-[100rem] px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
+              <h2 className="font-serif mt-2 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
+            </div>
+            <Link href={causes.viewAllHref} className="round-lg border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
+              {causes.viewAll}
+            </Link>
           </div>
-          <Link href={causes.viewAllHref} className="round-lg border border-green px-5 py-2 text-sm font-semibold text-green transition hover:bg-green hover:text-white">
-            {causes.viewAll}
-          </Link>
-        </div>
 
-        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {CAUSES.map((c) => (
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {CAUSES.map((c) => (
             <div key={c.section} className="flex flex-col">
               <SectionImageSlider
                 section={c.section}
@@ -180,7 +181,8 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
