@@ -59,7 +59,7 @@ export default function RegisterPage() {
     {
       type: "A",
       label: t("register.postCategoryA"),
-      posts: ["RSM", "RM", "DRM", "ARM", "DSM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)", "etc. & equivalent posts"]
+      posts: ["DRM", "ARM", "DSM", "RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)", "etc. & equivalent posts"]
     },
     {
       type: "B",
