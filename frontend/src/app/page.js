@@ -81,46 +81,23 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero — full-bleed photo with a dark fade on the left for the text */}
-      <section className="relative flex min-h-[460px] items-center overflow-hidden bg-navy text-white sm:min-h-[560px]">
+      {/* Hero — full-bleed photo with a solid amber content box (Naandi style) */}
+      <section className="relative flex min-h-[540px] items-center overflow-hidden bg-navy text-white sm:min-h-[640px]">
         <SectionImageSlider section="hero" fill />
-        {/* dark on the left, clearing toward the photo on the right */}
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-navy via-navy/75 to-navy/10 sm:to-transparent" />
-        <div aria-hidden="true" className="absolute inset-0 bg-navy/25" />
-        <div className="section relative w-full py-14 lg:py-20">
-          <div className="max-w-xl">
-            <h1 className="font-hero text-4xl font-extrabold leading-[1.12] sm:text-5xl lg:text-[3.5rem]">
-              <span className="block">{t("home2.hero.heading1")}</span>
-              <span className="block">{t("home2.hero.heading2")}</span>
-              <span className="block">
-                {t("home2.hero.heading3")
-                  .split(" ")
-                  .map((w, i) => (
-                    <span key={i} className={i % 2 ? "text-white" : "text-gold"}>
-                      {w}{" "}
-                    </span>
-                  ))}
-              </span>
+        <div aria-hidden="true" className="absolute inset-0 bg-black/15" />
+        <div className="section relative w-full">
+          <div className="max-w-lg bg-gold p-8 shadow-xl sm:p-10">
+            <h1 className="font-hero text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
+              {t("home2.hero.heading1")} {t("home2.hero.heading2")} {t("home2.hero.heading3")}
             </h1>
-            <p className="font-hi mt-5 max-w-md text-white/85">{t("home2.hero.text")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/about" className="bg-green px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-95">
+            <p className="font-hi mt-5 leading-relaxed text-white/90">{t("home2.hero.text")}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/about" className="bg-white px-6 py-3 text-sm font-bold text-navy transition hover:brightness-95">
                 {t("home2.hero.cta1")} →
               </Link>
-              <Link href="/register" className="bg-white px-6 py-3 text-sm font-bold text-navy shadow-sm transition hover:brightness-95">
+              <Link href="/register" className="border-2 border-white px-6 py-3 text-sm font-bold text-white transition hover:bg-white hover:text-navy">
                 {t("home2.hero.cta2")} →
               </Link>
-            </div>
-            <div className="mt-10 flex items-center gap-3">
-              <div className="flex -space-x-3">
-                {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-9 w-9 rounded-full border-2 border-navy bg-white/20" />
-                ))}
-              </div>
-              <div className="text-sm">
-                <p className="font-semibold">{t("home2.hero.supportersLabel")}</p>
-                <p className="text-white/60">{t("home2.hero.supportersSub")}</p>
-              </div>
             </div>
           </div>
         </div>
