@@ -229,18 +229,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* User type selector — full-width teal band (Bal Raksha Bharat style) */}
-      <section className="w-full bg-[#3fa9c4] text-white">
-        <div className="px-4 py-14 sm:px-8 sm:py-16 lg:px-14 xl:px-20">
-          <h2 className="text-center text-2xl font-extrabold uppercase tracking-wide sm:text-3xl">
-            {t("home.userType.heading")}
-          </h2>
-          <p className="font-hi mx-auto mt-4 max-w-2xl text-center leading-relaxed text-white/85">
-            {t("home.userType.sub")}
-          </p>
-          <div className="mt-10">
-            <CategoryStats />
-          </div>
+      {/* User type selector — kept, real functionality */}
+      <section className="section bg-green/[0.07]">
+        <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home.userType.heading")}</h2>
+        <div className="mt-8">
+          <CategoryStats />
         </div>
       </section>
 

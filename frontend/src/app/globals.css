@@ -21,9 +21,6 @@
 .round-xl {
   border-radius: 1.25rem !important;
 }
-.round-full {
-  border-radius: 9999px !important;
-}
 
 html {
   scroll-behavior: smooth;

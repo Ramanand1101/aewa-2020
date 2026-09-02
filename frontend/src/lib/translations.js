@@ -88,8 +88,7 @@ export const TRANSLATIONS = {
   "home.programs.p4.desc": { hi: "मात्र ₹51 वार्षिक शुल्क में संस्था की सभी योजनाओं की सदस्यता।", en: "Membership to all of the organization's schemes for just ₹51 a year." },
 
   // Home — user type selector
-  "home.userType.heading": { hi: "अपनी श्रेणी चुनें", en: "Choose Your Category" },
-  "home.userType.sub": { hi: "कृषि क्षेत्र में आपके पद के अनुसार श्रेणी चुनें — हर श्रेणी का वार्षिक व्यवस्था शुल्क अलग है।", en: "Pick the category that matches your role in the agriculture sector — each has its own annual membership fee." },
+  "home.userType.heading": { hi: "अपनी श्रेणी चुनें 👇🏻", en: "Choose Your Category 👇🏻" },
 
   // Home — be part cards
   "home.bePart.heading": { hi: "किसी सार्थक कार्य का हिस्सा बनें", en: "Be Part Of Something Meaningful" },
