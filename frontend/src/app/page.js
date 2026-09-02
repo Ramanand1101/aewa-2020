@@ -145,9 +145,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Causes — story-card grid (Bal Raksha Bharat style) */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-[100rem] px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
+      {/* Causes — story-card grid (Bal Raksha Bharat style), full-width white band */}
+      <section className="w-full bg-white">
+        <div className="px-4 py-10 sm:px-8 sm:py-14 lg:px-14 xl:px-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
