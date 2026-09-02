@@ -6,7 +6,6 @@ import { useLanguage } from "@/lib/LanguageContext";
 
 const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
-// Order + labels for the reason groups.
 const GROUPS = [
   { key: "death", label: "sahyogList.groupDeath" },
   { key: "medical", label: "sahyogList.groupMedical" },
@@ -36,15 +35,15 @@ export default function SahyogListPage() {
 
   return (
     <div className="section">
-      <h1 className="text-3xl font-bold text-navy">{t("sahyogList.title")}</h1>
-      <p className="font-hi mt-3 max-w-2xl text-navy/70">{t("sahyogList.subtitle")}</p>
+      <h1 className="text-2xl font-bold text-navy sm:text-3xl">{t("sahyogList.title")}</h1>
+      <p className="font-hi mt-3 max-w-2xl text-sm text-navy/70 sm:text-base">{t("sahyogList.subtitle")}</p>
 
-      <div className="round-lg mt-8 inline-flex flex-col border border-navy/10 bg-green/[0.07] px-6 py-4">
-        <span className="text-xs font-semibold uppercase tracking-wide text-navy/50">
+      <div className="round-lg mt-6 border border-navy/10 bg-green/[0.07] px-5 py-4 sm:mt-8 sm:inline-block sm:px-6">
+        <span className="block text-xs font-semibold uppercase tracking-wide text-navy/50">
           {t("sahyogList.totalDisbursed")}
         </span>
-        <span className="mt-1 text-3xl font-extrabold text-green">{inr(data.totalDisbursed)}</span>
-        <span className="mt-1 text-xs text-navy/45">
+        <span className="mt-1 block text-2xl font-extrabold text-green sm:text-3xl">{inr(data.totalDisbursed)}</span>
+        <span className="mt-1 block text-xs text-navy/45">
           {data.cases.length} {t("sahyogList.count")}
         </span>
       </div>
@@ -52,48 +51,41 @@ export default function SahyogListPage() {
       {loading && <p className="mt-8 text-navy/50">{t("sahyogList.loading")}</p>}
       {!loading && byReason.length === 0 && <p className="mt-8 text-navy/50">{t("sahyogList.none")}</p>}
 
-      <div className="mt-10 space-y-12">
+      <div className="mt-8 space-y-10 sm:mt-10 sm:space-y-12">
         {byReason.map((g) => {
           const subtotal = g.rows.reduce((s, c) => s + (c.amountCollected || 0), 0);
           return (
             <section key={g.key}>
-              <h2 className="font-hi text-xl font-bold text-navy">
+              <h2 className="font-hi text-lg font-bold text-navy sm:text-xl">
                 {t(g.label)} <span className="text-navy/40">({g.rows.length})</span>
               </h2>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[560px] border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b-2 border-navy/15 text-left text-xs font-bold uppercase tracking-wide text-navy/55">
-                      <th className="w-10 py-2 pr-2">#</th>
-                      <th className="py-2 pr-3">{t("sahyogList.colName")}</th>
-                      <th className="py-2 pr-3">{t("sahyogList.colDistrict")}</th>
-                      <th className="py-2 pr-3">{t("sahyogList.colDetail")}</th>
-                      <th className="py-2 pl-3 text-right">{t("sahyogList.colAmount")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {g.rows.map((c, i) => (
-                      <tr key={c._id} className="border-b border-navy/10 align-top">
-                        <td className="py-2.5 pr-2 text-navy/45">{i + 1}</td>
-                        <td className="font-hi py-2.5 pr-3 font-semibold text-navy">{c.memberName}</td>
-                        <td className="py-2.5 pr-3 text-navy/70">{c.district || "—"}</td>
-                        <td className="font-hi py-2.5 pr-3 text-navy/60">{c.remarks || "—"}</td>
-                        <td className="py-2.5 pl-3 text-right font-bold text-saffron">
-                          {c.amountCollected > 0 ? inr(c.amountCollected) : "—"}
-                        </td>
-                      </tr>
-                    ))}
-                    {subtotal > 0 && (
-                      <tr className="text-sm font-bold text-navy">
-                        <td colSpan={4} className="py-2.5 pr-3 text-right uppercase tracking-wide text-navy/55">
-                          {t("sahyogList.groupTotal")}
-                        </td>
-                        <td className="py-2.5 pl-3 text-right text-green">{inr(subtotal)}</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+
+              <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10">
+                {g.rows.map((c, i) => (
+                  <div key={c._id} className="py-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="min-w-0">
+                        <span className="mr-2 text-sm text-navy/40">{i + 1}.</span>
+                        <span className="font-hi font-semibold text-navy">{c.memberName}</span>
+                      </p>
+                      <p className="shrink-0 whitespace-nowrap font-bold text-saffron">
+                        {c.amountCollected > 0 ? inr(c.amountCollected) : "—"}
+                      </p>
+                    </div>
+                    <p className="font-hi mt-1 pl-5 text-sm text-navy/55">
+                      {c.district || "—"}
+                      {c.remarks ? ` · ${c.remarks}` : ""}
+                    </p>
+                  </div>
+                ))}
               </div>
+
+              {subtotal > 0 && (
+                <div className="mt-2 flex items-baseline justify-between gap-4 pt-1 text-sm font-bold sm:justify-end">
+                  <span className="uppercase tracking-wide text-navy/55">{t("sahyogList.groupTotal")}</span>
+                  <span className="text-green">{inr(subtotal)}</span>
+                </div>
+              )}
             </section>
           );
         })}
