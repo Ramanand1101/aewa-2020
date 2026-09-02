@@ -105,7 +105,7 @@ export default function HomePage() {
 
       {/* About — ditto of the "Shiksha ki Raksha" split-card layout */}
       <section className="bg-cream">
-        <div className="section">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
           <div className="round-xl mt-[10px] overflow-hidden">
             <div className="grid lg:grid-cols-2 lg:items-stretch">
               <div className="relative min-h-[280px] lg:min-h-[440px]">
