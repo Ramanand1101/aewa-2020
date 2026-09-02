@@ -126,15 +126,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* About — image bleeds left, coloured panel bleeds right */}
-      <section className="mt-[10px] bg-cream">
-        <div className="grid lg:grid-cols-2 lg:items-stretch">
-          <div className="relative min-h-[300px] lg:min-h-[520px]">
-            <SectionImageSlider section="about" fallback="/img/we-believe.png" fill />
-          </div>
+      {/* About — image + coloured panel as one rounded card */}
+      <section className="bg-cream">
+        <div className="section">
+          <div className="round-xl mt-[10px] overflow-hidden shadow-md">
+            <div className="grid lg:grid-cols-2 lg:items-stretch">
+              <div className="relative min-h-[300px] lg:min-h-[460px]">
+                <SectionImageSlider section="about" fallback="/img/we-believe.png" fill />
+              </div>
 
-          <div className="round-xl bg-green/[0.12] p-[30px]">
-            <div className="mx-auto max-w-xl lg:mx-0">
+              <div className="bg-green/[0.12] p-[30px]">
+                <div className="mx-auto max-w-xl lg:mx-0">
               <p className="text-sm font-bold uppercase tracking-wide text-green">{about.eyebrow}</p>
               <h2 className="font-serif mt-3 text-3xl font-bold leading-tight text-saffron sm:text-4xl">
                 {about.heading1} {about.heading2}
@@ -161,6 +163,8 @@ export default function HomePage() {
                     <p className="font-hi mt-2 text-xs font-semibold text-navy/70">{p.title}</p>
                   </div>
                 ))}
+              </div>
+                </div>
               </div>
             </div>
           </div>
