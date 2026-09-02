@@ -14,20 +14,32 @@ const GROUPS = [
   { key: "education", label: "sahyogList.groupEducation" }
 ];
 
+const KIND_LABEL = {
+  gift_marriage: "sahyogList.kindGiftMarriage",
+  accident: "sahyogList.kindAccident",
+  insurance: "sahyogList.kindInsurance",
+  medical: "sahyogList.kindMedical",
+  death: "sahyogList.kindDeath",
+  other: "sahyogList.kindOther"
+};
+
+// Which register columns to show (accident aid only needs name/hq/company).
+const FULL_COLS = ["date", "mode", "name", "hq", "company", "givenBy", "amount"];
+
 export default function SahyogListPage() {
   const { t, lang } = useLanguage();
   const [data, setData] = useState({ cases: [], totalDisbursed: 0 });
-  const [batches, setBatches] = useState([]);
+  const [registers, setRegisters] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       apiFetch("/api/sahyog").catch(() => ({ cases: [], totalDisbursed: 0 })),
-      apiFetch("/api/accident-aid").catch(() => ({ batches: [] }))
+      apiFetch("/api/sahyog-registers").catch(() => ({ registers: [] }))
     ])
-      .then(([s, a]) => {
+      .then(([s, r]) => {
         setData(s);
-        setBatches(a.batches || []);
+        setRegisters(r.registers || []);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -39,10 +51,12 @@ export default function SahyogListPage() {
       .sort((a, b) => (a.alertNumber || 0) - (b.alertNumber || 0))
   })).filter((g) => g.rows.length > 0);
 
-  const batchList = (m) => (Array.isArray(m) ? m : []);
-  const batchTotal = (b) => batchList(b.members).length * (b.perMember || 0);
-  const grandTotal = (data.totalDisbursed || 0) + batches.reduce((s, b) => s + batchTotal(b), 0);
-  const grandCount = data.cases.length + batches.reduce((s, b) => s + batchList(b.members).length, 0);
+  const regRows = (r) => (Array.isArray(r.rows) ? r.rows : []);
+  const rowAmt = (r, row) => Number(row.amount) || Number(r.flatAmount) || 0;
+  const regTotal = (r) => regRows(r).reduce((s, row) => s + rowAmt(r, row), 0);
+
+  const grandTotal = (data.totalDisbursed || 0) + registers.reduce((s, r) => s + regTotal(r), 0);
+  const grandCount = data.cases.length + registers.reduce((s, r) => s + regRows(r).length, 0);
 
   return (
     <div className="section">
@@ -60,7 +74,6 @@ export default function SahyogListPage() {
       </div>
 
       {loading && <p className="mt-8 text-navy/50">{t("sahyogList.loading")}</p>}
-      {!loading && byReason.length === 0 && <p className="mt-8 text-navy/50">{t("sahyogList.none")}</p>}
 
       <div className="mt-8 space-y-10 sm:mt-10 sm:space-y-12">
         {byReason.map((g) => {
@@ -70,7 +83,6 @@ export default function SahyogListPage() {
               <h2 className="font-hi text-lg font-bold text-navy sm:text-xl">
                 {t(g.label)} <span className="text-navy/40">({g.rows.length})</span>
               </h2>
-
               <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10">
                 {g.rows.map((c, i) => (
                   <div key={c._id} className="py-3">
@@ -90,7 +102,6 @@ export default function SahyogListPage() {
                   </div>
                 ))}
               </div>
-
               {subtotal > 0 && (
                 <div className="mt-2 flex items-baseline justify-between gap-4 pt-1 text-sm font-bold sm:justify-end">
                   <span className="uppercase tracking-wide text-navy/55">{t("sahyogList.groupTotal")}</span>
@@ -101,35 +112,75 @@ export default function SahyogListPage() {
           );
         })}
 
-        {batches.map((b) => {
-          const members = batchList(b.members);
-          const period = (lang === "hi" ? b.periodHi : b.periodEn) || b.periodHi || b.periodEn;
-          const note = (lang === "hi" ? b.noteHi : b.noteEn) || b.noteHi || b.noteEn;
+        {registers.map((r) => {
+          const rows = regRows(r);
+          const period = (lang === "hi" ? r.periodHi : r.periodEn) || r.periodHi || r.periodEn;
+          const heading = (lang === "hi" ? r.titleHi : r.titleEn) || t(KIND_LABEL[r.kind] || "sahyogList.kindOther");
+          const note = (lang === "hi" ? r.noteHi : r.noteEn) || r.noteHi || r.noteEn;
+          const hasDetail = rows.some((x) => x.date || x.mode || x.givenBy);
+          const cols = hasDetail ? FULL_COLS : ["name", "hq", "company", "amount"];
           return (
-            <section key={b._id}>
+            <section key={r._id}>
               <h2 className="font-hi text-lg font-bold text-navy sm:text-xl">
-                {t("sahyogList.groupAccidentAid")} <span className="text-navy/40">({members.length})</span>
+                {heading} <span className="text-navy/40">({rows.length})</span>
               </h2>
               {period && <p className="font-hi mt-1 text-sm font-semibold text-green">{period}</p>}
               {note && <p className="font-hi mt-2 max-w-3xl text-sm leading-relaxed text-navy/70">{note}</p>}
 
-              <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10">
-                {members.map((m, i) => (
-                  <div key={i} className="py-2.5">
-                    <p className="font-hi">
-                      <span className="mr-2 text-sm text-navy/40">{i + 1}.</span>
-                      <span className="font-semibold text-navy">{m.name}</span>
-                      {m.detail && <span className="text-navy/55"> — {m.detail}</span>}
+              {/* Desktop table */}
+              <div className="mt-3 hidden overflow-x-auto sm:block">
+                <table className="w-full min-w-[640px] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b-2 border-navy/15 text-left text-xs font-bold uppercase tracking-wide text-navy/55">
+                      <th className="w-8 py-2 pr-2">#</th>
+                      {cols.map((c) => (
+                        <th key={c} className={`py-2 pr-3 ${c === "amount" ? "text-right" : ""}`}>{t(`sahyogList.col_${c}`)}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row, i) => (
+                      <tr key={i} className="border-b border-navy/10 align-top">
+                        <td className="py-2 pr-2 text-navy/40">{i + 1}</td>
+                        {cols.map((c) => (
+                          <td key={c} className={`font-hi py-2 pr-3 ${c === "amount" ? "text-right font-bold text-saffron" : "text-navy/75"}`}>
+                            {c === "amount" ? inr(rowAmt(r, row)) : row[c] || "—"}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                    <tr className="text-sm font-bold text-navy">
+                      <td colSpan={cols.length} className="py-2 pr-3 text-right uppercase tracking-wide text-navy/55">
+                        {t("sahyogList.groupTotal")}
+                      </td>
+                      <td className="py-2 pr-3 text-right text-green">{inr(regTotal(r))}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile stacked cards */}
+              <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10 sm:hidden">
+                {rows.map((row, i) => (
+                  <div key={i} className="py-3">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="font-hi min-w-0">
+                        <span className="mr-2 text-sm text-navy/40">{i + 1}.</span>
+                        <span className="font-semibold text-navy">{row.name || "—"}</span>
+                      </p>
+                      <p className="shrink-0 font-bold text-saffron">{inr(rowAmt(r, row))}</p>
+                    </div>
+                    <p className="font-hi mt-1 pl-5 text-sm text-navy/55">
+                      {[row.date, row.hq, row.company, row.givenBy && `${t("sahyogList.col_givenBy")}: ${row.givenBy}`]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   </div>
                 ))}
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-1 text-sm font-bold sm:justify-end">
-                <span className="text-navy/55">
-                  {members.length} {t("sahyogList.membersWord")} × {inr(b.perMember)}
-                </span>
-                <span className="text-green">{inr(batchTotal(b))}</span>
+                <div className="flex items-baseline justify-between gap-4 py-3 text-sm font-bold">
+                  <span className="uppercase tracking-wide text-navy/55">{t("sahyogList.groupTotal")}</span>
+                  <span className="text-green">{inr(regTotal(r))}</span>
+                </div>
               </div>
             </section>
           );

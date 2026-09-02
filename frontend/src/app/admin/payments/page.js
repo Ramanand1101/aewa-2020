@@ -5,8 +5,8 @@ import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn, fmtINR } from "@/components/admin/ui";
 
 const CATS = [
-  { k: "A", label: "Category A — ₹2099 (RSM, RM, BM, ZM, ZSM, AGM, GM, VP, CO, State Head, PD Incharge, Zone Incharge, etc)" },
-  { k: "B", label: "Category B — ₹1599 (DRM, ARM, ASM, AM, AASM, TM, TSM, TBL, TL, BE, BMD, etc)" },
+  { k: "A", label: "Category A — ₹2099 (RSM, RM, DRM, ARM, BM, ZM, ZSM, AGM, GM, VP, CO, State Head, PD Incharge, Zone Incharge, etc)" },
+  { k: "B", label: "Category B — ₹1599 (ASM, AM, AASM, TM, TSM, TBL, TL, BE, BMD, etc)" },
   { k: "C", label: "Category C — ₹1299 (ST, SR, SO, SSO, TE, TSR, SE, SSE, DO, MO, MDO-Confirm Emp, Accountant, etc)" },
   { k: "D", label: "Category D — ₹899 (FA, FDA, FO, MDR, SCO, CDO, SDA, NFA, MDO-Non Confirm Emp, etc)" }
 ];

@@ -269,23 +269,37 @@ model SiteSlide {
   @@map("site_slides")
 }
 
-// Year-wise batches of the flat "road accident, minor injury, no insurance
-// payout" support (₹5,000 each). Admin-managed. `members` is a JSON array of
-// { name, detail } — bulk-editable as one line per member.
-model AccidentAidBatch {
-  id        String   @id @default(cuid())
-  periodHi  String
-  periodEn  String
-  noteHi    String   @default("")
-  noteEn    String   @default("")
-  perMember Float     @default(5000)
-  members   Json      @default("[]")
-  order     Int       @default(0)
-  visible   Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+enum RegisterKind {
+  gift_marriage
+  accident
+  insurance
+  medical
+  death
+  other
+}
 
-  @@map("accident_aid_batches")
+// Year-wise registers, one per (kind, period). `rows` is a JSON array of
+// { date, mode, name, hq, company, givenBy, amount } — bulk-editable by
+// pasting from a spreadsheet. `flatAmount` fills any row with a blank amount
+// (e.g. the ₹5,000 flat accident aid). Admin-managed, shown on Sahyog List.
+model SahyogRegister {
+  id         String       @id @default(cuid())
+  kind       RegisterKind @default(other)
+  periodHi   String
+  periodEn   String
+  titleHi    String       @default("")
+  titleEn    String       @default("")
+  noteHi     String       @default("")
+  noteEn     String       @default("")
+  flatAmount Float        @default(0)
+  rows       Json         @default("[]")
+  order      Int          @default(0)
+  visible    Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([kind, order])
+  @@map("sahyog_registers")
 }
 
 // Singleton — exactly one row (id = "singleton").
