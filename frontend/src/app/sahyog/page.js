@@ -83,7 +83,45 @@ export default function SahyogListPage() {
               <h2 className="font-hi text-lg font-bold text-navy sm:text-xl">
                 {t(g.label)} <span className="text-navy/40">({g.rows.length})</span>
               </h2>
-              <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10">
+
+              {/* Desktop table */}
+              <div className="mt-3 hidden overflow-x-auto sm:block">
+                <table className="w-full min-w-[560px] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b-2 border-navy/15 text-left text-xs font-bold uppercase tracking-wide text-navy/55">
+                      <th className="w-8 py-2 pr-2">#</th>
+                      <th className="py-2 pr-3">{t("sahyogList.colName")}</th>
+                      <th className="py-2 pr-3">{t("sahyogList.colDistrict")}</th>
+                      <th className="py-2 pr-3">{t("sahyogList.colDetail")}</th>
+                      <th className="py-2 pr-3 text-right">{t("sahyogList.colAmount")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {g.rows.map((c, i) => (
+                      <tr key={c._id} className="border-b border-navy/10 align-top">
+                        <td className="py-2 pr-2 text-navy/40">{i + 1}</td>
+                        <td className="font-hi py-2 pr-3 font-semibold text-navy">{c.memberName}</td>
+                        <td className="py-2 pr-3 text-navy/70">{c.district || "—"}</td>
+                        <td className="font-hi py-2 pr-3 text-navy/60">{c.remarks || "—"}</td>
+                        <td className="py-2 pr-3 text-right font-bold text-saffron">
+                          {c.amountCollected > 0 ? inr(c.amountCollected) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                    {subtotal > 0 && (
+                      <tr className="text-sm font-bold text-navy">
+                        <td colSpan={4} className="py-2 pr-3 text-right uppercase tracking-wide text-navy/55">
+                          {t("sahyogList.groupTotal")}
+                        </td>
+                        <td className="py-2 pr-3 text-right text-green">{inr(subtotal)}</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile stacked cards */}
+              <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10 sm:hidden">
                 {g.rows.map((c, i) => (
                   <div key={c._id} className="py-3">
                     <div className="flex items-baseline justify-between gap-3">
@@ -101,13 +139,13 @@ export default function SahyogListPage() {
                     </p>
                   </div>
                 ))}
+                {subtotal > 0 && (
+                  <div className="flex items-baseline justify-between gap-4 py-3 text-sm font-bold">
+                    <span className="uppercase tracking-wide text-navy/55">{t("sahyogList.groupTotal")}</span>
+                    <span className="text-green">{inr(subtotal)}</span>
+                  </div>
+                )}
               </div>
-              {subtotal > 0 && (
-                <div className="mt-2 flex items-baseline justify-between gap-4 pt-1 text-sm font-bold sm:justify-end">
-                  <span className="uppercase tracking-wide text-navy/55">{t("sahyogList.groupTotal")}</span>
-                  <span className="text-green">{inr(subtotal)}</span>
-                </div>
-              )}
             </section>
           );
         })}
