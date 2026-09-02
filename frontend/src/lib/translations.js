@@ -503,6 +503,7 @@ export const TRANSLATIONS = {
   "home2.about.eyebrow": { hi: "हमारे बारे में", en: "ABOUT US" },
   "home2.about.heading1": { hi: "प्रत्येक पात्र कृषि कर्मचारियों को मिले", en: "Every Eligible Agriculture Employee" },
   "home2.about.heading2": { hi: "सुरक्षा का भरोसा", en: "Deserves Security" },
+  "home2.about.more": { hi: "और जानें →", en: "Know More →" },
 
   // Home v2 — causes grid
   "home2.causes.eyebrow": { hi: "हमारे कार्यक्षेत्र", en: "OUR CAUSES" },

@@ -126,28 +126,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* About */}
-      <section className="bg-saffron/[0.06]">
-        <div className="section grid items-center gap-12 lg:grid-cols-2">
-          <SectionImageSlider section="about" fallback="/img/we-believe.png" className="rounded-2xl shadow-md" aspectRatio="4/3" />
-          <div>
-            <p className="text-sm font-bold uppercase tracking-wide text-green">{about.eyebrow}</p>
-            <h2 className="font-serif mt-3 text-3xl font-bold leading-tight text-navy sm:text-4xl">
-              {about.heading1} <span className="text-green">{about.heading2}</span>
-            </h2>
-            <p className="font-hi mt-5 leading-relaxed text-navy/70">{about.text}</p>
+      {/* About — image bleeds left, coloured panel bleeds right */}
+      <section className="bg-cream">
+        <div className="grid lg:grid-cols-2 lg:items-stretch">
+          <div className="relative min-h-[300px] lg:min-h-[520px]">
+            <SectionImageSlider section="about" fallback="/img/we-believe.png" fill />
+          </div>
 
-            <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {ABOUT_PILLARS.map((p) => (
-                <div key={p.title} className="text-center">
-                  <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${p.color}`}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      {p.icon}
-                    </svg>
+          <div className="bg-green/[0.12] px-5 py-12 sm:px-10 lg:py-16">
+            <div className="mx-auto max-w-xl lg:mx-0">
+              <p className="text-sm font-bold uppercase tracking-wide text-green">{about.eyebrow}</p>
+              <h2 className="font-serif mt-3 text-3xl font-bold leading-tight text-saffron sm:text-4xl">
+                {about.heading1} {about.heading2}
+              </h2>
+              <p className="font-hi mt-5 leading-relaxed text-navy/75">{about.text}</p>
+
+              <div className="mt-7">
+                <Link
+                  href="/about"
+                  className="round-lg inline-block bg-green px-7 py-3 text-sm font-bold text-white transition hover:brightness-110"
+                >
+                  {t("home2.about.more")}
+                </Link>
+              </div>
+
+              <div className="mt-9 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {ABOUT_PILLARS.map((p) => (
+                  <div key={p.title} className="text-center">
+                    <div className={`round-lg mx-auto flex h-12 w-12 items-center justify-center ${p.color}`}>
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        {p.icon}
+                      </svg>
+                    </div>
+                    <p className="font-hi mt-2 text-xs font-semibold text-navy/70">{p.title}</p>
                   </div>
-                  <p className="font-hi mt-2 text-xs font-semibold text-navy/70">{p.title}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         </div>
