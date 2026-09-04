@@ -1,32 +1,46 @@
-// AEWA receipt PDFs — built client-side with jsPDF (dynamically imported so it
-// stays out of the main bundle) and opened in a new tab / the browser PDF
-// viewer, mirroring the old NSCT downloadSahyog.php flow.
+// AEWA receipt / ID-card PDFs — built client-side with jsPDF (dynamically
+// imported so it stays out of the main bundle) and opened in a new tab / the
+// browser PDF viewer, mirroring the old NSCT downloadSahyog.php flow.
+
+import { assetUrl } from "@/lib/api";
 
 const GREEN = [31, 122, 53];
 const BLUE = [30, 64, 175];
+const NAVY = [34, 57, 43];
 
 const CAT = { A: "GOVT / CONTRACT", B: "PRIVATE", C: "PROFESSIONAL", D: "OTHERS" };
+const CAT_TC = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 
 const money = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
 const fmtDate = (v) =>
   v ? new Date(v).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, "-") : "-";
 
-let _logoData = null;
-async function logoDataUrl() {
-  if (_logoData) return _logoData;
+async function imageDataUrl(url) {
   try {
-    const res = await fetch("/icons/icon-192.png");
+    const res = await fetch(url, { mode: "cors" });
+    if (!res.ok) return null;
     const blob = await res.blob();
-    _logoData = await new Promise((resolve) => {
+    return await new Promise((resolve) => {
       const fr = new FileReader();
       fr.onload = () => resolve(fr.result);
       fr.onerror = () => resolve(null);
       fr.readAsDataURL(blob);
     });
   } catch {
-    _logoData = null;
+    return null;
   }
+}
+
+let _logoData;
+async function logoDataUrl() {
+  if (_logoData === undefined) _logoData = await imageDataUrl("/icons/icon-192.png");
   return _logoData;
+}
+
+function imgFormat(dataUrl) {
+  const m = /^data:image\/([a-z0-9+]+)/i.exec(dataUrl || "");
+  const f = (m ? m[1] : "").toUpperCase();
+  return f === "JPG" ? "JPEG" : f;
 }
 
 async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) {
@@ -152,4 +166,101 @@ export function openKanyadanReceipt(user, k) {
     title: `AEWA Kanyadan Receipt - ${user.membershipId || user.name}`,
     filename: `AEWA-Kanyadan-${user.membershipId || "kanyadan"}.pdf`
   });
+}
+
+/** Builds the membership ID card as a real PDF and opens it in a new tab. */
+export async function openIdCard(user) {
+  const { jsPDF } = await import("jspdf");
+  const W = 340;
+  const H = 216;
+  const doc = new jsPDF({ unit: "pt", format: [W, H], orientation: "landscape" });
+
+  // card outline
+  doc.setDrawColor(...NAVY);
+  doc.setLineWidth(1);
+  doc.roundedRect(4, 4, W - 8, H - 8, 8, 8);
+
+  // header band
+  doc.setFillColor(...NAVY);
+  doc.roundedRect(4, 4, W - 8, 52, 8, 8, "F");
+  doc.rect(4, 40, W - 8, 16, "F");
+
+  const logo = await logoDataUrl();
+  if (logo) {
+    try {
+      doc.addImage(logo, imgFormat(logo) || "PNG", 14, 12, 36, 36);
+    } catch {
+      /* skip */
+    }
+  }
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9.5);
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", 58, 26);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.5);
+  doc.setTextColor(210, 220, 214);
+  doc.text("Reg. No. FAI/01041/2020-2021", 58, 39);
+
+  // photo
+  const photoX = 16;
+  const photoY = 66;
+  const pw = 66;
+  const ph = 84;
+  doc.setDrawColor(200, 205, 202);
+  doc.setLineWidth(0.6);
+  doc.rect(photoX, photoY, pw, ph);
+  const photo = user.profilePhotoUrl ? await imageDataUrl(assetUrl(user.profilePhotoUrl)) : null;
+  if (photo) {
+    try {
+      doc.addImage(photo, imgFormat(photo) || "JPEG", photoX, photoY, pw, ph);
+      doc.rect(photoX, photoY, pw, ph);
+    } catch {
+      /* skip */
+    }
+  } else {
+    doc.setTextColor(160, 165, 162);
+    doc.setFontSize(7);
+    doc.text("Photo", photoX + pw / 2, photoY + ph / 2, { align: "center" });
+  }
+
+  // details
+  const dx = photoX + pw + 14;
+  doc.setTextColor(...NAVY);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text(String(user.name || "-"), dx, photoY + 12);
+
+  const rows = [
+    ["Category", CAT_TC[user.userType] || user.userType || "-"],
+    ["Member ID", user.membershipId || "-"],
+    ["Mobile", user.phone || "-"],
+    ["District", user.postingDistrict?.name || user.district || "-"],
+    ["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]
+  ];
+  let y = photoY + 30;
+  doc.setFontSize(8);
+  rows.forEach(([k, v]) => {
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(120, 125, 122);
+    doc.text(`${k}:`, dx, y);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...NAVY);
+    doc.text(String(v), dx + 52, y);
+    y += 15;
+  });
+
+  // footer
+  doc.setFillColor(240, 242, 241);
+  doc.rect(4, H - 24, W - 8, 20, "F");
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.5);
+  doc.setTextColor(120, 125, 122);
+  doc.text("This card is for membership identification only.", W / 2, H - 11, { align: "center" });
+
+  doc.setProperties({ title: `AEWA ID Card - ${user.membershipId || user.name}` });
+
+  const url = doc.output("bloburl");
+  const w = window.open(url, "_blank");
+  if (!w) doc.save(`AEWA-IDCard-${user.membershipId || "member"}.pdf`);
 }

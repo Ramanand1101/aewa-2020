@@ -3,6 +3,7 @@
 import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
 import { assetUrl } from "@/lib/api";
+import { openIdCard } from "@/lib/receipt";
 
 const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
@@ -16,14 +17,14 @@ export default function IdCardPage() {
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.idCard")}</h1>
         <button
-          onClick={() => window.print()}
+          onClick={() => openIdCard(user)}
           className="round-lg bg-green px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110"
         >
           {t("dash.idcard.print")}
         </button>
       </div>
 
-      <div id="aewa-id-card" className="round-lg mx-auto w-full max-w-md overflow-hidden border border-navy/15 bg-white shadow-md">
+      <div className="round-lg mx-auto w-full max-w-md overflow-hidden border border-navy/15 bg-white shadow-md">
         <div className="flex items-center gap-3 bg-navy px-4 py-3 text-white">
           <img src="/img/logo-aewa.jpg" alt="" className="logo-round h-11 w-11 shrink-0 object-cover" />
           <div className="leading-tight">
@@ -55,14 +56,6 @@ export default function IdCardPage() {
           {t("dash.idcard.foot")}
         </p>
       </div>
-
-      <style jsx global>{`
-        @media print {
-          body * { visibility: hidden; }
-          #aewa-id-card, #aewa-id-card * { visibility: visible; }
-          #aewa-id-card { position: absolute; left: 0; top: 0; }
-        }
-      `}</style>
     </div>
   );
 }
