@@ -28,7 +28,10 @@ html {
 
 body {
   @apply bg-cream text-navy font-body;
-  overflow-x: hidden; /* never let a stray wide element scroll the whole page */
+  /* `clip` (not `hidden`) stops a stray wide element from scrolling the page
+     without turning body into a scroll container — which would break every
+     `position: sticky` descendant. */
+  overflow-x: clip;
 }
 
 /* Media never overflows its container on small screens. */
