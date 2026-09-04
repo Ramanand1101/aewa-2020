@@ -81,8 +81,8 @@ export default function DashboardLayout({ children }) {
   return (
     <MemberContext.Provider value={{ user, setUser }}>
       <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:px-8">
-        {/* Desktop sidebar */}
-        <aside className="round-lg hidden w-60 shrink-0 self-start bg-navy lg:block">
+        {/* Desktop sidebar — sticky while the content scrolls */}
+        <aside className="round-lg hidden w-60 shrink-0 self-start bg-navy lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
           <p className="px-4 pt-4 text-lg font-bold text-white">{t("dash.title")}</p>
           {links}
         </aside>
