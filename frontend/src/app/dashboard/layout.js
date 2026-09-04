@@ -22,7 +22,7 @@ const NAV = [
 export default function DashboardLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { t } = useLanguage();
+  const { t, lang, toggleLang } = useLanguage();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -108,6 +108,15 @@ export default function DashboardLayout({ children }) {
               <span className="font-bold text-navy lg:hidden">{t("dash.title")}</span>
             </div>
             <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label="Toggle language"
+                className="flex items-center rounded-full border border-navy/20 text-xs font-bold"
+              >
+                <span className={`rounded-full px-2.5 py-1.5 transition ${lang === "hi" ? "bg-navy text-white" : "text-navy/60"}`}>हिं</span>
+                <span className={`rounded-full px-2.5 py-1.5 transition ${lang === "en" ? "bg-navy text-white" : "text-navy/60"}`}>EN</span>
+              </button>
               <span className="hidden text-sm font-semibold text-navy sm:inline">{user.name}</span>
               <button onClick={logout} className="text-navy/60 hover:text-navy" aria-label={t("dash.nav.logout")}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
