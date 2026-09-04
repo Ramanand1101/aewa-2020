@@ -88,7 +88,7 @@ export default function DashboardLayout({ children }) {
         </aside>
 
         {/* Mobile top bar */}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 lg:min-h-[calc(100vh-9rem)]">
           <div className="round-lg mb-4 flex items-center justify-between bg-navy px-4 py-3 lg:hidden">
             <p className="font-bold text-white">{t("dash.title")}</p>
             <button onClick={() => setOpen((o) => !o)} className="text-white" aria-label="Menu">
