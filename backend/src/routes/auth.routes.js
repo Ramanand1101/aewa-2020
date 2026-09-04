@@ -180,6 +180,29 @@ router.get("/me", requireAuth, async (req, res) => {
   res.json({ user: withMongoIds(user) });
 });
 
+// Signed-in user changes their own password.
+router.post("/change-password", requireAuth, async (req, res) => {
+  const { currentPassword, newPassword, confirmPassword } = req.body || {};
+  if (!currentPassword || !newPassword) {
+    return res.status(400).json({ error: "वर्तमान और नया पासवर्ड दोनों दर्ज करें." });
+  }
+  if (String(newPassword).length < 6) {
+    return res.status(400).json({ error: "नया पासवर्ड कम से कम 6 अक्षर का होना चाहिए." });
+  }
+  if (confirmPassword !== undefined && newPassword !== confirmPassword) {
+    return res.status(400).json({ error: "नया पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते." });
+  }
+  const user = await prisma.user.findUnique({ where: { id: req.user.id }, select: { passwordHash: true } });
+  if (!user) return res.status(404).json({ error: "खाता नहीं मिला." });
+  const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!ok) return res.status(401).json({ error: "वर्तमान पासवर्ड गलत है." });
+  await prisma.user.update({
+    where: { id: req.user.id },
+    data: { passwordHash: await bcrypt.hash(newPassword, 10) }
+  });
+  res.json({ message: "पासवर्ड बदल दिया गया।" });
+});
+
 // Public: has this payment transaction ID already been used for a registration?
 router.get("/txn-available", async (req, res) => {
   const txn = String(req.query.txnId || "").trim();
