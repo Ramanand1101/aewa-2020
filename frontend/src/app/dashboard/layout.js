@@ -45,8 +45,16 @@ export default function DashboardLayout({ children }) {
     router.push("/login");
   }
 
-  if (loading) return <div className="section">{t("dashboard.loading")}</div>;
-  if (!user) return null;
+  if (loading || !user)
+    return (
+      <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-cream">
+        <span
+          className="round-full h-9 w-9 animate-spin border-[3px] border-navy/20 border-t-navy"
+          aria-hidden
+        />
+        <p className="text-sm font-semibold text-navy/60">{t("dashboard.loading")}</p>
+      </div>
+    );
 
   const isActive = (item) =>
     item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
