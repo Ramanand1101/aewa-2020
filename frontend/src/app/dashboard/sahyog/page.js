@@ -35,15 +35,16 @@ async function logoDataUrl() {
   return _logoData;
 }
 
-/** Builds the donation receipt as a real PDF and opens it in a new tab
- *  (browser PDF viewer) — mirrors the old NSCT downloadSahyog.php. */
-async function openReceipt(user, amount, date) {
+const money = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
+
+/** Builds an AEWA receipt as a real PDF and opens it in a new tab (browser
+ *  PDF viewer) — mirrors the old NSCT downloadSahyog.php. */
+async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a5", orientation: "landscape" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
   const mid = W / 2;
-  const money = "Rs. " + Number(amount || 0).toLocaleString("en-IN");
 
   // dashed border frame
   doc.setDrawColor(...GREEN);
@@ -93,19 +94,8 @@ async function openReceipt(user, amount, date) {
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
   doc.setFontSize(9);
-  doc.text(`CATEGORY ${CAT[user.userType] || user.userType || "-"}`, mid, 102, { align: "center" });
+  doc.text(categoryLabel, mid, 102, { align: "center" });
 
-  // rows
-  const rows = [
-    ["Thank You For Donation To Sh./Smt./M/S", user.name],
-    ["From Sh./Smt./M/S", user.fatherOrHusbandName],
-    ["Mobile", user.phone],
-    ["Email", user.email],
-    ["Donated Amount", money],
-    ["On", date],
-    ["Transaction ID", user.paymentTransactionId || "-"],
-    ["Cause For Donation", "SAHYOG"]
-  ];
   const x = 48;
   const xr = W - 48;
   let y = 126;
@@ -127,15 +117,51 @@ async function openReceipt(user, amount, date) {
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
   doc.setFontSize(13);
-  doc.text("Thank You For Your Donation", mid, y + 16, { align: "center" });
+  doc.text(thanks, mid, y + 16, { align: "center" });
 
-  doc.setProperties({ title: `AEWA Donation Receipt - ${user.membershipId || user.name}` });
+  doc.setProperties({ title });
 
   const url = doc.output("bloburl");
   const w = window.open(url, "_blank");
-  if (!w) {
-    doc.save(`AEWA-Receipt-${user.membershipId || "donation"}.pdf`);
-  }
+  if (!w) doc.save(filename);
+}
+
+function openDonationReceipt(user, amount, date) {
+  return openReceiptPdf({
+    categoryLabel: `CATEGORY ${CAT[user.userType] || user.userType || "-"}`,
+    rows: [
+      ["Thank You For Donation To Sh./Smt./M/S", user.name],
+      ["From Sh./Smt./M/S", user.fatherOrHusbandName],
+      ["Mobile", user.phone],
+      ["Email", user.email],
+      ["Donated Amount", money(amount)],
+      ["On", date],
+      ["Transaction ID", user.paymentTransactionId || "-"],
+      ["Cause For Donation", "SAHYOG"]
+    ],
+    thanks: "Thank You For Your Donation",
+    title: `AEWA Donation Receipt - ${user.membershipId || user.name}`,
+    filename: `AEWA-Receipt-${user.membershipId || "donation"}.pdf`
+  });
+}
+
+function openKanyadanReceipt(user, k) {
+  return openReceiptPdf({
+    categoryLabel: "KANYADAN SAHYOG",
+    rows: [
+      ["Kanyadan Sahyog For Daughter / Sister", k.daughterName],
+      ["Member Sh./Smt./M/S", user.name],
+      ["Membership ID", user.membershipId],
+      ["District", k.district],
+      ["Marriage Date", fmtDate(k.marriageDate)],
+      ["Amount Sanctioned", k.amountSanctioned ? money(k.amountSanctioned) : "-"],
+      ["Application Status", String(k.status || "-").toUpperCase()],
+      ["Cause For Donation", "KANYADAN"]
+    ],
+    thanks: "Best Wishes For The Marriage",
+    title: `AEWA Kanyadan Receipt - ${user.membershipId || user.name}`,
+    filename: `AEWA-Kanyadan-${user.membershipId || "kanyadan"}.pdf`
+  });
 }
 
 function Card({ children, sno }) {
@@ -188,7 +214,7 @@ export default function DashSahyogPage() {
         <p className="mt-2 text-xs font-semibold text-navy/50">{statusText}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button
-            onClick={() => openReceipt(user, user.paymentAmount, donatedOn)}
+            onClick={() => openDonationReceipt(user, user.paymentAmount, donatedOn)}
             className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
           >
             {t("dash.sahyog.downloadReceipt")}
@@ -221,6 +247,14 @@ export default function DashSahyogPage() {
           <Field label={t("dash.sahyog.amount")} value={inr(k.amountSanctioned)} accent />
         ) : null}
         <p className="mt-2 text-xs font-semibold text-navy/50">{k.status}</p>
+        <div className="mt-3">
+          <button
+            onClick={() => openKanyadanReceipt(user, k)}
+            className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
+          >
+            {t("dash.sahyog.downloadReceipt")}
+          </button>
+        </div>
       </Card>
     );
   });
