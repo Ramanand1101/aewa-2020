@@ -342,6 +342,17 @@ export const TRANSLATIONS = {
   "dash.donation.done": { hi: "अपलोड हो गया। एडमिन समीक्षा करेंगे।", en: "Uploaded. The admin team will review it." },
 
   "dash.sahyog.viewFull": { hi: "पूरी सूची देखें", en: "View full list" },
+  "dash.sahyog.intro": { hi: "आपके द्वारा दिया गया सहयोग / योगदान।", en: "The sahyog / contributions you have given." },
+  "dash.sahyog.donatedOn": { hi: "दान तिथि", en: "Donated On" },
+  "dash.sahyog.txnId": { hi: "लेन-देन आईडी", en: "Transaction ID" },
+  "dash.sahyog.amount": { hi: "राशि", en: "Amount" },
+  "dash.sahyog.viewReceipt": { hi: "रसीद देखें", en: "View Receipt" },
+  "dash.sahyog.vyawasthaCard": { hi: "व्यवस्था शुल्क / दान", en: "Vyawastha Shulk / Donation" },
+  "dash.sahyog.kanyadanCard": { hi: "कन्यादान आवेदन", en: "Kanyadan Application" },
+  "dash.sahyog.pending": { hi: "एडमिन समीक्षा हेतु लंबित", en: "Pending admin review" },
+  "dash.sahyog.verified": { hi: "सत्यापित", en: "Verified" },
+  "dash.sahyog.none": { hi: "अभी तक आपने कोई सहयोग नहीं दिया है।", en: "You have not given any sahyog yet." },
+  "dash.sahyog.uploadCta": { hi: "सहयोग अपलोड करें", en: "Upload sahyog" },
 
   "dash.kanyadan.daughter": { hi: "बेटी / बहन का नाम", en: "Daughter / Sister Name" },
   "dash.kanyadan.marriageDate": { hi: "विवाह की तिथि", en: "Marriage Date" },
