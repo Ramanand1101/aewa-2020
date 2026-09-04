@@ -39,7 +39,7 @@ async function logoDataUrl() {
  *  (browser PDF viewer) — mirrors the old NSCT downloadSahyog.php. */
 async function openReceipt(user, amount, date) {
   const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
+  const doc = new jsPDF({ unit: "pt", format: "a5", orientation: "landscape" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
   const mid = W / 2;
@@ -47,53 +47,53 @@ async function openReceipt(user, amount, date) {
 
   // dashed border frame
   doc.setDrawColor(...GREEN);
-  doc.setLineWidth(2);
-  doc.setLineDashPattern([4, 3], 0);
-  doc.rect(24, 24, W - 48, H - 48);
-  doc.setLineWidth(0.7);
-  doc.rect(33, 33, W - 66, H - 66);
+  doc.setLineWidth(1.4);
+  doc.setLineDashPattern([3, 2], 0);
+  doc.rect(16, 16, W - 32, H - 32);
+  doc.setLineWidth(0.5);
+  doc.rect(22, 22, W - 44, H - 44);
   doc.setLineDashPattern([], 0);
 
   // logo watermark — crisp, centred
   const logo = await logoDataUrl();
   if (logo) {
-    const s = 250;
+    const s = 170;
     doc.saveGraphicsState();
     doc.setGState(new doc.GState({ opacity: 0.3 }));
-    doc.addImage(logo, "PNG", mid - s / 2, 190, s, s);
+    doc.addImage(logo, "PNG", mid - s / 2, 128, s, s);
     doc.restoreGraphicsState();
   }
 
   // heading
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(23);
-  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 72, { align: "center" });
+  doc.setFontSize(16);
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 50, { align: "center" });
   const hw = doc.getTextWidth("AGRICULTURE EMPLOYEE ASSOCIATION");
-  doc.setLineWidth(1.4);
-  doc.line(mid - hw / 2, 81, mid + hw / 2, 81);
+  doc.setLineWidth(1);
+  doc.line(mid - hw / 2, 56, mid + hw / 2, 56);
 
   doc.setFont("times", "normal");
   doc.setTextColor(...BLUE);
-  doc.setFontSize(10.5);
+  doc.setFontSize(7.5);
   doc.text(
     "PAN No. AAKAA7218H    .    A Employee Charitable Society    .    Regd. No. FAI/0104/2020-2021",
     mid,
-    102,
+    71,
     { align: "center" }
   );
-  doc.setFontSize(8.5);
+  doc.setFontSize(6);
   doc.text(
     "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001    |    Helpline: 9415488357    |    aeaup.2020@gmail.com",
     mid,
-    118,
+    82,
     { align: "center" }
   );
 
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(13);
-  doc.text(`CATEGORY ${CAT[user.userType] || user.userType || "-"}`, mid, 146, { align: "center" });
+  doc.setFontSize(9);
+  doc.text(`CATEGORY ${CAT[user.userType] || user.userType || "-"}`, mid, 102, { align: "center" });
 
   // rows
   const rows = [
@@ -106,28 +106,28 @@ async function openReceipt(user, amount, date) {
     ["Transaction ID", user.paymentTransactionId || "-"],
     ["Cause For Donation", "SAHYOG"]
   ];
-  const x = 70;
-  const xr = W - 70;
-  let y = 182;
+  const x = 48;
+  const xr = W - 48;
+  let y = 126;
   doc.setTextColor(...BLUE);
-  doc.setFontSize(11);
+  doc.setFontSize(8);
   rows.forEach(([k, v]) => {
     doc.setFont("times", "normal");
     doc.text(`${k} :  `, x, y);
     doc.setFont("times", "bold");
     doc.text(String(v ?? "-"), x + doc.getTextWidth(`${k} :  `), y);
     doc.setDrawColor(...BLUE);
-    doc.setLineWidth(0.5);
-    doc.setLineDashPattern([1, 2], 0);
-    doc.line(x, y + 9, xr, y + 9);
+    doc.setLineWidth(0.4);
+    doc.setLineDashPattern([1, 1.5], 0);
+    doc.line(x, y + 6, xr, y + 6);
     doc.setLineDashPattern([], 0);
-    y += 32;
+    y += 22;
   });
 
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(18);
-  doc.text("Thank You For Your Donation", mid, y + 26, { align: "center" });
+  doc.setFontSize(13);
+  doc.text("Thank You For Your Donation", mid, y + 16, { align: "center" });
 
   doc.setProperties({ title: `AEWA Donation Receipt - ${user.membershipId || user.name}` });
 
