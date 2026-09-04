@@ -1,177 +1,88 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { apiFetch, assetUrl } from "@/lib/api";
+import Link from "next/link";
+import { assetUrl } from "@/lib/api";
 import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
+import { openDonationReceipt } from "@/lib/receipt";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+const fmtDate = (d) =>
+  d
+    ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, "-")
+    : "—";
 
-function toDataUrl(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result);
-    r.onerror = rej;
-    r.readAsDataURL(file);
-  });
-}
-
-export default function DashVyawasthaPage() {
+export default function DashVyawasthaListPage() {
   const { t } = useLanguage();
-  const { user, setUser } = useMember();
-  const [cfg, setCfg] = useState(null);
+  const { user } = useMember();
 
-  const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState(null);
-  const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(today());
-  const [txn, setTxn] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
-  const [err, setErr] = useState("");
+  if (!user) return null;
 
-  useEffect(() => {
-    apiFetch("/api/payment-config")
-      .then((d) => {
-        setCfg(d.config);
-        if (d.config?.vyawasthaFee) setAmount(String(d.config.vyawasthaFee));
-      })
-      .catch(() => {});
-  }, []);
-
-  function pick(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
-  }
-
-  async function submit(e) {
-    e.preventDefault();
-    if (!file || !amount || !date || !txn.trim()) {
-      setErr(t("dash.vyawastha.needAll"));
-      return;
-    }
-    setBusy(true);
-    setErr("");
-    setMsg(null);
-    try {
-      const up = await apiFetch("/api/upload", {
-        method: "POST",
-        body: JSON.stringify({ fileDataUrl: await toDataUrl(file), folder: "donations" })
-      });
-      await apiFetch(`/api/users/${user._id}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          paymentScreenshotUrl: up.url,
-          paymentTransactionId: txn.trim(),
-          paymentAmount: Number(amount),
-          lastContributionAt: new Date(date).toISOString()
-        })
-      });
-      const me = await apiFetch("/api/auth/me");
-      setUser(me.user);
-      setMsg(t("dash.vyawastha.done"));
-      setFile(null);
-      setPreview(null);
-      setTxn("");
-    } catch (e2) {
-      setErr(e2.message || "Upload failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const bank = cfg
-    ? [
-        [t("vyawastha.accountHolder"), cfg.accountHolder || cfg.upiPayeeName],
-        [t("vyawastha.accountNumber"), cfg.accountNumber],
-        [t("vyawastha.ifsc"), cfg.ifsc],
-        [t("vyawastha.branch"), cfg.branch],
-        [t("vyawastha.bank"), cfg.bank],
-        ["UPI", cfg.upiId]
-      ].filter(([, v]) => v)
-    : [];
-
-  const inputCls =
-    "w-full rounded-lg border border-navy/20 px-3 py-2 text-navy focus:border-saffron focus:outline-none focus:ring-1 focus:ring-saffron";
+  const has = user.paymentTransactionId || user.paymentAmount || user.paymentScreenshotUrl;
+  const donatedOn = fmtDate(user.lastContributionAt || user.updatedAt);
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-bold text-navy sm:text-2xl">{t("dash.vyawastha.formTitle")}</h1>
-
-      <div className="round-lg border border-navy/10 bg-white p-5 sm:p-7">
-        <div className="grid gap-6 lg:grid-cols-[1fr_auto]">
-          <dl className="space-y-3 text-sm">
-            {cfg?.vyawasthaFee ? (
-              <div>
-                <dt className="font-semibold text-navy/55">{t("dash.vyawastha.enterAmount")}</dt>
-                <dd className="text-2xl font-extrabold text-saffron">₹{Number(cfg.vyawasthaFee).toLocaleString("en-IN")}</dd>
-              </div>
-            ) : null}
-            {bank.map(([k, v]) => (
-              <div key={k} className="flex flex-wrap gap-x-2">
-                <dt className="font-semibold text-navy/55">{k}:</dt>
-                <dd className="break-anywhere font-bold text-navy">{v}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {cfg?.qrImageUrl && (
-            <div className="text-center">
-              <p className="mb-2 text-xs font-bold uppercase tracking-wide text-navy/50">{t("dash.vyawastha.scanPay")}</p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={assetUrl(cfg.qrImageUrl)}
-                alt="Payment QR"
-                className="mx-auto h-52 w-52 border border-navy/10 bg-white object-contain p-2"
-              />
-            </div>
-          )}
-        </div>
-
-        <form onSubmit={submit} className="mt-6 space-y-4 border-t border-navy/10 pt-6">
-          <label className="block text-sm">
-            <span className="mb-1 block font-semibold text-navy/70">{t("dash.vyawastha.uploadReceipt")} *</span>
-            <input type="file" accept="image/*" onChange={pick} className="block w-full text-sm" />
-          </label>
-          {preview && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="" className="max-h-48 rounded-lg border border-navy/10" />
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <label className="block text-sm">
-              <span className="mb-1 block font-semibold text-navy/70">{t("dash.vyawastha.enterAmount")} *</span>
-              <input
-                inputMode="numeric"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-                className={inputCls}
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-semibold text-navy/70">{t("dash.vyawastha.date")} *</span>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-semibold text-navy/70">{t("dash.f.txnId")} *</span>
-              <input value={txn} onChange={(e) => setTxn(e.target.value)} className={inputCls} />
-            </label>
-          </div>
-
-          {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
-          {msg && <p className="text-sm font-semibold text-green">{msg}</p>}
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="round-lg w-full bg-green px-6 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
-          >
-            {busy ? t("dash.saving") : t("dash.vyawastha.send")}
-          </button>
-        </form>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.vyawastha")}</h1>
+        <Link
+          href="/dashboard/vyawastha/add"
+          className="round-lg bg-green px-4 py-2 text-sm font-bold text-white transition hover:brightness-110"
+        >
+          {t("dash.vyawastha.addBtn")}
+        </Link>
       </div>
+
+      {!has ? (
+        <p className="font-hi text-sm text-navy/50">{t("dash.vyawastha.noneYet")}</p>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div className="round-lg border-2 border-saffron/60 bg-white p-5">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-saffron">{t("dash.vyawastha.sno")} : 1</p>
+            <p className="mt-1.5 text-sm">
+              <span className="text-navy/55">{t("dash.sahyog.donatedOn")}: </span>
+              <span className="font-semibold text-navy">{donatedOn}</span>
+            </p>
+            {user.paymentTransactionId && (
+              <p className="mt-1.5 text-sm">
+                <span className="text-navy/55">{t("dash.sahyog.txnId")}: </span>
+                <span className="break-anywhere font-semibold text-navy">{user.paymentTransactionId}</span>
+              </p>
+            )}
+            <p className="mt-1.5 text-sm">
+              <span className="text-navy/55">{t("dash.sahyog.amount")}: </span>
+              <span className="font-bold text-green">{inr(user.paymentAmount)}</span>
+            </p>
+            <p className="mt-2 text-xs font-semibold text-navy/50">
+              {user.paymentOcrVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending")}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                onClick={() => openDonationReceipt(user, user.paymentAmount, donatedOn)}
+                className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
+              >
+                {t("dash.sahyog.downloadReceipt")}
+              </button>
+              <Link
+                href="/dashboard/vyawastha/add"
+                className="round-lg border border-green px-4 py-2 text-xs font-bold text-green transition hover:bg-green hover:text-white"
+              >
+                {t("dash.vyawastha.edit")}
+              </Link>
+              {user.paymentScreenshotUrl && (
+                <a
+                  href={assetUrl(user.paymentScreenshotUrl)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="round-lg border border-navy/20 px-4 py-2 text-xs font-bold text-navy/70 transition hover:bg-navy/5"
+                >
+                  {t("dash.sahyog.viewScreenshot")} →
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
