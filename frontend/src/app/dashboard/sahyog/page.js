@@ -39,59 +39,61 @@ async function logoDataUrl() {
  *  (browser PDF viewer) — mirrors the old NSCT downloadSahyog.php. */
 async function openReceipt(user, amount, date) {
   const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
   const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
   const mid = W / 2;
+  const money = "Rs. " + Number(amount || 0).toLocaleString("en-IN");
 
   // dashed border frame
   doc.setDrawColor(...GREEN);
   doc.setLineWidth(2);
   doc.setLineDashPattern([4, 3], 0);
-  doc.rect(28, 28, W - 56, doc.internal.pageSize.getHeight() - 56);
+  doc.rect(24, 24, W - 48, H - 48);
   doc.setLineWidth(0.7);
-  doc.rect(38, 38, W - 76, doc.internal.pageSize.getHeight() - 76);
+  doc.rect(33, 33, W - 66, H - 66);
   doc.setLineDashPattern([], 0);
 
-  // faint logo watermark
+  // logo watermark — crisp, centred
   const logo = await logoDataUrl();
   if (logo) {
-    const s = 300;
+    const s = 250;
     doc.saveGraphicsState();
-    doc.setGState(new doc.GState({ opacity: 0.08 }));
-    doc.addImage(logo, "PNG", mid - s / 2, 300, s, s);
+    doc.setGState(new doc.GState({ opacity: 0.3 }));
+    doc.addImage(logo, "PNG", mid - s / 2, 190, s, s);
     doc.restoreGraphicsState();
   }
 
   // heading
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(21);
-  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 92, { align: "center" });
+  doc.setFontSize(23);
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 72, { align: "center" });
   const hw = doc.getTextWidth("AGRICULTURE EMPLOYEE ASSOCIATION");
   doc.setLineWidth(1.4);
-  doc.line(mid - hw / 2, 100, mid + hw / 2, 100);
+  doc.line(mid - hw / 2, 81, mid + hw / 2, 81);
 
   doc.setFont("times", "normal");
   doc.setTextColor(...BLUE);
-  doc.setFontSize(11);
+  doc.setFontSize(10.5);
   doc.text(
-    "PAN No. AAKAA7218H   ·   A Employee Charitable Society   ·   Regd. No. FAI/0104/2020-2021",
+    "PAN No. AAKAA7218H    .    A Employee Charitable Society    .    Regd. No. FAI/0104/2020-2021",
     mid,
-    122,
+    102,
     { align: "center" }
   );
-  doc.setFontSize(9);
+  doc.setFontSize(8.5);
   doc.text(
-    "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001   |   Helpline: 9415488357   |   aeaup.2020@gmail.com",
+    "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001    |    Helpline: 9415488357    |    aeaup.2020@gmail.com",
     mid,
-    138,
+    118,
     { align: "center" }
   );
 
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(14);
-  doc.text(`CATEGORY ${CAT[user.userType] || user.userType || "-"}`, mid, 168, { align: "center" });
+  doc.setFontSize(13);
+  doc.text(`CATEGORY ${CAT[user.userType] || user.userType || "-"}`, mid, 146, { align: "center" });
 
   // rows
   const rows = [
@@ -99,16 +101,16 @@ async function openReceipt(user, amount, date) {
     ["From Sh./Smt./M/S", user.fatherOrHusbandName],
     ["Mobile", user.phone],
     ["Email", user.email],
-    ["Donated Amount", inr(amount)],
+    ["Donated Amount", money],
     ["On", date],
     ["Transaction ID", user.paymentTransactionId || "-"],
     ["Cause For Donation", "SAHYOG"]
   ];
-  const x = 62;
-  const xr = W - 62;
-  let y = 210;
+  const x = 70;
+  const xr = W - 70;
+  let y = 182;
   doc.setTextColor(...BLUE);
-  doc.setFontSize(12);
+  doc.setFontSize(11);
   rows.forEach(([k, v]) => {
     doc.setFont("times", "normal");
     doc.text(`${k} :  `, x, y);
@@ -117,15 +119,15 @@ async function openReceipt(user, amount, date) {
     doc.setDrawColor(...BLUE);
     doc.setLineWidth(0.5);
     doc.setLineDashPattern([1, 2], 0);
-    doc.line(x, y + 10, xr, y + 10);
+    doc.line(x, y + 9, xr, y + 9);
     doc.setLineDashPattern([], 0);
-    y += 40;
+    y += 32;
   });
 
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(19);
-  doc.text("Thank You For Your Donation", mid, y + 32, { align: "center" });
+  doc.setFontSize(18);
+  doc.text("Thank You For Your Donation", mid, y + 26, { align: "center" });
 
   doc.setProperties({ title: `AEWA Donation Receipt - ${user.membershipId || user.name}` });
 
