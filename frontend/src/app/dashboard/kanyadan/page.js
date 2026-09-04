@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { apiFetch } from "@/lib/api";
+import { openKanyadanReceipt } from "@/lib/receipt";
 import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -83,16 +84,35 @@ export default function DashKanyadanPage() {
         {entries.length === 0 ? (
           <p className="text-sm text-navy/50">{t("dash.kanyadan.none")}</p>
         ) : (
-          <div className="round-lg divide-y divide-navy/10 border border-navy/10 bg-white">
-            {entries.map((k) => (
-              <div key={k._id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-                <div>
-                  <p className="font-hi font-semibold text-navy">{k.daughterName}</p>
-                  <p className="text-navy/55">{k.district} · {d(k.marriageDate)}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold capitalize text-saffron">{k.status}</p>
-                  {k.amountSanctioned > 0 && <p className="text-navy/60">₹{Number(k.amountSanctioned).toLocaleString("en-IN")}</p>}
+          <div className="grid gap-5 sm:grid-cols-2">
+            {entries.map((k, i) => (
+              <div key={k._id} className="round-lg border-2 border-saffron/60 bg-white p-5">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-saffron">#{i + 1}</p>
+                <p className="font-hi text-base font-bold text-saffron">
+                  {k.daughterName} <span className="text-navy/40">· {user.membershipId}</span>
+                </p>
+                <p className="mt-1.5 text-sm">
+                  <span className="text-navy/55">{t("dash.f.district")}: </span>
+                  <span className="font-semibold text-navy">{k.district || "—"}</span>
+                </p>
+                <p className="mt-1.5 text-sm">
+                  <span className="text-navy/55">{t("dash.kanyadan.marriageDate")}: </span>
+                  <span className="font-semibold text-navy">{d(k.marriageDate)}</span>
+                </p>
+                {k.amountSanctioned > 0 && (
+                  <p className="mt-1.5 text-sm">
+                    <span className="text-navy/55">{t("dash.sahyog.amount")}: </span>
+                    <span className="font-bold text-green">₹{Number(k.amountSanctioned).toLocaleString("en-IN")}</span>
+                  </p>
+                )}
+                <p className="mt-2 text-xs font-semibold capitalize text-navy/50">{k.status}</p>
+                <div className="mt-3">
+                  <button
+                    onClick={() => openKanyadanReceipt(user, k)}
+                    className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
+                  >
+                    {t("dash.sahyog.downloadReceipt")}
+                  </button>
                 </div>
               </div>
             ))}
