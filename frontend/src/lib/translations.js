@@ -289,6 +289,7 @@ export const TRANSLATIONS = {
   "dash.nav.password": { hi: "पासवर्ड बदलें", en: "Update Password" },
   "dash.nav.admin": { hi: "एडमिन पैनल", en: "Admin Panel" },
   "dash.nav.logout": { hi: "लॉगआउट", en: "Logout" },
+  "dash.backToSite": { hi: "साइट पर वापस जाएँ", en: "Back to Site" },
   "dash.save": { hi: "सहेजें", en: "Save" },
   "dash.saving": { hi: "सहेजा जा रहा है…", en: "Saving…" },
   "dash.cancel": { hi: "रद्द करें", en: "Cancel" },
