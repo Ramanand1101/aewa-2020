@@ -310,10 +310,6 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(90, 95, 92);
   doc.text(String(user.companyName || "-"), dx, photoY + 20.5);
 
-  doc.setDrawColor(225, 227, 224);
-  doc.setLineWidth(0.5);
-  doc.line(dx, photoY + 24, W - 9, photoY + 24);
-
   function bulletRow(label, value, x, y) {
     // gold dot centered on the label's own cap-height, not on the baseline —
     // sitting it on the baseline made it look like it hung below the letters
@@ -338,29 +334,32 @@ export async function openIdCard(user, categoryLabel) {
     ["Emergency No.", user.nomineeMobile || "-"]
   ];
   if (user.userType === "D") fields.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
-  fields.push(["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]);
 
   const colGap = (W - 9 - dx) / 2;
   let gy = photoY + 30;
   for (let i = 0; i < fields.length; i += 2) {
     bulletRow(fields[i][0], fields[i][1], dx, gy);
     if (fields[i + 1]) bulletRow(fields[i + 1][0], fields[i + 1][1], dx + colGap, gy);
-    gy += 14;
+    gy += 12;
   }
 
-  // footer band — the association's registered address, then the standard notice
-  const fb = 16;
+  // footer band — registered address, validity, then the standard notice
+  const fb = 22;
   doc.setFillColor(...NAVY);
   doc.roundedRect(2, H - 2 - fb, W - 4, fb, 6, 6, "F");
   doc.rect(2, H - 2 - fb, W - 4, fb / 2, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(3.9);
   doc.setTextColor(...GOLD);
-  doc.text(ORG_ADDRESS, W / 2, H - 2 - fb + 6.5, { align: "center" });
+  doc.text(ORG_ADDRESS, W / 2, H - 2 - fb + 6, { align: "center" });
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(3.7);
+  doc.setTextColor(255, 255, 255);
+  doc.text("Valid up to 30 November 2027", W / 2, H - 2 - fb + 11.5, { align: "center" });
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(3.5);
+  doc.setFontSize(3.3);
   doc.setTextColor(205, 216, 210);
-  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb + 12.5, {
+  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb + 17, {
     align: "center"
   });
 
