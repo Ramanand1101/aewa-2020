@@ -7,6 +7,10 @@ import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
 
 const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
+// Accounts registered before Designation/Head Quarter existed were migrated
+// with a literal "—" placeholder in those fields — fall back to the old
+// Profession/Workplace fields (which do hold the real historical data).
+const orLegacy = (v, legacy) => (v && v !== "—" ? v : legacy);
 
 function Row({ label, value }) {
   return (
@@ -69,11 +73,11 @@ export default function ViewProfilePage() {
           <Row label={t("dash.f.father")} value={user.fatherOrHusbandName} />
           <Row label={t("dash.f.regTime")} value={d(user.joinedAt || user.createdAt)} />
           <Row label={t("dash.f.category")} value={CAT[user.userType] || user.userType} />
-          <Row label={t("dash.f.designation")} value={user.designation} />
+          <Row label={t("dash.f.designation")} value={orLegacy(user.designation, user.profession)} />
           <Row label={t("dash.f.company")} value={user.companyName} />
           <Row label={t("dash.f.postingDistrict")} value={user.postingDistrict?.name} />
           {user.subHeadquarter && <Row label={t("dash.f.subHq")} value={user.subHeadquarter} />}
-          <Row label={t("dash.f.headQuarter")} value={user.headQuarter} />
+          <Row label={t("dash.f.headQuarter")} value={orLegacy(user.headQuarter, user.workplace)} />
         </Section>
 
         <Section title={t("dash.profile.address")}>

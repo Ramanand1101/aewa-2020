@@ -26,7 +26,16 @@ export default function EditProfilePage() {
   const router = useRouter();
   const { user, setUser } = useMember();
   const { t } = useLanguage();
-  const [form, setForm] = useState(Object.fromEntries(FIELDS.map(([k]) => [k, user[k] || ""])));
+  // Accounts migrated from before Designation/Head Quarter existed have a
+  // literal "—" placeholder there — start the edit form from the old
+  // Profession/Workplace values instead of a dash to type over.
+  const orLegacy = (v, legacy) => (v && v !== "—" ? v : legacy);
+  const initial = {
+    ...Object.fromEntries(FIELDS.map(([k]) => [k, user[k] || ""])),
+    designation: orLegacy(user.designation, user.profession) || "",
+    headQuarter: orLegacy(user.headQuarter, user.workplace) || ""
+  };
+  const [form, setForm] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
 

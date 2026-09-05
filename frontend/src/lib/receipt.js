@@ -296,10 +296,14 @@ export async function openIdCard(user, categoryLabel) {
   doc.setFontSize(9);
   doc.text(String(user.name || "-"), dx, photoY + 7);
 
+  // Accounts migrated from before Designation/Head Quarter existed have a
+  // literal "-" placeholder there — fall back to the old Profession/Workplace.
+  const orLegacy = (v, legacy) => (v && v !== "—" ? v : legacy);
+
   doc.setFont("helvetica", "italic");
   doc.setFontSize(5.4);
   doc.setTextColor(...GREEN);
-  doc.text(String(user.designation || "-"), dx, photoY + 14.5);
+  doc.text(String(orLegacy(user.designation, user.profession) || "-"), dx, photoY + 14.5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(5.4);
@@ -328,7 +332,7 @@ export async function openIdCard(user, categoryLabel) {
   const fields = [
     ["Category", categoryLabel || user.userType || "-"],
     ["Mobile", user.phone || "-"],
-    ["Head Quarter", user.headQuarter || "-"],
+    ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"],
     ["State", user.state || "-"],
     ["Email", user.email || "-"],
     ["Emergency No.", user.nomineeMobile || "-"]
