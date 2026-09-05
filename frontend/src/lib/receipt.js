@@ -9,7 +9,6 @@ const BLUE = [30, 64, 175];
 const NAVY = [34, 57, 43];
 
 const CAT = { A: "GOVT / CONTRACT", B: "PRIVATE", C: "PROFESSIONAL", D: "OTHERS" };
-const CAT_TC = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 
 const money = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
 const fmtDate = (v) =>
@@ -169,7 +168,7 @@ export function openKanyadanReceipt(user, k) {
 }
 
 /** Builds the membership ID card as a real PDF and opens it in a new tab. */
-export async function openIdCard(user) {
+export async function openIdCard(user, categoryLabel) {
   const { jsPDF } = await import("jspdf");
   const W = 350;
   const H = 210;
@@ -256,7 +255,7 @@ export async function openIdCard(user) {
   doc.text(String(user.designation || "-"), dx, photoY + 23);
 
   const rows = [
-    ["Category", CAT_TC[user.userType] || user.userType || "-"],
+    ["Category", categoryLabel || user.userType || "-"],
     ["Mobile", user.phone || "-"],
     ["Head Quarter", user.headQuarter || "-"],
     ["Company", user.companyName || "-"],

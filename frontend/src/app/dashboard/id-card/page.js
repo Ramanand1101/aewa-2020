@@ -5,19 +5,27 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { assetUrl } from "@/lib/api";
 import { openIdCard } from "@/lib/receipt";
 
-const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
+
+// English category labels for the PDF (helvetica can't render Devanagari).
+const CAT_EN = {
+  A: "Government & Contract Staff",
+  B: "Private Employees",
+  C: "Professionals",
+  D: "Others"
+};
 
 export default function IdCardPage() {
   const { user } = useMember();
   const { t } = useLanguage();
+  const categoryLabel = user.userType ? t(`register.userType${user.userType}`) : "—";
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.idCard")}</h1>
         <button
-          onClick={() => openIdCard(user)}
+          onClick={() => openIdCard(user, CAT_EN[user.userType] || user.userType)}
           className="round-lg bg-green px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110"
         >
           {t("dash.idcard.print")}
@@ -44,7 +52,7 @@ export default function IdCardPage() {
           </div>
           <div className="min-w-0 flex-1 space-y-1 text-sm">
             <p className="font-hi text-base font-bold text-navy">{user.name}</p>
-            <p><span className="text-navy/50">{t("dash.f.category")}: </span>{CAT[user.userType] || user.userType}</p>
+            <p><span className="text-navy/50">{t("dash.f.category")}: </span>{categoryLabel}</p>
             <p><span className="text-navy/50">{t("dashboard.memberId")} </span><span className="font-mono">{user.membershipId}</span></p>
             <p><span className="text-navy/50">{t("dash.f.mobile")}: </span>{user.phone}</p>
             <p><span className="text-navy/50">{t("dash.f.headQuarter")}: </span>{user.headQuarter || "—"}</p>
