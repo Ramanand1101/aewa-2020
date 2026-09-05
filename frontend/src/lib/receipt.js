@@ -169,9 +169,11 @@ async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) 
 
   doc.setProperties({ title });
 
-  const url = doc.output("bloburl");
-  const w = window.open(url, "_blank");
-  if (!w) doc.save(filename);
+  // jsPDF's own save() (blob + a hidden <a download> click) works reliably on
+  // both desktop and mobile browsers — window.open() after these awaited
+  // image fetches is no longer tied closely enough to the click to count as
+  // "user-initiated" on mobile Safari/Chrome, so it silently gets blocked.
+  doc.save(filename);
 }
 
 export function openDonationReceipt(user, amount, date) {
@@ -360,7 +362,7 @@ export async function openIdCard(user, categoryLabel) {
 
   doc.setProperties({ title: `AEWA ID Card - ${user.membershipId || user.name}` });
 
-  const url = doc.output("bloburl");
-  const w = window.open(url, "_blank");
-  if (!w) doc.save(`AEWA-IDCard-${user.membershipId || "member"}.pdf`);
+  // See the comment in openReceiptPdf — save() works reliably on mobile,
+  // window.open() after these awaited image fetches often doesn't.
+  doc.save(`AEWA-IDCard-${user.membershipId || "member"}.pdf`);
 }
