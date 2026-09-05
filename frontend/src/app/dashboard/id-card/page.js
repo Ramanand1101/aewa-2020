@@ -28,7 +28,7 @@ export default function IdCardPage() {
         <div className="flex items-center gap-3 bg-navy px-4 py-3 text-white">
           <img src="/img/logo-aewa.jpg" alt="" className="logo-round h-11 w-11 shrink-0 object-cover" />
           <div className="leading-tight">
-            <p className="text-sm font-bold">AGRICULTURE EMPLOYEE ASSOCIATION</p>
+            <p className="text-sm font-bold">AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)</p>
             <p className="text-[11px] text-white/70">Reg. No. FAI/01041/2020-2021</p>
           </div>
         </div>

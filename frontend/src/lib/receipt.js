@@ -197,8 +197,8 @@ export async function openIdCard(user, categoryLabel) {
   }
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.3);
-  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", 33, 15);
+  doc.setFontSize(6);
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)", 33, 15);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(4.3);
   doc.setTextColor(205, 216, 210);
