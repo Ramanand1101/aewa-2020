@@ -79,7 +79,6 @@ export default function ViewProfilePage() {
         <Section title={t("dash.profile.address")}>
           <Row label={t("dash.f.address")} value={user.address} />
           <Row label={t("dash.f.district")} value={user.postingDistrict?.name} />
-          <Row label={t("dash.f.block")} value={user.postingBlock?.name} />
           <Row label={t("dash.f.pin")} value={user.pincode} />
           <Row label={t("dash.f.state")} value={user.state} />
         </Section>
