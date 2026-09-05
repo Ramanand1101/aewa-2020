@@ -9,7 +9,6 @@ const BLUE = [30, 64, 175];
 const NAVY = [34, 57, 43];
 
 const CAT = { A: "GOVT / CONTRACT", B: "PRIVATE", C: "PROFESSIONAL", D: "OTHERS" };
-const CAT_TC = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 
 const money = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
 const fmtDate = (v) =>
@@ -171,42 +170,52 @@ export function openKanyadanReceipt(user, k) {
 /** Builds the membership ID card as a real PDF and opens it in a new tab. */
 export async function openIdCard(user) {
   const { jsPDF } = await import("jspdf");
-  const W = 340;
-  const H = 216;
+  const W = 350;
+  const H = 210;
   const doc = new jsPDF({ unit: "pt", format: [W, H], orientation: "landscape" });
+  const GREY = [120, 125, 122];
 
   // card outline
   doc.setDrawColor(...NAVY);
   doc.setLineWidth(1);
   doc.roundedRect(4, 4, W - 8, H - 8, 8, 8);
 
-  // header band
+  // header band — logo + org (left), Regd. No. + Member ID (right)
   doc.setFillColor(...NAVY);
-  doc.roundedRect(4, 4, W - 8, 52, 8, 8, "F");
-  doc.rect(4, 40, W - 8, 16, "F");
+  doc.roundedRect(4, 4, W - 8, 50, 8, 8, "F");
+  doc.rect(4, 38, W - 8, 16, "F");
 
   const logo = await logoDataUrl();
   if (logo) {
     try {
-      doc.addImage(logo, imgFormat(logo) || "PNG", 14, 12, 36, 36);
+      doc.addImage(logo, imgFormat(logo) || "PNG", 14, 10, 34, 34);
     } catch {
       /* skip */
     }
   }
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
-  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", 58, 26);
+  doc.setFontSize(9);
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", 54, 23);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.5);
-  doc.setTextColor(210, 220, 214);
-  doc.text("Reg. No. FAI/01041/2020-2021", 58, 39);
+  doc.setFontSize(6);
+  doc.setTextColor(205, 216, 210);
+  doc.text("Regd. No. FAI/01041/2020-2021", 54, 35);
 
-  // photo
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(5.5);
+  doc.setTextColor(205, 216, 210);
+  doc.text("MEMBER ID", W - 14, 21, { align: "right" });
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
+  doc.setTextColor(255, 255, 255);
+  doc.text(String(user.membershipId || "-"), W - 14, 34, { align: "right" });
+
+  // photo (left) + signature under it (lower-left)
   const photoX = 16;
   const photoY = 66;
-  const pw = 66;
-  const ph = 84;
+  const pw = 62;
+  const ph = 76;
   doc.setDrawColor(200, 205, 202);
   doc.setLineWidth(0.6);
   doc.rect(photoX, photoY, pw, ph);
@@ -219,44 +228,49 @@ export async function openIdCard(user) {
       /* skip */
     }
   } else {
-    doc.setTextColor(160, 165, 162);
+    doc.setTextColor(...GREY);
     doc.setFontSize(7);
     doc.text("Photo", photoX + pw / 2, photoY + ph / 2, { align: "center" });
   }
 
-  // details
-  const dx = photoX + pw + 14;
+  const signY = photoY + ph + 22;
+  doc.setDrawColor(...GREY);
+  doc.setLineWidth(0.5);
+  doc.line(photoX, signY, photoX + pw + 8, signY);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6);
+  doc.setTextColor(...GREY);
+  doc.text("Signature", photoX, signY + 10);
+
+  // details (right of photo) — no Category
+  const dx = photoX + pw + 16;
   doc.setTextColor(...NAVY);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
-  doc.text(String(user.name || "-"), dx, photoY + 12);
+  doc.text(String(user.name || "-"), dx, photoY + 10);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...GREY);
+  doc.text(String(user.designation || "-"), dx, photoY + 24);
+  doc.text(`HQ - ${user.companyName || user.headQuarter || "-"}`, dx, photoY + 36);
 
   const rows = [
-    ["Category", CAT_TC[user.userType] || user.userType || "-"],
-    ["Member ID", user.membershipId || "-"],
     ["Mobile", user.phone || "-"],
     ["District", user.postingDistrict?.name || user.district || "-"],
     ["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]
   ];
-  let y = photoY + 30;
+  let y = photoY + 54;
   doc.setFontSize(8);
   rows.forEach(([k, v]) => {
     doc.setFont("helvetica", "normal");
-    doc.setTextColor(120, 125, 122);
+    doc.setTextColor(...GREY);
     doc.text(`${k}:`, dx, y);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(...NAVY);
-    doc.text(String(v), dx + 52, y);
-    y += 15;
+    doc.text(String(v), dx + 48, y);
+    y += 14;
   });
-
-  // footer
-  doc.setFillColor(240, 242, 241);
-  doc.rect(4, H - 24, W - 8, 20, "F");
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.5);
-  doc.setTextColor(120, 125, 122);
-  doc.text("This card is for membership identification only.", W / 2, H - 11, { align: "center" });
 
   doc.setProperties({ title: `AEWA ID Card - ${user.membershipId || user.name}` });
 
