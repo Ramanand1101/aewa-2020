@@ -219,11 +219,11 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(...GOLD);
   doc.text(String(user.membershipId || "-"), W - 8, 21.5, { align: "right" });
 
-  // photo (left) + signature line beneath (lower-left)
+  // photo (left)
   const photoX = 9;
   const photoY = 42;
   const pw = 40;
-  const ph = 50;
+  const ph = 62;
   doc.setDrawColor(...GOLD);
   doc.setLineWidth(0.8);
   doc.rect(photoX, photoY, pw, ph);
@@ -240,16 +240,8 @@ export async function openIdCard(user, categoryLabel) {
     doc.text("Photo", photoX + pw / 2, photoY + ph / 2, { align: "center" });
   }
 
-  const signY = photoY + ph + 13;
-  doc.setDrawColor(...GREY);
-  doc.setLineWidth(0.4);
-  doc.line(photoX, signY, photoX + pw, signY);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(4.3);
-  doc.setTextColor(...GREY);
-  doc.text("Signature", photoX + pw / 2, signY + 6.5, { align: "center" });
-
-  // details (right of photo) — name + designation, then a tidy two-column grid
+  // details (right of photo) — name + designation + a large, prominent
+  // company name, then a tidy two-column grid
   const dx = photoX + pw + 11;
   doc.setTextColor(...NAVY);
   doc.setFont("helvetica", "bold");
@@ -261,9 +253,14 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(...GREEN);
   doc.text(String(user.designation || "-"), dx, photoY + 16.5);
 
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.5);
+  doc.setTextColor(...NAVY);
+  doc.text(String(user.companyName || "-"), dx, photoY + 26.5);
+
   doc.setDrawColor(225, 227, 224);
   doc.setLineWidth(0.5);
-  doc.line(dx, photoY + 21, W - 9, photoY + 21);
+  doc.line(dx, photoY + 31, W - 9, photoY + 31);
 
   // Each field gets a small gold bullet in place of an icon — reads as
   // "designed", not just a plain label/value list.
@@ -284,14 +281,13 @@ export async function openIdCard(user, categoryLabel) {
     ["Category", categoryLabel || user.userType || "-"],
     ["Mobile", user.phone || "-"],
     ["Head Quarter", user.headQuarter || "-"],
-    ["State", user.state || "-"],
-    ["Company", user.companyName || "-"]
+    ["State", user.state || "-"]
   ];
   if (user.userType === "D") fields.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
   fields.push(["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]);
 
   const colGap = (W - 9 - dx) / 2;
-  let gy = photoY + 31;
+  let gy = photoY + 41;
   for (let i = 0; i < fields.length; i += 2) {
     bulletRow(fields[i][0], fields[i][1], dx, gy);
     if (fields[i + 1]) bulletRow(fields[i + 1][0], fields[i + 1][1], dx + colGap, gy);

@@ -53,26 +53,23 @@ export default function IdCardPage() {
         <div className="h-[3px] bg-gold" />
 
         <div className="flex gap-4 p-4">
-          <div className="shrink-0">
-            <div className="h-28 w-24 overflow-hidden border-2 border-gold bg-navy/5">
-              {user.profilePhotoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={assetUrl(user.profilePhotoUrl)} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-xs text-navy/30">Photo</div>
-              )}
-            </div>
-            <p className="mt-2 border-t border-navy/20 pt-1 text-center text-[10px] text-navy/40">Signature</p>
+          <div className="h-36 w-24 shrink-0 overflow-hidden border-2 border-gold bg-navy/5">
+            {user.profilePhotoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={assetUrl(user.profilePhotoUrl)} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-xs text-navy/30">Photo</div>
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-hi text-base font-bold text-navy">{user.name}</p>
             <p className="text-xs italic text-green">{user.designation || "—"}</p>
+            <p className="mt-1 text-lg font-extrabold leading-tight text-navy">{user.companyName || "—"}</p>
             <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-navy/10 pt-2 text-xs">
               <IdField label={t("dash.f.category")} value={categoryLabel} />
               <IdField label={t("dash.f.mobile")} value={user.phone} />
               <IdField label={t("dash.f.headQuarter")} value={user.headQuarter || "—"} />
               <IdField label={t("dash.f.state")} value={user.state || "—"} />
-              <IdField label={t("dash.f.company")} value={user.companyName || "—"} />
               {user.userType === "D" && <IdField label={t("dash.f.subHq")} value={user.subHeadquarter || "—"} />}
               <IdField label={t("dash.f.regTime")} value={d(user.joinedAt || user.createdAt)} />
             </div>
