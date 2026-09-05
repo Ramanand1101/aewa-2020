@@ -219,9 +219,10 @@ export const ORG_ADDRESS = "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (
 /** Builds the membership ID card as a real PDF and opens it in a new tab. */
 export async function openIdCard(user, categoryLabel) {
   const { jsPDF } = await import("jspdf");
-  // Standard visiting-card size: 3.5 x 2 in (89 x 51 mm) landscape.
+  // Standard visiting-card ratio (3.5 x 2 in), stretched a bit taller so the
+  // field grid and the validity line both get breathing room.
   const W = 252;
-  const H = 144;
+  const H = 152;
   const doc = new jsPDF({ unit: "pt", format: [W, H], orientation: "landscape" });
   const GREY = [120, 125, 122];
 
@@ -340,26 +341,29 @@ export async function openIdCard(user, categoryLabel) {
   for (let i = 0; i < fields.length; i += 2) {
     bulletRow(fields[i][0], fields[i][1], dx, gy);
     if (fields[i + 1]) bulletRow(fields[i + 1][0], fields[i + 1][1], dx + colGap, gy);
-    gy += 12;
+    gy += 15;
   }
 
-  // footer band — registered address, validity, then the standard notice
-  const fb = 22;
+  // validity line — full card width, centered, sitting in the white area
+  // just above the footer (not inside the dark band)
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(5.2);
+  doc.setTextColor(...NAVY);
+  doc.text("Valid up to 30 November 2027", W / 2, H - 22, { align: "center" });
+
+  // footer band — the association's registered address, then the standard notice
+  const fb = 16;
   doc.setFillColor(...NAVY);
   doc.roundedRect(2, H - 2 - fb, W - 4, fb, 6, 6, "F");
   doc.rect(2, H - 2 - fb, W - 4, fb / 2, "F");
   doc.setFont("helvetica", "bold");
   doc.setFontSize(3.9);
   doc.setTextColor(...GOLD);
-  doc.text(ORG_ADDRESS, W / 2, H - 2 - fb + 6, { align: "center" });
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(3.7);
-  doc.setTextColor(255, 255, 255);
-  doc.text("Valid up to 30 November 2027", W / 2, H - 2 - fb + 11.5, { align: "center" });
+  doc.text(ORG_ADDRESS, W / 2, H - 2 - fb + 6.5, { align: "center" });
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(3.3);
+  doc.setFontSize(3.5);
   doc.setTextColor(205, 216, 210);
-  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb + 17, {
+  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb + 12.5, {
     align: "center"
   });
 
