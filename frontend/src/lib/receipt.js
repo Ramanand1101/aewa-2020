@@ -248,6 +248,18 @@ export async function openIdCard(user, categoryLabel) {
     } catch {
       /* skip */
     }
+
+    // faint watermark, centered in the white body area, behind everything
+    // drawn after this point (photo, name, grid, validity line)
+    try {
+      const wmSize = 80;
+      doc.saveGraphicsState();
+      doc.setGState(new doc.GState({ opacity: 0.07 }));
+      doc.addImage(logo, imgFormat(logo) || "PNG", (W - wmSize) / 2, 45, wmSize, wmSize);
+      doc.restoreGraphicsState();
+    } catch {
+      /* skip */
+    }
   }
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
