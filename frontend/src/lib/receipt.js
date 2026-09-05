@@ -168,12 +168,14 @@ export function openKanyadanReceipt(user, k) {
   });
 }
 
+export const ORG_ADDRESS = "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001";
+
 /** Builds the membership ID card as a real PDF and opens it in a new tab. */
 export async function openIdCard(user, categoryLabel) {
   const { jsPDF } = await import("jspdf");
-  // Standard ID-1 / CR80 card: 3.5 x 2 in (89 x 51 mm) landscape.
+  // A little taller than a standard CR80 to leave room for the address footer.
   const W = 252;
-  const H = 144;
+  const H = 160;
   const doc = new jsPDF({ unit: "pt", format: [W, H], orientation: "landscape" });
   const GREY = [120, 125, 122];
 
@@ -278,26 +280,37 @@ export async function openIdCard(user, categoryLabel) {
     doc.text(String(value ?? "-"), x + 6, y + 4);
   }
 
-  const colGap = (W - 9 - dx) / 2;
-  let gy = photoY + 33;
-  bulletRow("Category", categoryLabel || user.userType || "-", dx, gy);
-  bulletRow("Mobile", user.phone || "-", dx + colGap, gy);
-  gy += 20;
-  bulletRow("Head Quarter", user.headQuarter || "-", dx, gy);
-  bulletRow("Company", user.companyName || "-", dx + colGap, gy);
-  gy += 20;
-  bulletRow("Reg. Date", fmtDate(user.joinedAt || user.createdAt), dx, gy);
+  const fields = [
+    ["Category", categoryLabel || user.userType || "-"],
+    ["Mobile", user.phone || "-"],
+    ["Head Quarter", user.headQuarter || "-"],
+    ["State", user.state || "-"],
+    ["Company", user.companyName || "-"]
+  ];
+  if (user.userType === "D") fields.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
+  fields.push(["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]);
 
-  // footer band mirrors the header for a symmetric, finished look
-  const fb = 10;
+  const colGap = (W - 9 - dx) / 2;
+  let gy = photoY + 31;
+  for (let i = 0; i < fields.length; i += 2) {
+    bulletRow(fields[i][0], fields[i][1], dx, gy);
+    if (fields[i + 1]) bulletRow(fields[i + 1][0], fields[i + 1][1], dx + colGap, gy);
+    gy += 18;
+  }
+
+  // footer band — the association's registered address, then the standard notice
+  const fb = 20;
   doc.setFillColor(...NAVY);
-  doc.rect(2, H - 2 - fb, W - 4, fb, "F");
   doc.roundedRect(2, H - 2 - fb, W - 4, fb, 6, 6, "F");
   doc.rect(2, H - 2 - fb, W - 4, fb / 2, "F");
-  doc.setFont("helvetica", "normal");
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(4.2);
+  doc.setTextColor(...GOLD);
+  doc.text(ORG_ADDRESS, W / 2, H - 2 - fb + 8, { align: "center" });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(3.8);
   doc.setTextColor(205, 216, 210);
-  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb / 2 + 1.5, {
+  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb + 15, {
     align: "center"
   });
 

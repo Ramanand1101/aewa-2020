@@ -3,7 +3,7 @@
 import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
 import { assetUrl } from "@/lib/api";
-import { openIdCard } from "@/lib/receipt";
+import { openIdCard, ORG_ADDRESS } from "@/lib/receipt";
 
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
 
@@ -71,15 +71,18 @@ export default function IdCardPage() {
               <IdField label={t("dash.f.category")} value={categoryLabel} />
               <IdField label={t("dash.f.mobile")} value={user.phone} />
               <IdField label={t("dash.f.headQuarter")} value={user.headQuarter || "—"} />
+              <IdField label={t("dash.f.state")} value={user.state || "—"} />
               <IdField label={t("dash.f.company")} value={user.companyName || "—"} />
+              {user.userType === "D" && <IdField label={t("dash.f.subHq")} value={user.subHeadquarter || "—"} />}
               <IdField label={t("dash.f.regTime")} value={d(user.joinedAt || user.createdAt)} />
             </div>
           </div>
         </div>
 
-        <p className="border-t border-navy/10 bg-navy px-4 py-2 text-center text-[11px] text-white/70">
-          {t("dash.idcard.foot")}
-        </p>
+        <div className="border-t border-navy/10 bg-navy px-4 py-2 text-center">
+          <p className="text-[11px] font-semibold text-gold">{ORG_ADDRESS}</p>
+          <p className="mt-0.5 text-[10px] text-white/70">{t("dash.idcard.foot")}</p>
+        </div>
       </div>
     </div>
   );
