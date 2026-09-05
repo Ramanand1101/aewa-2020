@@ -28,7 +28,13 @@ router.put("/", ...adminOnly, async (req, res) => {
     }
     data.joiningFees = fees;
   }
-  if (b.vyawasthaFee !== undefined) data.vyawasthaFee = Number(b.vyawasthaFee) || 0;
+  if (b.vyawasthaFees && typeof b.vyawasthaFees === "object") {
+    const vFees = { ...(cfg.vyawasthaFees || {}) };
+    for (const k of ["A", "B", "C", "D"]) {
+      if (b.vyawasthaFees[k] !== undefined) vFees[k] = Number(b.vyawasthaFees[k]) || 0;
+    }
+    data.vyawasthaFees = vFees;
+  }
   for (const k of SCALARS) if (b[k] !== undefined) data[k] = b[k];
 
   const updated = await prisma.paymentConfig.update({ where: { id: "singleton" }, data });

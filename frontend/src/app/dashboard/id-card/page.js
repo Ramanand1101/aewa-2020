@@ -47,7 +47,8 @@ export default function IdCardPage() {
             <p><span className="text-navy/50">{t("dash.f.category")}: </span>{CAT[user.userType] || user.userType}</p>
             <p><span className="text-navy/50">{t("dashboard.memberId")} </span><span className="font-mono">{user.membershipId}</span></p>
             <p><span className="text-navy/50">{t("dash.f.mobile")}: </span>{user.phone}</p>
-            <p><span className="text-navy/50">{t("dash.f.district")}: </span>{user.postingDistrict?.name || "—"}</p>
+            <p><span className="text-navy/50">{t("dash.f.headQuarter")}: </span>{user.headQuarter || "—"}</p>
+            <p><span className="text-navy/50">{t("dash.f.company")}: </span>{user.companyName || "—"}</p>
             <p><span className="text-navy/50">{t("dash.f.regTime")}: </span>{d(user.joinedAt || user.createdAt)}</p>
           </div>
         </div>

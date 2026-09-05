@@ -361,8 +361,8 @@ model HomeContent {
 model PaymentConfig {
   id String @id @default("singleton")
 
-  joiningFees  Json   @default("{\"A\":0,\"B\":0,\"C\":0,\"D\":0}")
-  vyawasthaFee Float  @default(51)
+  joiningFees   Json @default("{\"A\":0,\"B\":0,\"C\":0,\"D\":0}")
+  vyawasthaFees Json @default("{\"A\":51,\"B\":51,\"C\":51,\"D\":51}")
 
   qrImageUrl String?
   qrPublicId String?

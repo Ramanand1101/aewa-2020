@@ -35,6 +35,7 @@ export default function AdminPaymentsPage() {
   if (!cfg) return <p className="text-navy/55">Loading payment settings…</p>;
 
   const setFee = (k, v) => setCfg({ ...cfg, joiningFees: { ...cfg.joiningFees, [k]: v } });
+  const setVyawasthaFee = (k, v) => setCfg({ ...cfg, vyawasthaFees: { ...cfg.vyawasthaFees, [k]: v } });
   const setField = (k, v) => setCfg({ ...cfg, [k]: v });
 
   async function save() {
@@ -45,7 +46,7 @@ export default function AdminPaymentsPage() {
         method: "PUT",
         body: JSON.stringify({
           joiningFees: cfg.joiningFees,
-          vyawasthaFee: cfg.vyawasthaFee,
+          vyawasthaFees: cfg.vyawasthaFees,
           upiId: cfg.upiId,
           upiPayeeName: cfg.upiPayeeName,
           accountHolder: cfg.accountHolder,
@@ -125,19 +126,28 @@ export default function AdminPaymentsPage() {
                 </span>
               </label>
             ))}
-            <label className="flex items-center justify-between gap-3 border-t border-navy/10 pt-3 text-sm">
-              <span className="font-semibold text-navy">Vyawastha (renewal) fee</span>
-              <span className="flex items-center gap-1">
-                <span className="text-navy/50">₹</span>
-                <input
-                  type="number"
-                  min="0"
-                  value={cfg.vyawasthaFee ?? 0}
-                  onChange={(e) => setField("vyawasthaFee", e.target.value)}
-                  className="w-28 rounded-lg border border-navy/20 px-2 py-1.5 text-right focus:border-saffron focus:outline-none"
-                />
-              </span>
-            </label>
+          </div>
+        </div>
+
+        {/* Vyawastha fee */}
+        <div className="border border-navy/10 bg-white p-5 shadow-sm">
+          <h2 className="font-bold text-navy">Vyawastha Shulk (renewal) fee by category</h2>
+          <div className="mt-4 space-y-3">
+            {CATS.map((c) => (
+              <label key={c.k} className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-navy/75">{c.label}</span>
+                <span className="flex items-center gap-1">
+                  <span className="text-navy/50">₹</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={cfg.vyawasthaFees?.[c.k] ?? 0}
+                    onChange={(e) => setVyawasthaFee(c.k, e.target.value)}
+                    className="w-28 rounded-lg border border-navy/20 px-2 py-1.5 text-right focus:border-saffron focus:outline-none"
+                  />
+                </span>
+              </label>
+            ))}
           </div>
         </div>
 

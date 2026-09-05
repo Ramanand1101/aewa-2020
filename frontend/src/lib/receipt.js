@@ -9,6 +9,7 @@ const BLUE = [30, 64, 175];
 const NAVY = [34, 57, 43];
 
 const CAT = { A: "GOVT / CONTRACT", B: "PRIVATE", C: "PROFESSIONAL", D: "OTHERS" };
+const CAT_TC = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 
 const money = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
 const fmtDate = (v) =>
@@ -252,15 +253,16 @@ export async function openIdCard(user) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.setTextColor(...GREY);
-  doc.text(String(user.designation || "-"), dx, photoY + 24);
-  doc.text(`HQ - ${user.companyName || user.headQuarter || "-"}`, dx, photoY + 36);
+  doc.text(String(user.designation || "-"), dx, photoY + 23);
 
   const rows = [
+    ["Category", CAT_TC[user.userType] || user.userType || "-"],
     ["Mobile", user.phone || "-"],
-    ["District", user.postingDistrict?.name || user.district || "-"],
+    ["Head Quarter", user.headQuarter || "-"],
+    ["Company", user.companyName || "-"],
     ["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]
   ];
-  let y = photoY + 54;
+  let y = photoY + 39;
   doc.setFontSize(8);
   rows.forEach(([k, v]) => {
     doc.setFont("helvetica", "normal");
@@ -268,8 +270,8 @@ export async function openIdCard(user) {
     doc.text(`${k}:`, dx, y);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(...NAVY);
-    doc.text(String(v), dx + 48, y);
-    y += 14;
+    doc.text(String(v), dx + 58, y);
+    y += 13;
   });
 
   doc.setProperties({ title: `AEWA ID Card - ${user.membershipId || user.name}` });

@@ -145,6 +145,7 @@ function preprocessForOcr(dataUrl) {
  */
 export default function PaymentProofUpload({
   userType,
+  expectedAmount: expectedAmountProp,
   transactionId,
   onTransactionIdChange,
   onScreenshotUploaded,
@@ -195,7 +196,7 @@ export default function PaymentProofUpload({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transactionId]);
 
-  const expectedAmount = cfg?.joiningFees?.[userType];
+  const expectedAmount = expectedAmountProp ?? cfg?.joiningFees?.[userType];
 
   // Prefill the paid-amount field with this category's fee. Re-fills on an
   // actual category change (the old amount belonged to a different fee), but
