@@ -43,6 +43,45 @@ function imgFormat(dataUrl) {
   return f === "JPG" ? "JPEG" : f;
 }
 
+// jsPDF's addImage always stretches a photo to the exact width/height given —
+// there's no CSS-style "object-fit: cover". Crop-to-fill on a canvas first so
+// a photo whose aspect ratio doesn't match the target box isn't squashed.
+function coverCropDataUrl(dataUrl, boxW, boxH) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const outW = Math.round(boxW * 3);
+        const outH = Math.round(boxH * 3);
+        const canvas = document.createElement("canvas");
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext("2d");
+        const boxRatio = outW / outH;
+        const srcRatio = img.width / img.height;
+        let sx, sy, sw, sh;
+        if (srcRatio > boxRatio) {
+          sh = img.height;
+          sw = sh * boxRatio;
+          sx = (img.width - sw) / 2;
+          sy = 0;
+        } else {
+          sw = img.width;
+          sh = sw / boxRatio;
+          sx = 0;
+          sy = (img.height - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+        resolve(canvas.toDataURL("image/jpeg", 0.92));
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
 async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a5", orientation: "landscape" });
@@ -219,15 +258,17 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(...GOLD);
   doc.text(String(user.membershipId || "-"), W - 8, 21.5, { align: "right" });
 
-  // photo (left)
+  // photo (left) — a natural passport-photo ratio (~3.5:4.5), cover-cropped
+  // so an uploaded photo of any shape fills the box without stretching.
   const photoX = 9;
   const photoY = 38;
-  const pw = 40;
-  const ph = 68;
+  const pw = 38;
+  const ph = 48;
   doc.setDrawColor(...GOLD);
   doc.setLineWidth(0.8);
   doc.rect(photoX, photoY, pw, ph);
-  const photo = user.profilePhotoUrl ? await imageDataUrl(assetUrl(user.profilePhotoUrl)) : null;
+  const photoRaw = user.profilePhotoUrl ? await imageDataUrl(assetUrl(user.profilePhotoUrl)) : null;
+  const photo = photoRaw ? await coverCropDataUrl(photoRaw, pw - 2, ph - 2) : null;
   if (photo) {
     try {
       doc.addImage(photo, imgFormat(photo) || "JPEG", photoX + 1, photoY + 1, pw - 2, ph - 2);
