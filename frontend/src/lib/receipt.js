@@ -7,6 +7,7 @@ import { assetUrl } from "@/lib/api";
 const GREEN = [31, 122, 53];
 const BLUE = [30, 64, 175];
 const NAVY = [34, 57, 43];
+const GOLD = [217, 154, 61];
 
 const CAT = { A: "GOVT / CONTRACT", B: "PRIVATE", C: "PROFESSIONAL", D: "OTHERS" };
 
@@ -179,18 +180,22 @@ export async function openIdCard(user, categoryLabel) {
   // card outline
   doc.setDrawColor(...NAVY);
   doc.setLineWidth(0.8);
-  doc.roundedRect(2, 2, W - 4, H - 4, 5, 5);
+  doc.roundedRect(2, 2, W - 4, H - 4, 6, 6);
 
   // header band — logo + org (left), Member ID (right)
-  const hb = 33;
+  const hb = 32;
   doc.setFillColor(...NAVY);
-  doc.roundedRect(2, 2, W - 4, hb, 5, 5, "F");
-  doc.rect(2, hb - 8, W - 4, 10, "F");
+  doc.roundedRect(2, 2, W - 4, hb, 6, 6, "F");
+  doc.rect(2, hb - 10, W - 4, 12, "F");
+
+  // gold accent divider under the header — the one flourish that reads "premium"
+  doc.setFillColor(...GOLD);
+  doc.rect(2, 2 + hb, W - 4, 2, "F");
 
   const logo = await logoDataUrl();
   if (logo) {
     try {
-      doc.addImage(logo, imgFormat(logo) || "PNG", 7, 6, 22, 22);
+      doc.addImage(logo, imgFormat(logo) || "PNG", 7, 6, 21, 21);
     } catch {
       /* skip */
     }
@@ -198,32 +203,32 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6);
-  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)", 33, 15);
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)", 32, 15);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(4.3);
   doc.setTextColor(205, 216, 210);
-  doc.text("Regd. No. FAI/01041/2020-2021", 33, 23);
+  doc.text("Regd. No. FAI/01041/2020-2021", 32, 22.5);
 
   doc.setFontSize(3.9);
-  doc.text("MEMBER ID", W - 8, 13, { align: "right" });
+  doc.setTextColor(205, 216, 210);
+  doc.text("MEMBER ID", W - 8, 12.5, { align: "right" });
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(6);
-  doc.setTextColor(255, 255, 255);
-  doc.text(String(user.membershipId || "-"), W - 8, 22, { align: "right" });
+  doc.setFontSize(6.4);
+  doc.setTextColor(...GOLD);
+  doc.text(String(user.membershipId || "-"), W - 8, 21.5, { align: "right" });
 
   // photo (left) + signature line beneath (lower-left)
-  const photoX = 8;
-  const photoY = 40;
+  const photoX = 9;
+  const photoY = 42;
   const pw = 40;
   const ph = 50;
-  doc.setDrawColor(200, 205, 202);
-  doc.setLineWidth(0.5);
+  doc.setDrawColor(...GOLD);
+  doc.setLineWidth(0.8);
   doc.rect(photoX, photoY, pw, ph);
   const photo = user.profilePhotoUrl ? await imageDataUrl(assetUrl(user.profilePhotoUrl)) : null;
   if (photo) {
     try {
-      doc.addImage(photo, imgFormat(photo) || "JPEG", photoX, photoY, pw, ph);
-      doc.rect(photoX, photoY, pw, ph);
+      doc.addImage(photo, imgFormat(photo) || "JPEG", photoX + 1, photoY + 1, pw - 2, ph - 2);
     } catch {
       /* skip */
     }
@@ -233,44 +238,67 @@ export async function openIdCard(user, categoryLabel) {
     doc.text("Photo", photoX + pw / 2, photoY + ph / 2, { align: "center" });
   }
 
-  const signY = photoY + ph + 14;
+  const signY = photoY + ph + 13;
   doc.setDrawColor(...GREY);
   doc.setLineWidth(0.4);
-  doc.line(photoX, signY, photoX + pw + 4, signY);
+  doc.line(photoX, signY, photoX + pw, signY);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(4.3);
   doc.setTextColor(...GREY);
-  doc.text("Signature", photoX, signY + 7);
+  doc.text("Signature", photoX + pw / 2, signY + 6.5, { align: "center" });
 
-  // details (right of photo)
-  const dx = photoX + pw + 10;
+  // details (right of photo) — name + designation, then a tidy two-column grid
+  const dx = photoX + pw + 11;
   doc.setTextColor(...NAVY);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.text(String(user.name || "-"), dx, photoY + 7);
+  doc.setFontSize(9);
+  doc.text(String(user.name || "-"), dx, photoY + 8);
 
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(5.2);
-  doc.setTextColor(...GREY);
-  doc.text(String(user.designation || "-"), dx, photoY + 16);
-
-  const rows = [
-    ["Category", categoryLabel || user.userType || "-"],
-    ["Mobile", user.phone || "-"],
-    ["Head Quarter", user.headQuarter || "-"],
-    ["Company", user.companyName || "-"],
-    ["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]
-  ];
-  let y = photoY + 27;
+  doc.setFont("helvetica", "italic");
   doc.setFontSize(5.4);
-  rows.forEach(([k, v]) => {
+  doc.setTextColor(...GREEN);
+  doc.text(String(user.designation || "-"), dx, photoY + 16.5);
+
+  doc.setDrawColor(225, 227, 224);
+  doc.setLineWidth(0.5);
+  doc.line(dx, photoY + 21, W - 9, photoY + 21);
+
+  // Each field gets a small gold bullet in place of an icon — reads as
+  // "designed", not just a plain label/value list.
+  function bulletRow(label, value, x, y) {
+    doc.setFillColor(...GOLD);
+    doc.circle(x + 1.5, y - 2, 1.5, "F");
     doc.setFont("helvetica", "normal");
+    doc.setFontSize(4.6);
     doc.setTextColor(...GREY);
-    doc.text(`${k}:`, dx, y);
+    doc.text(label.toUpperCase(), x + 6, y - 3);
     doc.setFont("helvetica", "bold");
+    doc.setFontSize(5.6);
     doc.setTextColor(...NAVY);
-    doc.text(String(v), dx + 42, y);
-    y += 8.5;
+    doc.text(String(value ?? "-"), x + 6, y + 4);
+  }
+
+  const colGap = (W - 9 - dx) / 2;
+  let gy = photoY + 33;
+  bulletRow("Category", categoryLabel || user.userType || "-", dx, gy);
+  bulletRow("Mobile", user.phone || "-", dx + colGap, gy);
+  gy += 20;
+  bulletRow("Head Quarter", user.headQuarter || "-", dx, gy);
+  bulletRow("Company", user.companyName || "-", dx + colGap, gy);
+  gy += 20;
+  bulletRow("Reg. Date", fmtDate(user.joinedAt || user.createdAt), dx, gy);
+
+  // footer band mirrors the header for a symmetric, finished look
+  const fb = 10;
+  doc.setFillColor(...NAVY);
+  doc.rect(2, H - 2 - fb, W - 4, fb, "F");
+  doc.roundedRect(2, H - 2 - fb, W - 4, fb, 6, 6, "F");
+  doc.rect(2, H - 2 - fb, W - 4, fb / 2, "F");
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.2);
+  doc.setTextColor(205, 216, 210);
+  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb / 2 + 1.5, {
+    align: "center"
   });
 
   doc.setProperties({ title: `AEWA ID Card - ${user.membershipId || user.name}` });
