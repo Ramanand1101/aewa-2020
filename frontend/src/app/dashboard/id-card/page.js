@@ -53,7 +53,7 @@ export default function IdCardPage() {
         <div className="h-[3px] bg-gold" />
 
         <div className="flex gap-4 p-4">
-          <div className="h-36 w-24 shrink-0 overflow-hidden border-2 border-gold bg-navy/5">
+          <div className="h-28 w-24 shrink-0 overflow-hidden border-2 border-gold bg-navy/5">
             {user.profilePhotoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={assetUrl(user.profilePhotoUrl)} alt="" className="h-full w-full object-cover" />

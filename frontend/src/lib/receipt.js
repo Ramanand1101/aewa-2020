@@ -173,9 +173,9 @@ export const ORG_ADDRESS = "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (
 /** Builds the membership ID card as a real PDF and opens it in a new tab. */
 export async function openIdCard(user, categoryLabel) {
   const { jsPDF } = await import("jspdf");
-  // A little taller than a standard CR80 to leave room for the address footer.
+  // Standard visiting-card size: 3.5 x 2 in (89 x 51 mm) landscape.
   const W = 252;
-  const H = 160;
+  const H = 144;
   const doc = new jsPDF({ unit: "pt", format: [W, H], orientation: "landscape" });
   const GREY = [120, 125, 122];
 
@@ -221,9 +221,9 @@ export async function openIdCard(user, categoryLabel) {
 
   // photo (left)
   const photoX = 9;
-  const photoY = 42;
+  const photoY = 38;
   const pw = 40;
-  const ph = 62;
+  const ph = 68;
   doc.setDrawColor(...GOLD);
   doc.setLineWidth(0.8);
   doc.rect(photoX, photoY, pw, ph);
@@ -246,21 +246,21 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(...NAVY);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.text(String(user.name || "-"), dx, photoY + 8);
+  doc.text(String(user.name || "-"), dx, photoY + 7);
 
   doc.setFont("helvetica", "italic");
   doc.setFontSize(5.4);
   doc.setTextColor(...GREEN);
-  doc.text(String(user.designation || "-"), dx, photoY + 16.5);
+  doc.text(String(user.designation || "-"), dx, photoY + 14.5);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(5.6);
+  doc.setFontSize(5.4);
   doc.setTextColor(90, 95, 92);
-  doc.text(String(user.companyName || "-"), dx, photoY + 24);
+  doc.text(String(user.companyName || "-"), dx, photoY + 20.5);
 
   doc.setDrawColor(225, 227, 224);
   doc.setLineWidth(0.5);
-  doc.line(dx, photoY + 28, W - 9, photoY + 28);
+  doc.line(dx, photoY + 24, W - 9, photoY + 24);
 
   // Each field gets a small gold bullet in place of an icon — reads as
   // "designed", not just a plain label/value list.
@@ -287,26 +287,26 @@ export async function openIdCard(user, categoryLabel) {
   fields.push(["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]);
 
   const colGap = (W - 9 - dx) / 2;
-  let gy = photoY + 41;
+  let gy = photoY + 32;
   for (let i = 0; i < fields.length; i += 2) {
     bulletRow(fields[i][0], fields[i][1], dx, gy);
     if (fields[i + 1]) bulletRow(fields[i + 1][0], fields[i + 1][1], dx + colGap, gy);
-    gy += 18;
+    gy += 16;
   }
 
   // footer band — the association's registered address, then the standard notice
-  const fb = 20;
+  const fb = 16;
   doc.setFillColor(...NAVY);
   doc.roundedRect(2, H - 2 - fb, W - 4, fb, 6, 6, "F");
   doc.rect(2, H - 2 - fb, W - 4, fb / 2, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(4.2);
+  doc.setFontSize(3.9);
   doc.setTextColor(...GOLD);
-  doc.text(ORG_ADDRESS, W / 2, H - 2 - fb + 8, { align: "center" });
+  doc.text(ORG_ADDRESS, W / 2, H - 2 - fb + 6.5, { align: "center" });
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(3.8);
+  doc.setFontSize(3.5);
   doc.setTextColor(205, 216, 210);
-  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb + 15, {
+  doc.text("This card is the property of AEWA — if found, please return.", W / 2, H - 2 - fb + 12.5, {
     align: "center"
   });
 
