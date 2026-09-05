@@ -64,7 +64,7 @@ export default function IdCardPage() {
           <div className="min-w-0 flex-1">
             <p className="font-hi text-base font-bold text-navy">{user.name}</p>
             <p className="text-xs italic text-green">{user.designation || "—"}</p>
-            <p className="mt-1 text-lg font-extrabold leading-tight text-navy">{user.companyName || "—"}</p>
+            <p className="mt-1 text-xs font-medium leading-tight text-navy/80">{user.companyName || "—"}</p>
             <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-navy/10 pt-2 text-xs">
               <IdField label={t("dash.f.category")} value={categoryLabel} />
               <IdField label={t("dash.f.mobile")} value={user.phone} />

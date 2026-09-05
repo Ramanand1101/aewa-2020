@@ -253,14 +253,14 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(...GREEN);
   doc.text(String(user.designation || "-"), dx, photoY + 16.5);
 
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.5);
-  doc.setTextColor(...NAVY);
-  doc.text(String(user.companyName || "-"), dx, photoY + 26.5);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(5.6);
+  doc.setTextColor(90, 95, 92);
+  doc.text(String(user.companyName || "-"), dx, photoY + 24);
 
   doc.setDrawColor(225, 227, 224);
   doc.setLineWidth(0.5);
-  doc.line(dx, photoY + 31, W - 9, photoY + 31);
+  doc.line(dx, photoY + 28, W - 9, photoY + 28);
 
   // Each field gets a small gold bullet in place of an icon — reads as
   // "designed", not just a plain label/value list.
