@@ -309,14 +309,18 @@ export async function openIdCard(user, categoryLabel) {
   doc.line(dx, photoY + 24, W - 9, photoY + 24);
 
   function bulletRow(label, value, x, y) {
+    // gold dot centered on the label's own cap-height, not on the baseline —
+    // sitting it on the baseline made it look like it hung below the letters
+    doc.setFillColor(...GOLD);
+    doc.circle(x + 1.2, y - 4.3, 1.2, "F");
     doc.setFont("helvetica", "normal");
     doc.setFontSize(4.6);
     doc.setTextColor(...GREY);
-    doc.text(label.toUpperCase(), x, y - 3);
+    doc.text(label.toUpperCase(), x + 5, y - 3);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(5.6);
     doc.setTextColor(...NAVY);
-    doc.text(String(value ?? "-"), x, y + 4);
+    doc.text(String(value ?? "-"), x + 5, y + 4);
   }
 
   const fields = [
