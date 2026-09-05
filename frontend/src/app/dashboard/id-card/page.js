@@ -7,25 +7,17 @@ import { openIdCard } from "@/lib/receipt";
 
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
 
-// English category labels for the PDF (helvetica can't render Devanagari).
-const CAT_EN = {
-  A: "Government & Contract Staff",
-  B: "Private Employees",
-  C: "Professionals",
-  D: "Others"
-};
-
 export default function IdCardPage() {
   const { user } = useMember();
   const { t } = useLanguage();
-  const categoryLabel = user.userType ? t(`register.userType${user.userType}`) : "—";
+  const categoryLabel = user.userType || "—";
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.idCard")}</h1>
         <button
-          onClick={() => openIdCard(user, CAT_EN[user.userType] || user.userType)}
+          onClick={() => openIdCard(user, user.userType)}
           className="round-lg bg-green px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110"
         >
           {t("dash.idcard.print")}
