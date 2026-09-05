@@ -70,6 +70,8 @@ export default function IdCardPage() {
               <IdField label={t("dash.f.mobile")} value={user.phone} />
               <IdField label={t("dash.f.headQuarter")} value={user.headQuarter || "—"} />
               <IdField label={t("dash.f.state")} value={user.state || "—"} />
+              <IdField label={t("dash.f.email")} value={user.email || "—"} />
+              <IdField label={t("dash.f.emergencyNumber")} value={user.nomineeMobile || "—"} />
               {user.userType === "D" && <IdField label={t("dash.f.subHq")} value={user.subHeadquarter || "—"} />}
               <IdField label={t("dash.f.regTime")} value={d(user.joinedAt || user.createdAt)} />
             </div>

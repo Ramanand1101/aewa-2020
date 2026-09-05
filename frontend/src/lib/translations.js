@@ -322,6 +322,7 @@ export const TRANSLATIONS = {
   "dash.f.nomineeName": { hi: "नॉमिनी का नाम", en: "Nominee Name" },
   "dash.f.nomineeRelation": { hi: "नॉमिनी से संबंध", en: "Nominee Relation" },
   "dash.f.nomineeMobile": { hi: "नॉमिनी मोबाइल", en: "Nominee Mobile" },
+  "dash.f.emergencyNumber": { hi: "आपातकालीन नंबर", en: "Emergency Number" },
   "dash.f.txnId": { hi: "ट्रांज़ेक्शन आईडी", en: "Transaction ID" },
   "dash.f.amountPaid": { hi: "भुगतान राशि", en: "Amount Paid" },
   "dash.f.lastPayment": { hi: "अंतिम भुगतान", en: "Last Payment" },

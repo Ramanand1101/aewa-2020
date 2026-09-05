@@ -327,17 +327,19 @@ export async function openIdCard(user, categoryLabel) {
     ["Category", categoryLabel || user.userType || "-"],
     ["Mobile", user.phone || "-"],
     ["Head Quarter", user.headQuarter || "-"],
-    ["State", user.state || "-"]
+    ["State", user.state || "-"],
+    ["Email", user.email || "-"],
+    ["Emergency No.", user.nomineeMobile || "-"]
   ];
   if (user.userType === "D") fields.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
   fields.push(["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]);
 
   const colGap = (W - 9 - dx) / 2;
-  let gy = photoY + 32;
+  let gy = photoY + 30;
   for (let i = 0; i < fields.length; i += 2) {
     bulletRow(fields[i][0], fields[i][1], dx, gy);
     if (fields[i + 1]) bulletRow(fields[i + 1][0], fields[i + 1][1], dx + colGap, gy);
-    gy += 16;
+    gy += 14;
   }
 
   // footer band — the association's registered address, then the standard notice
