@@ -9,12 +9,9 @@ const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-"
 
 function IdField({ label, value }) {
   return (
-    <p className="flex items-baseline gap-1.5">
-      <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true" />
-      <span className="min-w-0">
-        <span className="block text-[9px] uppercase tracking-wide text-navy/45">{label}</span>
-        <span className="font-semibold text-navy">{value}</span>
-      </span>
+    <p className="min-w-0">
+      <span className="block text-[9px] uppercase tracking-wide text-navy/45">{label}</span>
+      <span className="font-semibold text-navy">{value}</span>
     </p>
   );
 }

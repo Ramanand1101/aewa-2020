@@ -51,13 +51,7 @@ function coverCropDataUrl(dataUrl, boxW, boxH) {
     const img = new Image();
     img.onload = () => {
       try {
-        const outW = Math.round(boxW * 3);
-        const outH = Math.round(boxH * 3);
-        const canvas = document.createElement("canvas");
-        canvas.width = outW;
-        canvas.height = outH;
-        const ctx = canvas.getContext("2d");
-        const boxRatio = outW / outH;
+        const boxRatio = boxW / boxH;
         const srcRatio = img.width / img.height;
         let sx, sy, sw, sh;
         if (srcRatio > boxRatio) {
@@ -71,8 +65,19 @@ function coverCropDataUrl(dataUrl, boxW, boxH) {
           sx = 0;
           sy = (img.height - sh) / 2;
         }
+        // Keep the crop at the source's own resolution (never upscale a
+        // low-res photo, never throw away detail from a high-res one) —
+        // capped so a huge upload doesn't produce an oversized data URL.
+        const MAX_DIM = 1200;
+        const scale = Math.min(1, MAX_DIM / Math.max(sw, sh));
+        const outW = Math.max(1, Math.round(sw * scale));
+        const outH = Math.max(1, Math.round(sh * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext("2d");
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-        resolve(canvas.toDataURL("image/jpeg", 0.92));
+        resolve(canvas.toDataURL("image/jpeg", 0.95));
       } catch {
         resolve(dataUrl);
       }
@@ -303,19 +308,15 @@ export async function openIdCard(user, categoryLabel) {
   doc.setLineWidth(0.5);
   doc.line(dx, photoY + 24, W - 9, photoY + 24);
 
-  // Each field gets a small gold bullet in place of an icon — reads as
-  // "designed", not just a plain label/value list.
   function bulletRow(label, value, x, y) {
-    doc.setFillColor(...GOLD);
-    doc.circle(x + 1.5, y - 2, 1.5, "F");
     doc.setFont("helvetica", "normal");
     doc.setFontSize(4.6);
     doc.setTextColor(...GREY);
-    doc.text(label.toUpperCase(), x + 6, y - 3);
+    doc.text(label.toUpperCase(), x, y - 3);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(5.6);
     doc.setTextColor(...NAVY);
-    doc.text(String(value ?? "-"), x + 6, y + 4);
+    doc.text(String(value ?? "-"), x, y + 4);
   }
 
   const fields = [
