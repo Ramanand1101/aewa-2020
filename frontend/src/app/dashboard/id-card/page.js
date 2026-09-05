@@ -5,6 +5,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { assetUrl } from "@/lib/api";
 import { openIdCard, ORG_ADDRESS } from "@/lib/receipt";
 
+const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
 // Accounts migrated from before Designation/Head Quarter existed have a
 // literal "—" placeholder there — fall back to the old Profession/Workplace.
 const orLegacy = (v, legacy) => (v && v !== "—" ? v : legacy);
@@ -24,7 +25,6 @@ function IdField({ label, value }) {
 export default function IdCardPage() {
   const { user } = useMember();
   const { t } = useLanguage();
-  const categoryLabel = user.userType || "—";
 
   return (
     <div>
@@ -68,13 +68,13 @@ export default function IdCardPage() {
             <p className="text-xs italic text-green">{orLegacy(user.designation, user.profession) || "—"}</p>
             <p className="mt-1 text-xs font-medium leading-tight text-navy/80">{user.companyName || "—"}</p>
             <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-              <IdField label={t("dash.f.category")} value={categoryLabel} />
               <IdField label={t("dash.f.mobile")} value={user.phone} />
               <IdField label={t("dash.f.headQuarter")} value={orLegacy(user.headQuarter, user.workplace) || "—"} />
               <IdField label={t("dash.f.state")} value={user.state || "—"} />
               <IdField label={t("dash.f.email")} value={user.email || "—"} />
               <IdField label={t("dash.f.emergencyNumber")} value={user.nomineeMobile || "—"} />
               {user.userType === "D" && <IdField label={t("dash.f.subHq")} value={user.subHeadquarter || "—"} />}
+              <IdField label={t("dash.f.regTime")} value={d(user.joinedAt || user.createdAt)} />
             </div>
           </div>
         </div>

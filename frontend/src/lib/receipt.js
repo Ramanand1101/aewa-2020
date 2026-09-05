@@ -326,7 +326,6 @@ export async function openIdCard(user, categoryLabel) {
   }
 
   const fields = [
-    ["Category", categoryLabel || user.userType || "-"],
     ["Mobile", user.phone || "-"],
     ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"],
     ["State", user.state || "-"],
@@ -334,6 +333,7 @@ export async function openIdCard(user, categoryLabel) {
     ["Emergency No.", user.nomineeMobile || "-"]
   ];
   if (user.userType === "D") fields.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
+  fields.push(["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]);
 
   const colGap = (W - 9 - dx) / 2;
   let gy = photoY + 30;
