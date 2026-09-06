@@ -116,55 +116,57 @@ async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) 
   // heading
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(16);
-  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 50, { align: "center" });
+  doc.setFontSize(19);
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 52, { align: "center" });
   const hw = doc.getTextWidth("AGRICULTURE EMPLOYEE ASSOCIATION");
-  doc.setLineWidth(1);
-  doc.line(mid - hw / 2, 56, mid + hw / 2, 56);
+  doc.setLineWidth(1.2);
+  doc.line(mid - hw / 2, 59, mid + hw / 2, 59);
 
   doc.setFont("times", "normal");
   doc.setTextColor(...BLUE);
-  doc.setFontSize(7.5);
+  doc.setFontSize(8.5);
   doc.text(
     "PAN No. AAKAA7218H    .    A Employee Charitable Society    .    Regd. No. FAI/0104/2020-2021",
     mid,
-    71,
+    74,
     { align: "center" }
   );
-  doc.setFontSize(6);
+  doc.setFontSize(7);
   doc.text(
     "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001    |    Helpline: 9415488357    |    aeaup.2020@gmail.com",
     mid,
-    82,
+    86,
     { align: "center" }
   );
 
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(9);
-  doc.text(categoryLabel, mid, 102, { align: "center" });
+  doc.setFontSize(12);
+  doc.text(categoryLabel, mid, 108, { align: "center" });
 
   const x = 48;
   const xr = W - 48;
-  let y = 126;
-  doc.setTextColor(...BLUE);
-  doc.setFontSize(8);
+  let y = 134;
   rows.forEach(([k, v]) => {
     doc.setFont("times", "normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(90, 95, 92);
     doc.text(`${k} :  `, x, y);
     doc.setFont("times", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...NAVY);
     doc.text(String(v ?? "-"), x + doc.getTextWidth(`${k} :  `), y);
     doc.setDrawColor(...BLUE);
-    doc.setLineWidth(0.4);
+    doc.setLineWidth(0.5);
     doc.setLineDashPattern([1, 1.5], 0);
-    doc.line(x, y + 6, xr, y + 6);
+    doc.line(x, y + 7, xr, y + 7);
     doc.setLineDashPattern([], 0);
-    y += 22;
+    y += 26;
   });
 
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
-  doc.setFontSize(13);
+  doc.setFontSize(15);
   doc.text(thanks, mid, y + 16, { align: "center" });
 
   doc.setProperties({ title });
