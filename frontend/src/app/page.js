@@ -85,7 +85,7 @@ export default function HomePage() {
       <section className="relative flex min-h-[540px] items-center overflow-hidden bg-navy text-white sm:min-h-[640px]">
         <SectionImageSlider section="hero" fill />
         <div aria-hidden="true" className="absolute inset-0 bg-black/15" />
-        <div className="section relative w-full">
+        <div className="section-wide relative">
           <div className="max-w-lg bg-navy/70 p-8 shadow-xl backdrop-blur-sm sm:p-10">
             <h1 className="font-hero text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
               {t("home2.hero.heading1")} {t("home2.hero.heading2")} {t("home2.hero.heading3")}
@@ -105,7 +105,7 @@ export default function HomePage() {
 
       {/* About — ditto of the "Shiksha ki Raksha" split-card layout */}
       <section className="bg-cream">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="section-wide">
           <div className="round-xl mt-[10px] overflow-hidden">
             <div className="grid lg:grid-cols-2 lg:items-stretch">
               <div className="relative min-h-[280px] lg:min-h-[440px]">
@@ -147,7 +147,7 @@ export default function HomePage() {
 
       {/* Causes — story-card grid (Bal Raksha Bharat style), full-width white band */}
       <section className="w-full bg-white">
-        <div className="px-4 py-10 sm:px-8 sm:py-14 lg:px-14 xl:px-20">
+        <div className="section-wide">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-green">{causes.eyebrow}</p>
@@ -188,7 +188,7 @@ export default function HomePage() {
 
       {/* Impact — full-width band: heading + CTA left, inline stats right */}
       <section className="w-full bg-green/[0.07]">
-        <div className="px-4 py-12 sm:px-8 sm:py-16 lg:px-14 xl:px-20">
+        <div className="section-wide">
           <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:gap-16">
             <div>
               <h2 className="font-serif text-3xl font-extrabold uppercase leading-tight text-green sm:text-4xl">
@@ -211,7 +211,7 @@ export default function HomePage() {
       <Gallery />
 
       {/* Latest updates */}
-      <section className="section bg-gold/[0.08]">
+      <section className="section-wide bg-gold/[0.08]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-serif text-3xl font-bold text-navy">{t("home2.updates.heading")}</h2>
         </div>
@@ -221,7 +221,7 @@ export default function HomePage() {
       </section>
 
       {/* Network band (replaces fabricated partner logos) */}
-      <section className="section">
+      <section className="section-wide">
         <div className="rounded-2xl bg-navy p-10 text-center sm:p-14">
           <p className="text-xs font-bold uppercase tracking-widest text-gold">{t("home2.network.eyebrow")}</p>
           <h2 className="font-serif mt-3 text-2xl font-bold text-white sm:text-3xl">{t("home2.network.heading")}</h2>
@@ -230,7 +230,7 @@ export default function HomePage() {
       </section>
 
       {/* User type selector — kept, real functionality */}
-      <section className="section bg-green/[0.07]">
+      <section className="section-wide bg-green/[0.07]">
         <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home.userType.heading")}</h2>
         <div className="mt-8">
           <CategoryStats />
@@ -239,14 +239,14 @@ export default function HomePage() {
 
       {/* Campaign card */}
       <section>
-        <div className="section max-w-md">
+        <div className="section-wide">
           <HeroCampaignCard />
         </div>
       </section>
 
       {/* CTA banner */}
       <section className="bg-rust">
-        <div className="section flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
+        <div className="section-wide flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
           <div>
             <h3 className="font-serif text-xl font-bold text-white">{t("home2.cta.heading")}</h3>
             <p className="font-hi mt-1 text-sm text-white/90">{t("home2.cta.text")}</p>

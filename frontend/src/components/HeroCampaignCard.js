@@ -32,7 +32,7 @@ export default function HeroCampaignCard() {
         <span className="ml-1 text-xs font-medium text-navy/50">{t("heroCard.totalDisbursed")}</span>
       </p>
       <div className="mt-4">
-        <Link href="/vyawastha-shulk" className="btn-primary block px-3 py-2 text-center text-sm">{t("heroCard.payShulk")}</Link>
+        <Link href="/vyawastha-shulk" className="btn-primary inline-block px-6 py-2.5 text-sm">{t("heroCard.payShulk")}</Link>
       </div>
     </div>
   );

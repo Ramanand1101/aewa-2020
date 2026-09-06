@@ -75,6 +75,12 @@ video {
   @apply mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8;
 }
 
+/* Edge-to-edge band: no max-width, generous side padding that widens with
+   the viewport. Used for the full-width homepage sections. */
+.section-wide {
+  @apply w-full px-4 py-10 sm:px-8 sm:py-14 lg:px-14 xl:px-20;
+}
+
 .input {
   @apply w-full rounded-xl border border-navy/20 px-4 py-2.5 text-navy transition placeholder:text-navy/40 focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/40;
 }
