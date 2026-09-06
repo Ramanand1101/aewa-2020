@@ -1,14 +1,20 @@
 import "./globals.css";
-import { Plus_Jakarta_Sans, Halant, Mukta, Baloo_2 } from "next/font/google";
+import { Onest, Bricolage_Grotesque, Halant, Mukta, Baloo_2 } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
 import PWARegister from "@/components/PWARegister";
 import { LanguageProvider } from "@/lib/LanguageContext";
 
-// Latin type — Plus Jakarta Sans: humanist-geometric, friendly, wide weight range.
-// (var name kept as --font-onest so the Tailwind theme + globals don't need touching.)
-const onest = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
+// Latin body — Onest: clean, neutral, low-contrast humanist sans (Bhumi uses it too).
+const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
+// Latin headings — Bricolage Grotesque: chunky, characterful contemporary grotesque.
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-display",
+  display: "swap"
+});
 // Devanagari headings — Halant: a warm Devanagari serif with real bold weights.
 const notoSerifDev = Halant({
   subsets: ["devanagari", "latin"],
@@ -16,7 +22,7 @@ const notoSerifDev = Halant({
   variable: "--font-noto-serif-dev",
   display: "swap"
 });
-// Devanagari body — Mukta: clean, even-colour UI face that pairs with Plus Jakarta Sans.
+// Devanagari body — Mukta: clean, even-colour UI face.
 const notoSansDev = Mukta({
   subsets: ["devanagari", "latin"],
   weight: ["300", "400", "500", "600", "700"],
@@ -64,7 +70,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="hi" className={`${onest.variable} ${notoSerifDev.variable} ${notoSansDev.variable} ${hero.variable}`}>
+    <html lang="hi" className={`${onest.variable} ${display.variable} ${notoSerifDev.variable} ${notoSansDev.variable} ${hero.variable}`}>
       <body className="flex min-h-screen flex-col pb-14 sm:pb-0">
         <LanguageProvider>
           <Navbar />

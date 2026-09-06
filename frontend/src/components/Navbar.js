@@ -53,7 +53,7 @@ export default function Navbar() {
             <LanguageToggle />
             {user ? (
               <Link href="/dashboard" className="flex items-center gap-2" aria-label={t("nav.orgName")}>
-                <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
+                <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-navy">
                   {initial}
                 </span>
                 <span className="hidden leading-tight sm:block">
@@ -66,7 +66,7 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="whitespace-nowrap rounded-lg border-2 border-saffron px-2.5 py-1 text-xs font-semibold text-saffron transition hover:bg-saffron hover:text-white sm:px-4 sm:py-1.5 sm:text-sm"
+                className="round-full whitespace-nowrap bg-saffron px-3.5 py-1.5 text-xs font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e8850f] hover:shadow-lifted sm:px-5 sm:text-sm"
               >
                 <span className="sm:hidden">{t("nav.login")}</span>
                 <span className="hidden sm:inline">

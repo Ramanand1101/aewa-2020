@@ -632,6 +632,7 @@ export const TRANSLATIONS = {
   "home.intro.eyebrow": { hi: "हमारी पहल", en: "Our Initiative" },
 
   // Home v2 — hero
+  "home2.hero.eyebrow": { hi: "सेवा · सहयोग · साथ", en: "Service · Support · Together" },
   "home2.hero.heading1": { hi: "मिलकर बनाएं", en: "Building Better" },
   "home2.hero.heading2": { hi: "बेहतर कल", en: "Tomorrows" },
   "home2.hero.heading3": { hi: "हर सदस्य के लिए", en: "for Every Member" },

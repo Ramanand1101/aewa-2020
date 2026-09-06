@@ -84,19 +84,21 @@ export default function HomePage() {
       {/* Hero — full-bleed photo with a solid amber content box (Naandi style) */}
       <section className="relative flex min-h-[540px] items-center overflow-hidden bg-navy text-white sm:min-h-[640px]">
         <SectionImageSlider section="hero" fill />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-ink/70 via-ink/35 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-navy/80 via-navy/40 to-transparent" />
         <div className="section-wide relative">
-          <div className="max-w-xl rounded-3xl border border-white/15 bg-ink/55 p-8 shadow-lifted backdrop-blur-md sm:p-10">
-            <span className="eyebrow text-sprout">{t("nav.orgName")}</span>
-            <h1 className="font-hero mt-4 text-3xl font-extrabold leading-[1.15] text-white sm:text-4xl lg:text-5xl">
+          <div className="max-w-xl rounded-[2rem] border border-white/15 bg-navy/70 p-8 shadow-lifted backdrop-blur-md sm:p-10">
+            <span className="inline-flex items-center gap-2 rounded-full bg-gold px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-widest text-navy shadow-sm">
+              {t("home2.hero.eyebrow")}
+            </span>
+            <h1 className="font-hero mt-5 text-4xl font-extrabold leading-[1.08] text-cream sm:text-5xl lg:text-6xl">
               {t("home2.hero.heading1")} {t("home2.hero.heading2")} {t("home2.hero.heading3")}
             </h1>
-            <p className="font-hi mt-5 leading-relaxed text-white/85">{t("home2.hero.text")}</p>
+            <p className="font-hi mt-5 leading-relaxed text-cream/85">{t("home2.hero.text")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/about" className="rounded-xl bg-white px-6 py-3 text-sm font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
+              <Link href="/about" className="round-full bg-saffron px-7 py-3 text-sm font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e8850f] hover:shadow-lifted">
                 {t("home2.hero.cta1")} →
               </Link>
-              <Link href="/register" className="rounded-xl border-2 border-white/80 px-6 py-3 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-navy">
+              <Link href="/register" className="round-full border-2 border-cream/70 px-7 py-3 text-sm font-bold text-cream transition duration-200 hover:-translate-y-0.5 hover:bg-cream hover:text-navy">
                 {t("home2.hero.cta2")} →
               </Link>
             </div>
@@ -151,7 +153,7 @@ export default function HomePage() {
               <span className="eyebrow text-green">{causes.eyebrow}</span>
               <h2 className="font-serif mt-3 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
             </div>
-            <Link href={causes.viewAllHref} className="round-full border border-green px-5 py-2 text-sm font-semibold text-green transition duration-200 hover:bg-green hover:text-white">
+            <Link href={causes.viewAllHref} className="round-full border-2 border-navy px-6 py-2.5 text-sm font-bold text-navy transition duration-200 hover:-translate-y-0.5 hover:bg-navy hover:text-cream">
               {causes.viewAll}
             </Link>
           </div>
@@ -168,14 +170,14 @@ export default function HomePage() {
                   className="w-full transition duration-500 group-hover:scale-[1.04]"
                 />
               </div>
-              <h3 className="font-serif mt-6 text-xl font-bold leading-snug text-rust sm:text-2xl">{c.title}</h3>
+              <h3 className="font-serif mt-6 text-xl font-extrabold leading-snug text-navy sm:text-2xl">{c.title}</h3>
               {c.desc && (
                 <p className="font-hi mt-3 line-clamp-5 text-sm leading-relaxed text-navy/70">{c.desc}</p>
               )}
               <div className="mt-auto pt-6">
                 <Link
                   href={c.href}
-                  className="round-full inline-flex items-center gap-1.5 bg-navy px-6 py-2.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-navy/85 hover:shadow-lifted"
+                  className="round-full inline-flex items-center gap-1.5 bg-saffron px-6 py-2.5 text-sm font-bold text-navy transition duration-200 hover:-translate-y-0.5 hover:bg-[#e8850f] hover:shadow-lifted"
                 >
                   {causes.readMore} <span aria-hidden>→</span>
                 </Link>
@@ -244,13 +246,13 @@ export default function HomePage() {
       </section>
 
       {/* CTA banner */}
-      <section className="bg-gradient-to-r from-rust to-[#c9501f]">
+      <section className="bg-gradient-to-r from-rust to-[#dd5a2c]">
         <div className="section-wide flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
           <div>
-            <h3 className="font-serif text-xl font-bold text-white sm:text-2xl">{t("home2.cta.heading")}</h3>
-            <p className="font-hi mt-1 text-sm text-white/90">{t("home2.cta.text")}</p>
+            <h3 className="font-serif text-2xl font-extrabold text-cream sm:text-3xl">{t("home2.cta.heading")}</h3>
+            <p className="font-hi mt-1 text-sm text-cream/90">{t("home2.cta.text")}</p>
           </div>
-          <Link href="/register" className="round-full shrink-0 bg-white px-7 py-3 text-sm font-bold text-rust shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
+          <Link href="/register" className="round-full shrink-0 bg-cream px-7 py-3 text-sm font-bold text-rust shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
             {t("home2.cta.button")} →
           </Link>
         </div>

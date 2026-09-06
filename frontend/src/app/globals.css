@@ -29,12 +29,12 @@ html {
 
 body {
   @apply text-navy font-body;
-  /* Warm paper base with a whisper of green light from the top — stops the
-     page reading as flat card-on-white. */
-  background-color: #f7f5ee;
+  /* Warm cream paper with a low marigold glow top-left and a leaf-green glow
+     top-right — the Bhumi warm-neutral base. */
+  background-color: #f7f6f0;
   background-image:
-    radial-gradient(1200px 600px at 15% -10%, rgba(94, 175, 76, 0.1), transparent 60%),
-    radial-gradient(1000px 520px at 100% 0%, rgba(223, 164, 62, 0.09), transparent 55%);
+    radial-gradient(1200px 600px at 12% -12%, rgba(245, 145, 30, 0.1), transparent 60%),
+    radial-gradient(1000px 520px at 100% 0%, rgba(117, 172, 57, 0.1), transparent 55%);
   background-attachment: fixed;
   /* `clip` (not `hidden`) stops a stray wide element from scrolling the page
      without turning body into a scroll container — which would break every
@@ -43,14 +43,16 @@ body {
 }
 
 ::selection {
-  background: rgba(94, 175, 76, 0.28);
+  background: rgba(245, 145, 30, 0.28);
 }
 
-/* Headings breathe a little tighter and darker than body copy. */
+/* Headings — Bricolage Grotesque (Latin) / Halant (Devanagari), tight tracking. */
 h1,
 h2,
-h3 {
-  letter-spacing: -0.018em;
+h3,
+h4 {
+  font-family: var(--font-display), var(--font-noto-serif-dev), var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* Media never overflows its container on small screens. */
@@ -70,17 +72,17 @@ video {
 }
 
 .font-hero {
-  font-family: var(--font-hero), var(--font-noto-serif-dev), "Baloo 2", serif;
+  font-family: var(--font-display), var(--font-hero), var(--font-noto-serif-dev), serif;
   font-weight: 800;
 }
 
+/* Bhumi-style buttons: full pill, marigold fill with dark ink text, gentle lift. */
 .btn-primary {
-  @apply inline-block rounded-xl px-6 py-3 font-semibold text-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted hover:brightness-[1.06] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2;
-  background-image: linear-gradient(135deg, #369052 0%, #2e7d46 55%, #276a3c 100%);
+  @apply inline-block rounded-full bg-saffron px-7 py-3 font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e8850f] hover:shadow-lifted active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2;
 }
 
 .btn-outline {
-  @apply inline-block rounded-xl border-2 border-navy/80 px-6 py-3 font-semibold text-navy transition duration-200 hover:-translate-y-0.5 hover:bg-navy hover:text-white hover:shadow-lifted focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2;
+  @apply inline-block rounded-full border-2 border-navy px-7 py-3 font-bold text-navy transition duration-200 hover:-translate-y-0.5 hover:bg-navy hover:text-cream hover:shadow-lifted focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2;
 }
 
 .card {
@@ -91,11 +93,12 @@ video {
 }
 
 /* Small uppercase section label — sits above a heading. Inherits its colour
-   from the parent's `text-*` class. */
+   from the parent's `text-*` class; the pill is a tint of that same colour so
+   it stays legible on both light bands and dark photo/forest backgrounds. */
 .eyebrow {
-  @apply inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-widest;
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  background: rgba(255, 255, 255, 0.6);
+  @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 .eyebrow::before {
   content: "";
@@ -105,15 +108,18 @@ video {
   background: currentColor;
 }
 
-/* Gradient section bands — replace the old flat colour-mix tints. */
+/* Gradient section bands — warm Bhumi tints. */
 .band-mist {
-  background-image: linear-gradient(180deg, #f7f5ee 0%, #eaf1e7 45%, #e3eede 100%);
+  background-image: linear-gradient(180deg, #f7f6f0 0%, #edf6e1 45%, #e4f1d3 100%);
 }
 .band-honey {
-  background-image: linear-gradient(180deg, #f7f5ee 0%, #f7e9cf 100%);
+  background-image: linear-gradient(180deg, #f7f6f0 0%, #fcebcd 100%);
+}
+.band-peach {
+  background-image: linear-gradient(180deg, #f7f6f0 0%, #ffe4c2 100%);
 }
 .band-forest {
-  background-image: linear-gradient(150deg, #1b3a2c 0%, #163122 60%, #122419 100%);
+  background-image: linear-gradient(150deg, #1a1305 0%, #120c02 55%, #0d0901 100%);
 }
 
 .section {

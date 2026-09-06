@@ -5,10 +5,10 @@ import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
 const USER_TYPE_META = {
-  A: { titleKey: "categoryStats.a.title", subtitleKey: "categoryStats.a.subtitle", color: "bg-navy", box: "border-t-navy bg-navy/[0.04]" },
-  B: { titleKey: "categoryStats.b.title", subtitleKey: "categoryStats.b.subtitle", color: "bg-green", box: "border-t-green bg-green/[0.06]" },
-  C: { titleKey: "categoryStats.c.title", subtitleKey: "categoryStats.c.subtitle", color: "bg-saffron", box: "border-t-saffron bg-saffron/[0.06]" },
-  D: { titleKey: "categoryStats.d.title", subtitleKey: "categoryStats.d.subtitle", color: "bg-gold", box: "border-t-gold bg-gold/[0.08]" }
+  A: { titleKey: "categoryStats.a.title", subtitleKey: "categoryStats.a.subtitle", color: "bg-navy text-cream", box: "border-t-navy bg-navy/[0.04]" },
+  B: { titleKey: "categoryStats.b.title", subtitleKey: "categoryStats.b.subtitle", color: "bg-green text-cream", box: "border-t-green bg-green/[0.08]" },
+  C: { titleKey: "categoryStats.c.title", subtitleKey: "categoryStats.c.subtitle", color: "bg-saffron text-navy", box: "border-t-saffron bg-saffron/[0.08]" },
+  D: { titleKey: "categoryStats.d.title", subtitleKey: "categoryStats.d.subtitle", color: "bg-gold text-navy", box: "border-t-gold bg-gold/[0.1]" }
 };
 
 export default function CategoryStats() {
@@ -35,7 +35,7 @@ export default function CategoryStats() {
         {Object.entries(USER_TYPE_META).map(([key, meta]) => (
           <div key={key} className={`card card-hover flex min-h-[240px] flex-col justify-between border-t-4 ${meta.box}`}>
             <div>
-              <span className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl text-xl font-bold text-white shadow-sm ${meta.color}`}>
+              <span className={`round-2xl inline-flex h-14 w-14 items-center justify-center text-xl font-bold shadow-sm ${meta.color}`}>
                 {key}
               </span>
               <h3 className="font-hi mt-4 text-xl font-bold text-navy">{t(meta.titleKey)}</h3>
