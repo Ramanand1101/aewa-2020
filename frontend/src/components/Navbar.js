@@ -137,17 +137,23 @@ export default function Navbar() {
       )}
 
       {announce && (
-        <div className="flex items-center justify-center gap-2 bg-gradient-to-r from-gold to-[#e79a26] px-4 py-2 text-xs font-bold text-ink sm:text-sm">
-          <Link href="/register" className="text-center transition hover:brightness-95">
+        <div className="relative flex items-center justify-center gap-2.5 bg-gradient-to-r from-gold via-[#f4b455] to-[#e79a26] px-10 py-2.5 text-xs font-bold text-ink shadow-[inset_0_-1px_0_rgba(32,38,28,0.15)] sm:text-sm">
+          <span className="hidden shrink-0 items-center gap-1.5 round-full bg-ink/85 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-gold sm:inline-flex">
+            <span className="h-1.5 w-1.5 round-full bg-gold motion-safe:animate-pulse" />
+            {lang === "hi" ? "सूचना" : "Notice"}
+          </span>
+          <Link href="/register" className="text-center underline-offset-2 transition hover:underline">
             {t("nav.announcement")}
           </Link>
           <button
             type="button"
             onClick={() => setAnnounce(false)}
             aria-label={lang === "hi" ? "बंद करें" : "Close"}
-            className="shrink-0 leading-none text-ink/70 transition hover:text-ink"
+            className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center round-full text-ink/70 transition hover:bg-ink/10 hover:text-ink"
           >
-            ✕
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
       )}
