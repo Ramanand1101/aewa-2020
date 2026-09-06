@@ -45,6 +45,11 @@ export const TRANSLATIONS = {
   "footer.badgeTitle": { hi: "पंजीकृत संस्था", en: "Registered Org" },
   "footer.badgeSub": { hi: "भारत सरकार पंजी. FAI/01041/2020-2021", en: "Govt. Reg. FAI/01041/2020-2021" },
   "footer.charityLine": { hi: "पंजीकरण सं. : FAI/01041/2020-2021", en: "Registration No. : FAI/01041/2020-2021" },
+  "footer.joinKicker": { hi: "अभियान से जुड़ें", en: "JOIN THE MOVEMENT" },
+  "footer.joinHeading1": { hi: "आपके पास शक्ति है", en: "You Have the Power to" },
+  "footer.joinHeading2": { hi: "एक जीवन बदलने की", en: "Change a Life" },
+  "footer.joinCta1": { hi: "सदस्य बनें", en: "Become a Member" },
+  "footer.joinCta2": { hi: "संपर्क करें", en: "Contact Us" },
 
   // Logout
   "logout.button": { hi: "Logout", en: "Logout" },

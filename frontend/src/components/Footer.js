@@ -4,233 +4,68 @@ import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
 
 /* ------------------------------------------------------------------ */
-/*  Flat single-colour crowd silhouette — a "seva" scene: giving a     */
-/*  donation box, serving meals from a van, children eating, and a     */
-/*  graduate celebrating.  Pure SVG, one colour like charity footers.  */
+/*  "Join the movement" CTA band — a green painted block with torn      */
+/*  brush edges top and bottom (feTurbulence displacement on a white    */
+/*  strip), centred kicker pill + two-tone headline + two pill CTAs.    */
 /* ------------------------------------------------------------------ */
-function FooterCrowd() {
-  const C = "#5B8A3A"; // silhouette colour
-  const B = "#E8E1D3"; // footer background (warm sand), used for cut-outs
-
-  const Limb = ({ w = 12, ...props }) => <line strokeLinecap="round" strokeWidth={w} {...props} />;
-  const Head = ({ cx = 0, cy = -118, r = 12 }) => <circle cx={cx} cy={cy} r={r} />;
-  const Torso = () => <path d="M-15 -114 Q 0 -119 15 -114 L 13 -66 Q 0 -60 -13 -66 Z" />;
-
-  const POSES = {
-    stand: (
-      <>
-        <Head />
-        <Torso />
-        <Limb x1={-7} y1={-66} x2={-10} y2={0} />
-        <Limb x1={7} y1={-66} x2={11} y2={0} />
-        <Limb x1={-13} y1={-110} x2={-16} y2={-58} />
-        <Limb x1={13} y1={-110} x2={16} y2={-58} />
-      </>
-    ),
-    cheer: (
-      <>
-        <Head />
-        <Torso />
-        <Limb x1={-7} y1={-66} x2={-10} y2={0} />
-        <Limb x1={7} y1={-66} x2={11} y2={0} />
-        <Limb x1={-13} y1={-110} x2={-30} y2={-146} />
-        <Limb x1={13} y1={-110} x2={30} y2={-146} />
-      </>
-    ),
-    reach: (
-      <>
-        <Head cx={4} />
-        <Torso />
-        <Limb x1={-7} y1={-66} x2={-10} y2={0} />
-        <Limb x1={7} y1={-66} x2={12} y2={0} />
-        <Limb x1={-12} y1={-108} x2={12} y2={-88} />
-        <Limb x1={12} y1={-88} x2={36} y2={-80} />
-        <Limb x1={-10} y1={-100} x2={12} y2={-82} w={10} />
-        <Limb x1={12} y1={-82} x2={34} y2={-74} />
-      </>
-    ),
-    give: (
-      <>
-        <Head cx={2} />
-        <Torso />
-        <Limb x1={-7} y1={-66} x2={-12} y2={0} />
-        <Limb x1={7} y1={-66} x2={12} y2={0} />
-        <Limb x1={-12} y1={-108} x2={10} y2={-88} />
-        <Limb x1={10} y1={-88} x2={30} y2={-82} />
-        <Limb x1={-10} y1={-100} x2={12} y2={-80} />
-        <Limb x1={12} y1={-80} x2={30} y2={-74} />
-        {/* donation box with ₹ cut-out */}
-        <rect x={26} y={-96} width={32} height={28} rx={2} />
-        <text x={42} y={-75} textAnchor="middle" fontSize="17" fontWeight="700" fill={B} stroke="none">
-          ₹
-        </text>
-      </>
-    ),
-    sit: (
-      <>
-        <Head cy={-86} r={11} />
-        <path d="M-12 -78 Q 0 -83 12 -78 L 11 -32 Q 0 -28 -11 -32 Z" />
-        <Limb x1={0} y1={-30} x2={30} y2={-28} w={13} />
-        <Limb x1={30} y1={-28} x2={31} y2={0} />
-        <Limb x1={0} y1={-30} x2={24} y2={-22} />
-        <Limb x1={24} y1={-22} x2={19} y2={0} />
-        <Limb x1={6} y1={-72} x2={20} y2={-64} />
-        <Limb x1={20} y1={-64} x2={9} y2={-82} />
-        <ellipse cx={24} cy={-38} rx={12} ry={4} />
-      </>
-    ),
-    kneel: (
-      <>
-        <g transform="rotate(-9)">
-          <Head />
-          <Torso />
-        </g>
-        <Limb x1={2} y1={-62} x2={22} y2={-38} />
-        <Limb x1={22} y1={-38} x2={24} y2={0} />
-        <Limb x1={-4} y1={-62} x2={-20} y2={-22} />
-        <Limb x1={-20} y1={-22} x2={-42} y2={-4} />
-        <Limb x1={-4} y1={-106} x2={18} y2={-92} />
-        <Limb x1={18} y1={-92} x2={42} y2={-84} />
-        <ellipse cx={46} cy={-82} rx={13} ry={4} />
-      </>
-    ),
-    walk: (
-      <>
-        <Head cx={3} />
-        <Torso />
-        <Limb x1={0} y1={-66} x2={18} y2={0} />
-        <Limb x1={0} y1={-66} x2={-16} y2={0} />
-        <Limb x1={-12} y1={-108} x2={10} y2={-94} />
-        <Limb x1={10} y1={-94} x2={30} y2={-90} />
-        <Limb x1={12} y1={-106} x2={30} y2={-94} w={10} />
-        <rect x={26} y={-100} width={36} height={8} rx={4} />
-      </>
-    ),
-    jump: (
-      <g transform="translate(0 -20)">
-        <Head />
-        <Torso />
-        <Limb x1={-6} y1={-62} x2={-20} y2={-38} />
-        <Limb x1={-20} y1={-38} x2={-2} y2={-24} />
-        <Limb x1={6} y1={-62} x2={22} y2={-42} />
-        <Limb x1={22} y1={-42} x2={8} y2={-22} />
-        <Limb x1={-12} y1={-110} x2={-26} y2={-144} />
-        <Limb x1={12} y1={-110} x2={26} y2={-144} />
-      </g>
-    ),
-    grad: (
-      <>
-        <Head />
-        <g stroke="none">
-          <rect x={-17} y={-146} width={34} height={7} rx={1} transform="rotate(-6)" />
-          <rect x={-3} y={-142} width={6} height={7} />
-          <line x1={15} y1={-142} x2={21} y2={-127} stroke={C} strokeWidth={2.5} />
-          <circle cx={21} cy={-126} r={3.2} />
-        </g>
-        <Torso />
-        <Limb x1={-7} y1={-66} x2={-10} y2={0} />
-        <Limb x1={7} y1={-66} x2={11} y2={0} />
-        <Limb x1={-13} y1={-110} x2={-28} y2={-146} />
-        <Limb x1={13} y1={-110} x2={28} y2={-146} />
-      </>
-    )
-  };
-
-  const P = ({ x, s = 1, pose = "stand", flip = false, fill = C }) => (
-    <g transform={`translate(${x} 200) scale(${flip ? -s : s} ${s})`} fill={fill} stroke={fill}>
-      {POSES[pose]}
-    </g>
-  );
-
+function BrushEdge({ position, seed }) {
+  const id = `brush-${position}-${seed}`;
   return (
     <svg
-      className="block h-44 w-full sm:h-64"
-      viewBox="0 0 1440 285"
-      preserveAspectRatio="xMidYMax slice"
+      className={`pointer-events-none absolute inset-x-0 ${position === "top" ? "-top-px" : "-bottom-px"} h-12 w-full sm:h-16`}
+      viewBox="0 0 1440 64"
+      preserveAspectRatio="none"
       aria-hidden="true"
       focusable="false"
     >
-      {/* faint back row for depth */}
-      <g opacity="0.35">
-        <P x={120} s={0.9} fill="#6E9B3D" />
-        <P x={470} s={0.95} pose="walk" flip fill="#6E9B3D" />
-        <P x={980} s={0.9} fill="#6E9B3D" />
-        <P x={1180} s={0.95} pose="stand" flip fill="#6E9B3D" />
-      </g>
-
-      {/* left — handing over a donation box */}
-      <P x={60} s={1} pose="give" />
-      <P x={190} s={1} pose="reach" flip />
-
-      {/* seated meal cluster + server */}
-      <P x={260} s={1} pose="sit" />
-      <P x={312} s={0.62} pose="sit" />
-      <P x={360} s={0.95} pose="sit" flip />
-      <P x={404} s={0.55} pose="sit" />
-      <P x={452} s={1} pose="kneel" />
-
-      {/* delivery van */}
-      <g fill={C} stroke={C}>
-        <rect x={545} y={60} width={215} height={120} rx={10} />
-        <path d="M760 88 h44 q14 0 22 12 l14 28 v40 q0 12 -12 12 h-68 Z" />
-        <rect x={520} y={168} width={330} height={22} rx={6} />
-        <circle cx={612} cy={192} r={24} />
-        <circle cx={790} cy={192} r={24} />
-        <circle cx={612} cy={192} r={9} fill={B} />
-        <circle cx={790} cy={192} r={9} fill={B} />
-        {/* light logo panel */}
-        <rect x={572} y={80} width={150} height={70} rx={8} fill={B} stroke="none" />
-        <circle cx={598} cy={115} r={15} fill={C} />
-        <text x={624} y={110} fontSize="20" fontWeight="800" fill={C} stroke="none">AEWA</text>
-        <text x={624} y={132} fontSize="12" fill={C} stroke="none">सहयोग टीम</text>
-      </g>
-      <P x={520} s={1} pose="kneel" flip />
-
-      {/* right of van — serving line */}
-      <P x={905} s={1} pose="walk" />
-      <P x={968} s={0.95} pose="reach" flip />
-      <P x={1024} s={1} pose="kneel" />
-      <P x={1070} s={0.6} pose="sit" />
-      <P x={1120} s={1} pose="stand" flip />
-      <P x={1170} s={0.95} pose="walk" />
-
-      {/* right — celebration */}
-      <P x={1250} s={0.72} pose="jump" />
-      <circle cx={1288} cy={38} r={11} fill={C} />
-      <P x={1312} s={0.78} pose="jump" flip />
-      <P x={1372} s={1} pose="grad" />
-      <P x={1420} s={0.9} pose="cheer" flip />
-
-      {/* van + feet shadow on the ground */}
-      <ellipse cx={700} cy={203} rx={185} ry={9} fill="#2f6b45" opacity="0.25" />
-
-      {/* grassy ground + layered green waves */}
-      <path d="M0 200 Q 360 193 720 199 T 1440 199 V 285 H 0 Z" fill="#8FBF9C" />
-      <path d="M0 224 C 240 208 480 240 720 230 S 1200 214 1440 233 V 285 H 0 Z" fill="#63A87A" />
-      <path d="M0 251 C 300 237 620 267 960 253 S 1320 250 1440 255 V 285 H 0 Z" fill="#3E8E5A" />
-
-      {/* shrubs at the edges */}
-      <g fill="#63A87A">
-        <ellipse cx={24} cy={198} rx={32} ry={22} />
-        <ellipse cx={54} cy={201} rx={22} ry={15} />
-        <ellipse cx={1418} cy={197} rx={34} ry={24} />
-        <ellipse cx={1386} cy={201} rx={21} ry={15} />
-      </g>
-
-      {/* grass tufts along the ground */}
-      <g stroke="#5FA974" strokeWidth={2.6} strokeLinecap="round" fill="none">
-        {Array.from({ length: 46 }).map((_, i) => {
-          const x = 14 + i * 31 + (i % 3) * 5;
-          const h = 9 + (i % 4) * 3;
-          return (
-            <path
-              key={i}
-              d={`M${x} 202 q -3 -${h} -6 -${h + 2} M${x} 202 q 0 -${h + 3} 1 -${h + 5} M${x} 202 q 3 -${h} 6 -${h + 2}`}
-            />
-          );
-        })}
-      </g>
+      <defs>
+        <filter id={id} x="-5%" y="-60%" width="110%" height="220%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="3" seed={seed} result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <rect
+        x="-40"
+        y={position === "top" ? "-46" : "34"}
+        width="1520"
+        height="80"
+        fill="#fcfcfa"
+        filter={`url(#${id})`}
+      />
     </svg>
+  );
+}
+
+function JoinBand() {
+  const { t } = useLanguage();
+  return (
+    <section className="relative isolate overflow-hidden bg-green">
+      <BrushEdge position="top" seed="7" />
+      <BrushEdge position="bottom" seed="21" />
+      <div className="relative mx-auto max-w-3xl px-4 py-24 text-center sm:py-28">
+        <span className="round-full inline-flex items-center bg-navy px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+          {t("footer.joinKicker")}
+        </span>
+        <h2 className="font-hero mt-5 text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl">
+          {t("footer.joinHeading1")}
+          <span className="mt-1 block font-hi italic text-honey sm:text-[0.92em]">{t("footer.joinHeading2")}</span>
+        </h2>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/register"
+            className="round-full bg-gold px-6 py-2.5 text-sm font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e79a26] hover:shadow-lifted"
+          >
+            {t("footer.joinCta1")}
+          </Link>
+          <Link
+            href="/contact"
+            className="round-full border-2 border-white/85 px-6 py-2.5 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-navy"
+          >
+            {t("footer.joinCta2")} ›
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -256,7 +91,9 @@ export default function Footer() {
   const linkCls = "text-navy/70 transition hover:text-saffron";
 
   return (
-    <footer className="bg-[#E8E1D3] text-navy">
+    <footer className="bg-cream text-navy">
+      <JoinBand />
+
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr] lg:px-8">
         {/* Brand + description + socials */}
         <div>
@@ -285,7 +122,7 @@ export default function Footer() {
                 aria-label={s.label}
                 target={s.href.startsWith("http") ? "_blank" : undefined}
                 rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-green shadow-sm ring-1 ring-navy/10 transition hover:bg-green hover:text-white"
+                className="flex h-9 w-9 items-center justify-center round-full bg-white text-saffron shadow-sm ring-1 ring-navy/10 transition hover:bg-green hover:text-white"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                   <path d={s.path} />
@@ -318,7 +155,6 @@ export default function Footer() {
             <li><Link href="/login" className={linkCls}>{t("footer.districtLogin")}</Link></li>
           </ul>
         </div>
-
       </div>
 
       {/* bottom bar */}
@@ -328,9 +164,6 @@ export default function Footer() {
           <span>{t("footer.copyright").replace("{year}", year)}</span>
         </div>
       </div>
-
-      {/* community / donation illustration */}
-      <FooterCrowd />
     </footer>
   );
 }
