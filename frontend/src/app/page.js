@@ -84,19 +84,19 @@ export default function HomePage() {
       {/* Hero — full-bleed photo with a solid amber content box (Naandi style) */}
       <section className="relative flex min-h-[540px] items-center overflow-hidden bg-navy text-white sm:min-h-[640px]">
         <SectionImageSlider section="hero" fill />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-ink/70 via-ink/35 to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-ink/75 via-ink/40 to-transparent" />
         <div className="section-wide relative">
-          <div className="max-w-xl rounded-3xl border border-white/15 bg-ink/55 p-8 shadow-lifted backdrop-blur-md sm:p-10">
+          <div className="max-w-xl rounded-[2rem] border border-white/15 bg-ink/55 p-8 shadow-lifted backdrop-blur-md sm:p-10">
             <span className="eyebrow text-sprout">{t("nav.orgName")}</span>
-            <h1 className="font-hero mt-4 text-3xl font-extrabold leading-[1.15] text-white sm:text-4xl lg:text-5xl">
+            <h1 className="font-hero mt-4 text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl">
               {t("home2.hero.heading1")} {t("home2.hero.heading2")} {t("home2.hero.heading3")}
             </h1>
-            <p className="font-hi mt-5 leading-relaxed text-white/85">{t("home2.hero.text")}</p>
+            <p className="font-hi mt-5 max-w-lg leading-relaxed text-white/85">{t("home2.hero.text")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/about" className="rounded-xl bg-white px-6 py-3 text-sm font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
+              <Link href="/about" className="round-full bg-white px-7 py-3 text-sm font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
                 {t("home2.hero.cta1")} →
               </Link>
-              <Link href="/register" className="rounded-xl border-2 border-white/80 px-6 py-3 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-navy">
+              <Link href="/register" className="round-full border-2 border-white/80 px-7 py-3 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-navy">
                 {t("home2.hero.cta2")} →
               </Link>
             </div>
@@ -237,7 +237,7 @@ export default function HomePage() {
       </section>
 
       {/* Campaign card */}
-      <section>
+      <section className="band-clay">
         <div className="section-wide">
           <HeroCampaignCard />
         </div>
