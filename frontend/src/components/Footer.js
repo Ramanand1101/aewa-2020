@@ -42,15 +42,15 @@ function JoinBand() {
     <section className="relative isolate overflow-hidden bg-green">
       <BrushEdge position="top" seed="7" />
       <BrushEdge position="bottom" seed="21" />
-      <div className="relative mx-auto max-w-3xl px-4 py-24 text-center sm:py-28">
+      <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 py-24 text-center sm:py-28">
         <span className="round-full inline-flex items-center bg-navy px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white">
           {t("footer.joinKicker")}
         </span>
-        <h2 className="font-hero mt-5 text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl">
-          {t("footer.joinHeading1")}
-          <span className="mt-1 block font-hi italic text-honey sm:text-[0.92em]">{t("footer.joinHeading2")}</span>
+        <h2 className="font-hero flex flex-col text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl">
+          <span>{t("footer.joinHeading1")}</span>
+          <span className="font-hi italic text-honey sm:text-[0.92em]">{t("footer.joinHeading2")}</span>
         </h2>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/register"
             className="round-full bg-gold px-6 py-2.5 text-sm font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e79a26] hover:shadow-lifted"
@@ -94,27 +94,27 @@ export default function Footer() {
     <footer className="bg-cream text-navy">
       <JoinBand />
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr] lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-14 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:px-8">
         {/* Brand + description + socials */}
-        <div>
+        <div className="flex max-w-md flex-col items-start gap-3">
           <img
             src="/img/logo-aewa.jpg"
             alt={t("nav.orgName")}
             className="logo-round h-16 w-16 rounded-full object-cover ring-1 ring-navy/10"
           />
-          <p className="mt-3 text-sm font-semibold text-navy/70">Agriculture Employee Association (AEWA)</p>
+          <p className="text-sm font-semibold text-navy/70">Agriculture Employee Association (AEWA)</p>
 
-          <p className="font-hi mt-2 max-w-md text-sm leading-relaxed text-navy/60">
+          <p className="font-hi text-sm leading-relaxed text-navy/60">
             एवा (AEWA) का उद्देश्य कृषि व्यापार करने वाली कम्पनियों में कार्यरत सदस्यों के हितों का संरक्षण एवं संवर्धन करना है।
           </p>
-          <p className="mt-1 max-w-md text-sm leading-relaxed text-navy/55">
+          <p className="text-sm leading-relaxed text-navy/55">
             AEWA works to protect and promote the interests of members employed in agri-business companies.
           </p>
 
-          <div className="mt-5 text-xs font-bold uppercase tracking-widest text-navy/50">
+          <div className="mt-2 text-xs font-bold uppercase tracking-widest text-navy/50">
             {t("footer.followUs")}
           </div>
-          <div className="mt-3 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             {SOCIALS.map((s) => (
               <a
                 key={s.label}
@@ -132,34 +132,31 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Quick links */}
-        <div>
-          <div className="font-serif mb-4 text-xs font-bold uppercase tracking-widest text-navy">
-            {t("footer.quickLinks")}
+        {/* Link columns */}
+        <nav className="flex flex-wrap gap-x-12 gap-y-10 sm:gap-x-20">
+          <div className="flex min-w-[140px] flex-col gap-3">
+            <div className="font-serif text-xs font-bold uppercase tracking-widest text-navy">
+              {t("footer.quickLinks")}
+            </div>
+            <Link href="/about" className={linkCls}>{t("footer.aboutUs")}</Link>
+            <Link href="/niyamawali" className={linkCls}>{t("footer.niyamawali")}</Link>
+            <Link href="/register" className={linkCls}>{t("footer.register")}</Link>
           </div>
-          <ul className="space-y-2.5 text-sm">
-            <li><Link href="/about" className={linkCls}>{t("footer.aboutUs")}</Link></li>
-            <li><Link href="/niyamawali" className={linkCls}>{t("footer.niyamawali")}</Link></li>
-            <li><Link href="/register" className={linkCls}>{t("footer.register")}</Link></li>
-          </ul>
-        </div>
 
-        {/* More */}
-        <div>
-          <div className="font-serif mb-4 text-xs font-bold uppercase tracking-widest text-navy">
-            {t("footer.more")}
+          <div className="flex min-w-[140px] flex-col gap-3">
+            <div className="font-serif text-xs font-bold uppercase tracking-widest text-navy">
+              {t("footer.more")}
+            </div>
+            <Link href="/kanyadan" className={linkCls}>{t("footer.kanyadanYojana")}</Link>
+            <Link href="/vyawastha-shulk" className={linkCls}>{t("footer.vyawasthaShulk")}</Link>
+            <Link href="/login" className={linkCls}>{t("footer.districtLogin")}</Link>
           </div>
-          <ul className="space-y-2.5 text-sm">
-            <li><Link href="/kanyadan" className={linkCls}>{t("footer.kanyadanYojana")}</Link></li>
-            <li><Link href="/vyawastha-shulk" className={linkCls}>{t("footer.vyawasthaShulk")}</Link></li>
-            <li><Link href="/login" className={linkCls}>{t("footer.districtLogin")}</Link></li>
-          </ul>
-        </div>
+        </nav>
       </div>
 
       {/* bottom bar */}
       <div className="border-t border-navy/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-navy/50 sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-navy/50 sm:flex-row sm:text-left sm:px-6 lg:px-8">
           <span>{t("footer.charityLine")}</span>
           <span>{t("footer.copyright").replace("{year}", year)}</span>
         </div>
