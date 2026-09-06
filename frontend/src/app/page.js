@@ -117,7 +117,7 @@ export default function HomePage() {
                 <SectionImageSlider section="about" fallback="/img/we-believe.png" fill />
               </div>
 
-              <div className="band-mist flex flex-col justify-center p-8 sm:p-10 lg:p-12">
+              <div className="band-mist flex flex-col items-center justify-center p-8 text-center sm:p-10 lg:p-12">
                 <span className="eyebrow text-saffron">{about.eyebrow}</span>
                 <h2 className="mt-3 text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
                   {about.heading1} {about.heading2}
