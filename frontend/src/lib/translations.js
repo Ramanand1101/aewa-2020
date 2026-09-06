@@ -280,6 +280,8 @@ export const TRANSLATIONS = {
   "dashboard.title": { hi: "मेरा डैशबोर्ड", en: "My Dashboard" },
 
   "dash.title": { hi: "सदस्य पैनल", en: "Member Panel" },
+  "dash.tagline": { hi: "सेवा | सहयोग | साथ", en: "Service | Support | Together" },
+  "dash.helpSupport": { hi: "सहायता व समर्थन", en: "Help & Support" },
   "dash.nav.profile": { hi: "प्रोफ़ाइल देखें", en: "View Profile" },
   "dash.nav.idCard": { hi: "ID कार्ड डाउनलोड करें", en: "Download ID Card" },
   "dash.nav.donation": { hi: "भुगतान अपलोड करें", en: "Upload Donation" },
@@ -373,6 +375,14 @@ export const TRANSLATIONS = {
   "dash.vyawastha.uploadProof": { hi: "भुगतान प्रमाण अपलोड करें", en: "Upload payment proof" },
   "dash.vyawastha.formTitle": { hi: "व्यवस्था शुल्क दान फॉर्म", en: "Vyawastha Shulk Donate Form" },
   "dash.vyawastha.scanPay": { hi: "स्कैन कर भुगतान करें", en: "Scan & Pay" },
+  "dash.vyawastha.detailsTitle": { hi: "दान विवरण", en: "Donation Details" },
+  "dash.vyawastha.scanPayHint": { hi: "किसी भी UPI ऐप से भुगतान करें", en: "Use any UPI app to make the payment" },
+  "dash.vyawastha.or": { hi: "या", en: "OR" },
+  "dash.vyawastha.uploadHint": {
+    hi: "सफल भुगतान के बाद, कृपया स्क्रीनशॉट अपलोड करें और ट्रांज़ेक्शन आईडी दर्ज करें।",
+    en: "After successful payment, please upload the screenshot and mention the transaction ID."
+  },
+  "dash.vyawastha.secure": { hi: "100% सुरक्षित भुगतान", en: "100% Secure Payments" },
   "dash.vyawastha.uploadReceipt": { hi: "रसीद अपलोड करें", en: "Upload Receipt" },
   "dash.vyawastha.enterAmount": { hi: "राशि दर्ज करें", en: "Enter Amount" },
   "dash.vyawastha.date": { hi: "तिथि", en: "Date" },
