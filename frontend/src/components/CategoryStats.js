@@ -17,11 +17,13 @@ const ICONS = {
     "M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9Z M12 2v2.5 M12 19.5V22 M4.5 12H2 M22 12h-2.5 M5 5l1.7 1.7 M17.3 17.3 19 19 M19 5l-1.7 1.7 M6.7 17.3 5 19"
 };
 
+// Three hues across the four cards: deep forest (navy), leaf green, turmeric gold,
+// then a pale-green tint for the fourth.
 const CATS = {
   A: { key: "categoryStats.a.title", icon: ICONS.wheat, card: "bg-navy text-cream", sub: "text-cream/70", pill: "border-cream/60 text-cream hover:bg-cream hover:text-navy" },
-  B: { key: "categoryStats.b.title", icon: ICONS.sprout, card: "bg-saffron text-cream", sub: "text-cream/75", pill: "border-cream/60 text-cream hover:bg-cream hover:text-saffron" },
-  C: { key: "categoryStats.c.title", icon: ICONS.tractor, card: "bg-green text-navy", sub: "text-navy/65", pill: "border-navy text-navy hover:bg-navy hover:text-cream" },
-  D: { key: "categoryStats.d.title", icon: ICONS.sun, card: "bg-green/[0.12] text-navy", sub: "text-navy/60", pill: "border-navy text-navy hover:bg-navy hover:text-cream" }
+  B: { key: "categoryStats.b.title", icon: ICONS.sprout, card: "bg-green text-navy", sub: "text-navy/70", pill: "border-navy text-navy hover:bg-navy hover:text-cream" },
+  C: { key: "categoryStats.c.title", icon: ICONS.tractor, card: "bg-gold text-navy", sub: "text-navy/70", pill: "border-navy text-navy hover:bg-navy hover:text-cream" },
+  D: { key: "categoryStats.d.title", icon: ICONS.sun, card: "bg-green/[0.14] text-navy", sub: "text-navy/60", pill: "border-navy text-navy hover:bg-navy hover:text-cream" }
 };
 
 export default function CategoryStats() {
