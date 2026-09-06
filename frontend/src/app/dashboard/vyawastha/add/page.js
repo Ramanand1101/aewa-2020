@@ -208,6 +208,15 @@ export default function AddVyawasthaPage() {
             />
           ) : null}
 
+          {link && (
+            <div className="mt-4 flex items-center justify-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/payment/gpay.png" alt="Google Pay" className="logo-round h-8 w-8 border border-navy/10 object-contain" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/payment/paytm.png" alt="Paytm" className="logo-round h-8 w-8 border border-navy/10 object-contain" />
+            </div>
+          )}
+
           {cfg?.upiId && (
             <>
               <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-navy/35">
