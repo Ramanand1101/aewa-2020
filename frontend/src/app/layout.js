@@ -1,18 +1,28 @@
 import "./globals.css";
-import { Onest, Noto_Serif_Devanagari, Noto_Sans_Devanagari, Baloo_2 } from "next/font/google";
+import { Plus_Jakarta_Sans, Halant, Mukta, Baloo_2 } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
 import PWARegister from "@/components/PWARegister";
 import { LanguageProvider } from "@/lib/LanguageContext";
 
-// Closest Google Fonts match to General Sans (used in the reference design).
-const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
-const notoSerifDev = Noto_Serif_Devanagari({ subsets: ["devanagari"], variable: "--font-noto-serif-dev", display: "swap" });
-// .font-hi (most Hindi body text sitewide) names this font, but nothing ever
-// actually loaded it — text silently fell back to the browser's plain system
-// Devanagari font. Loading it here is what fixes that inconsistency.
-const notoSansDev = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-noto-sans-dev", display: "swap" });
+// Latin type — Plus Jakarta Sans: humanist-geometric, friendly, wide weight range.
+// (var name kept as --font-onest so the Tailwind theme + globals don't need touching.)
+const onest = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
+// Devanagari headings — Halant: a warm Devanagari serif with real bold weights.
+const notoSerifDev = Halant({
+  subsets: ["devanagari", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-noto-serif-dev",
+  display: "swap"
+});
+// Devanagari body — Mukta: clean, even-colour UI face that pairs with Plus Jakarta Sans.
+const notoSansDev = Mukta({
+  subsets: ["devanagari", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-noto-sans-dev",
+  display: "swap"
+});
 // Chunky Devanagari display face for the hero heading.
 const hero = Baloo_2({ subsets: ["devanagari", "latin"], weight: ["600", "700", "800"], variable: "--font-hero", display: "swap" });
 

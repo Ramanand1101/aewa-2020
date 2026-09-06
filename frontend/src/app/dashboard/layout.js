@@ -84,14 +84,14 @@ export default function DashboardLayout({ children }) {
 
   const SidebarInner = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-5 pb-4 pt-5">
+      <Link href="/" className="flex items-center gap-2.5 px-5 pb-4 pt-5 transition hover:opacity-90">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/img/logo-aewa.jpg" alt="" className="logo-round h-10 w-10 shrink-0 object-cover" />
         <div className="min-w-0 leading-tight">
           <p className="text-base font-extrabold text-white">AEWA</p>
           <p className="truncate text-[10px] text-white/50">Agriculture Employee Association</p>
         </div>
-      </div>
+      </Link>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {NAV.map((item) => {

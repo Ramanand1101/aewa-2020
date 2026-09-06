@@ -107,8 +107,18 @@ export default function AdminLayout({ children }) {
                 <p className="text-xs font-semibold uppercase tracking-wide text-navy/40">Signed in</p>
                 <LanguageToggle />
               </div>
-              <p className="mt-1.5 truncate text-sm font-bold text-navy">{state.user.name}</p>
-              <p className="text-xs text-navy/50">{ROLE_LABEL[state.user.role] || state.user.role}</p>
+              <div className="mt-2 flex items-center gap-2">
+                <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
+                  {(state.user.name || "?").trim().charAt(0).toUpperCase()}
+                </span>
+                <span className="min-w-0 leading-tight">
+                  <span className="block truncate text-sm font-semibold text-navy">{state.user.name}</span>
+                  {state.user.membershipId && (
+                    <span className="block font-mono text-[10px] text-navy/45">{state.user.membershipId}</span>
+                  )}
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs text-navy/50">{ROLE_LABEL[state.user.role] || state.user.role}</p>
               {state.user.role === "district_team" && state.user.postingDistrict?.name && (
                 <p className="text-xs text-navy/40">{state.user.postingDistrict.name}</p>
               )}
