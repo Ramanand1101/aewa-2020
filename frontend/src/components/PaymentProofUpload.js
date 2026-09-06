@@ -164,6 +164,7 @@ export default function PaymentProofUpload({
   const [amountCandidates, setAmountCandidates] = useState([]);
   const [showIdPopup, setShowIdPopup] = useState(false);
   const [txnCheck, setTxnCheck] = useState("idle"); // idle | checking | available | taken
+  const [bankVerify, setBankVerify] = useState({ status: "idle" }); // idle | checking | verified | not_found | mismatch | error
 
   useEffect(() => {
     apiFetch("/api/payment-config")
@@ -213,6 +214,28 @@ export default function PaymentProofUpload({
 
   const amountEntered = Number(paidAmount) || 0;
   const amountMismatch = Boolean(expectedAmount) && amountEntered > 0 && amountEntered !== Number(expectedAmount);
+
+  // Stale once the payer edits the ID/amount after a check — force a re-check.
+  useEffect(() => {
+    setBankVerify({ status: "idle" });
+  }, [transactionId, paidAmount]);
+
+  async function verifyWithBank() {
+    const txn = (transactionId || "").trim();
+    if (!txn) return;
+    setBankVerify({ status: "checking" });
+    try {
+      const d = await apiFetch("/api/bank-sms/verify", {
+        method: "POST",
+        body: JSON.stringify({ utrNumber: txn, amount: paidAmount ? Number(paidAmount) : undefined })
+      });
+      if (d.verified) setBankVerify({ status: "verified", amount: d.amount });
+      else if (d.reason === "amount_mismatch") setBankVerify({ status: "mismatch", smsAmount: d.smsAmount });
+      else setBankVerify({ status: "not_found" });
+    } catch {
+      setBankVerify({ status: "error" });
+    }
+  }
 
   const idMatch = Boolean(transactionId) && Boolean(ocrText) && fuzzyIncludes(alnum(ocrText), alnum(transactionId));
   const amountMatch = Boolean(expectedAmount) && Boolean(ocrText) && digitsOnly(ocrText).includes(String(expectedAmount));
@@ -334,6 +357,33 @@ export default function PaymentProofUpload({
         {ocrStatus === "done" && amountCandidates.length === 0 && (
           <p className="mt-1 text-xs text-navy/50">{t("register.amountNotFound")}</p>
         )}
+      </div>
+
+      <div>
+        <button
+          type="button"
+          onClick={verifyWithBank}
+          disabled={!transactionId?.trim() || bankVerify.status === "checking"}
+          className="btn-outline inline-flex items-center gap-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {bankVerify.status === "checking" && (
+            <span className="round-full h-3.5 w-3.5 animate-spin border-2 border-navy/30 border-t-navy" aria-hidden="true" />
+          )}
+          {bankVerify.status === "checking" ? t("register.bankVerifyChecking") : t("register.bankVerifyBtn")}
+        </button>
+
+        {bankVerify.status === "verified" && (
+          <p className="mt-2 text-sm font-bold text-green">{t("register.bankVerifySuccess")}</p>
+        )}
+        {bankVerify.status === "mismatch" && (
+          <p className="mt-2 text-sm font-bold text-rust">
+            {t("register.bankVerifyMismatch").replace("{amt}", Number(bankVerify.smsAmount).toLocaleString("en-IN"))}
+          </p>
+        )}
+        {bankVerify.status === "not_found" && (
+          <p className="mt-2 text-xs text-navy/50">{t("register.bankVerifyNotFound")}</p>
+        )}
+        {bankVerify.status === "error" && <p className="mt-2 text-xs text-navy/50">{t("register.bankVerifyError")}</p>}
       </div>
 
       {ocrStatus === "reading" && <p className="text-xs text-navy/50">{t("register.ocrChecking")}</p>}
