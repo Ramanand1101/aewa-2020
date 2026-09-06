@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
 import BrushEdge from "@/components/BrushEdge";
-import CropScape from "@/components/CropScape";
 
 /* ------------------------------------------------------------------ */
 /*  "Join the movement" CTA band — a green painted block with torn      */
@@ -135,9 +134,6 @@ export default function Footer() {
           <span>{t("footer.copyright").replace("{year}", year)}</span>
         </div>
       </div>
-
-      {/* decorative paddy-field placeholder */}
-      <CropScape className="h-40 sm:h-56" />
     </footer>
   );
 }
