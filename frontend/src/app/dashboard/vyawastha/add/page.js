@@ -213,6 +213,8 @@ export default function AddVyawasthaPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/img/payment/gpay.png" alt="Google Pay" className="logo-round h-8 w-8 border border-navy/10 object-contain" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/img/payment/phonepe.png" alt="PhonePe" className="logo-round h-8 w-8 border border-navy/10 object-contain" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/img/payment/paytm.png" alt="Paytm" className="logo-round h-8 w-8 border border-navy/10 object-contain" />
             </div>
           )}
