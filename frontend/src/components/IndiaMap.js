@@ -50,7 +50,9 @@ export default function IndiaMap({ present = ["up"], className = "" }) {
   const { lang } = useLanguage();
   const on = new Set(present);
   const svgRef = useRef(null);
-  const [hover, setHover] = useState(null); // { name, x, y }
+  const wrapRef = useRef(null);
+  const [hoverName, setHoverName] = useState(null);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
   const [labels, setLabels] = useState([]); // [{ id, name, x, y }]
 
   const nameOf = (s) => (lang === "hi" ? s.hi : s.en);
@@ -71,7 +73,15 @@ export default function IndiaMap({ present = ["up"], className = "" }) {
   }, [present.join(","), lang]);
 
   return (
-    <div className={`relative ${className}`} onMouseLeave={() => setHover(null)}>
+    <div
+      ref={wrapRef}
+      className={`relative ${className}`}
+      onMouseMove={(e) => {
+        const r = wrapRef.current.getBoundingClientRect();
+        setPos({ x: e.clientX - r.left, y: e.clientY - r.top });
+      }}
+      onMouseLeave={() => setHoverName(null)}
+    >
       <svg
         ref={svgRef}
         viewBox={VIEWBOX}
@@ -92,16 +102,7 @@ export default function IndiaMap({ present = ["up"], className = "" }) {
               strokeWidth={active ? 0.8 : 0.5}
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
-              onMouseEnter={(e) => {
-                if (active) return;
-                const r = svgRef.current.parentElement.getBoundingClientRect();
-                setHover({ name: nameOf(s), x: e.clientX - r.left, y: e.clientY - r.top });
-              }}
-              onMouseMove={(e) => {
-                if (active) return;
-                const r = svgRef.current.parentElement.getBoundingClientRect();
-                setHover({ name: nameOf(s), x: e.clientX - r.left, y: e.clientY - r.top });
-              }}
+              onMouseEnter={() => setHoverName(nameOf(s))}
             />
           );
         })}
@@ -128,12 +129,12 @@ export default function IndiaMap({ present = ["up"], className = "" }) {
         ))}
       </svg>
 
-      {hover && (
+      {hoverName && (
         <span
-          className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full round-full bg-ink px-2.5 py-1 text-[11px] font-bold text-white shadow-card ${lang === "hi" ? "font-hi" : ""}`}
-          style={{ left: hover.x, top: hover.y - 8 }}
+          className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap round-full bg-ink px-3 py-1 text-xs font-bold text-white shadow-card ${lang === "hi" ? "font-hi" : ""}`}
+          style={{ left: pos.x, top: pos.y - 10 }}
         >
-          {hover.name}
+          {hoverName}
         </span>
       )}
     </div>

@@ -230,8 +230,8 @@ export default function HomePage() {
 
       {/* Reach — India map with active states in green */}
       <section className="section-wide">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
-          <div className="lg:flex-1">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-14">
+          <div className="lg:w-[42%] lg:shrink-0">
             <span className="eyebrow text-saffron">{t("home2.network.eyebrow")}</span>
             <h2 className="font-serif mt-3 text-3xl font-extrabold uppercase leading-tight text-ink sm:text-4xl">
               {t("home2.network.heading")}
@@ -242,7 +242,7 @@ export default function HomePage() {
               {t("home2.network.mapNote")}
             </p>
           </div>
-          <div className="mx-auto w-full max-w-sm shrink-0 lg:mx-0 lg:max-w-md">
+          <div className="mx-auto w-full max-w-md flex-1 lg:mx-0 lg:max-w-2xl">
             <IndiaMap present={["up", "br", "mp", "rj", "hr", "pb", "ut", "ct", "jh"]} />
           </div>
         </div>
