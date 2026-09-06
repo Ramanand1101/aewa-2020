@@ -238,7 +238,7 @@ export default function HomePage() {
       </section>
 
       {/* Campaign card */}
-      <section className="bg-rose/[0.06]">
+      <section>
         <div className="section max-w-md">
           <HeroCampaignCard />
         </div>
