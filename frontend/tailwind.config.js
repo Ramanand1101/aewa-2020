@@ -7,15 +7,24 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // SewaSetu-style palette: leaf green + deep forest + warm orange
-        navy: "#22392B",     // deep forest green — primary text & dark surfaces
-        saffron: "#43922F",  // primary action green (buttons)
-        green: "#5AA84B",     // leaf-green accent / highlights
-        cream: "#F7F5EF",    // warm off-white background
-        rust: "#E4632A",     // warm orange — CTA band / announcement bar
-        gold: "#D99A3D",
-        rose: "#E0577A",
+        // Fields-and-harvest palette: deep forest + leaf green + warm harvest tones
+        navy: "#1B3A2C",     // deep forest green — primary text & dark surfaces
+        ink: "#122419",      // near-black forest — deepest surfaces
+        saffron: "#2E7D46",  // primary action green (buttons)
+        green: "#5EAF4C",    // leaf-green accent / highlights
+        sprout: "#8BCB6B",   // bright young-leaf highlight
+        cream: "#F7F5EE",    // warm paper background
+        mist: "#EAF1E7",     // soft green wash for section bands
+        honey: "#F2D7A8",    // warm harvest tint for section bands
+        rust: "#E0612A",     // warm orange — CTA band / announcement bar
+        gold: "#DFA43E",     // turmeric / grain accent
+        rose: "#D9557B",
         sky: "#3E8FD6"
+      },
+      boxShadow: {
+        card: "0 1px 2px rgba(18,36,25,0.05), 0 10px 28px -14px rgba(18,36,25,0.18)",
+        lifted: "0 6px 16px rgba(18,36,25,0.10), 0 22px 48px -18px rgba(18,36,25,0.28)",
+        glow: "0 0 0 1px rgba(94,175,76,0.25), 0 12px 32px -12px rgba(46,125,70,0.35)"
       },
       fontFamily: {
         display: ["var(--font-onest)", "var(--font-noto-sans-dev)", "ui-sans-serif", "system-ui", "sans-serif"],
