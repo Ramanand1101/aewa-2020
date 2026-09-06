@@ -41,25 +41,25 @@ export default function HomePage() {
   const ABOUT_PILLARS = [
     {
       title: t("home.programs.p1.title"),
-      color: "bg-green/10 text-green",
+      color: "bg-green/15 text-navy",
       // shield + check — protection / assistance
       icon: <><path d="M12 3l7 3v5c0 4.6-3.1 8.3-7 10-3.9-1.7-7-5.4-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></>
     },
     {
       title: t("home.programs.p2.title"),
-      color: "bg-rose/10 text-rose",
+      color: "bg-gold/20 text-navy",
       // heart — kanyadan
       icon: <path d="M12 20s-6.5-4.2-9-8.2C1.4 9 2.7 5.7 6 5.7c1.9 0 3.2 1 4 2.1.8-1.1 2.1-2.1 4-2.1 3.3 0 4.6 3.3 3 6.1-2.5 4-9 8.2-9 8.2z" />
     },
     {
       title: t("home.programs.p3.title"),
-      color: "bg-gold/10 text-gold",
+      color: "bg-green/15 text-navy",
       // medical cross — medical assistance
       icon: <><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8v8M8 12h8" /></>
     },
     {
       title: t("home.programs.p4.title"),
-      color: "bg-sky/10 text-sky",
+      color: "bg-gold/20 text-navy",
       // id card — membership
       icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="11" r="2" /><path d="M13 10h5M13 14h5M5.5 16c.6-1.6 4.4-1.6 5 0" /></>
     }
@@ -87,7 +87,9 @@ export default function HomePage() {
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-ink/75 via-ink/40 to-transparent" />
         <div className="section-wide relative">
           <div className="max-w-xl rounded-[2rem] border border-white/15 bg-ink/55 p-8 shadow-lifted backdrop-blur-md sm:p-10">
-            <span className="eyebrow text-sprout">{t("nav.orgName")}</span>
+            <span className="round-full inline-flex items-center gap-2 bg-gold px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-navy">
+              {t("nav.orgName")}
+            </span>
             <h1 className="font-hero mt-4 text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl">
               {t("home2.hero.heading1")} {t("home2.hero.heading2")} {t("home2.hero.heading3")}
             </h1>
@@ -148,10 +150,10 @@ export default function HomePage() {
         <div className="section-wide">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="eyebrow text-green">{causes.eyebrow}</span>
+              <span className="eyebrow text-saffron">{causes.eyebrow}</span>
               <h2 className="font-serif mt-3 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
             </div>
-            <Link href={causes.viewAllHref} className="round-full border border-green px-5 py-2 text-sm font-semibold text-green transition duration-200 hover:bg-green hover:text-white">
+            <Link href={causes.viewAllHref} className="round-full border-2 border-navy px-5 py-2 text-sm font-semibold text-navy transition duration-200 hover:bg-navy hover:text-white">
               {causes.viewAll}
             </Link>
           </div>
@@ -168,7 +170,7 @@ export default function HomePage() {
                   className="w-full transition duration-500 group-hover:scale-[1.04]"
                 />
               </div>
-              <h3 className="font-serif mt-6 text-xl font-bold leading-snug text-rust sm:text-2xl">{c.title}</h3>
+              <h3 className="font-serif mt-6 text-xl font-bold leading-snug text-navy sm:text-2xl">{c.title}</h3>
               {c.desc && (
                 <p className="font-hi mt-3 line-clamp-5 text-sm leading-relaxed text-navy/70">{c.desc}</p>
               )}
@@ -244,13 +246,13 @@ export default function HomePage() {
       </section>
 
       {/* CTA banner */}
-      <section className="bg-gradient-to-r from-rust to-[#c9501f]">
+      <section className="bg-gradient-to-r from-gold to-[#e79a26]">
         <div className="section-wide flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
           <div>
-            <h3 className="font-serif text-xl font-bold text-white sm:text-2xl">{t("home2.cta.heading")}</h3>
-            <p className="font-hi mt-1 text-sm text-white/90">{t("home2.cta.text")}</p>
+            <h3 className="font-serif text-xl font-bold text-navy sm:text-2xl">{t("home2.cta.heading")}</h3>
+            <p className="font-hi mt-1 text-sm text-navy/80">{t("home2.cta.text")}</p>
           </div>
-          <Link href="/register" className="round-full shrink-0 bg-white px-7 py-3 text-sm font-bold text-rust shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
+          <Link href="/register" className="round-full shrink-0 bg-navy px-7 py-3 text-sm font-bold text-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
             {t("home2.cta.button")} →
           </Link>
         </div>

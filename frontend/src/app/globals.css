@@ -32,12 +32,11 @@ html {
 
 body {
   @apply text-navy font-body;
-  /* Warm paper base lit by a soft leaf-green glow top-left and a wheat glow
-     top-right — keeps the page from reading as flat card-on-white. */
-  background-color: #f6f3ea;
+  /* Near-white base with a whisper of green top-left and yellow top-right. */
+  background-color: #fcfcfa;
   background-image:
-    radial-gradient(1100px 560px at 10% -12%, rgba(105, 190, 85, 0.12), transparent 60%),
-    radial-gradient(1000px 520px at 100% -6%, rgba(224, 166, 60, 0.1), transparent 58%);
+    radial-gradient(1100px 560px at 10% -12%, rgba(132, 175, 80, 0.12), transparent 60%),
+    radial-gradient(1000px 520px at 100% -6%, rgba(240, 169, 62, 0.1), transparent 58%);
   background-attachment: fixed;
   /* `clip` (not `hidden`) stops a stray wide element from scrolling the page
      without turning body into a scroll container — which would break every
@@ -46,11 +45,11 @@ body {
 }
 
 ::selection {
-  background: rgba(105, 190, 85, 0.28);
+  background: rgba(132, 175, 80, 0.3);
 }
 
 *:focus-visible {
-  outline: 2px solid rgba(47, 143, 78, 0.55);
+  outline: 2px solid rgba(110, 155, 61, 0.6);
   outline-offset: 2px;
 }
 
@@ -85,12 +84,11 @@ video {
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 font-semibold text-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted hover:brightness-[1.05] active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2;
-  background-image: linear-gradient(140deg, #3aa25c 0%, #2f8f4e 52%, #237a40 100%);
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e79a26] hover:shadow-lifted active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2;
 }
 
 .btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-navy/80 px-7 py-3 font-semibold text-navy transition duration-200 hover:-translate-y-0.5 hover:border-navy hover:bg-navy hover:text-cream hover:shadow-lifted focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2;
+  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-navy px-7 py-3 font-bold text-navy transition duration-200 hover:-translate-y-0.5 hover:bg-navy hover:text-white hover:shadow-lifted focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2;
 }
 
 .card {
@@ -105,8 +103,8 @@ video {
    so it stays legible on light bands and dark photo/forest backgrounds alike. */
 .eyebrow {
   @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em];
-  border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
-  background: color-mix(in srgb, currentColor 14%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  background: color-mix(in srgb, currentColor 16%, white);
 }
 .eyebrow::before {
   content: "";
@@ -116,18 +114,18 @@ video {
   background: currentColor;
 }
 
-/* Gradient section bands. */
+/* Gradient section bands — green wash, yellow wash, deep green. */
 .band-mist {
-  background-image: linear-gradient(180deg, #f6f3ea 0%, #e7f0e1 45%, #dfeed6 100%);
+  background-image: linear-gradient(180deg, #fcfcfa 0%, #eef4e4 45%, #e5efd6 100%);
 }
 .band-honey {
-  background-image: linear-gradient(180deg, #f6f3ea 0%, #f4e2ba 100%);
+  background-image: linear-gradient(180deg, #fcfcfa 0%, #fbebcc 100%);
 }
 .band-clay {
-  background-image: linear-gradient(180deg, #f6f3ea 0%, #f0dccb 100%);
+  background-image: linear-gradient(180deg, #fcfcfa 0%, #fbe3bf 100%);
 }
 .band-forest {
-  background-image: linear-gradient(150deg, #1c4030 0%, #163425 58%, #0e2119 100%);
+  background-image: linear-gradient(150deg, #2f4021 0%, #26331a 58%, #1a2411 100%);
 }
 
 .section {

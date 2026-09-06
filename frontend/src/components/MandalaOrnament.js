@@ -1,4 +1,4 @@
-export default function MandalaOrnament({ className = "", color = "#D99A3D" }) {
+export default function MandalaOrnament({ className = "", color = "#F0A93E" }) {
   const rings = [46, 38, 30, 22];
   const dotsPerRing = [24, 20, 16, 12];
 

@@ -173,7 +173,7 @@ export default function JoiningFeeInfo({
       )}
 
       {!paymentProvided && (
-        <p className="mt-3 text-xs font-semibold text-rust">
+        <p className="mt-3 text-xs font-semibold text-saffron">
           {cfg.note ||
             (lang === "hi"
               ? "भुगतान के बाद नीचे स्क्रीनशॉट अपलोड करें और ट्रांजेक्शन आईडी भरें — इसके बिना रजिस्ट्रेशन पूरा नहीं होगा।"

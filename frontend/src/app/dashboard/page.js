@@ -24,7 +24,7 @@ function Row({ label, value }) {
 function Section({ title, children }) {
   return (
     <div className="round-lg mt-4 bg-cream/70 p-4 first:mt-0 sm:p-5">
-      <h2 className="text-sm font-bold uppercase tracking-wide text-rust">{title}</h2>
+      <h2 className="text-sm font-bold uppercase tracking-wide text-saffron">{title}</h2>
       <div className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
     </div>
   );

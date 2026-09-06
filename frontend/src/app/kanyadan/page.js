@@ -121,7 +121,7 @@ export default function KanyadanPage() {
         <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/90 to-cream/20 sm:via-cream/75 sm:to-transparent" />
         <div className="relative mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="max-w-xl">
-            <p className="font-hi text-xs font-bold uppercase tracking-widest text-rust">{t("kanyadan.heroKicker")}</p>
+            <p className="font-hi text-xs font-bold uppercase tracking-widest text-saffron">{t("kanyadan.heroKicker")}</p>
             <h1 className="font-hi mt-3 text-3xl font-bold leading-tight text-navy sm:text-4xl lg:text-5xl">
               {t("kanyadan.heroTitleA")} <span className="text-saffron">{t("kanyadan.heroTitleB")}</span>
             </h1>

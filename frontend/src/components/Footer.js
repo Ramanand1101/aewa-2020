@@ -9,7 +9,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 /*  graduate celebrating.  Pure SVG, one colour like charity footers.  */
 /* ------------------------------------------------------------------ */
 function FooterCrowd() {
-  const C = "#3f6ea5"; // silhouette colour
+  const C = "#5B8A3A"; // silhouette colour
   const B = "#E8E1D3"; // footer background (warm sand), used for cut-outs
 
   const Limb = ({ w = 12, ...props }) => <line strokeLinecap="round" strokeWidth={w} {...props} />;
@@ -152,10 +152,10 @@ function FooterCrowd() {
     >
       {/* faint back row for depth */}
       <g opacity="0.35">
-        <P x={120} s={0.9} fill="#6f93bd" />
-        <P x={470} s={0.95} pose="walk" flip fill="#6f93bd" />
-        <P x={980} s={0.9} fill="#6f93bd" />
-        <P x={1180} s={0.95} pose="stand" flip fill="#6f93bd" />
+        <P x={120} s={0.9} fill="#6E9B3D" />
+        <P x={470} s={0.95} pose="walk" flip fill="#6E9B3D" />
+        <P x={980} s={0.9} fill="#6E9B3D" />
+        <P x={1180} s={0.95} pose="stand" flip fill="#6E9B3D" />
       </g>
 
       {/* left — handing over a donation box */}

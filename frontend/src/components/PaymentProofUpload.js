@@ -345,7 +345,7 @@ export default function PaymentProofUpload({
           onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
         />
         {expectedAmount ? (
-          <p className={`mt-1 text-xs ${amountMismatch ? "font-semibold text-rust" : "text-navy/50"}`}>
+          <p className={`mt-1 text-xs ${amountMismatch ? "font-semibold text-saffron" : "text-navy/50"}`}>
             {t("register.paidAmountHint").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
           </p>
         ) : null}
@@ -376,7 +376,7 @@ export default function PaymentProofUpload({
           <p className="mt-2 text-sm font-bold text-green">{t("register.bankVerifySuccess")}</p>
         )}
         {bankVerify.status === "mismatch" && (
-          <p className="mt-2 text-sm font-bold text-rust">
+          <p className="mt-2 text-sm font-bold text-saffron">
             {t("register.bankVerifyMismatch").replace("{amt}", Number(bankVerify.smsAmount).toLocaleString("en-IN"))}
           </p>
         )}
@@ -394,13 +394,13 @@ export default function PaymentProofUpload({
         <button
           type="button"
           onClick={() => setShowIdPopup(true)}
-          className="block text-left text-xs font-semibold text-rust underline"
+          className="block text-left text-xs font-semibold text-saffron underline"
         >
           {t("register.ocrMismatchConfirm")}
         </button>
       )}
       {ocrStatus === "done" && !ocrVerified && idCandidates.length === 0 && (
-        <p className="text-xs font-semibold text-rust">{t("register.ocrMismatch")}</p>
+        <p className="text-xs font-semibold text-saffron">{t("register.ocrMismatch")}</p>
       )}
       {ocrStatus === "error" && <p className="text-xs text-navy/50">{t("register.ocrError")}</p>}
       {ocrStatus === "done" && ocrVerified && idCandidates.length > 0 && !showIdPopup && (

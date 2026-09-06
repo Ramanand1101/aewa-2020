@@ -44,7 +44,7 @@ export default function HeroCarousel({ slides }) {
         </Link>
       ))}
 
-      <MandalaOrnament className="pointer-events-none absolute -bottom-6 -right-6 h-28 w-28 opacity-80 sm:h-36 sm:w-36" color="#D99A3D" />
+      <MandalaOrnament className="pointer-events-none absolute -bottom-6 -right-6 h-28 w-28 opacity-80 sm:h-36 sm:w-36" color="#F0A93E" />
 
       {slides.length > 1 && (
         <>
@@ -52,7 +52,7 @@ export default function HeroCarousel({ slides }) {
             type="button"
             aria-label="पिछला"
             onClick={() => goTo((index - 1 + slides.length) % slides.length)}
-            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-2 text-rust shadow transition hover:bg-white"
+            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-2 text-saffron shadow transition hover:bg-white"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M15 18l-6-6 6-6" /></svg>
           </button>
@@ -60,7 +60,7 @@ export default function HeroCarousel({ slides }) {
             type="button"
             aria-label="अगला"
             onClick={() => goTo((index + 1) % slides.length)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-2 text-rust shadow transition hover:bg-white"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/85 p-2 text-saffron shadow transition hover:bg-white"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M9 6l6 6-6 6" /></svg>
           </button>

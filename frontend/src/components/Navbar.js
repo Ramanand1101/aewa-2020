@@ -137,7 +137,7 @@ export default function Navbar() {
       )}
 
       {announce && (
-        <div className="flex items-center justify-center gap-2 bg-gradient-to-r from-rust to-[#c9501f] px-4 py-2 text-xs font-semibold text-white sm:text-sm">
+        <div className="flex items-center justify-center gap-2 bg-gradient-to-r from-gold to-[#e79a26] px-4 py-2 text-xs font-bold text-navy sm:text-sm">
           <Link href="/register" className="text-center transition hover:brightness-95">
             {t("nav.announcement")}
           </Link>
@@ -145,7 +145,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setAnnounce(false)}
             aria-label={lang === "hi" ? "बंद करें" : "Close"}
-            className="shrink-0 leading-none text-white/80 transition hover:text-white"
+            className="shrink-0 leading-none text-navy/70 transition hover:text-navy"
           >
             ✕
           </button>

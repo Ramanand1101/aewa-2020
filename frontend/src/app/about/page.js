@@ -224,7 +224,7 @@ export default function AboutPage() {
               </svg>
               {L(T.home)}
             </Link>
-            <span className="bg-white px-4 py-1.5 text-sm font-semibold text-rust">{t("about.title")}</span>
+            <span className="bg-white px-4 py-1.5 text-sm font-semibold text-saffron">{t("about.title")}</span>
           </div>
         </div>
       </section>
@@ -246,7 +246,7 @@ export default function AboutPage() {
               </option>
             ))}
           </select>
-          <Link href="/register" className="shrink-0 bg-rust px-4 py-2.5 text-sm font-bold text-white">
+          <Link href="/register" className="shrink-0 bg-rust px-4 py-2.5 text-sm font-bold text-navy">
             {t("nav.register")}
           </Link>
         </div>
@@ -254,7 +254,7 @@ export default function AboutPage() {
         <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[280px_1fr]">
           {/* Desktop sidebar — sticky jump nav */}
           <aside className="hidden lg:block">
-            <div className="bg-rust p-5 text-white shadow-sm lg:sticky lg:top-24">
+            <div className="bg-rust p-5 text-navy shadow-sm lg:sticky lg:top-24">
               <p className="text-center text-lg font-bold uppercase tracking-widest">{L(T.aboutUs)}</p>
               <div className="my-4 h-px bg-white/30" />
               <nav className="flex flex-col gap-2.5">
@@ -265,7 +265,7 @@ export default function AboutPage() {
                       key={s.id}
                       href={`#${s.id}`}
                       className={`flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold transition ${
-                        active ? "bg-white text-rust" : "bg-white/10 text-white hover:bg-white/20"
+                        active ? "bg-white text-saffron" : "bg-white/10 text-white hover:bg-white/20"
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
@@ -295,7 +295,7 @@ export default function AboutPage() {
               <SectionTitle>{L(T.aboutTitle)}</SectionTitle>
               <P>{L(T.aboutP1)}</P>
               <P>{L(T.aboutP2)}</P>
-              <div className="mt-6 inline-block bg-rust/10 px-4 py-2 text-sm font-semibold text-rust">
+              <div className="mt-6 inline-block bg-rust/10 px-4 py-2 text-sm font-semibold text-saffron">
                 {L(T.regNo)}: FAI/01041/2020-2021
               </div>
             </div>
@@ -312,7 +312,7 @@ export default function AboutPage() {
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 {SERVICES.map((s) => (
                   <div key={s.title.en} className="border border-navy/10 bg-white p-6 shadow-sm">
-                    <div className="mb-3 flex h-10 w-10 items-center justify-center bg-rust/10 text-rust">
+                    <div className="mb-3 flex h-10 w-10 items-center justify-center bg-rust/10 text-saffron">
                       <Icon d={ICONS.heart} />
                     </div>
                     <h3 className="font-bold text-navy">{L(s.title)}</h3>
@@ -347,7 +347,7 @@ export default function AboutPage() {
                 {PRINCIPLES.map((p, i) => (
                   <div key={p.title.en} className="bg-cream p-5">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-7 w-7 items-center justify-center bg-rust text-xs font-bold text-white">
+                      <span className="flex h-7 w-7 items-center justify-center bg-rust text-xs font-bold text-navy">
                         {i + 1}
                       </span>
                       <h4 className="font-bold text-navy">{L(p.title)}</h4>
@@ -364,7 +364,7 @@ export default function AboutPage() {
               <P>{L(T.membershipP2)}</P>
               <Link
                 href="/register"
-                className="mt-6 inline-block bg-rust px-6 py-3 text-sm font-bold text-white transition hover:brightness-95"
+                className="mt-6 inline-block bg-rust px-6 py-3 text-sm font-bold text-navy transition hover:brightness-95"
               >
                 {t("nav.register")} →
               </Link>
@@ -372,7 +372,7 @@ export default function AboutPage() {
 
             <div id="vision" className="scroll-mt-28">
               <SectionTitle>{L(T.visionTitle)}</SectionTitle>
-              <p className="mt-3 text-lg font-semibold text-rust">{L(T.visionHeadline)}</p>
+              <p className="mt-3 text-lg font-semibold text-saffron">{L(T.visionHeadline)}</p>
               <P>{L(T.visionP1)}</P>
               <P>{L(T.visionP2)}</P>
 
