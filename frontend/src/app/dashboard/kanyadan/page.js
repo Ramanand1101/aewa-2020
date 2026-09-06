@@ -58,7 +58,7 @@ export default function DashKanyadanPage() {
     <div className="space-y-8">
       <div>
         <h1 className="mb-4 text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.kanyadan")}</h1>
-        <form onSubmit={submit} className="round-lg max-w-lg space-y-4 border border-navy/10 bg-white p-5 sm:p-7">
+        <form onSubmit={submit} className="round-xl max-w-lg space-y-4 border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-navy/70">{t("dash.kanyadan.daughter")}</span>
             <input value={form.daughterName} onChange={(e) => setForm((f) => ({ ...f, daughterName: e.target.value }))} className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
@@ -86,9 +86,9 @@ export default function DashKanyadanPage() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2">
             {entries.map((k, i) => (
-              <div key={k._id} className="round-lg border-2 border-saffron/60 bg-white p-5">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wide text-saffron">#{i + 1}</p>
-                <p className="font-hi text-base font-bold text-saffron">
+              <div key={k._id} className="round-xl border border-navy/10 bg-white p-5 shadow-sm">
+                <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">#{i + 1}</span>
+                <p className="font-hi mt-2 text-base font-bold text-navy">
                   {k.daughterName} <span className="text-navy/40">· {user.membershipId}</span>
                 </p>
                 <p className="mt-1.5 text-sm">
@@ -105,7 +105,9 @@ export default function DashKanyadanPage() {
                     <span className="font-bold text-green">₹{Number(k.amountSanctioned).toLocaleString("en-IN")}</span>
                   </p>
                 )}
-                <p className="mt-2 text-xs font-semibold capitalize text-navy/50">{k.status}</p>
+                <span className="round-full mt-2 inline-block bg-navy/10 px-2.5 py-0.5 text-xs font-bold capitalize text-navy/60">
+                  {k.status}
+                </span>
                 <div className="mt-3">
                   <button
                     onClick={() => openKanyadanReceipt(user, k)}

@@ -37,7 +37,7 @@ export default function DashSahyogPage() {
       <p className="font-hi mt-1 text-sm text-navy/60">{t("dash.sahyog.intro")}</p>
 
       {!hasPayment ? (
-        <div className="round-lg mt-6 border border-navy/10 bg-white p-6 text-center">
+        <div className="round-xl mt-6 border border-navy/10 bg-white p-6 text-center shadow-sm">
           <p className="font-hi text-sm text-navy/60">{t("dash.sahyog.none")}</p>
           <Link
             href="/dashboard/donation"
@@ -48,16 +48,22 @@ export default function DashSahyogPage() {
         </div>
       ) : (
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <div className="round-lg border-2 border-saffron/60 bg-white p-5">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-saffron">#1</p>
-            <p className="font-hi text-base font-bold text-saffron">
+          <div className="round-xl border border-navy/10 bg-white p-5 shadow-sm">
+            <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">#1</span>
+            <p className="font-hi mt-2 text-base font-bold text-navy">
               {user.name} <span className="text-navy/40">· {user.membershipId}</span>
             </p>
             <p className="mt-0.5 text-xs font-semibold text-navy/50">{t("dash.sahyog.vyawasthaCard")}</p>
             <Field label={t("dash.sahyog.donatedOn")} value={donatedOn} />
             {user.paymentTransactionId && <Field label={t("dash.sahyog.txnId")} value={user.paymentTransactionId} />}
             <Field label={t("dash.sahyog.amount")} value={inr(user.paymentAmount)} accent />
-            <p className="mt-2 text-xs font-semibold text-navy/50">{statusText}</p>
+            <span
+              className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
+                user.paymentOcrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-navy/60"
+              }`}
+            >
+              {statusText}
+            </span>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 onClick={() => openDonationReceipt(user, user.paymentAmount, donatedOn)}

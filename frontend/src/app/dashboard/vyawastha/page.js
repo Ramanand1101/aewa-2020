@@ -37,9 +37,11 @@ export default function DashVyawasthaListPage() {
         <p className="font-hi text-sm text-navy/50">{t("dash.vyawastha.noneYet")}</p>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
-          <div className="round-lg border-2 border-saffron/60 bg-white p-5">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-saffron">{t("dash.vyawastha.sno")} : 1</p>
-            <p className="mt-1.5 text-sm">
+          <div className="round-xl border border-navy/10 bg-white p-5 shadow-sm">
+            <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">
+              {t("dash.vyawastha.sno")} : 1
+            </span>
+            <p className="mt-2.5 text-sm">
               <span className="text-navy/55">{t("dash.sahyog.donatedOn")}: </span>
               <span className="font-semibold text-navy">{donatedOn}</span>
             </p>
@@ -53,9 +55,13 @@ export default function DashVyawasthaListPage() {
               <span className="text-navy/55">{t("dash.sahyog.amount")}: </span>
               <span className="font-bold text-green">{inr(user.paymentAmount)}</span>
             </p>
-            <p className="mt-2 text-xs font-semibold text-navy/50">
+            <span
+              className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
+                user.paymentOcrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-navy/60"
+              }`}
+            >
               {user.paymentOcrVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending")}
-            </p>
+            </span>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 onClick={() => openDonationReceipt(user, user.paymentAmount, donatedOn)}

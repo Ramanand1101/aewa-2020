@@ -57,7 +57,7 @@ export default function EditProfilePage() {
   return (
     <div>
       <h1 className="mb-4 text-xl font-bold text-navy sm:text-2xl">{t("dash.profile.edit")}</h1>
-      <form onSubmit={save} className="round-lg border border-navy/10 bg-white p-5 sm:p-7">
+      <form onSubmit={save} className="round-xl border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
         <div className="grid gap-4 sm:grid-cols-2">
           {FIELDS.map(([k, label]) => (
             <label key={k} className="block text-sm">

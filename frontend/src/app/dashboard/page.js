@@ -14,18 +14,18 @@ const orLegacy = (v, legacy) => (v && v !== "—" ? v : legacy);
 
 function Row({ label, value }) {
   return (
-    <p className="text-sm">
-      <span className="font-bold text-navy">{label}: </span>
-      <span className="text-navy/80">{value || "—"}</span>
-    </p>
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-navy/45">{label}</p>
+      <p className="text-sm font-semibold text-navy">{value || "—"}</p>
+    </div>
   );
 }
 
 function Section({ title, children }) {
   return (
-    <div className="mt-6 first:mt-0">
-      <h2 className="text-center text-lg font-bold text-rust underline decoration-rust/40 underline-offset-4">{title}</h2>
-      <div className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+    <div className="round-lg mt-4 bg-cream/70 p-4 first:mt-0 sm:p-5">
+      <h2 className="text-sm font-bold uppercase tracking-wide text-rust">{title}</h2>
+      <div className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
     </div>
   );
 }
@@ -46,17 +46,20 @@ export default function ViewProfilePage() {
         </Link>
       </div>
 
-      <div className="round-lg border border-dashed border-navy/25 bg-white p-5 sm:p-7">
-        <div className="mb-6 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+      <div className="round-xl border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
+        <div className="round-lg mb-6 flex flex-col items-center gap-4 bg-navy p-5 text-white sm:flex-row sm:items-center">
           <ProfilePhotoUpload userId={user._id} currentUrl={user.profilePhotoUrl} />
           <div className="text-center sm:text-left">
-            <p className="font-hi text-lg font-bold text-navy">{user.name}</p>
-            <p className="text-sm text-navy/60">
-              {t("dashboard.memberId")} <span className="font-mono">{user.membershipId}</span>
+            <p className="font-hi text-lg font-bold">{user.name}</p>
+            <p className="text-sm text-white/60">
+              {t("dashboard.memberId")} <span className="font-mono text-gold">{user.membershipId}</span>
             </p>
-            <p className="text-sm">
-              {t("dashboard.status")}{" "}
-              <span className={user.status === "active" ? "font-semibold text-green" : "font-semibold text-saffron"}>
+            <p className="mt-1 text-sm">
+              <span
+                className={`round-full inline-flex items-center px-2.5 py-0.5 text-xs font-bold ${
+                  user.status === "active" ? "bg-green/20 text-green" : "bg-saffron/20 text-saffron"
+                }`}
+              >
                 {user.status === "active" ? t("dashboard.statusActive") : t("dashboard.statusPending")}
               </span>
             </p>

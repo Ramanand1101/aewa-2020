@@ -44,7 +44,7 @@ export default function ChangePasswordPage() {
   return (
     <div>
       <h1 className="mb-4 text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.password")}</h1>
-      <form onSubmit={submit} className="round-lg max-w-md space-y-4 border border-navy/10 bg-white p-5 sm:p-7">
+      <form onSubmit={submit} className="round-xl max-w-md space-y-4 border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
         {input("currentPassword", t("dash.pwd.current"))}
         {input("newPassword", t("dash.pwd.new"))}
         {input("confirmPassword", t("dash.pwd.confirm"))}

@@ -71,7 +71,7 @@ export default function DonationUploadPage() {
   return (
     <div>
       <h1 className="mb-4 text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.donation")}</h1>
-      <form onSubmit={submit} className="round-lg max-w-lg space-y-4 border border-navy/10 bg-white p-5 sm:p-7">
+      <form onSubmit={submit} className="round-xl max-w-lg space-y-4 border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
         <p className="font-hi text-sm text-navy/60">{t("dash.donation.help")}</p>
 
         <label className="block text-sm">
