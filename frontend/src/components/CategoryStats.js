@@ -19,9 +19,9 @@ const ICONS = {
 
 const CATS = {
   A: { key: "categoryStats.a.title", icon: ICONS.wheat, card: "bg-navy text-cream", sub: "text-cream/70", pill: "border-cream/60 text-cream hover:bg-cream hover:text-navy" },
-  B: { key: "categoryStats.b.title", icon: ICONS.sprout, card: "bg-green text-navy", sub: "text-navy/65", pill: "border-navy text-navy hover:bg-navy hover:text-cream" },
-  C: { key: "categoryStats.c.title", icon: ICONS.tractor, card: "bg-rust text-cream", sub: "text-cream/75", pill: "border-cream/60 text-cream hover:bg-cream hover:text-rust" },
-  D: { key: "categoryStats.d.title", icon: ICONS.sun, card: "bg-gold text-navy", sub: "text-navy/65", pill: "border-navy text-navy hover:bg-navy hover:text-cream" }
+  B: { key: "categoryStats.b.title", icon: ICONS.sprout, card: "bg-saffron text-cream", sub: "text-cream/75", pill: "border-cream/60 text-cream hover:bg-cream hover:text-saffron" },
+  C: { key: "categoryStats.c.title", icon: ICONS.tractor, card: "bg-green text-navy", sub: "text-navy/65", pill: "border-navy text-navy hover:bg-navy hover:text-cream" },
+  D: { key: "categoryStats.d.title", icon: ICONS.sun, card: "bg-green/[0.12] text-navy", sub: "text-navy/60", pill: "border-navy text-navy hover:bg-navy hover:text-cream" }
 };
 
 export default function CategoryStats() {
