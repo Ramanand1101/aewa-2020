@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Plus_Jakarta_Sans, Halant, Mukta, Baloo_2 } from "next/font/google";
+import { Plus_Jakarta_Sans, Yantramanav, Mukta, Baloo_2 } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BottomNav from "@/components/BottomNav";
@@ -9,10 +9,10 @@ import { LanguageProvider } from "@/lib/LanguageContext";
 // Latin type — Plus Jakarta Sans: humanist-geometric, friendly, wide weight range.
 // (var name kept as --font-onest so the Tailwind theme + globals don't need touching.)
 const onest = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
-// Devanagari headings — Halant: a warm Devanagari serif with real bold weights.
-const notoSerifDev = Halant({
+// Devanagari headings — Yantramanav: firm, slightly technical Devanagari sans.
+const notoSerifDev = Yantramanav({
   subsets: ["devanagari", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["300", "400", "500", "700"],
   variable: "--font-noto-serif-dev",
   display: "swap"
 });
