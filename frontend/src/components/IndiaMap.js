@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
 
 // India state map (36 paths). Geometry: @svg-maps/india (VictorCazanave/svg-maps, MIT).
@@ -49,16 +49,31 @@ const STATES = [
 export default function IndiaMap({ present = ["up"], className = "" }) {
   const { lang } = useLanguage();
   const on = new Set(present);
+  const svgRef = useRef(null);
   const [hover, setHover] = useState(null); // { name, x, y }
+  const [labels, setLabels] = useState([]); // [{ id, name, x, y }]
 
   const nameOf = (s) => (lang === "hi" ? s.hi : s.en);
 
+  // Place a name label at each active state's centre (measured from the DOM).
+  useEffect(() => {
+    if (!svgRef.current) return;
+    const next = [];
+    for (const s of STATES) {
+      if (!on.has(s.id)) continue;
+      const el = svgRef.current.querySelector(`[data-sid="${s.id}"]`);
+      if (!el) continue;
+      const b = el.getBBox();
+      next.push({ id: s.id, name: nameOf(s), x: b.x + b.width / 2, y: b.y + b.height / 2 });
+    }
+    setLabels(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [present.join(","), lang]);
+
   return (
-    <div
-      className={`relative ${className}`}
-      onMouseLeave={() => setHover(null)}
-    >
+    <div className={`relative ${className}`} onMouseLeave={() => setHover(null)}>
       <svg
+        ref={svgRef}
         viewBox={VIEWBOX}
         className="h-auto w-full"
         shapeRendering="geometricPrecision"
@@ -70,6 +85,7 @@ export default function IndiaMap({ present = ["up"], className = "" }) {
           return (
             <path
               key={s.id}
+              data-sid={s.id}
               d={s.d}
               className={`${active ? "fill-green hover:fill-saffron" : "fill-[#E4E6DF] hover:fill-[#d4d7cc]"} transition-colors duration-150`}
               stroke={active ? "#3f6b26" : "#ffffff"}
@@ -77,21 +93,44 @@ export default function IndiaMap({ present = ["up"], className = "" }) {
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
               onMouseEnter={(e) => {
-                const r = e.currentTarget.ownerSVGElement.parentElement.getBoundingClientRect();
+                if (active) return;
+                const r = svgRef.current.parentElement.getBoundingClientRect();
                 setHover({ name: nameOf(s), x: e.clientX - r.left, y: e.clientY - r.top });
               }}
               onMouseMove={(e) => {
-                const r = e.currentTarget.ownerSVGElement.parentElement.getBoundingClientRect();
+                if (active) return;
+                const r = svgRef.current.parentElement.getBoundingClientRect();
                 setHover({ name: nameOf(s), x: e.clientX - r.left, y: e.clientY - r.top });
               }}
             />
           );
         })}
+
+        {/* always-on labels for the active states */}
+        {labels.map((l) => (
+          <text
+            key={l.id}
+            x={l.x}
+            y={l.y}
+            textAnchor="middle"
+            dominantBaseline="central"
+            className={`pointer-events-none select-none ${lang === "hi" ? "font-hi" : ""}`}
+            fontSize="6.4"
+            fontWeight="700"
+            fill="#ffffff"
+            stroke="#2f6d2f"
+            strokeWidth="1.7"
+            paintOrder="stroke"
+            strokeLinejoin="round"
+          >
+            {l.name}
+          </text>
+        ))}
       </svg>
 
       {hover && (
         <span
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full round-full bg-ink px-2.5 py-1 text-[11px] font-bold text-white shadow-card"
+          className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full round-full bg-ink px-2.5 py-1 text-[11px] font-bold text-white shadow-card ${lang === "hi" ? "font-hi" : ""}`}
           style={{ left: hover.x, top: hover.y - 8 }}
         >
           {hover.name}

@@ -133,6 +133,19 @@ export default function Footer() {
           <span>{t("footer.charityLine")}</span>
           <span>{t("footer.copyright").replace("{year}", year)}</span>
         </div>
+        <div className="mx-auto max-w-6xl px-4 pb-4 text-center text-xs text-ink/50 sm:px-6 lg:px-8">
+          <span>
+            Developed and designed by{" "}
+            <a
+              href="https://makeuforward.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-saffron hover:underline"
+            >
+              makeuforward
+            </a>
+          </span>
+        </div>
       </div>
     </footer>
   );
