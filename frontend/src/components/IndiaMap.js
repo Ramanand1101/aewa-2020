@@ -115,11 +115,11 @@ export default function IndiaMap({ present = ["up"], className = "" }) {
             textAnchor="middle"
             dominantBaseline="central"
             className={`pointer-events-none select-none ${lang === "hi" ? "font-hi" : ""}`}
-            fontSize="6.4"
-            fontWeight="700"
-            fill="#ffffff"
-            stroke="#2f6d2f"
-            strokeWidth="1.7"
+            fontSize="9"
+            fontWeight="800"
+            fill="#173110"
+            stroke="#ffffff"
+            strokeWidth="2.6"
             paintOrder="stroke"
             strokeLinejoin="round"
           >
