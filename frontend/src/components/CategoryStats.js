@@ -5,24 +5,12 @@ import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
-// Agriculture-themed line icons (24×24, stroke = currentColor).
-const ICONS = {
-  wheat:
-    "M12 22V8 M12 8c-2.4 0-4-1.8-4-4.5 2.4 0 4 1.8 4 4.5Z M12 8c2.4 0 4-1.8 4-4.5-2.4 0-4 1.8-4 4.5Z M12 13c-2.4 0-4-1.8-4-4.5 2.4 0 4 1.8 4 4.5Z M12 13c2.4 0 4-1.8 4-4.5-2.4 0-4 1.8-4 4.5Z M12 18c-2.4 0-4-1.8-4-4.5 2.4 0 4 1.8 4 4.5Z M12 18c2.4 0 4-1.8 4-4.5-2.4 0-4 1.8-4 4.5Z",
-  sprout:
-    "M7 20h10 M12 20c0-5 .5-7 3.5-9 M12 20c0-4-1.5-6-4.5-7.5 M12 11C8.7 11 7 8.8 7 5.5c3.3 0 5 2.2 5 5.5Z M12 11c3.3 0 5-2.2 5-5.5-3.3 0-5 2.2-5 5.5Z",
-  tractor:
-    "M7 18a3.5 3.5 0 100-7 3.5 3.5 0 000 7Z M18.5 19a2.5 2.5 0 100-5 2.5 2.5 0 000 5Z M7 11V5h4l2.6 6H19v4 M7 6H3",
-  sun:
-    "M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9Z M12 2v2.5 M12 19.5V22 M4.5 12H2 M22 12h-2.5 M5 5l1.7 1.7 M17.3 17.3 19 19 M19 5l-1.7 1.7 M6.7 17.3 5 19"
-};
-
 // Light green + yellow only. Two green cards, one yellow, one pale-green tint.
 const CATS = {
-  A: { key: "categoryStats.a.title", icon: ICONS.wheat, card: "bg-saffron text-white", sub: "text-white/75", pill: "border-white/60 text-white hover:bg-white hover:text-ink" },
-  B: { key: "categoryStats.b.title", icon: ICONS.sprout, card: "bg-green text-white", sub: "text-white/80", pill: "border-white/60 text-white hover:bg-white hover:text-ink" },
-  C: { key: "categoryStats.c.title", icon: ICONS.tractor, card: "bg-gold text-ink", sub: "text-ink/70", pill: "border-ink text-ink hover:bg-ink hover:text-white" },
-  D: { key: "categoryStats.d.title", icon: ICONS.sun, card: "bg-green/[0.14] text-ink", sub: "text-ink/60", pill: "border-ink text-ink hover:bg-ink hover:text-white" }
+  A: { key: "categoryStats.a.title", card: "bg-saffron text-white", sub: "text-white/75", pill: "border-white/60 text-white hover:bg-white hover:text-ink" },
+  B: { key: "categoryStats.b.title", card: "bg-green text-white", sub: "text-white/80", pill: "border-white/60 text-white hover:bg-white hover:text-ink" },
+  C: { key: "categoryStats.c.title", card: "bg-gold text-ink", sub: "text-ink/70", pill: "border-ink text-ink hover:bg-ink hover:text-white" },
+  D: { key: "categoryStats.d.title", card: "bg-green/[0.14] text-ink", sub: "text-ink/60", pill: "border-ink text-ink hover:bg-ink hover:text-white" }
 };
 
 export default function CategoryStats() {
@@ -49,17 +37,14 @@ export default function CategoryStats() {
         {Object.entries(CATS).map(([key, c]) => (
           <div
             key={key}
-            className={`round-xl flex flex-col justify-between p-6 shadow-[9px_9px_0_0_#5f7d3a] transition-transform duration-200 hover:-translate-y-1 sm:p-7 ${c.card}`}
+            className={`round-xl flex flex-col justify-between p-6 shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lifted sm:p-7 ${c.card}`}
           >
             <div>
-              <div className="flex items-start justify-between">
-                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d={c.icon} />
-                </svg>
+              <div className="flex justify-end">
                 <span className="round-full border border-current px-2.5 py-0.5 text-xs font-bold opacity-80">{key}</span>
               </div>
 
-              <div className="mt-6 text-5xl font-extrabold leading-none tracking-tight sm:text-6xl">
+              <div className="mt-4 text-5xl font-extrabold leading-none tracking-tight sm:text-6xl">
                 {counts ? (counts[key] ?? 0).toLocaleString("en-IN") : "…"}
               </div>
               <p className={`mt-2 text-[11px] font-bold uppercase tracking-widest ${c.sub}`}>{t("categoryStats.total")}</p>

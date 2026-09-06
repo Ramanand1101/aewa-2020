@@ -25,8 +25,8 @@ module.exports = {
         sky: "#84AF50"       // folded → green
       },
       boxShadow: {
-        card: "0 1px 3px rgba(26,36,17,0.04), 0 14px 34px -18px rgba(26,36,17,0.16)",
-        lifted: "0 10px 24px rgba(26,36,17,0.10), 0 30px 60px -22px rgba(26,36,17,0.24)",
+        card: "rgba(99, 99, 99, 0.2) 0px 2px 8px 0px",
+        lifted: "rgba(99, 99, 99, 0.28) 0px 8px 24px 0px",
         glow: "0 0 0 1px rgba(132,175,80,0.3), 0 16px 40px -14px rgba(110,155,61,0.4)"
       },
       fontFamily: {
