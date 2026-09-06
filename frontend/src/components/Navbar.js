@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
+import { getStoredUser } from "@/lib/api";
+import LanguageToggle from "@/components/LanguageToggle";
 
 const LINK_KEYS = [
   { href: "/", key: "nav.home" },
@@ -18,10 +20,15 @@ const LINK_KEYS = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [announce, setAnnounce] = useState(true);
-  const { lang, toggleLang, t } = useLanguage();
+  const [user, setUser] = useState(null);
+  const { lang, t } = useLanguage();
   const pathname = usePathname();
 
+  // localStorage is client-only — read after mount so SSR markup stays stable.
+  useEffect(() => setUser(getStoredUser()), [pathname]);
+
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const initial = (user?.name || "?").trim().charAt(0).toUpperCase();
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur">
@@ -42,25 +49,31 @@ export default function Navbar() {
             </div>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label="Toggle language"
-              className="flex items-center rounded-full border border-navy/20 text-xs font-bold"
-            >
-              <span className={`rounded-full px-2.5 py-1.5 transition ${lang === "hi" ? "bg-navy text-white" : "text-navy/60"}`}>हिं</span>
-              <span className={`rounded-full px-2.5 py-1.5 transition ${lang === "en" ? "bg-navy text-white" : "text-navy/60"}`}>EN</span>
-            </button>
-            <Link
-              href="/login"
-              className="whitespace-nowrap rounded-lg border-2 border-saffron px-2.5 py-1 text-xs font-semibold text-saffron transition hover:bg-saffron hover:text-white sm:px-4 sm:py-1.5 sm:text-sm"
-            >
-              <span className="sm:hidden">{t("nav.login")}</span>
-              <span className="hidden sm:inline">
-                {t("nav.login")} / {t("nav.register")}
-              </span>
-            </Link>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <LanguageToggle />
+            {user ? (
+              <Link href="/dashboard" className="flex items-center gap-2" aria-label={t("nav.orgName")}>
+                <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
+                  {initial}
+                </span>
+                <span className="hidden leading-tight sm:block">
+                  <span className="block text-sm font-semibold text-navy">{user.name}</span>
+                  {user.membershipId && (
+                    <span className="block font-mono text-[10px] text-navy/45">{user.membershipId}</span>
+                  )}
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="whitespace-nowrap rounded-lg border-2 border-saffron px-2.5 py-1 text-xs font-semibold text-saffron transition hover:bg-saffron hover:text-white sm:px-4 sm:py-1.5 sm:text-sm"
+              >
+                <span className="sm:hidden">{t("nav.login")}</span>
+                <span className="hidden sm:inline">
+                  {t("nav.login")} / {t("nav.register")}
+                </span>
+              </Link>
+            )}
             <button
               className="text-navy xl:hidden"
               aria-label="Toggle menu"
@@ -111,8 +124,14 @@ export default function Navbar() {
             </Link>
           ))}
           <div className="mt-2 flex gap-2">
-            <Link href="/login" className="flex-1 rounded-lg border-2 border-navy px-4 py-2 text-center text-sm font-semibold text-navy" onClick={() => setOpen(false)}>{t("nav.login")}</Link>
-            <Link href="/register" className="flex-1 rounded-lg bg-saffron px-4 py-2 text-center text-sm font-semibold text-white" onClick={() => setOpen(false)}>{t("nav.register")}</Link>
+            {user ? (
+              <Link href="/dashboard" className="flex-1 rounded-lg bg-saffron px-4 py-2 text-center text-sm font-semibold text-white" onClick={() => setOpen(false)}>{user.name}</Link>
+            ) : (
+              <>
+                <Link href="/login" className="flex-1 rounded-lg border-2 border-navy px-4 py-2 text-center text-sm font-semibold text-navy" onClick={() => setOpen(false)}>{t("nav.login")}</Link>
+                <Link href="/register" className="flex-1 rounded-lg bg-saffron px-4 py-2 text-center text-sm font-semibold text-white" onClick={() => setOpen(false)}>{t("nav.register")}</Link>
+              </>
+            )}
           </div>
         </nav>
       )}

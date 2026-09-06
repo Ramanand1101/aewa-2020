@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, getToken, clearSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
+import LanguageToggle from "@/components/LanguageToggle";
 
 const MemberContext = createContext(null);
 export const useMember = () => useContext(MemberContext);
@@ -42,7 +43,7 @@ const NAV = [
 export default function DashboardLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { t, lang, toggleLang } = useLanguage();
+  const { t } = useLanguage();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -83,14 +84,14 @@ export default function DashboardLayout({ children }) {
 
   const SidebarInner = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-5 pb-4 pt-5">
+      <Link href="/" className="flex items-center gap-2.5 px-5 pb-4 pt-5 transition hover:opacity-90">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/img/logo-aewa.jpg" alt="" className="logo-round h-10 w-10 shrink-0 object-cover" />
         <div className="min-w-0 leading-tight">
           <p className="text-base font-extrabold text-white">AEWA</p>
           <p className="truncate text-[10px] text-white/50">Agriculture Employee Association</p>
         </div>
-      </div>
+      </Link>
 
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {NAV.map((item) => {
@@ -168,15 +169,7 @@ export default function DashboardLayout({ children }) {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={toggleLang}
-                aria-label="Toggle language"
-                className="round-full flex items-center border border-navy/20 text-xs font-bold"
-              >
-                <span className={`round-full px-2.5 py-1.5 transition ${lang === "hi" ? "bg-navy text-white" : "text-navy/60"}`}>हिं</span>
-                <span className={`round-full px-2.5 py-1.5 transition ${lang === "en" ? "bg-navy text-white" : "text-navy/60"}`}>EN</span>
-              </button>
+              <LanguageToggle />
               <div className="hidden items-center gap-2 sm:flex">
                 <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
                   {initial}
