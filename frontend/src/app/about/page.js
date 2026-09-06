@@ -27,20 +27,12 @@ function Icon({ d, size = 18 }) {
 /*  Bilingual content — { en, hi }                                     */
 /* ------------------------------------------------------------------ */
 
-const SECTIONS = [
-  { id: "about", label: { en: "About AEWA", hi: "AEWA के बारे में" }, icon: ICONS.info },
-  { id: "mission", label: { en: "Our Mission", hi: "हमारा उद्देश्य" }, icon: ICONS.target },
-  { id: "what", label: { en: "What We Do", hi: "हम क्या करते हैं" }, icon: ICONS.work },
-  { id: "who", label: { en: "Who We Support", hi: "हम किनका सहयोग करते हैं" }, icon: ICONS.people },
-  { id: "membership", label: { en: "Membership", hi: "सदस्यता" }, icon: ICONS.card },
-  { id: "vision", label: { en: "Our Vision", hi: "हमारा विज़न" }, icon: ICONS.eye }
-];
-
 const T = {
   tagline: {
     en: "Empowering agriculture professionals, supporting their families, building a stronger community.",
     hi: "कृषि पेशेवरों को सशक्त बनाना, उनके परिवारों का सहयोग करना, एक मज़बूत समुदाय बनाना।"
   },
+  aboutEyebrow: { en: "About AEWA", hi: "AEWA के बारे में" },
   aboutTitle: { en: "About AEWA", hi: "AEWA के बारे में" },
   aboutP1: {
     en: "The Agriculture Employee Welfare Association (AEWA) is a welfare-oriented organization dedicated to supporting professionals working across India's agriculture, seed, fertilizer, pesticide, and allied sectors.",
@@ -108,7 +100,6 @@ const T = {
     hi: "AEWA एकता, देखभाल, सुरक्षा और आपसी सहयोग की संस्कृति बनाकर इन पेशेवरों और उनके परिवारों के साथ खड़े रहने के लिए प्रतिबद्ध है।"
   },
 
-  aboutUs: { en: "About Us", hi: "हमारे बारे में" },
   home: { en: "Home", hi: "होम" },
   glimpses: { en: "Glimpses", hi: "झलकियाँ" },
   glimpsesTitle: { en: "Our Work in Pictures", hi: "काम की कुछ तस्वीरें" }
@@ -159,10 +150,28 @@ const PRINCIPLES = [
   { title: { en: "Recognition", hi: "सम्मान" }, desc: { en: "Respecting and recognizing the contribution of employees who strengthen India's agricultural ecosystem.", hi: "भारत के कृषि तंत्र को मज़बूत करने वाले कर्मचारियों के योगदान का सम्मान करना।" } }
 ];
 
+// One flowing page, no jump-nav — each block gets an icon + eyebrow label so
+// a reader can still tell sections apart while scrolling straight through.
+function SectionBlock({ id, icon, eyebrow, title, band, children }) {
+  return (
+    <section id={id} className={band ? "bg-cream" : "bg-white"}>
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="flex items-center gap-2.5 text-saffron">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-saffron/10">
+            <Icon d={icon} />
+          </span>
+          <span className="text-xs font-bold uppercase tracking-widest">{eyebrow}</span>
+        </div>
+        <h2 className="font-serif mt-4 text-2xl font-bold text-ink sm:text-3xl">{title}</h2>
+        <div className="mt-5">{children}</div>
+      </div>
+    </section>
+  );
+}
+
 export default function AboutPage() {
   const { t, lang } = useLanguage();
   const L = (o) => (o && (o[lang] || o.en)) || "";
-  const [activeId, setActiveId] = useState("about");
 
   const FALLBACK_GLIMPSES = [
     { src: "/img/community-hands.jpg", cap: { en: "With the community", hi: "समुदाय के साथ" } },
@@ -188,27 +197,7 @@ export default function AboutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible) setActiveId(visible.target.id);
-      },
-      { rootMargin: "-120px 0px -60% 0px" }
-    );
-    SECTIONS.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  const P = ({ children }) => <p className="mt-4 max-w-3xl leading-relaxed text-ink/75">{children}</p>;
-  const SectionTitle = ({ children }) => (
-    <h2 className="font-serif text-2xl font-bold text-ink sm:text-3xl">{children}</h2>
-  );
+  const P = ({ children }) => <p className="mt-4 leading-relaxed text-ink/75">{children}</p>;
 
   return (
     <div>
@@ -216,7 +205,7 @@ export default function AboutPage() {
       <section className="relative">
         <img src="/img/hero-banner.png" alt="" className="h-52 w-full object-cover sm:h-72" />
         <div className="absolute inset-0 bg-ink/60" />
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-center">
           <div className="flex items-center gap-2 bg-white/15 p-1.5 backdrop-blur">
             <Link href="/" className="flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-white/20">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -226,166 +215,96 @@ export default function AboutPage() {
             </Link>
             <span className="bg-white px-4 py-1.5 text-sm font-semibold text-saffron">{t("about.title")}</span>
           </div>
+          <p className="max-w-2xl text-sm font-medium text-white/90 sm:text-base">{L(T.tagline)}</p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <p className="max-w-3xl text-base font-medium text-ink/70 sm:text-lg">{L(T.tagline)}</p>
-
-        {/* Mobile: compact "jump to section" dropdown */}
-        <div className="mt-6 flex gap-2 lg:hidden">
-          <select
-            aria-label={L(T.aboutUs)}
-            value={activeId}
-            onChange={(e) => document.getElementById(e.target.value)?.scrollIntoView({ behavior: "smooth" })}
-            className="min-w-0 flex-1 rounded-lg border border-ink/20 bg-white px-3 py-2.5 text-sm font-semibold text-ink focus:border-rust focus:outline-none"
-          >
-            {SECTIONS.map((s) => (
-              <option key={s.id} value={s.id}>
-                {L(s.label)}
-              </option>
-            ))}
-          </select>
-          <Link href="/register" className="shrink-0 bg-rust px-4 py-2.5 text-sm font-bold text-ink">
-            {t("nav.register")}
-          </Link>
+      <SectionBlock id="about" icon={ICONS.info} eyebrow={L(T.aboutEyebrow)} title={L(T.aboutTitle)}>
+        <P>{L(T.aboutP1)}</P>
+        <P>{L(T.aboutP2)}</P>
+        <div className="mt-6 inline-block bg-rust/10 px-4 py-2 text-sm font-semibold text-saffron">
+          {L(T.regNo)}: FAI/01041/2020-2021
         </div>
+      </SectionBlock>
 
-        <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[280px_1fr]">
-          {/* Desktop sidebar — sticky jump nav */}
-          <aside className="hidden lg:block">
-            <div className="bg-rust p-5 text-ink shadow-sm lg:sticky lg:top-24">
-              <p className="text-center text-lg font-bold uppercase tracking-widest">{L(T.aboutUs)}</p>
-              <div className="my-4 h-px bg-white/30" />
-              <nav className="flex flex-col gap-2.5">
-                {SECTIONS.map((s) => {
-                  const active = activeId === s.id;
-                  return (
-                    <a
-                      key={s.id}
-                      href={`#${s.id}`}
-                      className={`flex items-center justify-between gap-2 px-4 py-3 text-sm font-semibold transition ${
-                        active ? "bg-white text-saffron" : "bg-white/10 text-white hover:bg-white/20"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <Icon d={s.icon} />
-                        {L(s.label)}
-                      </span>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9 6l6 6-6 6" />
-                      </svg>
-                    </a>
-                  );
-                })}
-              </nav>
-              <div className="my-4 h-px bg-white/30" />
-              <Link
-                href="/register"
-                className="block bg-navy px-4 py-3 text-center text-sm font-bold text-white transition hover:brightness-110"
-              >
-                {t("nav.register")}
-              </Link>
-            </div>
-          </aside>
+      <SectionBlock id="mission" icon={ICONS.target} eyebrow={L(T.aboutEyebrow)} title={L(T.missionTitle)} band>
+        <P>{L(T.missionP1)}</P>
+        <P>{L(T.missionP2)}</P>
+      </SectionBlock>
 
-          {/* Full content — all sections visible */}
-          <div className="min-w-0 space-y-10 sm:space-y-14">
-            <div id="about" className="scroll-mt-28">
-              <SectionTitle>{L(T.aboutTitle)}</SectionTitle>
-              <P>{L(T.aboutP1)}</P>
-              <P>{L(T.aboutP2)}</P>
-              <div className="mt-6 inline-block bg-rust/10 px-4 py-2 text-sm font-semibold text-saffron">
-                {L(T.regNo)}: FAI/01041/2020-2021
+      <SectionBlock id="what" icon={ICONS.work} eyebrow={L(T.aboutEyebrow)} title={L(T.whatTitle)}>
+        <P>{L(T.whatIntro)}</P>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          {SERVICES.map((s) => (
+            <div key={s.title.en} className="border border-ink/10 bg-white p-6 shadow-sm">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center bg-rust/10 text-saffron">
+                <Icon d={ICONS.heart} />
               </div>
+              <h3 className="font-bold text-ink">{L(s.title)}</h3>
+              <p className="mt-2 text-sm text-ink/65">{L(s.desc)}</p>
             </div>
-
-            <div id="mission" className="scroll-mt-28">
-              <SectionTitle>{L(T.missionTitle)}</SectionTitle>
-              <P>{L(T.missionP1)}</P>
-              <P>{L(T.missionP2)}</P>
-            </div>
-
-            <div id="what" className="scroll-mt-28">
-              <SectionTitle>{L(T.whatTitle)}</SectionTitle>
-              <P>{L(T.whatIntro)}</P>
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                {SERVICES.map((s) => (
-                  <div key={s.title.en} className="border border-ink/10 bg-white p-6 shadow-sm">
-                    <div className="mb-3 flex h-10 w-10 items-center justify-center bg-rust/10 text-saffron">
-                      <Icon d={ICONS.heart} />
-                    </div>
-                    <h3 className="font-bold text-ink">{L(s.title)}</h3>
-                    <p className="mt-2 text-sm text-ink/65">{L(s.desc)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div id="who" className="scroll-mt-28">
-              <SectionTitle>{L(T.whoTitle)}</SectionTitle>
-              <P>
-                {lang === "hi" ? (
-                  <>
-                    <strong>कृषि क्षेत्र</strong> में कार्यरत कोई भी व्यक्ति, जो संस्था की सभी पात्रता शर्तों एवं आवश्यकताओं
-                    को पूरा करता है, और समय पर अपनी सदस्यता का नवीनीकरण सुनिश्चित करता है, संस्था की लागू नीतियों के
-                    अनुसार <strong>संस्था से सहयोग एवं सहायता</strong> प्राप्त करने का पात्र है।
-                  </>
-                ) : (
-                  <>
-                    Any person who is employed in the <strong>agriculture sector</strong>, fulfills all the eligibility
-                    criteria and requirements of the organization, and ensures timely renewal of their membership is
-                    eligible to receive <strong>support and assistance from the organization</strong>, as per its
-                    applicable policies.
-                  </>
-                )}
-              </P>
-
-              <h3 className="font-serif mt-10 text-xl font-bold text-ink">{L(T.approachTitle)}</h3>
-              <P>{L(T.approachIntro)}</P>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                {PRINCIPLES.map((p, i) => (
-                  <div key={p.title.en} className="bg-cream p-5">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-7 w-7 items-center justify-center bg-rust text-xs font-bold text-ink">
-                        {i + 1}
-                      </span>
-                      <h4 className="font-bold text-ink">{L(p.title)}</h4>
-                    </div>
-                    <p className="mt-2 text-sm text-ink/65">{L(p.desc)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div id="membership" className="scroll-mt-28">
-              <SectionTitle>{L(T.membershipTitle)}</SectionTitle>
-              <P>{L(T.membershipP1)}</P>
-              <P>{L(T.membershipP2)}</P>
-              <Link
-                href="/register"
-                className="mt-6 inline-block bg-rust px-6 py-3 text-sm font-bold text-ink transition hover:brightness-95"
-              >
-                {t("nav.register")} →
-              </Link>
-            </div>
-
-            <div id="vision" className="scroll-mt-28">
-              <SectionTitle>{L(T.visionTitle)}</SectionTitle>
-              <p className="mt-3 text-lg font-semibold text-saffron">{L(T.visionHeadline)}</p>
-              <P>{L(T.visionP1)}</P>
-              <P>{L(T.visionP2)}</P>
-
-              <h3 className="font-serif mt-10 text-xl font-bold text-ink">{L(T.tomorrowTitle)}</h3>
-              <P>{L(T.tomorrowP1)}</P>
-              <P>{L(T.tomorrowP2)}</P>
-            </div>
-          </div>
+          ))}
         </div>
-      </section>
+      </SectionBlock>
+
+      <SectionBlock id="who" icon={ICONS.people} eyebrow={L(T.aboutEyebrow)} title={L(T.whoTitle)} band>
+        <P>
+          {lang === "hi" ? (
+            <>
+              <strong>कृषि क्षेत्र</strong> में कार्यरत कोई भी व्यक्ति, जो संस्था की सभी पात्रता शर्तों एवं आवश्यकताओं
+              को पूरा करता है, और समय पर अपनी सदस्यता का नवीनीकरण सुनिश्चित करता है, संस्था की लागू नीतियों के
+              अनुसार <strong>संस्था से सहयोग एवं सहायता</strong> प्राप्त करने का पात्र है।
+            </>
+          ) : (
+            <>
+              Any person who is employed in the <strong>agriculture sector</strong>, fulfills all the eligibility
+              criteria and requirements of the organization, and ensures timely renewal of their membership is
+              eligible to receive <strong>support and assistance from the organization</strong>, as per its
+              applicable policies.
+            </>
+          )}
+        </P>
+
+        <h3 className="font-serif mt-10 text-xl font-bold text-ink">{L(T.approachTitle)}</h3>
+        <P>{L(T.approachIntro)}</P>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {PRINCIPLES.map((p, i) => (
+            <div key={p.title.en} className="bg-white p-5 shadow-sm">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center bg-rust text-xs font-bold text-ink">
+                  {i + 1}
+                </span>
+                <h4 className="font-bold text-ink">{L(p.title)}</h4>
+              </div>
+              <p className="mt-2 text-sm text-ink/65">{L(p.desc)}</p>
+            </div>
+          ))}
+        </div>
+      </SectionBlock>
+
+      <SectionBlock id="membership" icon={ICONS.card} eyebrow={L(T.aboutEyebrow)} title={L(T.membershipTitle)}>
+        <P>{L(T.membershipP1)}</P>
+        <P>{L(T.membershipP2)}</P>
+        <Link
+          href="/register"
+          className="mt-6 inline-block bg-rust px-6 py-3 text-sm font-bold text-ink transition hover:brightness-95"
+        >
+          {t("nav.register")} →
+        </Link>
+      </SectionBlock>
+
+      <SectionBlock id="vision" icon={ICONS.eye} eyebrow={L(T.aboutEyebrow)} title={L(T.visionTitle)} band>
+        <p className="text-lg font-semibold text-saffron">{L(T.visionHeadline)}</p>
+        <P>{L(T.visionP1)}</P>
+        <P>{L(T.visionP2)}</P>
+
+        <h3 className="font-serif mt-10 text-xl font-bold text-ink">{L(T.tomorrowTitle)}</h3>
+        <P>{L(T.tomorrowP1)}</P>
+        <P>{L(T.tomorrowP2)}</P>
+      </SectionBlock>
 
       {/* Glimpses — admin-managed photos (category "about") */}
-      <section className="bg-cream py-14">
+      <section className="bg-white py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-bold uppercase tracking-wide text-green">{L(T.glimpses)}</p>
           <h2 className="font-serif mt-2 text-3xl font-bold text-ink sm:text-4xl">{L(T.glimpsesTitle)}</h2>
