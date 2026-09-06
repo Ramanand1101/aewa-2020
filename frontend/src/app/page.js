@@ -243,7 +243,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="mx-auto w-full max-w-sm shrink-0 lg:mx-0 lg:max-w-md">
-            <IndiaMap present={["up"]} />
+            <IndiaMap present={["up", "br", "mp", "rj", "hr", "pb", "ut", "ct", "jh"]} />
           </div>
         </div>
       </section>
