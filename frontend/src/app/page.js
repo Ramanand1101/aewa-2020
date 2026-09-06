@@ -128,15 +128,15 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-4 lg:gap-6">
             {ABOUT_PILLARS.map((p) => (
-              <div key={p.title} className="card card-hover flex flex-col items-center gap-3 py-6 text-center">
-                <div className={`round-xl flex h-14 w-14 items-center justify-center ${p.color}`}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <div key={p.title} className="card card-hover flex min-h-[180px] flex-col items-center justify-center gap-4 py-8 text-center">
+                <div className={`round-2xl flex h-16 w-16 items-center justify-center ${p.color}`}>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     {p.icon}
                   </svg>
                 </div>
-                <p className="font-hi text-xs font-semibold text-navy/75">{p.title}</p>
+                <p className="font-hi text-sm font-semibold text-navy/75">{p.title}</p>
               </div>
             ))}
           </div>
@@ -156,7 +156,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
             {CAUSES.map((c) => (
             <div key={c.section} className="group flex flex-col">
               <div className="round-2xl overflow-hidden shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lifted">
@@ -168,11 +168,11 @@ export default function HomePage() {
                   className="w-full transition duration-500 group-hover:scale-[1.04]"
                 />
               </div>
-              <h3 className="font-serif mt-5 text-lg font-bold leading-snug text-rust sm:text-xl">{c.title}</h3>
+              <h3 className="font-serif mt-6 text-xl font-bold leading-snug text-rust sm:text-2xl">{c.title}</h3>
               {c.desc && (
                 <p className="font-hi mt-3 line-clamp-5 text-sm leading-relaxed text-navy/70">{c.desc}</p>
               )}
-              <div className="mt-auto pt-5">
+              <div className="mt-auto pt-6">
                 <Link
                   href={c.href}
                   className="round-full inline-flex items-center gap-1.5 bg-navy px-6 py-2.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-navy/85 hover:shadow-lifted"

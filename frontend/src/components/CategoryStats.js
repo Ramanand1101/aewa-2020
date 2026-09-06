@@ -31,22 +31,22 @@ export default function CategoryStats() {
 
   return (
     <div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
         {Object.entries(USER_TYPE_META).map(([key, meta]) => (
-          <div key={key} className={`card card-hover flex flex-col justify-between border-t-4 ${meta.box}`}>
+          <div key={key} className={`card card-hover flex min-h-[240px] flex-col justify-between border-t-4 ${meta.box}`}>
             <div>
-              <span className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-base font-bold text-white shadow-sm ${meta.color}`}>
+              <span className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl text-xl font-bold text-white shadow-sm ${meta.color}`}>
                 {key}
               </span>
-              <h3 className="font-hi mt-3 text-lg font-bold text-navy">{t(meta.titleKey)}</h3>
+              <h3 className="font-hi mt-4 text-xl font-bold text-navy">{t(meta.titleKey)}</h3>
             </div>
-            <div className="mt-4">
-              <div className="text-2xl font-extrabold text-saffron">
+            <div className="mt-6">
+              <div className="text-4xl font-extrabold tracking-tight text-saffron">
                 {counts ? counts[key]?.toLocaleString("en-IN") : "…"}
-                <span className="ml-1 text-xs font-medium text-navy/50">{t("categoryStats.total")}</span>
+                <span className="ml-1.5 text-xs font-medium text-navy/50">{t("categoryStats.total")}</span>
               </div>
               {fees && fees[key] > 0 && (
-                <div className="mt-1 text-sm font-semibold text-navy/70">
+                <div className="mt-2 text-sm font-semibold text-navy/70">
                   {lang === "hi" ? "जॉइनिंग शुल्क: " : "Joining fee: "}
                   <span className="text-navy">₹{Number(fees[key]).toLocaleString("en-IN")}</span>
                 </div>
@@ -55,7 +55,7 @@ export default function CategoryStats() {
           </div>
         ))}
       </div>
-      <p className="mt-6 text-center text-sm font-semibold text-navy/70">
+      <p className="mt-8 text-center text-sm font-semibold text-navy/70">
         {t("categoryStats.totalUsers")} <span className="text-green">{total !== null ? total.toLocaleString("en-IN") : "…"}</span>
       </p>
     </div>

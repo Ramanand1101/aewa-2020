@@ -70,7 +70,7 @@ video {
 }
 
 .font-hero {
-  font-family: var(--font-hero), "Noto Serif Devanagari", var(--font-noto-serif-dev), serif;
+  font-family: var(--font-hero), var(--font-noto-serif-dev), "Baloo 2", serif;
   font-weight: 800;
 }
 
@@ -84,7 +84,7 @@ video {
 }
 
 .card {
-  @apply rounded-2xl border border-navy/[0.08] bg-white p-4 shadow-card transition duration-200 sm:p-6;
+  @apply rounded-3xl border border-navy/[0.08] bg-white p-6 shadow-card transition duration-200 sm:p-8;
 }
 .card-hover {
   @apply transition duration-200 hover:-translate-y-1 hover:shadow-lifted;
@@ -123,7 +123,7 @@ video {
 /* Edge-to-edge band: no max-width, generous side padding that widens with
    the viewport. Used for the full-width homepage sections. */
 .section-wide {
-  @apply w-full px-4 py-10 sm:px-8 sm:py-14 lg:px-14 xl:px-20;
+  @apply w-full px-4 py-12 sm:px-8 sm:py-20 lg:px-16 xl:px-24;
 }
 
 .input {
