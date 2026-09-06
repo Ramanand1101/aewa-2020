@@ -157,6 +157,9 @@ model User {
   paymentTransactionId String?
   paymentAmount        Float?
   paymentOcrVerified   Boolean @default(false)
+  // Server-side confirmation from an actual bank credit SMS (via BankSms) —
+  // a much stronger signal than the client-side OCR screenshot check above.
+  paymentBankVerified  Boolean @default(false)
 
   profilePhotoUrl String?
   idProofUrl      String?
@@ -380,4 +383,22 @@ model PaymentConfig {
   updatedAt DateTime @updatedAt
 
   @@map("payment_config")
+}
+
+// One row per incoming bank-credit SMS, forwarded here by an Android
+// "SMS to Webhook" app on a phone registered to the receiving account.
+model BankSms {
+  id            String    @id @default(cuid())
+  sender        String
+  smsBody       String
+  utrNumber     String?
+  amount        Float?
+  smsTimestamp  DateTime?
+  status        String    @default("unmatched") // unmatched | matched | ignored
+  matchedUserId String?
+  receivedAt    DateTime  @default(now())
+
+  @@index([utrNumber])
+  @@index([status])
+  @@map("bank_sms")
 }

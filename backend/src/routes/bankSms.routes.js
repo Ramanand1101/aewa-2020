@@ -1,0 +1,96 @@
+const express = require("express");
+const prisma = require("../prisma");
+const { requireAuth, requireRole } = require("../middleware/auth");
+const { withMongoIds } = require("../lib/serialize");
+const { extractUtr, extractAmount, isCreditSms, normalizeUtr } = require("../lib/bankSms");
+
+const router = express.Router();
+
+function validDate(d) {
+  return d instanceof Date && !Number.isNaN(d.getTime());
+}
+
+// Called by an Android "SMS to Webhook" style app running on the phone that
+// receives the bank's payment-credit SMS. Protected by a shared secret
+// (never trust the request's own claimed `sender` for auth) — if the secret
+// isn't configured at all, fail closed rather than accepting unauthenticated
+// writes.
+router.post("/webhook", async (req, res) => {
+  const expected = process.env.BANK_SMS_WEBHOOK_SECRET;
+  const provided = req.headers["x-webhook-secret"];
+  if (!expected || provided !== expected) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  const b = req.body || {};
+  const sender = String(b.sender || b.from || "").trim();
+  const smsBody = String(b.message || b.text || b.msg || b.body || "").trim();
+  if (!smsBody) return res.status(400).json({ error: "No message body" });
+
+  const rawTs = b.timestamp ?? b.time ?? b.receivedAt;
+  const parsedTs = rawTs ? new Date(Number(rawTs) || rawTs) : null;
+  const smsTimestamp = validDate(parsedTs) ? parsedTs : null;
+
+  if (!isCreditSms(smsBody)) {
+    await prisma.bankSms.create({ data: { sender, smsBody, status: "ignored", smsTimestamp } });
+    return res.json({ saved: true, status: "ignored" });
+  }
+
+  const utrNumber = extractUtr(smsBody);
+  const amount = extractAmount(smsBody);
+
+  const record = await prisma.bankSms.create({
+    data: { sender, smsBody, utrNumber, amount, smsTimestamp }
+  });
+
+  let matched = false;
+  if (utrNumber && amount) {
+    const utrNorm = normalizeUtr(utrNumber);
+    const candidates = await prisma.user.findMany({
+      where: { paymentTransactionId: { not: null }, paymentBankVerified: false },
+      select: { id: true, paymentTransactionId: true, paymentAmount: true }
+    });
+    const hit = candidates.find(
+      (u) => normalizeUtr(u.paymentTransactionId) === utrNorm && Number(u.paymentAmount) === Number(amount)
+    );
+    if (hit) {
+      await prisma.user.update({ where: { id: hit.id }, data: { paymentBankVerified: true } });
+      await prisma.bankSms.update({ where: { id: record.id }, data: { status: "matched", matchedUserId: hit.id } });
+      matched = true;
+    }
+  }
+
+  res.json({ saved: true, matched, utrNumber, amount });
+});
+
+// Public: the frontend sends the UTR the payer typed in, gets back whether
+// a matching bank-credit SMS has actually arrived (and for how much).
+router.post("/verify", async (req, res) => {
+  const utrNumber = String(req.body?.utrNumber || "").trim();
+  const amount = req.body?.amount !== undefined ? Number(req.body.amount) : null;
+  if (!utrNumber) return res.status(400).json({ error: "utrNumber is required" });
+
+  const utrNorm = normalizeUtr(utrNumber);
+  const rows = await prisma.bankSms.findMany({
+    where: { utrNumber: { not: null } },
+    select: { utrNumber: true, amount: true, receivedAt: true },
+    orderBy: { receivedAt: "desc" },
+    take: 5000
+  });
+  const hit = rows.find((r) => normalizeUtr(r.utrNumber) === utrNorm);
+
+  if (!hit) return res.json({ verified: false, reason: "not_found" });
+  if (amount !== null && Number.isFinite(amount) && Number(hit.amount) !== amount) {
+    return res.json({ verified: false, reason: "amount_mismatch", smsAmount: hit.amount });
+  }
+  res.json({ verified: true, amount: hit.amount, receivedAt: hit.receivedAt });
+});
+
+// Admin: browse captured SMS records (mainly for debugging the regex parsing
+// and confirming the webhook is actually receiving data).
+router.get("/", requireAuth, requireRole("super_admin"), async (req, res) => {
+  const rows = await prisma.bankSms.findMany({ orderBy: { receivedAt: "desc" }, take: 200 });
+  res.json({ rows: withMongoIds(rows) });
+});
+
+module.exports = router;
