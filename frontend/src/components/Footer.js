@@ -87,19 +87,27 @@ export default function Footer() {
           <div className="mt-2 text-xs font-bold uppercase tracking-widest text-ink/50">
             {t("footer.followUs")}
           </div>
-          <div className="flex items-center gap-3">
-            {SOCIALS.map((s) => (
+          <div className="flex flex-wrap items-center gap-3">
+            {SOCIALS.map((s, i) => (
               <a
                 key={s.label}
                 href={s.href}
-                aria-label={s.label}
                 target={s.href.startsWith("http") ? "_blank" : undefined}
                 rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="flex h-9 w-9 items-center justify-center round-full bg-white text-saffron shadow-sm ring-1 ring-ink/10 transition hover:bg-green hover:text-white"
+                className={`round-full flex items-center gap-2.5 px-5 py-2.5 text-sm font-bold shadow-sm ring-1 ring-ink/10 transition hover:-translate-y-0.5 hover:shadow-md ${
+                  i === 0 ? "bg-white text-saffron" : "bg-gold text-ink"
+                }`}
               >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-                  <path d={s.path} />
-                </svg>
+                <span
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center round-full ${
+                    i === 0 ? "bg-saffron/10 text-saffron" : "bg-white/50 text-ink"
+                  }`}
+                >
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+                    <path d={s.path} />
+                  </svg>
+                </span>
+                {s.label}
               </a>
             ))}
           </div>
