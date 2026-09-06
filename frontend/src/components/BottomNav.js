@@ -54,7 +54,7 @@ export default function BottomNav() {
             key={tab.href}
             href={tab.href}
             className={`flex flex-col items-center gap-1 px-1 py-2 text-center text-[11px] font-semibold leading-tight transition ${
-              active ? "bg-gold text-navy" : "text-white/80"
+              active ? "bg-gold text-ink" : "text-white/80"
             }`}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

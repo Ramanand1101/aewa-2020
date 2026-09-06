@@ -49,7 +49,7 @@ export default function ProfilePhotoUpload({ userId, currentUrl }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={assetUrl(preview)} alt="Profile" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xs text-navy/40">{t("profilePhoto.noPhoto")}</div>
+          <div className="flex h-full w-full items-center justify-center text-xs text-ink/40">{t("profilePhoto.noPhoto")}</div>
         )}
       </div>
       <div>
@@ -57,7 +57,7 @@ export default function ProfilePhotoUpload({ userId, currentUrl }) {
           {t("profilePhoto.upload")}
           <input type="file" accept="image/*" className="hidden" onChange={handleChange} />
         </label>
-        {status === "uploading" && <p className="mt-1 text-xs text-navy/50">{t("profilePhoto.uploading")}</p>}
+        {status === "uploading" && <p className="mt-1 text-xs text-ink/50">{t("profilePhoto.uploading")}</p>}
         {status === "success" && <p className="mt-1 text-xs text-green">{t("profilePhoto.success")}</p>}
         {status === "error" && <p className="mt-1 text-xs text-red-600">{t("profilePhoto.error")}</p>}
       </div>

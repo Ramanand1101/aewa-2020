@@ -86,7 +86,7 @@ export default function AdminLayout({ children }) {
   }, [pathname, state.loading, state.user, isSuper, perms, router]);
 
   if (state.loading) {
-    return <div className="section text-navy/60">Loading admin panel…</div>;
+    return <div className="section text-ink/60">Loading admin panel…</div>;
   }
 
   const isActive = (item) =>
@@ -101,10 +101,10 @@ export default function AdminLayout({ children }) {
     <AdminUserContext.Provider value={state.user}>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:px-8">
         <aside className="lg:w-60 lg:shrink-0">
-          <div className="rounded-2xl border border-navy/10 bg-white p-4 shadow-sm lg:sticky lg:top-24">
+          <div className="rounded-2xl border border-ink/10 bg-white p-4 shadow-sm lg:sticky lg:top-24">
             <div className="px-2 pb-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-navy/40">Signed in</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink/40">Signed in</p>
                 <LanguageToggle />
               </div>
               <div className="mt-2 flex items-center gap-2">
@@ -112,18 +112,18 @@ export default function AdminLayout({ children }) {
                   {(state.user.name || "?").trim().charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-sm font-semibold text-navy">{state.user.name}</span>
+                  <span className="block truncate text-sm font-semibold text-ink">{state.user.name}</span>
                   {state.user.membershipId && (
-                    <span className="block font-mono text-[10px] text-navy/45">{state.user.membershipId}</span>
+                    <span className="block font-mono text-[10px] text-ink/45">{state.user.membershipId}</span>
                   )}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-navy/50">{ROLE_LABEL[state.user.role] || state.user.role}</p>
+              <p className="mt-1.5 text-xs text-ink/50">{ROLE_LABEL[state.user.role] || state.user.role}</p>
               {state.user.role === "district_team" && state.user.postingDistrict?.name && (
-                <p className="text-xs text-navy/40">{state.user.postingDistrict.name}</p>
+                <p className="text-xs text-ink/40">{state.user.postingDistrict.name}</p>
               )}
               {state.user.role === "state_team" && state.user.state && (
-                <p className="text-xs text-navy/40">{state.user.state}</p>
+                <p className="text-xs text-ink/40">{state.user.state}</p>
               )}
             </div>
             <nav className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
@@ -132,7 +132,7 @@ export default function AdminLayout({ children }) {
                   key={item.href}
                   href={item.href}
                   className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                    isActive(item) ? "bg-navy text-white" : "text-navy/70 hover:bg-navy/5 hover:text-navy"
+                    isActive(item) ? "bg-navy text-white" : "text-ink/70 hover:bg-navy/5 hover:text-ink"
                   }`}
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -143,13 +143,13 @@ export default function AdminLayout({ children }) {
               ))}
             </nav>
             {!isSuper && nav.length <= 1 && (
-              <p className="mt-3 px-2 text-xs text-navy/45">
+              <p className="mt-3 px-2 text-xs text-ink/45">
                 No sections assigned yet. Ask a Super Admin to grant access.
               </p>
             )}
             <button
               onClick={logout}
-              className="mt-3 w-full rounded-lg border border-navy/15 px-3 py-2 text-sm font-semibold text-navy/70 transition hover:bg-navy/5"
+              className="mt-3 w-full rounded-lg border border-ink/15 px-3 py-2 text-sm font-semibold text-ink/70 transition hover:bg-navy/5"
             >
               Log out
             </button>

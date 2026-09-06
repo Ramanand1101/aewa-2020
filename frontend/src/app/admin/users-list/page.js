@@ -32,8 +32,8 @@ function maskAadhaar(a) {
 function Detail({ label, value }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-navy/45">{label}</dt>
-      <dd className="text-sm text-navy/80">{value || "—"}</dd>
+      <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">{label}</dt>
+      <dd className="text-sm text-ink/80">{value || "—"}</dd>
     </div>
   );
 }
@@ -131,17 +131,17 @@ export default function AdminUsersListPage() {
                 onClick={() => setOpenId(openId === u._id ? null : u._id)}
                 className={`cursor-pointer hover:bg-navy/[0.03] ${openId === u._id ? "bg-navy/5" : ""}`}
               >
-                <Td className="text-navy/50">{startIndex + i + 1}</Td>
+                <Td className="text-ink/50">{startIndex + i + 1}</Td>
                 <Td className="font-mono text-xs">{maskAadhaar(u.aadhaarNumber)}</Td>
-                <Td className="font-medium text-navy">{u.name}</Td>
-                <Td className="max-w-xs text-xs text-navy/70">{u.address || "—"}</Td>
+                <Td className="font-medium text-ink">{u.name}</Td>
+                <Td className="max-w-xs text-xs text-ink/70">{u.address || "—"}</Td>
                 <Td>{u.postingDistrict?.name || "—"}</Td>
                 <Td>{u.postingBlock?.name || "—"}</Td>
                 <Td>{TYPE_LABEL[u.userType] || u.userType}</Td>
                 <Td>
                   <Badge>{u.status}</Badge>
                 </Td>
-                <Td className="whitespace-nowrap text-xs text-navy/60">{fmtDateTime(u.joinedAt || u.createdAt)}</Td>
+                <Td className="whitespace-nowrap text-xs text-ink/60">{fmtDateTime(u.joinedAt || u.createdAt)}</Td>
               </tr>
               {openId === u._id && (
                 <tr className="bg-navy/[0.03]">
@@ -181,13 +181,13 @@ export default function AdminUsersListPage() {
                     </dl>
                     {u.paymentScreenshotUrl && (
                       <div className="mt-4">
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-navy/45">Payment Screenshot</dt>
+                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">Payment Screenshot</dt>
                         <a href={assetUrl(u.paymentScreenshotUrl)} target="_blank" rel="noopener noreferrer">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={assetUrl(u.paymentScreenshotUrl)}
                             alt="Payment screenshot"
-                            className="mt-1 max-h-48 border border-navy/10"
+                            className="mt-1 max-h-48 border border-ink/10"
                           />
                         </a>
                       </div>

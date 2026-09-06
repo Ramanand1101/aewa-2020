@@ -13,10 +13,10 @@ export default function LanguageToggle({ className = "" }) {
       type="button"
       onClick={toggleLang}
       aria-label="Toggle language"
-      className={`round-full flex items-center border border-navy/20 text-xs font-bold ${className}`}
+      className={`round-full flex items-center border border-ink/20 text-xs font-bold ${className}`}
     >
-      <span className={`round-full px-2.5 py-1.5 transition ${lang === "hi" ? "bg-navy text-white" : "text-navy/60"}`}>हिं</span>
-      <span className={`round-full px-2.5 py-1.5 transition ${lang === "en" ? "bg-navy text-white" : "text-navy/60"}`}>EN</span>
+      <span className={`round-full px-2.5 py-1.5 transition ${lang === "hi" ? "bg-navy text-white" : "text-ink/60"}`}>हिं</span>
+      <span className={`round-full px-2.5 py-1.5 transition ${lang === "en" ? "bg-navy text-white" : "text-ink/60"}`}>EN</span>
     </button>
   );
 }

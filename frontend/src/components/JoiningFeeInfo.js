@@ -57,9 +57,9 @@ function AmountQr({ cfg, userType, fee, lang }) {
         <img
           src={assetUrl(cfg.qrImageUrl)}
           alt="Payment QR"
-          className="h-36 w-36 border border-navy/10 bg-white object-contain p-1"
+          className="h-36 w-36 border border-ink/10 bg-white object-contain p-1"
         />
-        <p className="text-center text-[11px] text-navy/50">
+        <p className="text-center text-[11px] text-ink/50">
           {lang === "hi" ? `राशि दर्ज करें: ₹${fee}` : `Enter amount: ₹${fee}`}
         </p>
       </div>
@@ -98,14 +98,14 @@ export default function JoiningFeeInfo({
     <div className="border border-saffron/30 bg-saffron/5 p-4 sm:p-5">
       {showAll ? (
         <>
-          <h3 className="font-bold text-navy">
+          <h3 className="font-bold text-ink">
             {lang === "hi" ? "श्रेणी अनुसार जॉइनिंग शुल्क" : "Joining fee by category"}
           </h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {["A", "B", "C", "D"].map((k) => (
-              <div key={k} className="flex items-center justify-between gap-3 border border-navy/10 bg-white p-3">
+              <div key={k} className="flex items-center justify-between gap-3 border border-ink/10 bg-white p-3">
                 <div>
-                  <p className="text-sm font-semibold text-navy">{L(CAT_LABEL[k])}</p>
+                  <p className="text-sm font-semibold text-ink">{L(CAT_LABEL[k])}</p>
                   <p className="text-xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[k])}</p>
                   {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
                     <a
@@ -143,7 +143,7 @@ export default function JoiningFeeInfo({
         <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
           <div>
             <div className="flex items-baseline justify-between gap-3 sm:justify-start">
-              <span className="text-sm font-semibold text-navy/70">
+              <span className="text-sm font-semibold text-ink/70">
                 {lang === "hi" ? `${L(CAT_LABEL[userType])} जॉइनिंग शुल्क` : `${L(CAT_LABEL[userType])} joining fee`}
               </span>
               <span className="text-2xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[userType])}</span>
@@ -186,9 +186,9 @@ export default function JoiningFeeInfo({
 
 function Row({ k, v }) {
   return (
-    <div className="flex items-baseline gap-2 border-b border-navy/10 pb-1">
-      <dt className="shrink-0 text-navy/55">{k}:</dt>
-      <dd className="break-anywhere font-semibold text-navy">{v}</dd>
+    <div className="flex items-baseline gap-2 border-b border-ink/10 pb-1">
+      <dt className="shrink-0 text-ink/55">{k}:</dt>
+      <dd className="break-anywhere font-semibold text-ink">{v}</dd>
     </div>
   );
 }

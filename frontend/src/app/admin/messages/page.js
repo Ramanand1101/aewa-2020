@@ -102,13 +102,13 @@ export default function MessagesPage() {
           resp.messages.map((m) => (
             <tr key={m._id} className="align-top hover:bg-navy/[0.02]">
               <Td>
-                <div className="font-medium text-navy">{m.name}</div>
-                <div className="text-xs text-navy/55">{m.phone}</div>
-                {m.email && <div className="text-xs text-navy/55">{m.email}</div>}
-                {m.district && <div className="text-xs text-navy/45">{m.district}</div>}
+                <div className="font-medium text-ink">{m.name}</div>
+                <div className="text-xs text-ink/55">{m.phone}</div>
+                {m.email && <div className="text-xs text-ink/55">{m.email}</div>}
+                {m.district && <div className="text-xs text-ink/45">{m.district}</div>}
               </Td>
-              <Td className="max-w-md text-navy/75">{m.message}</Td>
-              <Td className="whitespace-nowrap text-xs text-navy/60">{fmtDateTime(m.createdAt)}</Td>
+              <Td className="max-w-md text-ink/75">{m.message}</Td>
+              <Td className="whitespace-nowrap text-xs text-ink/60">{fmtDateTime(m.createdAt)}</Td>
               <Td>
                 <Badge>{m.status}</Badge>
               </Td>

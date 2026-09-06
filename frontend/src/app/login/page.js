@@ -32,8 +32,8 @@ export default function LoginPage() {
     <div className="section flex justify-center">
       <form onSubmit={handleSubmit} className="card w-full max-w-md space-y-4">
         <img src="/img/logo-aewa.jpg" alt="AEWA" className="logo-round mx-auto h-16 w-16 rounded-full object-cover" />
-        <h1 className="text-2xl font-bold text-navy">{t("login.title")}</h1>
-        <p className="font-hi text-sm text-navy/60">{t("login.subtitle")}</p>
+        <h1 className="text-2xl font-bold text-ink">{t("login.title")}</h1>
+        <p className="font-hi text-sm text-ink/60">{t("login.subtitle")}</p>
 
         <div>
           <label className="label">{t("login.identifier")}</label>
@@ -50,7 +50,7 @@ export default function LoginPage() {
           {loading ? t("login.submitting") : t("login.submit")}
         </button>
 
-        <p className="text-center text-sm text-navy/60">
+        <p className="text-center text-sm text-ink/60">
           {t("login.noAccount")}{" "}
           <Link href="/register" className="font-semibold text-saffron">{t("login.registerLink")}</Link>
         </p>

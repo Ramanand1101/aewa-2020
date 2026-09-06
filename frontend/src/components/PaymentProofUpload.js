@@ -300,18 +300,18 @@ export default function PaymentProofUpload({
   }
 
   return (
-    <div className="space-y-3 border border-navy/15 bg-white p-4">
+    <div className="space-y-3 border border-ink/15 bg-white p-4">
       <div>
         <label className="label">{t("register.paymentScreenshot")}</label>
         <label className="btn-outline inline-block cursor-pointer text-sm">
           {t("register.chooseFile")}
           <input type="file" accept="image/*" className="hidden" onChange={handleFile} />
         </label>
-        {uploadStatus === "uploading" && <p className="mt-1 text-xs text-navy/50">{t("register.uploading")}</p>}
+        {uploadStatus === "uploading" && <p className="mt-1 text-xs text-ink/50">{t("register.uploading")}</p>}
         {uploadStatus === "error" && <p className="mt-1 text-xs text-red-600">{t("register.uploadError")}</p>}
         {preview && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="Payment screenshot preview" className="mt-2 max-h-40 border border-navy/10" />
+          <img src={preview} alt="Payment screenshot preview" className="mt-2 max-h-40 border border-ink/10" />
         )}
       </div>
 
@@ -323,7 +323,7 @@ export default function PaymentProofUpload({
           value={transactionId}
           onChange={(e) => onTransactionIdChange(e.target.value)}
         />
-        {txnCheck === "checking" && <p className="mt-1 text-xs text-navy/50">{t("register.txnChecking")}</p>}
+        {txnCheck === "checking" && <p className="mt-1 text-xs text-ink/50">{t("register.txnChecking")}</p>}
         {txnCheck === "taken" && (
           <p className="mt-1 text-xs font-semibold text-red-600">{t("register.txnDuplicate")}</p>
         )}
@@ -345,7 +345,7 @@ export default function PaymentProofUpload({
           onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
         />
         {expectedAmount ? (
-          <p className={`mt-1 text-xs ${amountMismatch ? "font-semibold text-saffron" : "text-navy/50"}`}>
+          <p className={`mt-1 text-xs ${amountMismatch ? "font-semibold text-saffron" : "text-ink/50"}`}>
             {t("register.paidAmountHint").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
           </p>
         ) : null}
@@ -355,7 +355,7 @@ export default function PaymentProofUpload({
           </p>
         )}
         {ocrStatus === "done" && amountCandidates.length === 0 && (
-          <p className="mt-1 text-xs text-navy/50">{t("register.amountNotFound")}</p>
+          <p className="mt-1 text-xs text-ink/50">{t("register.amountNotFound")}</p>
         )}
       </div>
 
@@ -367,7 +367,7 @@ export default function PaymentProofUpload({
           className="btn-outline inline-flex items-center gap-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
         >
           {bankVerify.status === "checking" && (
-            <span className="round-full h-3.5 w-3.5 animate-spin border-2 border-navy/30 border-t-navy" aria-hidden="true" />
+            <span className="round-full h-3.5 w-3.5 animate-spin border-2 border-ink/30 border-t-navy" aria-hidden="true" />
           )}
           {bankVerify.status === "checking" ? t("register.bankVerifyChecking") : t("register.bankVerifyBtn")}
         </button>
@@ -381,12 +381,12 @@ export default function PaymentProofUpload({
           </p>
         )}
         {bankVerify.status === "not_found" && (
-          <p className="mt-2 text-xs text-navy/50">{t("register.bankVerifyNotFound")}</p>
+          <p className="mt-2 text-xs text-ink/50">{t("register.bankVerifyNotFound")}</p>
         )}
-        {bankVerify.status === "error" && <p className="mt-2 text-xs text-navy/50">{t("register.bankVerifyError")}</p>}
+        {bankVerify.status === "error" && <p className="mt-2 text-xs text-ink/50">{t("register.bankVerifyError")}</p>}
       </div>
 
-      {ocrStatus === "reading" && <p className="text-xs text-navy/50">{t("register.ocrChecking")}</p>}
+      {ocrStatus === "reading" && <p className="text-xs text-ink/50">{t("register.ocrChecking")}</p>}
       {ocrStatus === "done" && ocrVerified && (
         <p className="text-xs font-semibold text-green">{t("register.ocrMatched")}</p>
       )}
@@ -402,7 +402,7 @@ export default function PaymentProofUpload({
       {ocrStatus === "done" && !ocrVerified && idCandidates.length === 0 && (
         <p className="text-xs font-semibold text-saffron">{t("register.ocrMismatch")}</p>
       )}
-      {ocrStatus === "error" && <p className="text-xs text-navy/50">{t("register.ocrError")}</p>}
+      {ocrStatus === "error" && <p className="text-xs text-ink/50">{t("register.ocrError")}</p>}
       {ocrStatus === "done" && ocrVerified && idCandidates.length > 0 && !showIdPopup && (
         <button type="button" onClick={() => setShowIdPopup(true)} className="text-xs font-semibold text-saffron underline">
           {t("register.ocrShowDetected")}
@@ -411,12 +411,12 @@ export default function PaymentProofUpload({
 
       {showIdPopup && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-navy/80 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4"
           onClick={() => setShowIdPopup(false)}
         >
           <div className="w-full max-w-sm rounded-xl bg-white p-4" onClick={(e) => e.stopPropagation()}>
-            <p className="font-bold text-navy">{t("register.ocrDetectedTitle")}</p>
-            <p className="mt-1 text-xs text-navy/60">{t("register.ocrDetectedHint")}</p>
+            <p className="font-bold text-ink">{t("register.ocrDetectedTitle")}</p>
+            <p className="mt-1 text-xs text-ink/60">{t("register.ocrDetectedHint")}</p>
             <div className="mt-3 space-y-2">
               {idCandidates.map((c) => (
                 <button
@@ -427,7 +427,7 @@ export default function PaymentProofUpload({
                     setShowIdPopup(false);
                   }}
                   className={`block w-full border px-3 py-2 text-left font-mono text-sm ${
-                    c === transactionId ? "border-saffron bg-saffron/10 font-semibold text-navy" : "border-navy/15 text-navy/80 hover:bg-navy/5"
+                    c === transactionId ? "border-saffron bg-saffron/10 font-semibold text-ink" : "border-ink/15 text-ink/80 hover:bg-navy/5"
                   }`}
                 >
                   {c}

@@ -23,22 +23,22 @@ export default function LatestUpdates() {
       {(cases || Array.from({ length: 3 })).map((c, i) => {
         const date = c ? new Date(c.date) : null;
         return (
-          <div key={c?._id || i} className="round-lg bg-white p-5 shadow-sm ring-1 ring-navy/10">
+          <div key={c?._id || i} className="round-lg bg-white p-5 shadow-sm ring-1 ring-ink/10">
             {c ? (
               <div className="flex items-start gap-4">
                 {date && !isNaN(date) && (
                   <div className="round-lg shrink-0 bg-green/10 px-3 py-2 text-center">
-                    <div className="text-xl font-extrabold leading-none text-navy">{date.getDate()}</div>
+                    <div className="text-xl font-extrabold leading-none text-ink">{date.getDate()}</div>
                     <div className="text-[10px] font-semibold uppercase text-green">
                       {lang === "hi" ? MONTHS_HI[date.getMonth()] : date.toLocaleString("en-IN", { month: "short" })}
                     </div>
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="font-serif text-sm font-bold leading-snug text-navy">
+                  <h3 className="font-serif text-sm font-bold leading-snug text-ink">
                     {t("home.sahyog.alertLabel")} #{c.alertNumber} — {c.memberName}
                   </h3>
-                  <p className="mt-1.5 text-xs text-navy/60">
+                  <p className="mt-1.5 text-xs text-ink/60">
                     {t("home.sahyog.districtLabel")} {c.district}
                     {c.amountCollected > 0 && ` · ₹${c.amountCollected.toLocaleString("en-IN")}`}
                   </p>

@@ -9,8 +9,8 @@ export default function NiyamawaliPage() {
 
   return (
     <div className="section">
-      <h1 className="text-3xl font-bold text-navy">{t("niyamawali.title")}</h1>
-      <p className="font-hi mt-3 max-w-2xl text-navy/70">{t("niyamawali.intro")}</p>
+      <h1 className="text-3xl font-bold text-ink">{t("niyamawali.title")}</h1>
+      <p className="font-hi mt-3 max-w-2xl text-ink/70">{t("niyamawali.intro")}</p>
 
       <ol className="mt-8 space-y-4">
         {RULE_KEYS.map((key, i) => (
@@ -18,7 +18,7 @@ export default function NiyamawaliPage() {
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">
               {i + 1}
             </span>
-            <p className="font-hi text-sm leading-relaxed text-navy/75">{t(key)}</p>
+            <p className="font-hi text-sm leading-relaxed text-ink/75">{t(key)}</p>
           </li>
         ))}
       </ol>

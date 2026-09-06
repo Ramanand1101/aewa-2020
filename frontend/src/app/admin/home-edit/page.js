@@ -124,43 +124,43 @@ function SlideManager({ section, title, hint, aspect }) {
   }
 
   return (
-    <section className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
-      <h2 className="text-lg font-bold text-navy">{title}</h2>
-      {hint && <p className="mt-1 text-sm text-navy/55">{hint}</p>}
+    <section className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
+      <h2 className="text-lg font-bold text-ink">{title}</h2>
+      {hint && <p className="mt-1 text-sm text-ink/55">{hint}</p>}
 
       <form onSubmit={submit} className="mt-4 grid gap-4 sm:grid-cols-3">
         <label className="text-sm sm:col-span-2">
-          <span className="mb-1 block font-medium text-navy/70">
-            Image file(s) <span className="text-navy/40">— select multiple</span>
+          <span className="mb-1 block font-medium text-ink/70">
+            Image file(s) <span className="text-ink/40">— select multiple</span>
           </span>
           <input
             type="file"
             accept="image/*"
             multiple
             onChange={pickFiles}
-            className="block w-full text-sm text-navy/70 file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white"
+            className="block w-full text-sm text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white"
           />
           {files.length > 0 && (
-            <span className="mt-1 block text-xs text-navy/50">
+            <span className="mt-1 block text-xs text-ink/50">
               {files.length} file{files.length === 1 ? "" : "s"} selected — alt text & order below apply to all.
             </span>
           )}
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-navy/70">Sort order (lower first)</span>
+          <span className="mb-1 block font-medium text-ink/70">Sort order (lower first)</span>
           <input
             type="number"
             value={order}
             onChange={(e) => setOrder(e.target.value)}
-            className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
           />
         </label>
         <label className="text-sm sm:col-span-2">
-          <span className="mb-1 block font-medium text-navy/70">Alt text (for accessibility)</span>
+          <span className="mb-1 block font-medium text-ink/70">Alt text (for accessibility)</span>
           <input
             value={alt}
             onChange={(e) => setAlt(e.target.value)}
-            className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
           />
         </label>
 
@@ -169,7 +169,7 @@ function SlideManager({ section, title, hint, aspect }) {
             <div className="flex flex-wrap gap-2">
               {previews.map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={src} alt={`preview ${i + 1}`} className="h-16 w-24 rounded-lg border border-navy/10 object-cover" />
+                <img key={i} src={src} alt={`preview ${i + 1}`} className="h-16 w-24 rounded-lg border border-ink/10 object-cover" />
               ))}
             </div>
           )}
@@ -187,13 +187,13 @@ function SlideManager({ section, title, hint, aspect }) {
       </form>
 
       {loading ? (
-        <p className="mt-6 text-navy/55">Loading…</p>
+        <p className="mt-6 text-ink/55">Loading…</p>
       ) : slides.length === 0 ? (
-        <p className="mt-6 text-navy/45">No images yet — the section falls back to its default image.</p>
+        <p className="mt-6 text-ink/45">No images yet — the section falls back to its default image.</p>
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {slides.map((s) => (
-            <div key={s._id} className="overflow-hidden rounded-xl border border-navy/10 bg-white shadow-sm">
+            <div key={s._id} className="overflow-hidden rounded-xl border border-ink/10 bg-white shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={assetUrl(s.imageUrl)}
@@ -202,14 +202,14 @@ function SlideManager({ section, title, hint, aspect }) {
                 style={{ aspectRatio: aspect }}
               />
               <div className="space-y-2 p-3 text-sm">
-                {s.alt && <p className="line-clamp-1 font-semibold text-navy">{s.alt}</p>}
+                {s.alt && <p className="line-clamp-1 font-semibold text-ink">{s.alt}</p>}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-navy/50">Order</span>
+                  <span className="text-xs text-ink/50">Order</span>
                   <input
                     type="number"
                     defaultValue={s.order}
                     onBlur={(e) => updateOrder(s, Number(e.target.value) || 0)}
-                    className="w-16 rounded-md border border-navy/20 px-2 py-1 text-xs focus:border-saffron focus:outline-none"
+                    className="w-16 rounded-md border border-ink/20 px-2 py-1 text-xs focus:border-saffron focus:outline-none"
                   />
                 </div>
                 <div className="flex items-center justify-between pt-1">
@@ -304,25 +304,25 @@ function HomeTextEditor({ fields, saveLabel = "Save Text" }) {
 
   const field = (key, label, multiline = false) => (
     <label key={key} className="text-sm">
-      <span className="mb-1 block font-medium text-navy/70">{label}</span>
+      <span className="mb-1 block font-medium text-ink/70">{label}</span>
       {multiline ? (
         <textarea
           rows={4}
           value={form[key]}
           onChange={(e) => set(key, e.target.value)}
-          className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+          className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
         />
       ) : (
         <input
           value={form[key]}
           onChange={(e) => set(key, e.target.value)}
-          className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+          className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
         />
       )}
     </label>
   );
 
-  if (loading) return <p className="text-navy/55">Loading…</p>;
+  if (loading) return <p className="text-ink/55">Loading…</p>;
 
   return (
     <form onSubmit={save} className="space-y-4">
@@ -351,9 +351,9 @@ export default function AdminHomeEditPage() {
         aspect="2.3/1"
       />
 
-      <section className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-navy">About Section — Text</h2>
-        <p className="mt-1 text-sm text-navy/55">The eyebrow, heading and paragraph shown next to the About photo.</p>
+      <section className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-bold text-ink">About Section — Text</h2>
+        <p className="mt-1 text-sm text-ink/55">The eyebrow, heading and paragraph shown next to the About photo.</p>
         <div className="mt-4">
           <HomeTextEditor fields={ABOUT_FIELDS} />
         </div>
@@ -366,9 +366,9 @@ export default function AdminHomeEditPage() {
         aspect="4/3"
       />
 
-      <section className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-navy">&ldquo;Areas We Work In&rdquo; — Text</h2>
-        <p className="mt-1 text-sm text-navy/55">The eyebrow, heading and the four card titles in the causes grid.</p>
+      <section className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-bold text-ink">&ldquo;Areas We Work In&rdquo; — Text</h2>
+        <p className="mt-1 text-sm text-ink/55">The eyebrow, heading and the four card titles in the causes grid.</p>
         <div className="mt-4">
           <HomeTextEditor fields={CAUSES_FIELDS} />
         </div>

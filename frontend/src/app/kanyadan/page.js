@@ -115,18 +115,18 @@ export default function KanyadanPage() {
     <div>
       {/* ---------------- HERO ---------------- */}
       <section
-        className="relative flex min-h-[440px] items-center border-b border-navy/5 bg-cream bg-cover bg-[position:78%_center] bg-no-repeat sm:min-h-[520px] sm:bg-right"
+        className="relative flex min-h-[440px] items-center border-b border-ink/5 bg-cream bg-cover bg-[position:78%_center] bg-no-repeat sm:min-h-[520px] sm:bg-right"
         style={{ backgroundImage: "url('/img/kanyadan-hero.png')" }}
       >
         <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/90 to-cream/20 sm:via-cream/75 sm:to-transparent" />
         <div className="relative mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="max-w-xl">
             <p className="font-hi text-xs font-bold uppercase tracking-widest text-saffron">{t("kanyadan.heroKicker")}</p>
-            <h1 className="font-hi mt-3 text-3xl font-bold leading-tight text-navy sm:text-4xl lg:text-5xl">
+            <h1 className="font-hi mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl lg:text-5xl">
               {t("kanyadan.heroTitleA")} <span className="text-saffron">{t("kanyadan.heroTitleB")}</span>
             </h1>
-            <p className="font-hi mt-4 text-lg text-navy/75">{t("kanyadan.heroTagline")}</p>
-            <p className="font-hi mt-4 max-w-md leading-relaxed text-navy/60">{t("kanyadan.intro")}</p>
+            <p className="font-hi mt-4 text-lg text-ink/75">{t("kanyadan.heroTagline")}</p>
+            <p className="font-hi mt-4 max-w-md leading-relaxed text-ink/60">{t("kanyadan.intro")}</p>
             <a href="#apply" className="btn-primary mt-7">
               <span className="inline-flex items-center gap-2">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -145,19 +145,19 @@ export default function KanyadanPage() {
           {/* feature cards */}
           <div className="grid gap-5 sm:grid-cols-3">
             {FEATURES.map((f) => (
-              <div key={f.title} className="flex h-full flex-col rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
+              <div key={f.title} className="flex h-full flex-col rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-saffron/10 text-saffron">
                   {f.icon}
                 </div>
-                <h3 className="font-hi mt-3 min-h-[2.75rem] text-[15px] font-bold leading-snug text-navy">{f.title}</h3>
-                <p className="font-hi mt-1 text-sm leading-relaxed text-navy/60">{f.desc}</p>
+                <h3 className="font-hi mt-3 min-h-[2.75rem] text-[15px] font-bold leading-snug text-ink">{f.title}</h3>
+                <p className="font-hi mt-1 text-sm leading-relaxed text-ink/60">{f.desc}</p>
               </div>
             ))}
           </div>
 
           {/* process */}
           <div>
-            <h2 className="font-hi text-xl font-bold text-navy sm:text-2xl">{t("kanyadan.processTitle")}</h2>
+            <h2 className="font-hi text-xl font-bold text-ink sm:text-2xl">{t("kanyadan.processTitle")}</h2>
             <div className="relative mt-8 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
               <div className="absolute left-[12%] right-[12%] top-8 hidden border-t-2 border-dashed border-saffron/40 lg:block" />
               {STEPS.map((s) => (
@@ -170,8 +170,8 @@ export default function KanyadanPage() {
                       {s.n}
                     </span>
                   </div>
-                  <h3 className="font-hi mt-3 text-sm font-bold text-navy">{s.title}</h3>
-                  <p className="font-hi mt-1 text-xs leading-relaxed text-navy/55">{s.desc}</p>
+                  <h3 className="font-hi mt-3 text-sm font-bold text-ink">{s.title}</h3>
+                  <p className="font-hi mt-1 text-xs leading-relaxed text-ink/55">{s.desc}</p>
                 </div>
               ))}
             </div>
@@ -179,21 +179,21 @@ export default function KanyadanPage() {
 
           {/* faq */}
           <div>
-            <h2 className="font-hi text-xl font-bold text-navy sm:text-2xl">{t("kanyadan.faqTitle")}</h2>
+            <h2 className="font-hi text-xl font-bold text-ink sm:text-2xl">{t("kanyadan.faqTitle")}</h2>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {FAQS.map((f) => (
                 <details
                   key={f.q}
-                  className="group h-fit rounded-xl border border-navy/10 bg-white p-4 shadow-sm transition-colors open:border-saffron/30 open:bg-saffron/5 [&::-webkit-details-marker]:hidden"
+                  className="group h-fit rounded-xl border border-ink/10 bg-white p-4 shadow-sm transition-colors open:border-saffron/30 open:bg-saffron/5 [&::-webkit-details-marker]:hidden"
                 >
                   <summary className="flex cursor-pointer list-none items-start justify-between gap-3">
-                    <span className="flex items-start gap-2 font-hi text-sm font-semibold text-navy">
+                    <span className="flex items-start gap-2 font-hi text-sm font-semibold text-ink">
                       <span className="mt-0.5 shrink-0 text-saffron">{I.q}</span>
                       {f.q}
                     </span>
                     {I.chevron}
                   </summary>
-                  <p className="font-hi mt-2 pl-6 text-sm leading-relaxed text-navy/60">{f.a}</p>
+                  <p className="font-hi mt-2 pl-6 text-sm leading-relaxed text-ink/60">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -204,11 +204,11 @@ export default function KanyadanPage() {
         <div className="scroll-mt-24" id="apply">
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-2xl border border-navy/10 bg-white p-6 shadow-sm lg:sticky lg:top-24"
+          className="space-y-5 rounded-2xl border border-ink/10 bg-white p-6 shadow-sm lg:sticky lg:top-24"
         >
           <div>
-            <h2 className="font-hi text-xl font-bold text-navy">{t("kanyadan.formTitle")}</h2>
-            <p className="font-hi mt-1 text-sm text-navy/55">{t("kanyadan.formSubtitle")}</p>
+            <h2 className="font-hi text-xl font-bold text-ink">{t("kanyadan.formTitle")}</h2>
+            <p className="font-hi mt-1 text-sm text-ink/55">{t("kanyadan.formSubtitle")}</p>
           </div>
 
           <div className="space-y-4">
@@ -275,10 +275,10 @@ export default function KanyadanPage() {
           {status === "success" && <p className="text-sm font-semibold text-green">{t("kanyadan.success")}</p>}
           {status === "error" && <p className="text-sm font-semibold text-red-600">{errorMsg}</p>}
 
-          <div className="flex gap-2 rounded-lg bg-saffron/10 p-3 text-xs leading-relaxed text-navy/70">
+          <div className="flex gap-2 rounded-lg bg-saffron/10 p-3 text-xs leading-relaxed text-ink/70">
             <span className="mt-0.5 shrink-0 text-saffron">{I.q}</span>
             <span>
-              <b className="text-navy">{t("kanyadan.noteLabel")}</b> {t("kanyadan.noteText")}
+              <b className="text-ink">{t("kanyadan.noteLabel")}</b> {t("kanyadan.noteText")}
             </span>
           </div>
         </form>

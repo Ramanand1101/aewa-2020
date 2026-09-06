@@ -48,7 +48,7 @@ export default function Gallery() {
           <p className="text-sm font-bold uppercase tracking-wide text-green">
             {lang === "hi" ? "गैलरी" : "Gallery"}
           </p>
-          <h2 className="font-serif mt-2 text-3xl font-bold leading-tight text-navy sm:text-4xl">
+          <h2 className="font-serif mt-2 text-3xl font-bold leading-tight text-ink sm:text-4xl">
             {lang === "hi" ? "समाचार पत्रों में हम" : "In the News & In Action"}
           </h2>
         </div>
@@ -61,7 +61,7 @@ export default function Gallery() {
                 className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
                   filter === f.key
                     ? "bg-navy text-white"
-                    : "border border-navy/15 text-navy/70 hover:bg-navy/5"
+                    : "border border-ink/15 text-ink/70 hover:bg-navy/5"
                 }`}
               >
                 {f.label[lang] || f.label.en}
@@ -86,7 +86,7 @@ export default function Gallery() {
               className="aspect-[4/5] w-full object-cover transition duration-300 group-hover:scale-[1.03]"
             />
             {(it.title || it.publication) && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent p-3 text-left opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-3 text-left opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                 {it.title && <p className="line-clamp-2 text-xs font-semibold text-white">{it.title}</p>}
                 {it.publication && <p className="text-[11px] text-white/70">{it.publication}</p>}
               </div>
@@ -99,7 +99,7 @@ export default function Gallery() {
         <div className="mt-8 flex justify-center">
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="rounded-full border border-navy/20 px-6 py-2.5 text-sm font-semibold text-navy transition hover:bg-navy hover:text-white"
+            className="rounded-full border border-ink/20 px-6 py-2.5 text-sm font-semibold text-ink transition hover:bg-navy hover:text-white"
           >
             {expanded
               ? lang === "hi"
@@ -114,7 +114,7 @@ export default function Gallery() {
 
       {active && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-navy/80 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4"
           onClick={() => setActive(null)}
         >
           <div className="max-h-[90vh] max-w-4xl overflow-auto rounded-xl bg-white p-3" onClick={(e) => e.stopPropagation()}>
@@ -122,14 +122,14 @@ export default function Gallery() {
             <img src={assetUrl(active.imageUrl)} alt={active.title || "Gallery image"} className="mx-auto max-h-[75vh] w-auto rounded-lg" />
             <div className="flex items-start justify-between gap-4 px-1 pt-3">
               <div>
-                {active.title && <p className="font-semibold text-navy">{active.title}</p>}
-                <p className="text-sm text-navy/55">
+                {active.title && <p className="font-semibold text-ink">{active.title}</p>}
+                <p className="text-sm text-ink/55">
                   {[active.publication, active.publishedDate && new Date(active.publishedDate).toLocaleDateString("en-IN")]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
               </div>
-              <button onClick={() => setActive(null)} className="rounded-md border border-navy/20 px-3 py-1 text-sm font-semibold text-navy">
+              <button onClick={() => setActive(null)} className="rounded-md border border-ink/20 px-3 py-1 text-sm font-semibold text-ink">
                 {lang === "hi" ? "बंद करें" : "Close"}
               </button>
             </div>

@@ -205,9 +205,9 @@ export default function AboutPage() {
     return () => observer.disconnect();
   }, []);
 
-  const P = ({ children }) => <p className="mt-4 max-w-3xl leading-relaxed text-navy/75">{children}</p>;
+  const P = ({ children }) => <p className="mt-4 max-w-3xl leading-relaxed text-ink/75">{children}</p>;
   const SectionTitle = ({ children }) => (
-    <h2 className="font-serif text-2xl font-bold text-navy sm:text-3xl">{children}</h2>
+    <h2 className="font-serif text-2xl font-bold text-ink sm:text-3xl">{children}</h2>
   );
 
   return (
@@ -215,7 +215,7 @@ export default function AboutPage() {
       {/* Hero banner + breadcrumb */}
       <section className="relative">
         <img src="/img/hero-banner.png" alt="" className="h-52 w-full object-cover sm:h-72" />
-        <div className="absolute inset-0 bg-navy/60" />
+        <div className="absolute inset-0 bg-ink/60" />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="flex items-center gap-2 bg-white/15 p-1.5 backdrop-blur">
             <Link href="/" className="flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-white/20">
@@ -230,7 +230,7 @@ export default function AboutPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <p className="max-w-3xl text-base font-medium text-navy/70 sm:text-lg">{L(T.tagline)}</p>
+        <p className="max-w-3xl text-base font-medium text-ink/70 sm:text-lg">{L(T.tagline)}</p>
 
         {/* Mobile: compact "jump to section" dropdown */}
         <div className="mt-6 flex gap-2 lg:hidden">
@@ -238,7 +238,7 @@ export default function AboutPage() {
             aria-label={L(T.aboutUs)}
             value={activeId}
             onChange={(e) => document.getElementById(e.target.value)?.scrollIntoView({ behavior: "smooth" })}
-            className="min-w-0 flex-1 rounded-lg border border-navy/20 bg-white px-3 py-2.5 text-sm font-semibold text-navy focus:border-rust focus:outline-none"
+            className="min-w-0 flex-1 rounded-lg border border-ink/20 bg-white px-3 py-2.5 text-sm font-semibold text-ink focus:border-rust focus:outline-none"
           >
             {SECTIONS.map((s) => (
               <option key={s.id} value={s.id}>
@@ -246,7 +246,7 @@ export default function AboutPage() {
               </option>
             ))}
           </select>
-          <Link href="/register" className="shrink-0 bg-rust px-4 py-2.5 text-sm font-bold text-navy">
+          <Link href="/register" className="shrink-0 bg-rust px-4 py-2.5 text-sm font-bold text-ink">
             {t("nav.register")}
           </Link>
         </div>
@@ -254,7 +254,7 @@ export default function AboutPage() {
         <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[280px_1fr]">
           {/* Desktop sidebar — sticky jump nav */}
           <aside className="hidden lg:block">
-            <div className="bg-rust p-5 text-navy shadow-sm lg:sticky lg:top-24">
+            <div className="bg-rust p-5 text-ink shadow-sm lg:sticky lg:top-24">
               <p className="text-center text-lg font-bold uppercase tracking-widest">{L(T.aboutUs)}</p>
               <div className="my-4 h-px bg-white/30" />
               <nav className="flex flex-col gap-2.5">
@@ -311,12 +311,12 @@ export default function AboutPage() {
               <P>{L(T.whatIntro)}</P>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 {SERVICES.map((s) => (
-                  <div key={s.title.en} className="border border-navy/10 bg-white p-6 shadow-sm">
+                  <div key={s.title.en} className="border border-ink/10 bg-white p-6 shadow-sm">
                     <div className="mb-3 flex h-10 w-10 items-center justify-center bg-rust/10 text-saffron">
                       <Icon d={ICONS.heart} />
                     </div>
-                    <h3 className="font-bold text-navy">{L(s.title)}</h3>
-                    <p className="mt-2 text-sm text-navy/65">{L(s.desc)}</p>
+                    <h3 className="font-bold text-ink">{L(s.title)}</h3>
+                    <p className="mt-2 text-sm text-ink/65">{L(s.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -341,18 +341,18 @@ export default function AboutPage() {
                 )}
               </P>
 
-              <h3 className="font-serif mt-10 text-xl font-bold text-navy">{L(T.approachTitle)}</h3>
+              <h3 className="font-serif mt-10 text-xl font-bold text-ink">{L(T.approachTitle)}</h3>
               <P>{L(T.approachIntro)}</P>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {PRINCIPLES.map((p, i) => (
                   <div key={p.title.en} className="bg-cream p-5">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-7 w-7 items-center justify-center bg-rust text-xs font-bold text-navy">
+                      <span className="flex h-7 w-7 items-center justify-center bg-rust text-xs font-bold text-ink">
                         {i + 1}
                       </span>
-                      <h4 className="font-bold text-navy">{L(p.title)}</h4>
+                      <h4 className="font-bold text-ink">{L(p.title)}</h4>
                     </div>
-                    <p className="mt-2 text-sm text-navy/65">{L(p.desc)}</p>
+                    <p className="mt-2 text-sm text-ink/65">{L(p.desc)}</p>
                   </div>
                 ))}
               </div>
@@ -364,7 +364,7 @@ export default function AboutPage() {
               <P>{L(T.membershipP2)}</P>
               <Link
                 href="/register"
-                className="mt-6 inline-block bg-rust px-6 py-3 text-sm font-bold text-navy transition hover:brightness-95"
+                className="mt-6 inline-block bg-rust px-6 py-3 text-sm font-bold text-ink transition hover:brightness-95"
               >
                 {t("nav.register")} →
               </Link>
@@ -376,7 +376,7 @@ export default function AboutPage() {
               <P>{L(T.visionP1)}</P>
               <P>{L(T.visionP2)}</P>
 
-              <h3 className="font-serif mt-10 text-xl font-bold text-navy">{L(T.tomorrowTitle)}</h3>
+              <h3 className="font-serif mt-10 text-xl font-bold text-ink">{L(T.tomorrowTitle)}</h3>
               <P>{L(T.tomorrowP1)}</P>
               <P>{L(T.tomorrowP2)}</P>
             </div>
@@ -388,7 +388,7 @@ export default function AboutPage() {
       <section className="bg-cream py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-bold uppercase tracking-wide text-green">{L(T.glimpses)}</p>
-          <h2 className="font-serif mt-2 text-3xl font-bold text-navy sm:text-4xl">{L(T.glimpsesTitle)}</h2>
+          <h2 className="font-serif mt-2 text-3xl font-bold text-ink sm:text-4xl">{L(T.glimpsesTitle)}</h2>
 
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {(glimpses || FALLBACK_GLIMPSES).map((g, i) => (
@@ -400,7 +400,7 @@ export default function AboutPage() {
                   className="aspect-square w-full object-cover transition duration-300 group-hover:scale-105"
                 />
                 {g.cap && (
-                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/80 to-transparent p-2 text-[11px] font-semibold text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/80 to-transparent p-2 text-[11px] font-semibold text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                     {g.cap}
                   </figcaption>
                 )}

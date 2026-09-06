@@ -26,9 +26,9 @@ export default function ContactPage() {
   return (
     <div className="section grid gap-10 lg:grid-cols-2">
       <div>
-        <h1 className="text-3xl font-bold text-navy">{t("contact.title")}</h1>
-        <p className="font-hi mt-4 text-navy/70">{t("contact.intro")}</p>
-        <div className="mt-6 space-y-3 text-sm text-navy/70">
+        <h1 className="text-3xl font-bold text-ink">{t("contact.title")}</h1>
+        <p className="font-hi mt-4 text-ink/70">{t("contact.intro")}</p>
+        <div className="mt-6 space-y-3 text-sm text-ink/70">
           <p>{t("contact.email")}</p>
           <p className="font-hi">{t("contact.districtNote")}</p>
         </div>

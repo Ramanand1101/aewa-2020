@@ -26,10 +26,10 @@ export default function SahyogHighlights() {
                 <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${c.status === "completed" ? "bg-green/10 text-green" : "bg-saffron/10 text-saffron"}`}>
                   {c.status === "completed" ? t("home.sahyog.completed") : t("home.sahyog.ongoing")}
                 </span>
-                <h3 className="font-hi mt-3 font-bold text-navy">
+                <h3 className="font-hi mt-3 font-bold text-ink">
                   {t("home.sahyog.alertLabel")} #{c.alertNumber} — {c.memberName}
                 </h3>
-                <p className="font-hi mt-1 text-sm text-navy/60">{t("home.sahyog.districtLabel")} {c.district}</p>
+                <p className="font-hi mt-1 text-sm text-ink/60">{t("home.sahyog.districtLabel")} {c.district}</p>
               </div>
               <div className="mt-4">
                 <p className="text-xl font-extrabold text-saffron">₹{c.amountCollected.toLocaleString("en-IN")}</p>

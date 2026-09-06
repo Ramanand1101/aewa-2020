@@ -33,7 +33,7 @@ const BADGE_TONES = {
   green: "bg-green/10 text-green ring-green/20",
   amber: "bg-saffron/10 text-saffron ring-saffron/20",
   red: "bg-red-100 text-red-700 ring-red-200",
-  slate: "bg-navy/5 text-navy/70 ring-navy/15",
+  slate: "bg-navy/5 text-ink/70 ring-ink/15",
   sky: "bg-sky/10 text-sky ring-sky/20"
 };
 
@@ -66,14 +66,14 @@ export function Badge({ children, tone }) {
 
 export function StatCard({ label, value, tone = "navy", hint }) {
   const toneCls =
-    { green: "text-green", saffron: "text-saffron", red: "text-red-600", sky: "text-sky", navy: "text-navy" }[
+    { green: "text-green", saffron: "text-saffron", red: "text-red-600", sky: "text-sky", navy: "text-ink" }[
       tone
-    ] || "text-navy";
+    ] || "text-ink";
   return (
-    <div className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-navy/50">{label}</p>
+    <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{label}</p>
       <p className={`mt-2 text-3xl font-extrabold ${toneCls}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-navy/45">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-ink/45">{hint}</p>}
     </div>
   );
 }
@@ -88,12 +88,12 @@ export function Td({ children, className = "" }) {
 
 export function TableShell({ head, children }) {
   return (
-    <div className="-mx-4 mt-4 overflow-x-auto border-y border-navy/10 bg-white shadow-sm sm:mx-0 sm:rounded-xl sm:border">
+    <div className="-mx-4 mt-4 overflow-x-auto border-y border-ink/10 bg-white shadow-sm sm:mx-0 sm:rounded-xl sm:border">
       <table className="w-full min-w-[640px] text-sm">
         <thead className="bg-navy text-white">
           <tr>{head}</tr>
         </thead>
-        <tbody className="divide-y divide-navy/10">{children}</tbody>
+        <tbody className="divide-y divide-ink/10">{children}</tbody>
       </table>
     </div>
   );
@@ -102,7 +102,7 @@ export function TableShell({ head, children }) {
 export function EmptyRow({ colSpan, children = "Nothing here yet." }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-4 py-10 text-center text-navy/45">
+      <td colSpan={colSpan} className="px-4 py-10 text-center text-ink/45">
         {children}
       </td>
     </tr>
@@ -116,17 +116,17 @@ export function Pager({ page, pages, onPage }) {
       <button
         onClick={() => onPage(page - 1)}
         disabled={page <= 1}
-        className="rounded-md border border-navy/20 px-3 py-1.5 font-semibold text-navy disabled:opacity-40"
+        className="rounded-md border border-ink/20 px-3 py-1.5 font-semibold text-ink disabled:opacity-40"
       >
         ← Prev
       </button>
-      <span className="text-navy/60">
+      <span className="text-ink/60">
         Page {page} of {pages}
       </span>
       <button
         onClick={() => onPage(page + 1)}
         disabled={page >= pages}
-        className="rounded-md border border-navy/20 px-3 py-1.5 font-semibold text-navy disabled:opacity-40"
+        className="rounded-md border border-ink/20 px-3 py-1.5 font-semibold text-ink disabled:opacity-40"
       >
         Next →
       </button>
@@ -146,7 +146,7 @@ export function SelectField({ label, value, onChange, options, allLabel = "All" 
   // automatically for long lists like districts/states).
   return (
     <label className="block text-sm">
-      <span className="mb-1 block font-medium text-navy/70">{label}</span>
+      <span className="mb-1 block font-medium text-ink/70">{label}</span>
       <div className="w-full sm:w-52">
         <CustomSelect
           options={[{ value: "", label: allLabel }, ...norm]}
@@ -162,12 +162,12 @@ export function SelectField({ label, value, onChange, options, allLabel = "All" 
 export function SearchField({ value, onChange, placeholder = "Search…" }) {
   return (
     <label className="block w-full text-sm sm:w-auto">
-      <span className="mb-1 block font-medium text-navy/70">Search</span>
+      <span className="mb-1 block font-medium text-ink/70">Search</span>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-navy/20 bg-white px-3 py-2 text-navy placeholder:text-navy/35 focus:border-saffron focus:outline-none sm:w-64"
+        className="w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-ink placeholder:text-ink/35 focus:border-saffron focus:outline-none sm:w-64"
       />
     </label>
   );
@@ -177,8 +177,8 @@ export function PageHeading({ title, subtitle, children }) {
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold text-navy">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-navy/55">{subtitle}</p>}
+        <h1 className="text-2xl font-bold text-ink">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-ink/55">{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -191,7 +191,7 @@ export function btn(kind = "primary") {
   return (
     {
       primary: `${base} bg-saffron text-white hover:brightness-95`,
-      ghost: `${base} border border-navy/20 text-navy hover:bg-navy/5`,
+      ghost: `${base} border border-ink/20 text-ink hover:bg-navy/5`,
       danger: `${base} border border-red-300 text-red-600 hover:bg-red-50`,
       success: `${base} bg-green text-white hover:brightness-95`
     }[kind] || base

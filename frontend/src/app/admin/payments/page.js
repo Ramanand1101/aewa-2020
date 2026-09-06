@@ -32,7 +32,7 @@ export default function AdminPaymentsPage() {
       .catch(() => setCfg(null));
   }, []);
 
-  if (!cfg) return <p className="text-navy/55">Loading payment settings…</p>;
+  if (!cfg) return <p className="text-ink/55">Loading payment settings…</p>;
 
   const setFee = (k, v) => setCfg({ ...cfg, joiningFees: { ...cfg.joiningFees, [k]: v } });
   const setVyawasthaFee = (k, v) => setCfg({ ...cfg, vyawasthaFees: { ...cfg.vyawasthaFees, [k]: v } });
@@ -89,12 +89,12 @@ export default function AdminPaymentsPage() {
 
   const field = (k, label, props = {}) => (
     <label className="block text-sm">
-      <span className="mb-1 block font-medium text-navy/70">{label}</span>
+      <span className="mb-1 block font-medium text-ink/70">{label}</span>
       <input
         type={props.type || "text"}
         value={cfg[k] ?? ""}
         onChange={(e) => setField(k, e.target.value)}
-        className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+        className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
       />
     </label>
   );
@@ -108,20 +108,20 @@ export default function AdminPaymentsPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {/* Fees */}
-        <div className="border border-navy/10 bg-white p-5 shadow-sm">
-          <h2 className="font-bold text-navy">Joining fee by category</h2>
+        <div className="border border-ink/10 bg-white p-5 shadow-sm">
+          <h2 className="font-bold text-ink">Joining fee by category</h2>
           <div className="mt-4 space-y-3">
             {CATS.map((c) => (
               <label key={c.k} className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-navy/75">{c.label}</span>
+                <span className="text-ink/75">{c.label}</span>
                 <span className="flex items-center gap-1">
-                  <span className="text-navy/50">₹</span>
+                  <span className="text-ink/50">₹</span>
                   <input
                     type="number"
                     min="0"
                     value={cfg.joiningFees?.[c.k] ?? 0}
                     onChange={(e) => setFee(c.k, e.target.value)}
-                    className="w-28 rounded-lg border border-navy/20 px-2 py-1.5 text-right focus:border-saffron focus:outline-none"
+                    className="w-28 rounded-lg border border-ink/20 px-2 py-1.5 text-right focus:border-saffron focus:outline-none"
                   />
                 </span>
               </label>
@@ -130,20 +130,20 @@ export default function AdminPaymentsPage() {
         </div>
 
         {/* Vyawastha fee */}
-        <div className="border border-navy/10 bg-white p-5 shadow-sm">
-          <h2 className="font-bold text-navy">Vyawastha Shulk (renewal) fee by category</h2>
+        <div className="border border-ink/10 bg-white p-5 shadow-sm">
+          <h2 className="font-bold text-ink">Vyawastha Shulk (renewal) fee by category</h2>
           <div className="mt-4 space-y-3">
             {CATS.map((c) => (
               <label key={c.k} className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-navy/75">{c.label}</span>
+                <span className="text-ink/75">{c.label}</span>
                 <span className="flex items-center gap-1">
-                  <span className="text-navy/50">₹</span>
+                  <span className="text-ink/50">₹</span>
                   <input
                     type="number"
                     min="0"
                     value={cfg.vyawasthaFees?.[c.k] ?? 0}
                     onChange={(e) => setVyawasthaFee(c.k, e.target.value)}
-                    className="w-28 rounded-lg border border-navy/20 px-2 py-1.5 text-right focus:border-saffron focus:outline-none"
+                    className="w-28 rounded-lg border border-ink/20 px-2 py-1.5 text-right focus:border-saffron focus:outline-none"
                   />
                 </span>
               </label>
@@ -152,10 +152,10 @@ export default function AdminPaymentsPage() {
         </div>
 
         {/* QR */}
-        <div className="border border-navy/10 bg-white p-5 shadow-sm">
-          <h2 className="font-bold text-navy">Payment QR / Scanner</h2>
+        <div className="border border-ink/10 bg-white p-5 shadow-sm">
+          <h2 className="font-bold text-ink">Payment QR / Scanner</h2>
           <div className="mt-4 flex items-start gap-4">
-            <div className="flex h-40 w-40 shrink-0 items-center justify-center border border-dashed border-navy/25 bg-navy/5 text-xs text-navy/40">
+            <div className="flex h-40 w-40 shrink-0 items-center justify-center border border-dashed border-ink/25 bg-navy/5 text-xs text-ink/40">
               {cfg.qrImageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={assetUrl(cfg.qrImageUrl)} alt="Payment QR" className="h-full w-full object-contain" />
@@ -168,7 +168,7 @@ export default function AdminPaymentsPage() {
                 {qrBusy ? "Uploading…" : cfg.qrImageUrl ? "Replace QR" : "Upload QR"}
                 <input type="file" accept="image/*" className="hidden" onChange={uploadQr} disabled={qrBusy} />
               </label>
-              <p className="mt-2 text-xs text-navy/50">
+              <p className="mt-2 text-xs text-ink/50">
                 This image is shown to applicants during registration, along with the fee for the category they pick.
               </p>
             </div>
@@ -178,8 +178,8 @@ export default function AdminPaymentsPage() {
 
       {/* UPI — dynamic amount QR */}
       <div className="mt-6 border border-green/40 bg-green/5 p-5 shadow-sm">
-        <h2 className="font-bold text-navy">UPI (amount auto-fills on scan)</h2>
-        <p className="mt-1 text-xs text-navy/60">
+        <h2 className="font-bold text-ink">UPI (amount auto-fills on scan)</h2>
+        <p className="mt-1 text-xs text-ink/60">
           Enter a UPI ID here and the site generates a QR per category whose amount is pre-filled in the payer&apos;s
           UPI app. Leave blank to just show the uploaded QR image (no amount).
         </p>
@@ -190,8 +190,8 @@ export default function AdminPaymentsPage() {
       </div>
 
       {/* Bank details */}
-      <div className="mt-6 border border-navy/10 bg-white p-5 shadow-sm">
-        <h2 className="font-bold text-navy">Bank details</h2>
+      <div className="mt-6 border border-ink/10 bg-white p-5 shadow-sm">
+        <h2 className="font-bold text-ink">Bank details</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {field("accountHolder", "Account holder name")}
           {field("accountNumber", "Account number")}
@@ -200,12 +200,12 @@ export default function AdminPaymentsPage() {
           {field("bank", "Bank")}
         </div>
         <label className="mt-4 block text-sm">
-          <span className="mb-1 block font-medium text-navy/70">Note (shown to applicants)</span>
+          <span className="mb-1 block font-medium text-ink/70">Note (shown to applicants)</span>
           <textarea
             rows={3}
             value={cfg.note ?? ""}
             onChange={(e) => setField("note", e.target.value)}
-            className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
           />
         </label>
       </div>
@@ -214,7 +214,7 @@ export default function AdminPaymentsPage() {
         <button onClick={save} disabled={saving} className={btn("success")}>
           {saving ? "Saving…" : "Save settings"}
         </button>
-        {msg && <span className="text-sm font-semibold text-navy/70">{msg}</span>}
+        {msg && <span className="text-sm font-semibold text-ink/70">{msg}</span>}
       </div>
     </div>
   );

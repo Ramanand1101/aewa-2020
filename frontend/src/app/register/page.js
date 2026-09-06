@@ -179,8 +179,8 @@ export default function RegisterPage() {
   return (
     <div className="section flex justify-center">
       <form onSubmit={handleSubmit} className="card w-full max-w-3xl space-y-4">
-        <h1 className="text-2xl font-bold text-navy">{t("register.title")}</h1>
-        <p className="font-hi text-sm text-navy/60">{t("register.subtitle")}</p>
+        <h1 className="text-2xl font-bold text-ink">{t("register.title")}</h1>
+        <p className="font-hi text-sm text-ink/60">{t("register.subtitle")}</p>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -316,7 +316,7 @@ export default function RegisterPage() {
             <label className="label">{t("register.password")}</label>
             <div className="relative">
               <input required type={showPassword ? "text" : "password"} minLength={6} className="input pr-16" value={form.password} onChange={(e) => set("password", e.target.value)} />
-              <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-navy/50">
+              <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink/50">
                 {showPassword ? t("register.hide") : t("register.show")}
               </button>
             </div>
@@ -325,7 +325,7 @@ export default function RegisterPage() {
             <label className="label">{t("register.confirmPassword")}</label>
             <div className="relative">
               <input required type={showConfirmPassword ? "text" : "password"} minLength={6} className="input pr-16" value={form.confirmPassword} onChange={(e) => set("confirmPassword", e.target.value)} />
-              <button type="button" onClick={() => setShowConfirmPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-navy/50">
+              <button type="button" onClick={() => setShowConfirmPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink/50">
                 {showConfirmPassword ? t("register.hide") : t("register.show")}
               </button>
             </div>
@@ -375,7 +375,7 @@ export default function RegisterPage() {
           <input required className="input" value={form.referralSource} onChange={(e) => set("referralSource", e.target.value)} />
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-navy/70">
+        <label className="flex items-center gap-2 text-sm text-ink/70">
           <input type="checkbox" required checked={form.termsAccepted} onChange={(e) => set("termsAccepted", e.target.checked)} />
           {t("register.termsAccept")}
         </label>
@@ -391,7 +391,7 @@ export default function RegisterPage() {
           {loading ? t("register.submitting") : t("register.submit")}
         </button>
 
-        <p className="text-center text-sm text-navy/60">
+        <p className="text-center text-sm text-ink/60">
           {t("register.haveAccount")}{" "}
           <Link href="/login" className="font-semibold text-saffron">{t("register.loginLink")}</Link>
         </p>

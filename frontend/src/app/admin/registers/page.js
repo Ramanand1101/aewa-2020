@@ -93,33 +93,33 @@ function RegisterEditor({ register, onSaved, onDeleted }) {
 
   const inp = (k, label, textarea = false) => (
     <label className="block text-sm">
-      <span className="mb-1 block font-medium text-navy/70">{label}</span>
+      <span className="mb-1 block font-medium text-ink/70">{label}</span>
       {textarea ? (
         <textarea rows={3} value={f[k]} onChange={(e) => set(k, e.target.value)}
-          className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
+          className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
       ) : (
         <input value={f[k]} onChange={(e) => set(k, e.target.value)}
-          className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
+          className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
       )}
     </label>
   );
 
   return (
-    <section className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
       {!isNew && (
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-bold text-navy">
+          <h3 className="font-bold text-ink">
             {KIND_LABEL[register.kind]} · {register.periodEn || register.periodHi}
           </h3>
-          <span className="text-xs text-navy/50">{pv.count} rows · ₹{pv.total.toLocaleString("en-IN")}</span>
+          <span className="text-xs text-ink/50">{pv.count} rows · ₹{pv.total.toLocaleString("en-IN")}</span>
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-navy/70">Register type</span>
+          <span className="mb-1 block font-medium text-ink/70">Register type</span>
           <select value={f.kind} onChange={(e) => set("kind", e.target.value)}
-            className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none">
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none">
             {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </label>
@@ -133,27 +133,27 @@ function RegisterEditor({ register, onSaved, onDeleted }) {
       </div>
 
       <label className="mt-4 block text-sm">
-        <span className="mb-1 block font-medium text-navy/70">
+        <span className="mb-1 block font-medium text-ink/70">
           Rows — one per line, columns in order: <code className="bg-navy/5 px-1">Date, Cheque/Cash, Name, Hq, Company, Given By, Amount</code>.
           Paste straight from Excel (tab-separated) or type comma-separated. ({pv.count} rows · total ₹{pv.total.toLocaleString("en-IN")})
         </span>
         <textarea rows={12} value={f.rowsText} onChange={(e) => set("rowsText", e.target.value)}
           placeholder={"02/04/2025\t000098\tSukhdev Varma'Daughter\tBahraich\tDehat\tSrikant\t5100"}
-          className="w-full rounded-lg border border-navy/20 px-3 py-2 font-mono text-xs focus:border-saffron focus:outline-none" />
+          className="w-full rounded-lg border border-ink/20 px-3 py-2 font-mono text-xs focus:border-saffron focus:outline-none" />
       </label>
 
       <div className="mt-4 flex flex-wrap items-end gap-4">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-navy/70">Flat amount (fills blank rows)</span>
+          <span className="mb-1 block font-medium text-ink/70">Flat amount (fills blank rows)</span>
           <input type="number" value={f.flatAmount} onChange={(e) => set("flatAmount", e.target.value)}
-            className="w-36 rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
+            className="w-36 rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-navy/70">Sort order</span>
+          <span className="mb-1 block font-medium text-ink/70">Sort order</span>
           <input type="number" value={f.order} onChange={(e) => set("order", e.target.value)}
-            className="w-24 rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
+            className="w-24 rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
         </label>
-        <label className="flex items-center gap-2 pb-2 text-sm font-medium text-navy/70">
+        <label className="flex items-center gap-2 pb-2 text-sm font-medium text-ink/70">
           <input type="checkbox" checked={f.visible} onChange={(e) => set("visible", e.target.checked)} /> Visible on the site
         </label>
       </div>
@@ -163,7 +163,7 @@ function RegisterEditor({ register, onSaved, onDeleted }) {
           {saving ? "Saving…" : isNew ? "Create register" : "Save"}
         </button>
         {!isNew && <button onClick={remove} disabled={saving} className={btn("danger")}>Delete</button>}
-        {msg && <span className="text-sm font-semibold text-navy/70">{msg}</span>}
+        {msg && <span className="text-sm font-semibold text-ink/70">{msg}</span>}
       </div>
     </section>
   );
@@ -185,7 +185,7 @@ export default function AdminRegistersPage() {
         subtitle="Year-wise registers (Gift/Marriage, Accident, Insurance…) shown on the public Sahyog List page. Paste rows straight from Excel."
       />
       <RegisterEditor onSaved={(r) => setRegisters((l) => [...(l || []), r])} onDeleted={() => {}} />
-      {registers === null && <p className="text-navy/55">Loading…</p>}
+      {registers === null && <p className="text-ink/55">Loading…</p>}
       {registers?.map((r) => (
         <RegisterEditor
           key={r._id}

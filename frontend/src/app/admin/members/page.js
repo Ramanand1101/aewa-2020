@@ -31,7 +31,7 @@ const ROLE_LABEL = Object.fromEntries(ROLE_OPTS.map((o) => [o.value, o.label]));
 
 export default function MembersPage() {
   return (
-    <Suspense fallback={<p className="text-navy/55">Loading…</p>}>
+    <Suspense fallback={<p className="text-ink/55">Loading…</p>}>
       <MembersInner />
     </Suspense>
   );
@@ -165,14 +165,14 @@ function MembersInner() {
           resp.users.map((u) => (
             <tr key={u._id} className="hover:bg-navy/[0.02]">
               <Td className="font-mono text-xs">{u.membershipId}</Td>
-              <Td className="font-medium text-navy">{u.name}</Td>
-              <Td className="text-xs text-navy/60">
+              <Td className="font-medium text-ink">{u.name}</Td>
+              <Td className="text-xs text-ink/60">
                 <div>{u.email}</div>
                 <div>{u.phone}</div>
               </Td>
               <Td>{u.userType}</Td>
               <Td>{u.postingDistrict?.name || "—"}</Td>
-              <Td className="text-xs text-navy/60">{fmtDate(u.joinedAt || u.createdAt)}</Td>
+              <Td className="text-xs text-ink/60">{fmtDate(u.joinedAt || u.createdAt)}</Td>
               <Td>
                 <Badge>{u.status}</Badge>
               </Td>
@@ -182,7 +182,7 @@ function MembersInner() {
                     value={u.role}
                     disabled={busyId === u._id || u._id === admin._id}
                     onChange={(e) => patch(u._id, { role: e.target.value })}
-                    className="rounded-md border border-navy/20 bg-white px-2 py-1 text-xs capitalize focus:border-saffron focus:outline-none disabled:opacity-50"
+                    className="rounded-md border border-ink/20 bg-white px-2 py-1 text-xs capitalize focus:border-saffron focus:outline-none disabled:opacity-50"
                   >
                     {ROLE_OPTS.map((r) => (
                       <option key={r.value} value={r.value}>
@@ -191,7 +191,7 @@ function MembersInner() {
                     ))}
                   </select>
                 ) : (
-                  <span className="text-xs text-navy/60">{ROLE_LABEL[u.role] || u.role}</span>
+                  <span className="text-xs text-ink/60">{ROLE_LABEL[u.role] || u.role}</span>
                 )}
               </Td>
               <Td>

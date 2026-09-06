@@ -9,11 +9,11 @@ module.exports = {
       colors: {
         // Three-colour theme: white · light green · yellow. Every token below
         // resolves to one of those or a shade of them — no other hues.
-        navy: "#26331A",     // deep green — primary text & dark surfaces
-        ink: "#1A2411",      // near-black green — deepest surfaces
-        saffron: "#6E9B3D",  // mid green — brand accents, focus rings
+        navy: "#84AF50",     // the light green — every solid dark surface is now this
+        ink: "#20261C",      // near-black (barely green) — body text & photo scrims only
+        saffron: "#6E9B3D",  // slightly deeper green — small accent text, focus rings
         green: "#84AF50",    // the light green
-        sprout: "#B7D096",   // pale green
+        sprout: "#C4DBA8",   // pale green
         cream: "#FCFCFA",    // near-white page background
         paper: "#FFFFFF",    // card surface — white
         mist: "#EEF4E4",     // pale green wash for section bands

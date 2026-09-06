@@ -2,40 +2,13 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
+import BrushEdge from "@/components/BrushEdge";
 
 /* ------------------------------------------------------------------ */
 /*  "Join the movement" CTA band — a green painted block with torn      */
-/*  brush edges top and bottom (feTurbulence displacement on a white    */
-/*  strip), centred kicker pill + two-tone headline + two pill CTAs.    */
+/*  brush edges top and bottom, centred kicker pill + two-tone          */
+/*  headline + two pill CTAs.                                           */
 /* ------------------------------------------------------------------ */
-function BrushEdge({ position, seed }) {
-  const id = `brush-${position}-${seed}`;
-  return (
-    <svg
-      className={`pointer-events-none absolute inset-x-0 ${position === "top" ? "-top-px" : "-bottom-px"} h-12 w-full sm:h-16`}
-      viewBox="0 0 1440 64"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <filter id={id} x="-5%" y="-60%" width="110%" height="220%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="3" seed={seed} result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </defs>
-      <rect
-        x="-40"
-        y={position === "top" ? "-46" : "34"}
-        width="1520"
-        height="80"
-        fill="#fcfcfa"
-        filter={`url(#${id})`}
-      />
-    </svg>
-  );
-}
-
 function JoinBand() {
   const { t } = useLanguage();
   return (
@@ -53,13 +26,13 @@ function JoinBand() {
         <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/register"
-            className="round-full bg-gold px-6 py-2.5 text-sm font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e79a26] hover:shadow-lifted"
+            className="round-full bg-gold px-6 py-2.5 text-sm font-bold text-ink shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e79a26] hover:shadow-lifted"
           >
             {t("footer.joinCta1")}
           </Link>
           <Link
             href="/contact"
-            className="round-full border-2 border-white/85 px-6 py-2.5 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-navy"
+            className="round-full border-2 border-white/85 px-6 py-2.5 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-ink"
           >
             {t("footer.joinCta2")} ›
           </Link>
@@ -88,10 +61,10 @@ export default function Footer() {
   const { t } = useLanguage();
   const year = new Date().getFullYear();
 
-  const linkCls = "text-navy/70 transition hover:text-saffron";
+  const linkCls = "text-ink/70 transition hover:text-saffron";
 
   return (
-    <footer className="bg-cream text-navy">
+    <footer className="bg-cream text-ink">
       <JoinBand />
 
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-14 sm:px-6 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:px-8">
@@ -100,18 +73,18 @@ export default function Footer() {
           <img
             src="/img/logo-aewa.jpg"
             alt={t("nav.orgName")}
-            className="logo-round h-16 w-16 rounded-full object-cover ring-1 ring-navy/10"
+            className="logo-round h-16 w-16 rounded-full object-cover ring-1 ring-ink/10"
           />
-          <p className="text-sm font-semibold text-navy/70">Agriculture Employee Association (AEWA)</p>
+          <p className="text-sm font-semibold text-ink/70">Agriculture Employee Association (AEWA)</p>
 
-          <p className="font-hi text-sm leading-relaxed text-navy/60">
+          <p className="font-hi text-sm leading-relaxed text-ink/60">
             एवा (AEWA) का उद्देश्य कृषि व्यापार करने वाली कम्पनियों में कार्यरत सदस्यों के हितों का संरक्षण एवं संवर्धन करना है।
           </p>
-          <p className="text-sm leading-relaxed text-navy/55">
+          <p className="text-sm leading-relaxed text-ink/55">
             AEWA works to protect and promote the interests of members employed in agri-business companies.
           </p>
 
-          <div className="mt-2 text-xs font-bold uppercase tracking-widest text-navy/50">
+          <div className="mt-2 text-xs font-bold uppercase tracking-widest text-ink/50">
             {t("footer.followUs")}
           </div>
           <div className="flex items-center gap-3">
@@ -122,7 +95,7 @@ export default function Footer() {
                 aria-label={s.label}
                 target={s.href.startsWith("http") ? "_blank" : undefined}
                 rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="flex h-9 w-9 items-center justify-center round-full bg-white text-saffron shadow-sm ring-1 ring-navy/10 transition hover:bg-green hover:text-white"
+                className="flex h-9 w-9 items-center justify-center round-full bg-white text-saffron shadow-sm ring-1 ring-ink/10 transition hover:bg-green hover:text-white"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                   <path d={s.path} />
@@ -135,7 +108,7 @@ export default function Footer() {
         {/* Link columns */}
         <nav className="flex flex-wrap gap-x-12 gap-y-10 sm:gap-x-20">
           <div className="flex min-w-[140px] flex-col gap-3">
-            <div className="font-serif text-xs font-bold uppercase tracking-widest text-navy">
+            <div className="font-serif text-xs font-bold uppercase tracking-widest text-ink">
               {t("footer.quickLinks")}
             </div>
             <Link href="/about" className={linkCls}>{t("footer.aboutUs")}</Link>
@@ -144,7 +117,7 @@ export default function Footer() {
           </div>
 
           <div className="flex min-w-[140px] flex-col gap-3">
-            <div className="font-serif text-xs font-bold uppercase tracking-widest text-navy">
+            <div className="font-serif text-xs font-bold uppercase tracking-widest text-ink">
               {t("footer.more")}
             </div>
             <Link href="/kanyadan" className={linkCls}>{t("footer.kanyadanYojana")}</Link>
@@ -155,8 +128,8 @@ export default function Footer() {
       </div>
 
       {/* bottom bar */}
-      <div className="border-t border-navy/10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-navy/50 sm:flex-row sm:text-left sm:px-6 lg:px-8">
+      <div className="border-t border-ink/10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-ink/50 sm:flex-row sm:text-left sm:px-6 lg:px-8">
           <span>{t("footer.charityLine")}</span>
           <span>{t("footer.copyright").replace("{year}", year)}</span>
         </div>

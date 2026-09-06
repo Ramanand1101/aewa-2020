@@ -133,12 +133,12 @@ export default function AdminGalleryPage() {
 
   const input = (key, label, props = {}) => (
     <label className="text-sm">
-      <span className="mb-1 block font-medium text-navy/70">{label}</span>
+      <span className="mb-1 block font-medium text-ink/70">{label}</span>
       <input
         type={props.type || "text"}
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-        className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+        className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
       />
     </label>
   );
@@ -147,30 +147,30 @@ export default function AdminGalleryPage() {
     <div>
       <PageHeading title="Gallery" subtitle="Upload newspaper cuttings and event photos shown on the homepage gallery." />
 
-      <form onSubmit={submit} className="mt-6 grid gap-4 rounded-xl border border-navy/10 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-3">
+      <form onSubmit={submit} className="mt-6 grid gap-4 rounded-xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-3">
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-navy/70">
-            Image file(s) <span className="text-navy/40">— select multiple</span>
+          <span className="mb-1 block font-medium text-ink/70">
+            Image file(s) <span className="text-ink/40">— select multiple</span>
           </span>
           <input
             type="file"
             accept="image/*"
             multiple
             onChange={pickFiles}
-            className="block w-full text-sm text-navy/70 file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white"
+            className="block w-full text-sm text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white"
           />
           {files.length > 0 && (
-            <span className="mt-1 block text-xs text-navy/50">
+            <span className="mt-1 block text-xs text-ink/50">
               {files.length} file{files.length === 1 ? "" : "s"} selected — title, publication & date below apply to all.
             </span>
           )}
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-navy/70">Category</span>
+          <span className="mb-1 block font-medium text-ink/70">Category</span>
           <select
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
           >
             {CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>
@@ -189,7 +189,7 @@ export default function AdminGalleryPage() {
             <div className="flex flex-wrap gap-2">
               {previews.map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={src} alt={`preview ${i + 1}`} className="h-20 w-20 rounded-lg border border-navy/10 object-cover" />
+                <img key={i} src={src} alt={`preview ${i + 1}`} className="h-20 w-20 rounded-lg border border-ink/10 object-cover" />
               ))}
             </div>
           )}
@@ -211,13 +211,13 @@ export default function AdminGalleryPage() {
       </Toolbar>
 
       {loading ? (
-        <p className="mt-6 text-navy/55">Loading…</p>
+        <p className="mt-6 text-ink/55">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="mt-6 text-navy/45">No gallery items yet.</p>
+        <p className="mt-6 text-ink/45">No gallery items yet.</p>
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {items.map((it) => (
-            <div key={it._id} className="overflow-hidden rounded-xl border border-navy/10 bg-white shadow-sm">
+            <div key={it._id} className="overflow-hidden rounded-xl border border-ink/10 bg-white shadow-sm">
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={assetUrl(it.imageUrl)} alt={it.title || ""} className={`aspect-[4/5] w-full object-cover ${it.visible ? "" : "opacity-40"}`} />
@@ -226,8 +226,8 @@ export default function AdminGalleryPage() {
                 </span>
               </div>
               <div className="space-y-1 p-3 text-sm">
-                {it.title && <p className="line-clamp-2 font-semibold text-navy">{it.title}</p>}
-                {it.publication && <p className="text-xs text-navy/55">{it.publication}</p>}
+                {it.title && <p className="line-clamp-2 font-semibold text-ink">{it.title}</p>}
+                {it.publication && <p className="text-xs text-ink/55">{it.publication}</p>}
                 <div className="flex items-center justify-between pt-2">
                   <button
                     disabled={busyId === it._id}

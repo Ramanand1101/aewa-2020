@@ -70,30 +70,30 @@ export default function DonationUploadPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.donation")}</h1>
-      <form onSubmit={submit} className="round-xl max-w-lg space-y-4 border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
-        <p className="font-hi text-sm text-navy/60">{t("dash.donation.help")}</p>
+      <h1 className="mb-4 text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.donation")}</h1>
+      <form onSubmit={submit} className="round-xl max-w-lg space-y-4 border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
+        <p className="font-hi text-sm text-ink/60">{t("dash.donation.help")}</p>
 
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-navy/70">{t("dash.donation.screenshot")}</span>
+          <span className="mb-1 block font-medium text-ink/70">{t("dash.donation.screenshot")}</span>
           <input type="file" accept="image/*" onChange={pick} className="block w-full text-sm" />
         </label>
         {preview && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="" className="max-h-48 rounded-lg border border-navy/10" />
+          <img src={preview} alt="" className="max-h-48 rounded-lg border border-ink/10" />
         )}
 
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-navy/70">{t("dash.f.txnId")}</span>
-          <input value={txn} onChange={(e) => setTxn(e.target.value)} className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
+          <span className="mb-1 block font-medium text-ink/70">{t("dash.f.txnId")}</span>
+          <input value={txn} onChange={(e) => setTxn(e.target.value)} className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-navy/70">{t("dash.f.amountPaid")} (₹)</span>
+          <span className="mb-1 block font-medium text-ink/70">{t("dash.f.amountPaid")} (₹)</span>
           <input
             inputMode="numeric"
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-            className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
           />
         </label>
 

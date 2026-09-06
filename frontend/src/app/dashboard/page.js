@@ -15,8 +15,8 @@ const orLegacy = (v, legacy) => (v && v !== "—" ? v : legacy);
 function Row({ label, value }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-navy/45">{label}</p>
-      <p className="text-sm font-semibold text-navy">{value || "—"}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/45">{label}</p>
+      <p className="text-sm font-semibold text-ink">{value || "—"}</p>
     </div>
   );
 }
@@ -37,7 +37,7 @@ export default function ViewProfilePage() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.profile")}</h1>
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.profile")}</h1>
         <Link
           href="/dashboard/edit"
           className="round-lg bg-green px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110"
@@ -46,7 +46,7 @@ export default function ViewProfilePage() {
         </Link>
       </div>
 
-      <div className="round-xl border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
+      <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
         <div className="round-lg mb-6 flex flex-col items-center gap-4 bg-navy p-5 text-white sm:flex-row sm:items-center">
           <ProfilePhotoUpload userId={user._id} currentUrl={user.profilePhotoUrl} />
           <div className="text-center sm:text-left">

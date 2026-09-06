@@ -109,13 +109,13 @@ export default function SahyogPage() {
 
   const field = (key, label, props = {}) => (
     <label className="text-sm">
-      <span className="mb-1 block font-medium text-navy/70">{label}</span>
+      <span className="mb-1 block font-medium text-ink/70">{label}</span>
       <input
         required={props.required}
         type={props.type || "text"}
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-        className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+        className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
       />
     </label>
   );
@@ -129,17 +129,17 @@ export default function SahyogPage() {
       </PageHeading>
 
       {showForm && (
-        <form onSubmit={create} className="mt-5 grid gap-4 rounded-xl border border-navy/10 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-3">
+        <form onSubmit={create} className="mt-5 grid gap-4 rounded-xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-3">
           {field("alertNumber", "Alert number", { required: true, type: "number" })}
           {field("memberName", "Member name", { required: true })}
           {field("membershipId", "Membership ID")}
           {field("district", "District", { required: true })}
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-navy/70">Category</span>
+            <span className="mb-1 block font-medium text-ink/70">Category</span>
             <select
               value={form.category}
               onChange={(e) => setForm({ ...form, category: e.target.value })}
-              className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+              className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
             >
               {CATEGORIES.map((c) => (
                 <option key={c}>{c}</option>
@@ -147,11 +147,11 @@ export default function SahyogPage() {
             </select>
           </label>
           <label className="text-sm">
-            <span className="mb-1 block font-medium text-navy/70">Reason</span>
+            <span className="mb-1 block font-medium text-ink/70">Reason</span>
             <select
               value={form.reason}
               onChange={(e) => setForm({ ...form, reason: e.target.value })}
-              className="w-full rounded-lg border border-navy/20 px-3 py-2 capitalize focus:border-saffron focus:outline-none"
+              className="w-full rounded-lg border border-ink/20 px-3 py-2 capitalize focus:border-saffron focus:outline-none"
             >
               {REASONS.map((r) => (
                 <option key={r}>{r}</option>
@@ -202,13 +202,13 @@ export default function SahyogPage() {
             <tr key={c._id} className="hover:bg-navy/[0.02]">
               <Td className="font-mono text-xs">{c.alertNumber}</Td>
               <Td>
-                <div className="font-medium text-navy">{c.memberName}</div>
-                <div className="font-mono text-xs text-navy/45">{c.membershipId || "—"}</div>
+                <div className="font-medium text-ink">{c.memberName}</div>
+                <div className="font-mono text-xs text-ink/45">{c.membershipId || "—"}</div>
               </Td>
               <Td>{c.district}</Td>
               <Td className="capitalize">{c.reason}</Td>
               <Td className="font-semibold">{fmtINR(c.amountCollected)}</Td>
-              <Td className="text-xs text-navy/60">{fmtDate(c.date)}</Td>
+              <Td className="text-xs text-ink/60">{fmtDate(c.date)}</Td>
               <Td>
                 <Badge>{c.status}</Badge>
               </Td>

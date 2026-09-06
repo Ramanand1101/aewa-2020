@@ -47,27 +47,27 @@ export default function CustomSelect({ options, value, onChange, placeholder, di
         className="input flex items-center justify-between text-left disabled:cursor-not-allowed disabled:opacity-50"
         onClick={() => setOpen((o) => !o)}
       >
-        <span className={selected ? "" : "text-navy/40"}>{selected ? selected.label : placeholder}</span>
+        <span className={selected ? "" : "text-ink/40"}>{selected ? selected.label : placeholder}</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>
 
       {open && !disabled && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-lg border border-navy/20 bg-white shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-lg border border-ink/20 bg-white shadow-lg">
           {options.length > 8 && (
-            <div className="border-b border-navy/10 p-2">
+            <div className="border-b border-ink/10 p-2">
               <input
                 ref={searchRef}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search…"
-                className="w-full rounded-md border border-navy/20 px-2 py-1.5 text-sm focus:border-saffron focus:outline-none"
+                className="w-full rounded-md border border-ink/20 px-2 py-1.5 text-sm focus:border-saffron focus:outline-none"
               />
             </div>
           )}
           <div className="max-h-60 overflow-y-auto">
-            {filtered.length === 0 && <p className="px-3 py-2 text-sm text-navy/45">No matches</p>}
+            {filtered.length === 0 && <p className="px-3 py-2 text-sm text-ink/45">No matches</p>}
             {filtered.map((o) => (
               <button
                 key={o.value}
@@ -77,7 +77,7 @@ export default function CustomSelect({ options, value, onChange, placeholder, di
                   setOpen(false);
                 }}
                 className={`block w-full px-3 py-2 text-left text-sm hover:bg-saffron/10 ${
-                  o.value === value ? "bg-saffron/10 font-semibold text-navy" : "text-navy/80"
+                  o.value === value ? "bg-saffron/10 font-semibold text-ink" : "text-ink/80"
                 }`}
               >
                 {o.label}

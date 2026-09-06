@@ -15,7 +15,7 @@ export default function LogoutButton() {
   }
 
   return (
-    <button onClick={handleLogout} className="rounded-lg border-2 border-navy px-4 py-2 text-sm font-semibold text-navy hover:bg-navy hover:text-white">
+    <button onClick={handleLogout} className="rounded-lg border-2 border-ink px-4 py-2 text-sm font-semibold text-ink hover:bg-navy hover:text-white">
       {t("logout.button")}
     </button>
   );

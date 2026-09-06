@@ -7,6 +7,7 @@ import HeroCampaignCard from "@/components/HeroCampaignCard";
 import SectionImageSlider from "@/components/SectionImageSlider";
 import LatestUpdates from "@/components/LatestUpdates";
 import Gallery from "@/components/Gallery";
+import BrushEdge from "@/components/BrushEdge";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
@@ -41,25 +42,25 @@ export default function HomePage() {
   const ABOUT_PILLARS = [
     {
       title: t("home.programs.p1.title"),
-      color: "bg-green/15 text-navy",
+      color: "bg-green/15 text-ink",
       // shield + check — protection / assistance
       icon: <><path d="M12 3l7 3v5c0 4.6-3.1 8.3-7 10-3.9-1.7-7-5.4-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></>
     },
     {
       title: t("home.programs.p2.title"),
-      color: "bg-gold/20 text-navy",
+      color: "bg-gold/20 text-ink",
       // heart — kanyadan
       icon: <path d="M12 20s-6.5-4.2-9-8.2C1.4 9 2.7 5.7 6 5.7c1.9 0 3.2 1 4 2.1.8-1.1 2.1-2.1 4-2.1 3.3 0 4.6 3.3 3 6.1-2.5 4-9 8.2-9 8.2z" />
     },
     {
       title: t("home.programs.p3.title"),
-      color: "bg-green/15 text-navy",
+      color: "bg-green/15 text-ink",
       // medical cross — medical assistance
       icon: <><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M12 8v8M8 12h8" /></>
     },
     {
       title: t("home.programs.p4.title"),
-      color: "bg-gold/20 text-navy",
+      color: "bg-gold/20 text-ink",
       // id card — membership
       icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="11" r="2" /><path d="M13 10h5M13 14h5M5.5 16c.6-1.6 4.4-1.6 5 0" /></>
     }
@@ -86,8 +87,8 @@ export default function HomePage() {
         <SectionImageSlider section="hero" fill />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-ink/75 via-ink/40 to-transparent" />
         <div className="section-wide relative">
-          <div className="max-w-xl rounded-[2rem] border border-white/15 bg-ink/55 p-8 shadow-lifted backdrop-blur-md sm:p-10">
-            <span className="round-full inline-flex items-center gap-2 bg-gold px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-navy">
+          <div className="max-w-xl rounded-[2rem] border border-white/20 bg-navy/90 p-8 shadow-lifted backdrop-blur-md sm:p-10">
+            <span className="round-full inline-flex items-center gap-2 bg-gold px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink">
               {t("nav.orgName")}
             </span>
             <h1 className="font-hero mt-4 text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl">
@@ -95,10 +96,10 @@ export default function HomePage() {
             </h1>
             <p className="font-hi mt-5 max-w-lg leading-relaxed text-white/85">{t("home2.hero.text")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/about" className="round-full bg-white px-7 py-3 text-sm font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
+              <Link href="/about" className="round-full bg-white px-7 py-3 text-sm font-bold text-ink shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
                 {t("home2.hero.cta1")} →
               </Link>
-              <Link href="/register" className="round-full border-2 border-white/80 px-7 py-3 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-navy">
+              <Link href="/register" className="round-full border-2 border-white/80 px-7 py-3 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-ink">
                 {t("home2.hero.cta2")} →
               </Link>
             </div>
@@ -109,7 +110,7 @@ export default function HomePage() {
       {/* About — ditto of the "Shiksha ki Raksha" split-card layout */}
       <section className="bg-cream">
         <div className="section-wide">
-          <div className="round-2xl mt-[10px] overflow-hidden border border-navy/[0.08] shadow-lifted">
+          <div className="round-2xl mt-[10px] overflow-hidden border border-ink/[0.08] shadow-lifted">
             <div className="grid lg:grid-cols-2 lg:items-stretch">
               <div className="relative min-h-[280px] lg:min-h-[440px]">
                 <SectionImageSlider section="about" fallback="/img/we-believe.png" fill />
@@ -117,10 +118,10 @@ export default function HomePage() {
 
               <div className="band-mist flex flex-col justify-center p-8 sm:p-10 lg:p-12">
                 <span className="eyebrow text-saffron">{about.eyebrow}</span>
-                <h2 className="mt-3 text-2xl font-extrabold leading-snug text-navy sm:text-3xl">
+                <h2 className="mt-3 text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
                   {about.heading1} {about.heading2}
                 </h2>
-                <p className="font-hi mt-4 leading-relaxed text-navy/75">{about.text}</p>
+                <p className="font-hi mt-4 leading-relaxed text-ink/75">{about.text}</p>
                 <div className="mt-6">
                   <Link href="/about" className="btn-primary px-7 py-3 text-sm">
                     {t("home2.about.more")}
@@ -138,7 +139,7 @@ export default function HomePage() {
                     {p.icon}
                   </svg>
                 </div>
-                <p className="font-hi text-sm font-semibold text-navy/75">{p.title}</p>
+                <p className="font-hi text-sm font-semibold text-ink/75">{p.title}</p>
               </div>
             ))}
           </div>
@@ -151,9 +152,9 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="eyebrow text-saffron">{causes.eyebrow}</span>
-              <h2 className="font-serif mt-3 text-3xl font-bold text-navy sm:text-4xl">{causes.heading}</h2>
+              <h2 className="font-serif mt-3 text-3xl font-bold text-ink sm:text-4xl">{causes.heading}</h2>
             </div>
-            <Link href={causes.viewAllHref} className="round-full border-2 border-navy px-5 py-2 text-sm font-semibold text-navy transition duration-200 hover:bg-navy hover:text-white">
+            <Link href={causes.viewAllHref} className="round-full border-2 border-ink px-5 py-2 text-sm font-semibold text-ink transition duration-200 hover:bg-navy hover:text-white">
               {causes.viewAll}
             </Link>
           </div>
@@ -170,9 +171,9 @@ export default function HomePage() {
                   className="w-full transition duration-500 group-hover:scale-[1.04]"
                 />
               </div>
-              <h3 className="font-serif mt-6 text-xl font-bold leading-snug text-navy sm:text-2xl">{c.title}</h3>
+              <h3 className="font-serif mt-6 text-xl font-bold leading-snug text-ink sm:text-2xl">{c.title}</h3>
               {c.desc && (
-                <p className="font-hi mt-3 line-clamp-5 text-sm leading-relaxed text-navy/70">{c.desc}</p>
+                <p className="font-hi mt-3 line-clamp-5 text-sm leading-relaxed text-ink/70">{c.desc}</p>
               )}
               <div className="mt-auto pt-6">
                 <Link
@@ -188,20 +189,27 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Impact — full-width band: heading + CTA left, inline stats right */}
-      <section className="band-mist w-full">
-        <div className="section-wide">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:items-center lg:gap-16">
-            <div>
-              <h2 className="font-serif text-3xl font-extrabold uppercase leading-tight text-navy sm:text-4xl">
+      {/* Impact — torn-paper yellow band: heading + CTA left, inline stats right */}
+      <section className="relative isolate w-full overflow-hidden bg-gold">
+        <BrushEdge position="top" seed={13} />
+        <BrushEdge position="bottom" seed={29} />
+        <div className="section-wide relative">
+          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
+            <div className="lg:max-w-sm lg:shrink-0">
+              <h2 className="font-serif text-3xl font-extrabold uppercase leading-tight text-ink sm:text-4xl">
                 {t("home2.impact.heading")}
               </h2>
-              <p className="font-hi mt-4 leading-relaxed text-navy/75">{t("home2.impact.sub")}</p>
-              <Link href="/sahyog" className="btn-primary mt-7 uppercase tracking-wide">
+              <p className="font-hi mt-4 leading-relaxed text-ink/80">{t("home2.impact.sub")}</p>
+              <Link
+                href="/sahyog"
+                className="round-full mt-7 inline-flex items-center gap-2 bg-navy px-6 py-3 text-sm font-bold uppercase tracking-wide text-white transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted"
+              >
                 {t("sahyogList.title")} →
               </Link>
             </div>
-            <ImpactStats />
+            <div className="lg:flex-1">
+              <ImpactStats />
+            </div>
           </div>
         </div>
       </section>
@@ -212,7 +220,7 @@ export default function HomePage() {
       {/* Latest updates */}
       <section className="band-honey section-wide">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-serif text-3xl font-bold text-navy">{t("home2.updates.heading")}</h2>
+          <h2 className="font-serif text-3xl font-bold text-ink">{t("home2.updates.heading")}</h2>
         </div>
         <div className="mt-8">
           <LatestUpdates />
@@ -232,7 +240,7 @@ export default function HomePage() {
 
       {/* User type selector — kept, real functionality */}
       <section className="band-mist section-wide">
-        <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home.userType.heading")}</h2>
+        <h2 className="font-serif text-center text-2xl font-bold text-ink sm:text-3xl">{t("home.userType.heading")}</h2>
         <div className="mt-8">
           <CategoryStats />
         </div>
@@ -249,8 +257,8 @@ export default function HomePage() {
       <section className="bg-gradient-to-r from-gold to-[#e79a26]">
         <div className="section-wide flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
           <div>
-            <h3 className="font-serif text-xl font-bold text-navy sm:text-2xl">{t("home2.cta.heading")}</h3>
-            <p className="font-hi mt-1 text-sm text-navy/80">{t("home2.cta.text")}</p>
+            <h3 className="font-serif text-xl font-bold text-ink sm:text-2xl">{t("home2.cta.heading")}</h3>
+            <p className="font-hi mt-1 text-sm text-ink/80">{t("home2.cta.text")}</p>
           </div>
           <Link href="/register" className="round-full shrink-0 bg-navy px-7 py-3 text-sm font-bold text-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
             {t("home2.cta.button")} →

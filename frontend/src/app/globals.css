@@ -31,7 +31,7 @@ html {
 }
 
 body {
-  @apply text-navy font-body;
+  @apply text-ink font-body;
   /* Near-white base with a whisper of green top-left and yellow top-right. */
   background-color: #fcfcfa;
   background-image:
@@ -84,15 +84,15 @@ video {
 }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-navy shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e79a26] hover:shadow-lifted active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2;
+  @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold px-7 py-3 font-bold text-ink shadow-card transition duration-200 hover:-translate-y-0.5 hover:bg-[#e79a26] hover:shadow-lifted active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2;
 }
 
 .btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-navy px-7 py-3 font-bold text-navy transition duration-200 hover:-translate-y-0.5 hover:bg-navy hover:text-white hover:shadow-lifted focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2;
+  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-7 py-3 font-bold text-ink transition duration-200 hover:-translate-y-0.5 hover:bg-ink hover:text-white hover:shadow-lifted focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2;
 }
 
 .card {
-  @apply rounded-3xl border border-navy/[0.06] bg-paper p-6 shadow-card transition duration-200 sm:p-8;
+  @apply rounded-3xl border border-ink/[0.06] bg-paper p-6 shadow-card transition duration-200 sm:p-8;
 }
 .card-hover {
   @apply transition duration-200 hover:-translate-y-1 hover:shadow-lifted;
@@ -125,7 +125,7 @@ video {
   background-image: linear-gradient(180deg, #fcfcfa 0%, #fbe3bf 100%);
 }
 .band-forest {
-  background-image: linear-gradient(150deg, #2f4021 0%, #26331a 58%, #1a2411 100%);
+  background-image: linear-gradient(150deg, #8FB85E 0%, #84AF50 55%, #79A345 100%);
 }
 
 .section {
@@ -139,9 +139,9 @@ video {
 }
 
 .input {
-  @apply w-full rounded-xl border border-navy/20 bg-paper px-4 py-2.5 text-navy transition placeholder:text-navy/40 focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/35;
+  @apply w-full rounded-xl border border-ink/20 bg-paper px-4 py-2.5 text-ink transition placeholder:text-ink/40 focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/35;
 }
 
 .label {
-  @apply mb-1 block text-sm font-medium text-navy/80;
+  @apply mb-1 block text-sm font-medium text-ink/80;
 }

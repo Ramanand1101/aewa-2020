@@ -90,9 +90,9 @@ export default function NewsletterPage() {
         ) : (
           resp.subscribers.map((s) => (
             <tr key={s._id} className="hover:bg-navy/[0.02]">
-              <Td className="font-medium text-navy">{s.name || "—"}</Td>
+              <Td className="font-medium text-ink">{s.name || "—"}</Td>
               <Td>{s.email}</Td>
-              <Td className="text-xs text-navy/60">{fmtDate(s.createdAt)}</Td>
+              <Td className="text-xs text-ink/60">{fmtDate(s.createdAt)}</Td>
               <Td className="text-right">
                 <button disabled={busyId === s._id} onClick={() => remove(s._id)} className={btn("danger") + " !px-2.5 !py-1 text-xs"}>
                   Remove

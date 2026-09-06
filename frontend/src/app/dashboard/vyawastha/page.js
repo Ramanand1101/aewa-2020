@@ -24,7 +24,7 @@ export default function DashVyawasthaListPage() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.vyawastha")}</h1>
+        <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.vyawastha")}</h1>
         <Link
           href="/dashboard/vyawastha/add"
           className="round-lg bg-green px-4 py-2 text-sm font-bold text-white transition hover:brightness-110"
@@ -34,30 +34,30 @@ export default function DashVyawasthaListPage() {
       </div>
 
       {!has ? (
-        <p className="font-hi text-sm text-navy/50">{t("dash.vyawastha.noneYet")}</p>
+        <p className="font-hi text-sm text-ink/50">{t("dash.vyawastha.noneYet")}</p>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
-          <div className="round-xl border border-navy/10 bg-white p-5 shadow-sm">
+          <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
             <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">
               {t("dash.vyawastha.sno")} : 1
             </span>
             <p className="mt-2.5 text-sm">
-              <span className="text-navy/55">{t("dash.sahyog.donatedOn")}: </span>
-              <span className="font-semibold text-navy">{donatedOn}</span>
+              <span className="text-ink/55">{t("dash.sahyog.donatedOn")}: </span>
+              <span className="font-semibold text-ink">{donatedOn}</span>
             </p>
             {user.paymentTransactionId && (
               <p className="mt-1.5 text-sm">
-                <span className="text-navy/55">{t("dash.sahyog.txnId")}: </span>
-                <span className="break-anywhere font-semibold text-navy">{user.paymentTransactionId}</span>
+                <span className="text-ink/55">{t("dash.sahyog.txnId")}: </span>
+                <span className="break-anywhere font-semibold text-ink">{user.paymentTransactionId}</span>
               </p>
             )}
             <p className="mt-1.5 text-sm">
-              <span className="text-navy/55">{t("dash.sahyog.amount")}: </span>
+              <span className="text-ink/55">{t("dash.sahyog.amount")}: </span>
               <span className="font-bold text-green">{inr(user.paymentAmount)}</span>
             </p>
             <span
               className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
-                user.paymentOcrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-navy/60"
+                user.paymentOcrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
               }`}
             >
               {user.paymentOcrVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending")}
@@ -80,7 +80,7 @@ export default function DashVyawasthaListPage() {
                   href={assetUrl(user.paymentScreenshotUrl)}
                   target="_blank"
                   rel="noreferrer"
-                  className="round-lg border border-navy/20 px-4 py-2 text-xs font-bold text-navy/70 transition hover:bg-navy/5"
+                  className="round-lg border border-ink/20 px-4 py-2 text-xs font-bold text-ink/70 transition hover:bg-navy/5"
                 >
                   {t("dash.sahyog.viewScreenshot")} →
                 </a>

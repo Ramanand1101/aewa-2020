@@ -24,7 +24,7 @@ function CopyField({ label, value }) {
   if (!value) return null;
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-navy/45">{label}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/45">{label}</p>
       <button
         type="button"
         onClick={() => {
@@ -33,7 +33,7 @@ function CopyField({ label, value }) {
             setTimeout(() => setCopied(false), 1500);
           });
         }}
-        className="mt-0.5 flex items-center gap-1.5 font-mono text-sm font-semibold text-navy hover:text-saffron"
+        className="mt-0.5 flex items-center gap-1.5 font-mono text-sm font-semibold text-ink hover:text-saffron"
         title="Copy"
       >
         <span className="break-anywhere">{value}</span>
@@ -110,29 +110,29 @@ export default function AddVyawasthaPage() {
   }
 
   const inputCls =
-    "w-full rounded-lg border border-navy/20 px-3 py-2 text-navy focus:border-saffron focus:outline-none focus:ring-1 focus:ring-saffron";
+    "w-full rounded-lg border border-ink/20 px-3 py-2 text-ink focus:border-saffron focus:outline-none focus:ring-1 focus:ring-saffron";
 
   return (
     <div>
-      <div className="mb-1 flex items-center gap-1.5 text-xs text-navy/40">
-        <Link href="/dashboard/vyawastha" className="font-semibold hover:text-navy">
+      <div className="mb-1 flex items-center gap-1.5 text-xs text-ink/40">
+        <Link href="/dashboard/vyawastha" className="font-semibold hover:text-ink">
           {t("dash.nav.vyawastha")}
         </Link>
         <span>›</span>
         <span>{t("dash.vyawastha.formTitle")}</span>
       </div>
-      <h1 className="text-xl font-bold text-navy sm:text-2xl">{t("dash.vyawastha.formTitle")}</h1>
-      <p className="mt-1 text-sm text-navy/55">{t("dash.vyawastha.help")}</p>
+      <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("dash.vyawastha.formTitle")}</h1>
+      <p className="mt-1 text-sm text-ink/55">{t("dash.vyawastha.help")}</p>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-start">
         {/* Donation Details */}
-        <div className="round-xl border border-navy/10 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="font-bold text-navy">{t("dash.vyawastha.detailsTitle")}</h2>
+        <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="font-bold text-ink">{t("dash.vyawastha.detailsTitle")}</h2>
 
           <div className="round-lg mt-4 flex flex-wrap items-start justify-between gap-4 bg-cream/70 p-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-navy/45">{t("dash.f.category")}</p>
-              <p className="font-bold text-navy">{L(CAT_LABEL[userType]) || userType || "—"}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/45">{t("dash.f.category")}</p>
+              <p className="font-bold text-ink">{L(CAT_LABEL[userType]) || userType || "—"}</p>
               <p className="mt-1 text-2xl font-extrabold text-saffron">
                 {expectedAmount ? "₹" + Number(expectedAmount).toLocaleString("en-IN") : "—"}
               </p>
@@ -159,7 +159,7 @@ export default function AddVyawasthaPage() {
             )}
 
             <label className="block text-sm">
-              <span className="mb-1 block font-semibold text-navy/70">{t("dash.vyawastha.date")} *</span>
+              <span className="mb-1 block font-semibold text-ink/70">{t("dash.vyawastha.date")} *</span>
               <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
             </label>
 
@@ -180,13 +180,13 @@ export default function AddVyawasthaPage() {
         </div>
 
         {/* Scan & Pay */}
-        <div className="round-xl border border-navy/10 bg-white p-5 text-center shadow-sm sm:p-6">
-          <h2 className="font-bold text-navy">{t("dash.vyawastha.scanPay")}</h2>
-          <p className="mt-1 text-xs text-navy/50">{t("dash.vyawastha.scanPayHint")}</p>
+        <div className="round-xl border border-ink/10 bg-white p-5 text-center shadow-sm sm:p-6">
+          <h2 className="font-bold text-ink">{t("dash.vyawastha.scanPay")}</h2>
+          <p className="mt-1 text-xs text-ink/50">{t("dash.vyawastha.scanPayHint")}</p>
 
           {link ? (
             <>
-              <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-navy/10">
+              <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-ink/10">
                 <QRCodeSVG value={link} size={168} level="M" />
               </div>
               <p className="mt-2 text-sm font-bold text-green">
@@ -204,35 +204,35 @@ export default function AddVyawasthaPage() {
             <img
               src={assetUrl(cfg.qrImageUrl)}
               alt="Payment QR"
-              className="round-lg mx-auto mt-4 h-52 w-52 border border-navy/10 bg-white object-contain p-2"
+              className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
             />
           ) : null}
 
           {link && (
             <div className="mt-4 flex items-center justify-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/payment/gpay.png" alt="Google Pay" className="logo-round h-8 w-8 border border-navy/10 object-contain" />
+              <img src="/img/payment/gpay.png" alt="Google Pay" className="logo-round h-8 w-8 border border-ink/10 object-contain" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/payment/phonepe.png" alt="PhonePe" className="logo-round h-8 w-8 border border-navy/10 object-contain" />
+              <img src="/img/payment/phonepe.png" alt="PhonePe" className="logo-round h-8 w-8 border border-ink/10 object-contain" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/payment/paytm.png" alt="Paytm" className="logo-round h-8 w-8 border border-navy/10 object-contain" />
+              <img src="/img/payment/paytm.png" alt="Paytm" className="logo-round h-8 w-8 border border-ink/10 object-contain" />
             </div>
           )}
 
           {cfg?.upiId && (
             <>
-              <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-navy/35">
+              <div className="my-4 flex items-center gap-3 text-[11px] font-semibold text-ink/35">
                 <span className="h-px flex-1 bg-navy/10" />
                 {t("dash.vyawastha.or")}
                 <span className="h-px flex-1 bg-navy/10" />
               </div>
-              <div className="round-lg flex items-center justify-center gap-1.5 bg-cream/70 px-4 py-2.5 font-mono text-sm font-semibold text-navy">
+              <div className="round-lg flex items-center justify-center gap-1.5 bg-cream/70 px-4 py-2.5 font-mono text-sm font-semibold text-ink">
                 {cfg.upiId}
               </div>
             </>
           )}
 
-          <div className="round-lg mt-4 flex items-start gap-2 bg-saffron/10 p-3 text-left text-xs text-navy/70">
+          <div className="round-lg mt-4 flex items-start gap-2 bg-saffron/10 p-3 text-left text-xs text-ink/70">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-0.5 shrink-0 text-saffron">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 16v-5M12 8h.01" />
@@ -240,7 +240,7 @@ export default function AddVyawasthaPage() {
             <span>{t("dash.vyawastha.uploadHint")}</span>
           </div>
 
-          <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-navy/50">
+          <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-ink/50">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-green">
               <path d="M12 2l7 3v6c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V5l7-3z" />
               <path d="M9 12l2 2 4-4" />

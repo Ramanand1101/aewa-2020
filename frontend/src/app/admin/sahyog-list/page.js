@@ -56,40 +56,40 @@ export default function AdminSahyogListPage() {
       </Toolbar>
 
       <div className="mt-6 flex flex-wrap gap-4">
-        <div className="border border-navy/10 bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/50">
+        <div className="border border-ink/10 bg-white p-5 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">
             {listType || status ? "Total (filtered)" : t("sahyogList.totalDisbursed")}
           </p>
           <p className="mt-1 text-3xl font-extrabold text-green">
             {fmtINR(listType || status ? filteredTotal : data.totalDisbursed)}
           </p>
         </div>
-        <div className="border border-navy/10 bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-navy/50">Cases</p>
-          <p className="mt-1 text-3xl font-extrabold text-navy">{data.cases.length}</p>
+        <div className="border border-ink/10 bg-white p-5 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Cases</p>
+          <p className="mt-1 text-3xl font-extrabold text-ink">{data.cases.length}</p>
         </div>
       </div>
 
       <div className="mt-8 space-y-4">
-        {loading && <p className="text-navy/50">{t("sahyogList.loading")}</p>}
-        {!loading && data.cases.length === 0 && <p className="text-navy/50">{t("sahyogList.none")}</p>}
+        {loading && <p className="text-ink/50">{t("sahyogList.loading")}</p>}
+        {!loading && data.cases.length === 0 && <p className="text-ink/50">{t("sahyogList.none")}</p>}
         {data.cases.map((c) => (
-          <div key={c._id} className="flex flex-col justify-between gap-2 border border-navy/10 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
+          <div key={c._id} className="flex flex-col justify-between gap-2 border border-ink/10 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
             <div>
-              <p className="font-bold text-navy">
+              <p className="font-bold text-ink">
                 {t("sahyogList.alertPrefix")}{c.alertNumber} — {c.memberName}
               </p>
-              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-navy/60">
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink/60">
                 <span>{t("sahyogList.district")} {c.district}</span>
                 <span>· {t("sahyogList.userType")} {c.category}</span>
                 <span className="capitalize">· {c.reason}</span>
                 <Badge>{c.status === "completed" ? "completed" : "ongoing"}</Badge>
               </p>
-              {c.remarks && <p className="mt-1 text-sm text-navy/50">{c.remarks}</p>}
+              {c.remarks && <p className="mt-1 text-sm text-ink/50">{c.remarks}</p>}
             </div>
             <div className="text-right">
               <p className="text-xl font-extrabold text-saffron">{fmtINR(c.amountCollected)}</p>
-              <p className="text-xs text-navy/40">{fmtDate(c.date)}</p>
+              <p className="text-xs text-ink/40">{fmtDate(c.date)}</p>
             </div>
           </div>
         ))}

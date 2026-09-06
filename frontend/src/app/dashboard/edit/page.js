@@ -56,16 +56,16 @@ export default function EditProfilePage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-bold text-navy sm:text-2xl">{t("dash.profile.edit")}</h1>
-      <form onSubmit={save} className="round-xl border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
+      <h1 className="mb-4 text-xl font-bold text-ink sm:text-2xl">{t("dash.profile.edit")}</h1>
+      <form onSubmit={save} className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
         <div className="grid gap-4 sm:grid-cols-2">
           {FIELDS.map(([k, label]) => (
             <label key={k} className="block text-sm">
-              <span className="mb-1 block font-medium text-navy/70">{t(label)}</span>
+              <span className="mb-1 block font-medium text-ink/70">{t(label)}</span>
               <input
                 value={form[k]}
                 onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))}
-                className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none"
+                className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
               />
             </label>
           ))}
@@ -75,7 +75,7 @@ export default function EditProfilePage() {
           <button type="submit" disabled={saving} className="round-lg bg-green px-6 py-2.5 text-sm font-bold text-white transition hover:brightness-110">
             {saving ? t("dash.saving") : t("dash.save")}
           </button>
-          <button type="button" onClick={() => router.push("/dashboard")} className="round-lg border border-navy/20 px-6 py-2.5 text-sm font-semibold text-navy/70">
+          <button type="button" onClick={() => router.push("/dashboard")} className="round-lg border border-ink/20 px-6 py-2.5 text-sm font-semibold text-ink/70">
             {t("dash.cancel")}
           </button>
         </div>

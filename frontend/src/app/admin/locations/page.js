@@ -78,7 +78,7 @@ export default function LocationsPage() {
               value={newDistrict}
               onChange={(e) => setNewDistrict(e.target.value)}
               placeholder={`New district name${stateFilter ? ` (${stateFilter})` : ""}`}
-              className="flex-1 rounded-lg border border-navy/20 px-3 py-2 text-sm focus:border-saffron focus:outline-none"
+              className="flex-1 rounded-lg border border-ink/20 px-3 py-2 text-sm focus:border-saffron focus:outline-none"
             />
             <button type="submit" disabled={busy} className={btn("primary")}>
               Add
@@ -100,8 +100,8 @@ export default function LocationsPage() {
           ) : (
             visibleDistricts.map((d) => (
               <tr key={d._id}>
-                <Td className="font-medium text-navy">{d.name}</Td>
-                <Td className="text-navy/60">{d.state}</Td>
+                <Td className="font-medium text-ink">{d.name}</Td>
+                <Td className="text-ink/60">{d.state}</Td>
               </tr>
             ))
           )}

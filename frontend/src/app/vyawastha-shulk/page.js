@@ -17,8 +17,8 @@ export default function VyawasthaShulkPage() {
 
   return (
     <div className="section">
-      <h1 className="text-3xl font-bold text-navy">{t("vyawastha.title")}</h1>
-      <p className="font-hi mt-3 max-w-2xl text-navy/70">{t("vyawastha.intro")}</p>
+      <h1 className="text-3xl font-bold text-ink">{t("vyawastha.title")}</h1>
+      <p className="font-hi mt-3 max-w-2xl text-ink/70">{t("vyawastha.intro")}</p>
 
       {/* Per-category joining fees with dynamic QR */}
       <div className="mt-8">
@@ -26,8 +26,8 @@ export default function VyawasthaShulkPage() {
       </div>
 
       <div className="mt-10 card">
-        <h3 className="font-hi font-bold text-navy">{t("vyawastha.noteTitle")}</h3>
-        <p className="font-hi mt-2 text-sm text-navy/65">{cfg?.note || t("vyawastha.noteText")}</p>
+        <h3 className="font-hi font-bold text-ink">{t("vyawastha.noteTitle")}</h3>
+        <p className="font-hi mt-2 text-sm text-ink/65">{cfg?.note || t("vyawastha.noteText")}</p>
       </div>
     </div>
   );

@@ -70,10 +70,10 @@ export default function DashboardLayout({ children }) {
     return (
       <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-cream">
         <span
-          className="round-full h-9 w-9 animate-spin border-[3px] border-navy/20 border-t-navy"
+          className="round-full h-9 w-9 animate-spin border-[3px] border-ink/20 border-t-navy"
           aria-hidden
         />
-        <p className="text-sm font-semibold text-navy/60">{t("dashboard.loading")}</p>
+        <p className="text-sm font-semibold text-ink/60">{t("dashboard.loading")}</p>
       </div>
     );
 
@@ -156,16 +156,16 @@ export default function DashboardLayout({ children }) {
 
         {/* Right pane */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-navy/10 bg-white px-4 py-3 sm:px-6">
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/10 bg-white px-4 py-3 sm:px-6">
             <div className="flex items-center gap-3">
-              <button onClick={() => setOpen(true)} className="text-navy lg:hidden" aria-label="Menu">
+              <button onClick={() => setOpen(true)} className="text-ink lg:hidden" aria-label="Menu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
               <div className="leading-tight">
-                <p className="font-bold text-navy">{t("dash.title")}</p>
-                <p className="hidden text-[11px] text-navy/40 sm:block">{t("dash.tagline")}</p>
+                <p className="font-bold text-ink">{t("dash.title")}</p>
+                <p className="hidden text-[11px] text-ink/40 sm:block">{t("dash.tagline")}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -175,11 +175,11 @@ export default function DashboardLayout({ children }) {
                   {initial}
                 </span>
                 <span className="leading-tight">
-                  <span className="block text-sm font-semibold text-navy">{user.name}</span>
-                  <span className="block font-mono text-[10px] text-navy/45">{user.membershipId}</span>
+                  <span className="block text-sm font-semibold text-ink">{user.name}</span>
+                  <span className="block font-mono text-[10px] text-ink/45">{user.membershipId}</span>
                 </span>
               </div>
-              <button onClick={logout} className="text-navy/60 hover:text-navy" aria-label={t("dash.nav.logout")}>
+              <button onClick={logout} className="text-ink/60 hover:text-ink" aria-label={t("dash.nav.logout")}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
                 </svg>
@@ -193,7 +193,7 @@ export default function DashboardLayout({ children }) {
         {/* Mobile drawer */}
         {open && (
           <div className="fixed inset-0 z-[70] lg:hidden">
-            <div className="absolute inset-0 bg-navy/50" onClick={() => setOpen(false)} />
+            <div className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
             <aside className="absolute inset-y-0 left-0 w-64 bg-navy shadow-xl">{SidebarInner}</aside>
           </div>
         )}

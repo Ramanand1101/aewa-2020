@@ -30,7 +30,7 @@ export default function NewsletterBar() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <p className="font-serif shrink-0 text-lg font-bold text-white lg:w-56">{t("newsletter.heading")}</p>
             <input
-              className="w-full flex-1 rounded-lg border-0 px-4 py-2.5 text-navy placeholder:text-navy/40 focus:outline-none focus:ring-2 focus:ring-white"
+              className="w-full flex-1 rounded-lg border-0 px-4 py-2.5 text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-white"
               placeholder={t("newsletter.name")}
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -38,7 +38,7 @@ export default function NewsletterBar() {
             <input
               required
               type="email"
-              className="w-full flex-1 rounded-lg border-0 px-4 py-2.5 text-navy placeholder:text-navy/40 focus:outline-none focus:ring-2 focus:ring-white"
+              className="w-full flex-1 rounded-lg border-0 px-4 py-2.5 text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-white"
               placeholder={t("newsletter.email")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}

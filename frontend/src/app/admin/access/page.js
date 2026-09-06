@@ -43,7 +43,7 @@ export default function AccessControlPage() {
   if (admin?.role !== "super_admin") {
     return <p className="text-sm font-semibold text-red-600">Only a Super Admin can manage access.</p>;
   }
-  if (!admins) return <p className="text-navy/55">Loading team…</p>;
+  if (!admins) return <p className="text-ink/55">Loading team…</p>;
 
   function toggle(id, key) {
     setDraft((d) => {
@@ -92,15 +92,15 @@ export default function AccessControlPage() {
       />
 
       {admins.length === 0 ? (
-        <p className="mt-6 text-navy/45">No District/State Team admins yet. Set a member's role to “District Team” or “State Team” from the Members page first.</p>
+        <p className="mt-6 text-ink/45">No District/State Team admins yet. Set a member's role to “District Team” or “State Team” from the Members page first.</p>
       ) : (
         <div className="mt-6 space-y-6">
           {admins.map((a) => (
-            <div key={a._id} className="border border-navy/10 bg-white p-5 shadow-sm">
+            <div key={a._id} className="border border-ink/10 bg-white p-5 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-bold text-navy">{a.name}</p>
-                  <p className="text-xs text-navy/55">
+                  <p className="font-bold text-ink">{a.name}</p>
+                  <p className="text-xs text-ink/55">
                     {ROLE_LABEL[a.role] || a.role}
                     {a.postingDistrict?.name ? ` · ${a.postingDistrict.name}` : a.state ? ` · ${a.state}` : ""} · {a.email}
                   </p>
@@ -109,7 +109,7 @@ export default function AccessControlPage() {
                   <button onClick={() => setAll(a._id, true)} className="font-semibold text-saffron underline">
                     Select all
                   </button>
-                  <button onClick={() => setAll(a._id, false)} className="font-semibold text-navy/50 underline">
+                  <button onClick={() => setAll(a._id, false)} className="font-semibold text-ink/50 underline">
                     Clear
                   </button>
                 </div>
@@ -122,7 +122,7 @@ export default function AccessControlPage() {
                     <label
                       key={f.key}
                       className={`flex cursor-pointer items-center gap-2 border px-3 py-2 text-sm ${
-                        on ? "border-green bg-green/5 font-semibold text-navy" : "border-navy/15 text-navy/70"
+                        on ? "border-green bg-green/5 font-semibold text-ink" : "border-ink/15 text-ink/70"
                       }`}
                     >
                       <input
@@ -145,7 +145,7 @@ export default function AccessControlPage() {
                 >
                   {savingId === a._id ? "Saving…" : dirty(a) ? "Save changes" : "Saved"}
                 </button>
-                {savingId === null && msg && <span className="text-xs font-semibold text-navy/60">{msg}</span>}
+                {savingId === null && msg && <span className="text-xs font-semibold text-ink/60">{msg}</span>}
               </div>
             </div>
           ))}

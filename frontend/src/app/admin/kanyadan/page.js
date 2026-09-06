@@ -93,19 +93,19 @@ export default function KanyadanPage() {
           entries.map((k) => (
             <tr key={k._id} className="hover:bg-navy/[0.02]">
               <Td>
-                <div className="font-medium text-navy">{k.applicantName}</div>
-                <div className="font-mono text-xs text-navy/45">{k.membershipId}</div>
+                <div className="font-medium text-ink">{k.applicantName}</div>
+                <div className="font-mono text-xs text-ink/45">{k.membershipId}</div>
               </Td>
               <Td>{k.daughterName}</Td>
               <Td>{k.district}</Td>
-              <Td className="text-xs text-navy/60">{fmtDate(k.marriageDate)}</Td>
+              <Td className="text-xs text-ink/60">{fmtDate(k.marriageDate)}</Td>
               <Td>
                 <div className="flex items-center gap-1.5">
                   <input
                     type="number"
                     value={amountDraft[k._id] ?? k.amountSanctioned ?? ""}
                     onChange={(e) => setAmountDraft({ ...amountDraft, [k._id]: e.target.value })}
-                    className="w-24 rounded-md border border-navy/20 px-2 py-1 text-xs focus:border-saffron focus:outline-none"
+                    className="w-24 rounded-md border border-ink/20 px-2 py-1 text-xs focus:border-saffron focus:outline-none"
                   />
                   <button
                     disabled={busyId === k._id}
@@ -115,14 +115,14 @@ export default function KanyadanPage() {
                     Save
                   </button>
                 </div>
-                <div className="mt-0.5 text-xs text-navy/45">{fmtINR(k.amountSanctioned)}</div>
+                <div className="mt-0.5 text-xs text-ink/45">{fmtINR(k.amountSanctioned)}</div>
               </Td>
               <Td>
                 <select
                   value={k.status}
                   disabled={busyId === k._id}
                   onChange={(e) => patch(k._id, { status: e.target.value })}
-                  className="rounded-md border border-navy/20 bg-white px-2 py-1 text-xs capitalize focus:border-saffron focus:outline-none disabled:opacity-50"
+                  className="rounded-md border border-ink/20 bg-white px-2 py-1 text-xs capitalize focus:border-saffron focus:outline-none disabled:opacity-50"
                 >
                   {STATUSES.map((s) => (
                     <option key={s} value={s}>

@@ -15,8 +15,8 @@ const fmtDate = (d) =>
 function Field({ label, value, accent }) {
   return (
     <p className="mt-1.5 text-sm">
-      <span className="text-navy/55">{label}: </span>
-      <span className={accent ? "font-bold text-green" : "font-semibold text-navy break-anywhere"}>{value}</span>
+      <span className="text-ink/55">{label}: </span>
+      <span className={accent ? "font-bold text-green" : "font-semibold text-ink break-anywhere"}>{value}</span>
     </p>
   );
 }
@@ -33,12 +33,12 @@ export default function DashSahyogPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.viewSahyog")}</h1>
-      <p className="font-hi mt-1 text-sm text-navy/60">{t("dash.sahyog.intro")}</p>
+      <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.viewSahyog")}</h1>
+      <p className="font-hi mt-1 text-sm text-ink/60">{t("dash.sahyog.intro")}</p>
 
       {!hasPayment ? (
-        <div className="round-xl mt-6 border border-navy/10 bg-white p-6 text-center shadow-sm">
-          <p className="font-hi text-sm text-navy/60">{t("dash.sahyog.none")}</p>
+        <div className="round-xl mt-6 border border-ink/10 bg-white p-6 text-center shadow-sm">
+          <p className="font-hi text-sm text-ink/60">{t("dash.sahyog.none")}</p>
           <Link
             href="/dashboard/donation"
             className="round-lg mt-4 inline-block bg-green px-5 py-2 text-sm font-bold text-white transition hover:brightness-110"
@@ -48,18 +48,18 @@ export default function DashSahyogPage() {
         </div>
       ) : (
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <div className="round-xl border border-navy/10 bg-white p-5 shadow-sm">
+          <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
             <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">#1</span>
-            <p className="font-hi mt-2 text-base font-bold text-navy">
-              {user.name} <span className="text-navy/40">· {user.membershipId}</span>
+            <p className="font-hi mt-2 text-base font-bold text-ink">
+              {user.name} <span className="text-ink/40">· {user.membershipId}</span>
             </p>
-            <p className="mt-0.5 text-xs font-semibold text-navy/50">{t("dash.sahyog.vyawasthaCard")}</p>
+            <p className="mt-0.5 text-xs font-semibold text-ink/50">{t("dash.sahyog.vyawasthaCard")}</p>
             <Field label={t("dash.sahyog.donatedOn")} value={donatedOn} />
             {user.paymentTransactionId && <Field label={t("dash.sahyog.txnId")} value={user.paymentTransactionId} />}
             <Field label={t("dash.sahyog.amount")} value={inr(user.paymentAmount)} accent />
             <span
               className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
-                user.paymentOcrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-navy/60"
+                user.paymentOcrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
               }`}
             >
               {statusText}

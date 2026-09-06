@@ -32,12 +32,12 @@ export default function ImpactStats() {
     <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
       {stats.map((s) => (
         <div key={s.label} className="text-center sm:text-left">
-          <div className="text-4xl font-extrabold leading-none text-green sm:text-5xl">
+          <div className="text-4xl font-extrabold leading-none text-ink sm:text-5xl">
             {s.value !== null && s.value !== undefined
               ? `${s.prefix || ""}${s.value.toLocaleString("en-IN")}`
               : "…"}
           </div>
-          <p className="font-hi mt-3 text-sm font-semibold text-navy/70">{s.label}</p>
+          <p className="font-hi mt-3 text-sm font-semibold text-ink/75">{s.label}</p>
         </div>
       ))}
     </div>

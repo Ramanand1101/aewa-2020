@@ -60,36 +60,36 @@ export default function SahyogListView({ showIntro = true }) {
     <div>
       {showIntro && (
         <>
-          <h1 className="text-2xl font-bold text-navy sm:text-3xl">{t("sahyogList.title")}</h1>
-          <p className="font-hi mt-3 max-w-2xl text-sm text-navy/70 sm:text-base">{t("sahyogList.subtitle")}</p>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t("sahyogList.title")}</h1>
+          <p className="font-hi mt-3 max-w-2xl text-sm text-ink/70 sm:text-base">{t("sahyogList.subtitle")}</p>
         </>
       )}
 
-      <div className="round-lg mt-6 border border-navy/10 bg-green/[0.07] px-5 py-4 sm:inline-block sm:px-6">
-        <span className="block text-xs font-semibold uppercase tracking-wide text-navy/50">
+      <div className="round-lg mt-6 border border-ink/10 bg-green/[0.07] px-5 py-4 sm:inline-block sm:px-6">
+        <span className="block text-xs font-semibold uppercase tracking-wide text-ink/50">
           {t("sahyogList.totalDisbursed")}
         </span>
         <span className="mt-1 block text-2xl font-extrabold text-green sm:text-3xl">{inr(grandTotal)}</span>
-        <span className="mt-1 block text-xs text-navy/45">
+        <span className="mt-1 block text-xs text-ink/45">
           {grandCount} {t("sahyogList.count")}
         </span>
       </div>
 
-      {loading && <p className="mt-8 text-navy/50">{t("sahyogList.loading")}</p>}
+      {loading && <p className="mt-8 text-ink/50">{t("sahyogList.loading")}</p>}
 
       <div className="mt-8 space-y-10 sm:mt-10 sm:space-y-12">
         {byReason.map((g) => {
           const subtotal = g.rows.reduce((s, c) => s + (c.amountCollected || 0), 0);
           return (
             <section key={g.key}>
-              <h2 className="font-hi text-lg font-bold text-navy sm:text-xl">
-                {t(g.label)} <span className="text-navy/40">({g.rows.length})</span>
+              <h2 className="font-hi text-lg font-bold text-ink sm:text-xl">
+                {t(g.label)} <span className="text-ink/40">({g.rows.length})</span>
               </h2>
 
               <div className="mt-3 hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[560px] border-collapse text-sm">
                   <thead>
-                    <tr className="border-b-2 border-navy/15 text-left text-xs font-bold uppercase tracking-wide text-navy/55">
+                    <tr className="border-b-2 border-ink/15 text-left text-xs font-bold uppercase tracking-wide text-ink/55">
                       <th className="w-8 py-2 pr-2">#</th>
                       <th className="py-2 pr-3">{t("sahyogList.colName")}</th>
                       <th className="py-2 pr-3">{t("sahyogList.colDistrict")}</th>
@@ -99,19 +99,19 @@ export default function SahyogListView({ showIntro = true }) {
                   </thead>
                   <tbody>
                     {g.rows.map((c, i) => (
-                      <tr key={c._id} className="border-b border-navy/10 align-top">
-                        <td className="py-2 pr-2 text-navy/40">{i + 1}</td>
-                        <td className="font-hi py-2 pr-3 font-semibold text-navy">{c.memberName}</td>
-                        <td className="py-2 pr-3 text-navy/70">{c.district || "—"}</td>
-                        <td className="font-hi py-2 pr-3 text-navy/60">{c.remarks || "—"}</td>
+                      <tr key={c._id} className="border-b border-ink/10 align-top">
+                        <td className="py-2 pr-2 text-ink/40">{i + 1}</td>
+                        <td className="font-hi py-2 pr-3 font-semibold text-ink">{c.memberName}</td>
+                        <td className="py-2 pr-3 text-ink/70">{c.district || "—"}</td>
+                        <td className="font-hi py-2 pr-3 text-ink/60">{c.remarks || "—"}</td>
                         <td className="py-2 pr-3 text-right font-bold text-saffron">
                           {c.amountCollected > 0 ? inr(c.amountCollected) : "—"}
                         </td>
                       </tr>
                     ))}
                     {subtotal > 0 && (
-                      <tr className="text-sm font-bold text-navy">
-                        <td colSpan={4} className="py-2 pr-3 text-right uppercase tracking-wide text-navy/55">
+                      <tr className="text-sm font-bold text-ink">
+                        <td colSpan={4} className="py-2 pr-3 text-right uppercase tracking-wide text-ink/55">
                           {t("sahyogList.groupTotal")}
                         </td>
                         <td className="py-2 pr-3 text-right text-green">{inr(subtotal)}</td>
@@ -121,19 +121,19 @@ export default function SahyogListView({ showIntro = true }) {
                 </table>
               </div>
 
-              <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10 sm:hidden">
+              <div className="mt-3 divide-y divide-ink/10 border-y border-ink/10 sm:hidden">
                 {g.rows.map((c, i) => (
                   <div key={c._id} className="py-3">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="min-w-0">
-                        <span className="mr-2 text-sm text-navy/40">{i + 1}.</span>
-                        <span className="font-hi font-semibold text-navy">{c.memberName}</span>
+                        <span className="mr-2 text-sm text-ink/40">{i + 1}.</span>
+                        <span className="font-hi font-semibold text-ink">{c.memberName}</span>
                       </p>
                       <p className="shrink-0 whitespace-nowrap font-bold text-saffron">
                         {c.amountCollected > 0 ? inr(c.amountCollected) : "—"}
                       </p>
                     </div>
-                    <p className="font-hi mt-1 pl-5 text-sm text-navy/55">
+                    <p className="font-hi mt-1 pl-5 text-sm text-ink/55">
                       {c.district || "—"}
                       {c.remarks ? ` · ${c.remarks}` : ""}
                     </p>
@@ -141,7 +141,7 @@ export default function SahyogListView({ showIntro = true }) {
                 ))}
                 {subtotal > 0 && (
                   <div className="flex items-baseline justify-between gap-4 py-3 text-sm font-bold">
-                    <span className="uppercase tracking-wide text-navy/55">{t("sahyogList.groupTotal")}</span>
+                    <span className="uppercase tracking-wide text-ink/55">{t("sahyogList.groupTotal")}</span>
                     <span className="text-green">{inr(subtotal)}</span>
                   </div>
                 )}
@@ -159,16 +159,16 @@ export default function SahyogListView({ showIntro = true }) {
           const cols = hasDetail ? FULL_COLS : ["name", "hq", "company", "amount"];
           return (
             <section key={r._id}>
-              <h2 className="font-hi text-lg font-bold text-navy sm:text-xl">
-                {heading} <span className="text-navy/40">({rows.length})</span>
+              <h2 className="font-hi text-lg font-bold text-ink sm:text-xl">
+                {heading} <span className="text-ink/40">({rows.length})</span>
               </h2>
               {period && <p className="font-hi mt-1 text-sm font-semibold text-green">{period}</p>}
-              {note && <p className="font-hi mt-2 max-w-3xl text-sm leading-relaxed text-navy/70">{note}</p>}
+              {note && <p className="font-hi mt-2 max-w-3xl text-sm leading-relaxed text-ink/70">{note}</p>}
 
               <div className="mt-3 hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[640px] border-collapse text-sm">
                   <thead>
-                    <tr className="border-b-2 border-navy/15 text-left text-xs font-bold uppercase tracking-wide text-navy/55">
+                    <tr className="border-b-2 border-ink/15 text-left text-xs font-bold uppercase tracking-wide text-ink/55">
                       <th className="w-8 py-2 pr-2">#</th>
                       {cols.map((c) => (
                         <th key={c} className={`py-2 pr-3 ${c === "amount" ? "text-right" : ""}`}>{t(`sahyogList.col_${c}`)}</th>
@@ -177,17 +177,17 @@ export default function SahyogListView({ showIntro = true }) {
                   </thead>
                   <tbody>
                     {rows.map((row, i) => (
-                      <tr key={i} className="border-b border-navy/10 align-top">
-                        <td className="py-2 pr-2 text-navy/40">{i + 1}</td>
+                      <tr key={i} className="border-b border-ink/10 align-top">
+                        <td className="py-2 pr-2 text-ink/40">{i + 1}</td>
                         {cols.map((c) => (
-                          <td key={c} className={`font-hi py-2 pr-3 ${c === "amount" ? "text-right font-bold text-saffron" : "text-navy/75"}`}>
+                          <td key={c} className={`font-hi py-2 pr-3 ${c === "amount" ? "text-right font-bold text-saffron" : "text-ink/75"}`}>
                             {c === "amount" ? inr(rowAmt(r, row)) : row[c] || "—"}
                           </td>
                         ))}
                       </tr>
                     ))}
-                    <tr className="text-sm font-bold text-navy">
-                      <td colSpan={cols.length} className="py-2 pr-3 text-right uppercase tracking-wide text-navy/55">
+                    <tr className="text-sm font-bold text-ink">
+                      <td colSpan={cols.length} className="py-2 pr-3 text-right uppercase tracking-wide text-ink/55">
                         {t("sahyogList.groupTotal")}
                       </td>
                       <td className="py-2 pr-3 text-right text-green">{inr(regTotal(r))}</td>
@@ -196,17 +196,17 @@ export default function SahyogListView({ showIntro = true }) {
                 </table>
               </div>
 
-              <div className="mt-3 divide-y divide-navy/10 border-y border-navy/10 sm:hidden">
+              <div className="mt-3 divide-y divide-ink/10 border-y border-ink/10 sm:hidden">
                 {rows.map((row, i) => (
                   <div key={i} className="py-3">
                     <div className="flex items-baseline justify-between gap-3">
                       <p className="font-hi min-w-0">
-                        <span className="mr-2 text-sm text-navy/40">{i + 1}.</span>
-                        <span className="font-semibold text-navy">{row.name || "—"}</span>
+                        <span className="mr-2 text-sm text-ink/40">{i + 1}.</span>
+                        <span className="font-semibold text-ink">{row.name || "—"}</span>
                       </p>
                       <p className="shrink-0 font-bold text-saffron">{inr(rowAmt(r, row))}</p>
                     </div>
-                    <p className="font-hi mt-1 pl-5 text-sm text-navy/55">
+                    <p className="font-hi mt-1 pl-5 text-sm text-ink/55">
                       {[row.date, row.hq, row.company, row.givenBy && `${t("sahyogList.col_givenBy")}: ${row.givenBy}`]
                         .filter(Boolean)
                         .join(" · ")}
@@ -214,7 +214,7 @@ export default function SahyogListView({ showIntro = true }) {
                   </div>
                 ))}
                 <div className="flex items-baseline justify-between gap-4 py-3 text-sm font-bold">
-                  <span className="uppercase tracking-wide text-navy/55">{t("sahyogList.groupTotal")}</span>
+                  <span className="uppercase tracking-wide text-ink/55">{t("sahyogList.groupTotal")}</span>
                   <span className="text-green">{inr(regTotal(r))}</span>
                 </div>
               </div>

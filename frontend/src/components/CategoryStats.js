@@ -17,13 +17,12 @@ const ICONS = {
     "M12 7.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9Z M12 2v2.5 M12 19.5V22 M4.5 12H2 M22 12h-2.5 M5 5l1.7 1.7 M17.3 17.3 19 19 M19 5l-1.7 1.7 M6.7 17.3 5 19"
 };
 
-// Three hues across the four cards: deep forest (navy), leaf green, turmeric gold,
-// then a pale-green tint for the fourth.
+// Light green + yellow only. Two green cards, one yellow, one pale-green tint.
 const CATS = {
-  A: { key: "categoryStats.a.title", icon: ICONS.wheat, card: "bg-navy text-cream", sub: "text-cream/70", pill: "border-cream/60 text-cream hover:bg-cream hover:text-navy" },
-  B: { key: "categoryStats.b.title", icon: ICONS.sprout, card: "bg-green text-navy", sub: "text-navy/70", pill: "border-navy text-navy hover:bg-navy hover:text-cream" },
-  C: { key: "categoryStats.c.title", icon: ICONS.tractor, card: "bg-gold text-navy", sub: "text-navy/70", pill: "border-navy text-navy hover:bg-navy hover:text-cream" },
-  D: { key: "categoryStats.d.title", icon: ICONS.sun, card: "bg-green/[0.14] text-navy", sub: "text-navy/60", pill: "border-navy text-navy hover:bg-navy hover:text-cream" }
+  A: { key: "categoryStats.a.title", icon: ICONS.wheat, card: "bg-saffron text-white", sub: "text-white/75", pill: "border-white/60 text-white hover:bg-white hover:text-ink" },
+  B: { key: "categoryStats.b.title", icon: ICONS.sprout, card: "bg-green text-white", sub: "text-white/80", pill: "border-white/60 text-white hover:bg-white hover:text-ink" },
+  C: { key: "categoryStats.c.title", icon: ICONS.tractor, card: "bg-gold text-ink", sub: "text-ink/70", pill: "border-ink text-ink hover:bg-ink hover:text-white" },
+  D: { key: "categoryStats.d.title", icon: ICONS.sun, card: "bg-green/[0.14] text-ink", sub: "text-ink/60", pill: "border-ink text-ink hover:bg-ink hover:text-white" }
 };
 
 export default function CategoryStats() {
@@ -50,7 +49,7 @@ export default function CategoryStats() {
         {Object.entries(CATS).map(([key, c]) => (
           <div
             key={key}
-            className={`round-xl flex flex-col justify-between p-6 shadow-[9px_9px_0_0_#1b2c21] transition-transform duration-200 hover:-translate-y-1 sm:p-7 ${c.card}`}
+            className={`round-xl flex flex-col justify-between p-6 shadow-[9px_9px_0_0_#5f7d3a] transition-transform duration-200 hover:-translate-y-1 sm:p-7 ${c.card}`}
           >
             <div>
               <div className="flex items-start justify-between">
@@ -83,7 +82,7 @@ export default function CategoryStats() {
           </div>
         ))}
       </div>
-      <p className="mt-8 text-center text-sm font-semibold text-navy/70">
+      <p className="mt-8 text-center text-sm font-semibold text-ink/70">
         {t("categoryStats.totalUsers")} <span className="text-green">{total !== null ? total.toLocaleString("en-IN") : "…"}</span>
       </p>
     </div>

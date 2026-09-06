@@ -57,19 +57,19 @@ export default function DashKanyadanPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="mb-4 text-xl font-bold text-navy sm:text-2xl">{t("dash.nav.kanyadan")}</h1>
-        <form onSubmit={submit} className="round-xl max-w-lg space-y-4 border border-navy/10 bg-white p-5 shadow-sm sm:p-7">
+        <h1 className="mb-4 text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.kanyadan")}</h1>
+        <form onSubmit={submit} className="round-xl max-w-lg space-y-4 border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-navy/70">{t("dash.kanyadan.daughter")}</span>
-            <input value={form.daughterName} onChange={(e) => setForm((f) => ({ ...f, daughterName: e.target.value }))} className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.kanyadan.daughter")}</span>
+            <input value={form.daughterName} onChange={(e) => setForm((f) => ({ ...f, daughterName: e.target.value }))} className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-navy/70">{t("dash.f.district")}</span>
-            <input value={form.district} onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))} className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.district")}</span>
+            <input value={form.district} onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))} className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-navy/70">{t("dash.kanyadan.marriageDate")}</span>
-            <input type="date" value={form.marriageDate} onChange={(e) => setForm((f) => ({ ...f, marriageDate: e.target.value }))} className="w-full rounded-lg border border-navy/20 px-3 py-2 focus:border-saffron focus:outline-none" />
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.kanyadan.marriageDate")}</span>
+            <input type="date" value={form.marriageDate} onChange={(e) => setForm((f) => ({ ...f, marriageDate: e.target.value }))} className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
           </label>
           {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
           {msg && <p className="text-sm font-semibold text-green">{msg}</p>}
@@ -80,32 +80,32 @@ export default function DashKanyadanPage() {
       </div>
 
       <div>
-        <h2 className="mb-3 text-lg font-bold text-navy">{t("dash.kanyadan.mine")}</h2>
+        <h2 className="mb-3 text-lg font-bold text-ink">{t("dash.kanyadan.mine")}</h2>
         {entries.length === 0 ? (
-          <p className="text-sm text-navy/50">{t("dash.kanyadan.none")}</p>
+          <p className="text-sm text-ink/50">{t("dash.kanyadan.none")}</p>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2">
             {entries.map((k, i) => (
-              <div key={k._id} className="round-xl border border-navy/10 bg-white p-5 shadow-sm">
+              <div key={k._id} className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
                 <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">#{i + 1}</span>
-                <p className="font-hi mt-2 text-base font-bold text-navy">
-                  {k.daughterName} <span className="text-navy/40">· {user.membershipId}</span>
+                <p className="font-hi mt-2 text-base font-bold text-ink">
+                  {k.daughterName} <span className="text-ink/40">· {user.membershipId}</span>
                 </p>
                 <p className="mt-1.5 text-sm">
-                  <span className="text-navy/55">{t("dash.f.district")}: </span>
-                  <span className="font-semibold text-navy">{k.district || "—"}</span>
+                  <span className="text-ink/55">{t("dash.f.district")}: </span>
+                  <span className="font-semibold text-ink">{k.district || "—"}</span>
                 </p>
                 <p className="mt-1.5 text-sm">
-                  <span className="text-navy/55">{t("dash.kanyadan.marriageDate")}: </span>
-                  <span className="font-semibold text-navy">{d(k.marriageDate)}</span>
+                  <span className="text-ink/55">{t("dash.kanyadan.marriageDate")}: </span>
+                  <span className="font-semibold text-ink">{d(k.marriageDate)}</span>
                 </p>
                 {k.amountSanctioned > 0 && (
                   <p className="mt-1.5 text-sm">
-                    <span className="text-navy/55">{t("dash.sahyog.amount")}: </span>
+                    <span className="text-ink/55">{t("dash.sahyog.amount")}: </span>
                     <span className="font-bold text-green">₹{Number(k.amountSanctioned).toLocaleString("en-IN")}</span>
                   </p>
                 )}
-                <span className="round-full mt-2 inline-block bg-navy/10 px-2.5 py-0.5 text-xs font-bold capitalize text-navy/60">
+                <span className="round-full mt-2 inline-block bg-navy/10 px-2.5 py-0.5 text-xs font-bold capitalize text-ink/60">
                   {k.status}
                 </span>
                 <div className="mt-3">

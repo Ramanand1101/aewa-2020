@@ -21,7 +21,7 @@ export default function PendingUserRow({ user, onUpdated }) {
   }
 
   return (
-    <tr className="border-t border-navy/10">
+    <tr className="border-t border-ink/10">
       <td className="px-4 py-3 font-mono text-xs">{user.membershipId}</td>
       <td className="px-4 py-3 font-medium">{user.name}</td>
       <td className="px-4 py-3">{user.userType}</td>

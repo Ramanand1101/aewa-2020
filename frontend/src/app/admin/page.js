@@ -16,7 +16,7 @@ export default function AdminOverviewPage() {
   }, []);
 
   if (error) return <p className="text-sm font-semibold text-red-600">{error}</p>;
-  if (!data) return <p className="text-navy/55">Loading overview…</p>;
+  if (!data) return <p className="text-ink/55">Loading overview…</p>;
 
   return (
     <div>
@@ -34,27 +34,27 @@ export default function AdminOverviewPage() {
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
-          <p className="text-sm font-bold text-navy">Members by category</p>
+        <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
+          <p className="text-sm font-bold text-ink">Members by category</p>
           <div className="mt-3 grid grid-cols-4 gap-2 text-center">
             {["A", "B", "C", "D"].map((k) => (
               <div key={k} className="rounded-lg bg-navy/5 py-3">
-                <p className="text-lg font-extrabold text-navy">{data.members.byType[k] ?? 0}</p>
-                <p className="text-xs text-navy/50">Category {k}</p>
+                <p className="text-lg font-extrabold text-ink">{data.members.byType[k] ?? 0}</p>
+                <p className="text-xs text-ink/50">Category {k}</p>
               </div>
             ))}
           </div>
         </div>
-        <div className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
-          <p className="text-sm font-bold text-navy">Kanyadan applications</p>
+        <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
+          <p className="text-sm font-bold text-ink">Kanyadan applications</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {Object.keys(data.kanyadan).length === 0 && (
-              <span className="text-sm text-navy/45">No applications yet.</span>
+              <span className="text-sm text-ink/45">No applications yet.</span>
             )}
             {Object.entries(data.kanyadan).map(([status, count]) => (
               <span key={status} className="flex items-center gap-1.5 rounded-lg bg-navy/5 px-3 py-1.5 text-sm">
                 <Badge>{status}</Badge>
-                <span className="font-bold text-navy">{count}</span>
+                <span className="font-bold text-ink">{count}</span>
               </span>
             ))}
           </div>
@@ -62,43 +62,43 @@ export default function AdminOverviewPage() {
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-bold text-navy">Latest pending members</p>
+            <p className="text-sm font-bold text-ink">Latest pending members</p>
             <Link href="/admin/members?status=pending" className="text-xs font-semibold text-saffron">
               View all →
             </Link>
           </div>
-          <ul className="mt-3 divide-y divide-navy/10 text-sm">
-            {data.recentMembers.length === 0 && <li className="py-3 text-navy/45">None pending.</li>}
+          <ul className="mt-3 divide-y divide-ink/10 text-sm">
+            {data.recentMembers.length === 0 && <li className="py-3 text-ink/45">None pending.</li>}
             {data.recentMembers.map((m) => (
               <li key={m._id} className="flex items-center justify-between py-2.5">
                 <span>
-                  <span className="font-semibold text-navy">{m.name}</span>
-                  <span className="ml-2 font-mono text-xs text-navy/45">{m.membershipId}</span>
+                  <span className="font-semibold text-ink">{m.name}</span>
+                  <span className="ml-2 font-mono text-xs text-ink/45">{m.membershipId}</span>
                 </span>
-                <span className="text-xs text-navy/50">{m.postingDistrict?.name || fmtDate(m.createdAt)}</span>
+                <span className="text-xs text-ink/50">{m.postingDistrict?.name || fmtDate(m.createdAt)}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="rounded-xl border border-navy/10 bg-white p-5 shadow-sm">
+        <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-bold text-navy">Recent messages</p>
+            <p className="text-sm font-bold text-ink">Recent messages</p>
             <Link href="/admin/messages" className="text-xs font-semibold text-saffron">
               View all →
             </Link>
           </div>
-          <ul className="mt-3 divide-y divide-navy/10 text-sm">
-            {data.recentMessages.length === 0 && <li className="py-3 text-navy/45">No messages.</li>}
+          <ul className="mt-3 divide-y divide-ink/10 text-sm">
+            {data.recentMessages.length === 0 && <li className="py-3 text-ink/45">No messages.</li>}
             {data.recentMessages.map((m) => (
               <li key={m._id} className="py-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-navy">{m.name}</span>
+                  <span className="font-semibold text-ink">{m.name}</span>
                   <Badge>{m.status}</Badge>
                 </div>
-                <p className="mt-0.5 line-clamp-1 text-navy/55">{m.message}</p>
-                <p className="text-xs text-navy/40">{fmtDateTime(m.createdAt)}</p>
+                <p className="mt-0.5 line-clamp-1 text-ink/55">{m.message}</p>
+                <p className="text-xs text-ink/40">{fmtDateTime(m.createdAt)}</p>
               </li>
             ))}
           </ul>
