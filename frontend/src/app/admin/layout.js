@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, getToken, clearSession } from "@/lib/api";
+import LanguageToggle from "@/components/LanguageToggle";
 
 const AdminUserContext = createContext(null);
 export const useAdminUser = () => useContext(AdminUserContext);
@@ -102,8 +103,11 @@ export default function AdminLayout({ children }) {
         <aside className="lg:w-60 lg:shrink-0">
           <div className="rounded-2xl border border-navy/10 bg-white p-4 shadow-sm lg:sticky lg:top-24">
             <div className="px-2 pb-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-navy/40">Signed in</p>
-              <p className="truncate text-sm font-bold text-navy">{state.user.name}</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-navy/40">Signed in</p>
+                <LanguageToggle />
+              </div>
+              <p className="mt-1.5 truncate text-sm font-bold text-navy">{state.user.name}</p>
               <p className="text-xs text-navy/50">{ROLE_LABEL[state.user.role] || state.user.role}</p>
               {state.user.role === "district_team" && state.user.postingDistrict?.name && (
                 <p className="text-xs text-navy/40">{state.user.postingDistrict.name}</p>

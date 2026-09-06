@@ -230,7 +230,7 @@ export default function HomePage() {
       </section>
 
       {/* User type selector — kept, real functionality */}
-      <section className="section bg-green/[0.07]">
+      <section className="section-wide bg-green/[0.07]">
         <h2 className="font-serif text-center text-2xl font-bold text-navy sm:text-3xl">{t("home.userType.heading")}</h2>
         <div className="mt-8">
           <CategoryStats />

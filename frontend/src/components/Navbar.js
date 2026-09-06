@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
+import LanguageToggle from "@/components/LanguageToggle";
 
 const LINK_KEYS = [
   { href: "/", key: "nav.home" },
@@ -18,7 +19,7 @@ const LINK_KEYS = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [announce, setAnnounce] = useState(true);
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, t } = useLanguage();
   const pathname = usePathname();
 
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -43,15 +44,7 @@ export default function Navbar() {
           </Link>
 
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label="Toggle language"
-              className="flex items-center rounded-full border border-navy/20 text-xs font-bold"
-            >
-              <span className={`rounded-full px-2.5 py-1.5 transition ${lang === "hi" ? "bg-navy text-white" : "text-navy/60"}`}>हिं</span>
-              <span className={`rounded-full px-2.5 py-1.5 transition ${lang === "en" ? "bg-navy text-white" : "text-navy/60"}`}>EN</span>
-            </button>
+            <LanguageToggle />
             <Link
               href="/login"
               className="whitespace-nowrap rounded-lg border-2 border-saffron px-2.5 py-1 text-xs font-semibold text-saffron transition hover:bg-saffron hover:text-white sm:px-4 sm:py-1.5 sm:text-sm"
