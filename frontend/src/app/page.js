@@ -8,6 +8,7 @@ import SectionImageSlider from "@/components/SectionImageSlider";
 import LatestUpdates from "@/components/LatestUpdates";
 import Gallery from "@/components/Gallery";
 import BrushEdge from "@/components/BrushEdge";
+import IndiaMap from "@/components/IndiaMap";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
@@ -227,14 +228,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Network band (replaces fabricated partner logos) */}
+      {/* Reach — India map with active states in green */}
       <section className="section-wide">
-        <div className="band-forest round-2xl relative overflow-hidden p-10 text-center shadow-lifted sm:p-16">
-          <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-green/20 blur-2xl" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-gold/15 blur-2xl" />
-          <span className="eyebrow relative text-gold">{t("home2.network.eyebrow")}</span>
-          <h2 className="font-serif relative mt-4 text-2xl font-bold text-white sm:text-3xl">{t("home2.network.heading")}</h2>
-          <p className="font-hi relative mx-auto mt-3 max-w-xl text-white/70">{t("home2.network.text")}</p>
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
+          <div className="lg:flex-1">
+            <span className="eyebrow text-saffron">{t("home2.network.eyebrow")}</span>
+            <h2 className="font-serif mt-3 text-3xl font-extrabold uppercase leading-tight text-ink sm:text-4xl">
+              {t("home2.network.heading")}
+            </h2>
+            <p className="font-hi mt-4 leading-relaxed text-ink/75">{t("home2.network.text")}</p>
+            <p className="font-hi mt-5 flex items-start gap-2.5 text-sm font-semibold text-ink/70">
+              <span className="mt-0.5 h-3.5 w-3.5 shrink-0 round-full bg-green ring-4 ring-green/20" />
+              {t("home2.network.mapNote")}
+            </p>
+          </div>
+          <div className="mx-auto w-full max-w-sm shrink-0 lg:mx-0 lg:max-w-md">
+            <IndiaMap present={["up"]} />
+          </div>
         </div>
       </section>
 

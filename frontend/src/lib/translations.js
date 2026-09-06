@@ -677,6 +677,7 @@ export const TRANSLATIONS = {
   "home2.network.eyebrow": { hi: "हमारा नेटवर्क", en: "OUR NETWORK" },
   "home2.network.heading": { hi: "उत्तर प्रदेश के हर जिले में सक्रिय", en: "Active In Every District of Uttar Pradesh" },
   "home2.network.text": { hi: "प्रदेश टीम → जिला टीम → सदस्य — हर स्तर पर जवाबदेही सुनिश्चित करने वाली संरचना।", en: "State Team → District Team → Member — a structure ensuring accountability at every level." },
+  "home2.network.mapNote": { hi: "नक्शे में हरे रंग से चिह्नित क्षेत्रों में AEWA सक्रिय है — और लगातार आगे बढ़ रहा है।", en: "Regions marked green on the map are where AEWA is active — and steadily growing." },
 
   // Home v2 — CTA banner
   "home2.cta.heading": { hi: "बदलाव का हिस्सा बनें", en: "Be a Part of the Change" },
