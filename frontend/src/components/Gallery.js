@@ -71,12 +71,12 @@ export default function Gallery() {
         )}
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-2 px-4 sm:grid-cols-3 sm:gap-3 sm:px-10 lg:grid-cols-4 lg:px-32">
+      <div className="mt-8 grid grid-cols-2 gap-4 px-4 sm:grid-cols-3 sm:gap-5 sm:px-10 lg:grid-cols-4 lg:px-32">
         {shown.map((it) => (
           <button
             key={it._id}
             onClick={() => setActive(it)}
-            className="group relative overflow-hidden bg-white"
+            className="group round-lg relative overflow-hidden bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lifted"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
