@@ -33,9 +33,9 @@ export default function CategoryStats() {
     <div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Object.entries(USER_TYPE_META).map(([key, meta]) => (
-          <div key={key} className={`card flex flex-col justify-between border-t-4 ${meta.box}`}>
+          <div key={key} className={`card card-hover flex flex-col justify-between border-t-4 ${meta.box}`}>
             <div>
-              <span className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white ${meta.color}`}>
+              <span className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-base font-bold text-white shadow-sm ${meta.color}`}>
                 {key}
               </span>
               <h3 className="font-hi mt-3 text-lg font-bold text-navy">{t(meta.titleKey)}</h3>

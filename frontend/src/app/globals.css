@@ -2,27 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Flat design — no rounded corners anywhere on the site. */
-*,
-*::before,
-*::after {
-  border-radius: 0 !important;
-}
-
-/* …except the logo, which stays circular. */
+/* Soft, rounded UI. Components lean on Tailwind's `rounded-*`; these named
+   aliases stay because a lot of call sites were written against them. */
 .logo-round {
-  border-radius: 9999px !important;
+  border-radius: 9999px;
 }
-
-/* …and a few elements that opt back into rounded corners. */
+.round-md {
+  border-radius: 0.5rem;
+}
 .round-lg {
-  border-radius: 0.75rem !important;
+  border-radius: 0.75rem;
 }
 .round-xl {
-  border-radius: 1.25rem !important;
+  border-radius: 1.25rem;
+}
+.round-2xl {
+  border-radius: 1.5rem;
 }
 .round-full {
-  border-radius: 9999px !important;
+  border-radius: 9999px;
 }
 
 html {
@@ -59,15 +57,18 @@ video {
 }
 
 .btn-primary {
-  @apply inline-block rounded-lg bg-saffron px-6 py-3 font-semibold text-white shadow-sm transition hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2;
+  @apply inline-block rounded-xl bg-saffron px-6 py-3 font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:brightness-95 hover:shadow-md active:translate-y-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2;
 }
 
 .btn-outline {
-  @apply inline-block rounded-lg border-2 border-navy px-6 py-3 font-semibold text-navy transition hover:bg-navy hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2;
+  @apply inline-block rounded-xl border-2 border-navy px-6 py-3 font-semibold text-navy transition hover:bg-navy hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2;
 }
 
 .card {
-  @apply rounded-xl border border-navy/10 bg-white p-4 shadow-sm sm:p-6;
+  @apply rounded-2xl border border-navy/10 bg-white p-4 shadow-sm transition-shadow sm:p-6;
+}
+.card-hover {
+  @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-md;
 }
 
 .section {
@@ -75,7 +76,7 @@ video {
 }
 
 .input {
-  @apply w-full rounded-lg border border-navy/20 px-4 py-2.5 text-navy placeholder:text-navy/40 focus:border-saffron focus:outline-none focus:ring-1 focus:ring-saffron;
+  @apply w-full rounded-xl border border-navy/20 px-4 py-2.5 text-navy transition placeholder:text-navy/40 focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/40;
 }
 
 .label {
