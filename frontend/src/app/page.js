@@ -257,18 +257,18 @@ export default function HomePage() {
       </section>
 
       {/* Campaign card */}
-      <section className="band-clay">
-        <div className="section-wide">
+      <section className="section-wide">
+        <div className="mx-auto w-full max-w-2xl">
           <HeroCampaignCard />
         </div>
       </section>
 
-      {/* CTA banner */}
-      <section className="bg-gradient-to-r from-gold to-[#e79a26]">
-        <div className="section-wide flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-left">
+      {/* CTA banner — rounded bubble */}
+      <section className="section-wide pt-0">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-5 round-3xl bg-gradient-to-r from-gold to-[#e79a26] px-8 py-10 text-center shadow-card sm:flex-row sm:px-12 sm:text-left">
           <div>
-            <h3 className="font-serif text-xl font-bold text-ink sm:text-2xl">{t("home2.cta.heading")}</h3>
-            <p className="font-hi mt-1 text-sm text-ink/80">{t("home2.cta.text")}</p>
+            <h3 className="font-serif text-2xl font-extrabold text-ink sm:text-3xl">{t("home2.cta.heading")}</h3>
+            <p className="font-hi mt-1.5 text-sm text-ink/80">{t("home2.cta.text")}</p>
           </div>
           <Link href="/register" className="round-full shrink-0 bg-navy px-7 py-3 text-sm font-bold text-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
             {t("home2.cta.button")} →
