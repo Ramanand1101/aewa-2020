@@ -19,9 +19,8 @@ const LINK_KEYS = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const [announce, setAnnounce] = useState(true);
   const [user, setUser] = useState(null);
-  const { lang, t } = useLanguage();
+  const { t } = useLanguage();
   const pathname = usePathname();
 
   // localStorage is client-only — read after mount so SSR markup stays stable.
@@ -136,29 +135,6 @@ export default function Navbar() {
         </nav>
       )}
 
-      {announce && (
-        <div className="px-3 pb-1 pt-2 sm:px-4">
-          <div className="relative mx-auto flex max-w-5xl items-center justify-center gap-2.5 round-xl bg-gradient-to-r from-gold via-[#f4b455] to-[#e79a26] px-12 py-3.5 text-xs font-bold text-ink shadow-card sm:text-sm">
-            <span className="hidden shrink-0 items-center gap-1.5 round-full bg-ink/85 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-gold sm:inline-flex">
-              <span className="h-1.5 w-1.5 round-full bg-gold motion-safe:animate-pulse" />
-              {lang === "hi" ? "सूचना" : "Notice"}
-            </span>
-            <Link href="/register" className="text-center underline-offset-2 transition hover:underline">
-              {t("nav.announcement")}
-            </Link>
-            <button
-              type="button"
-              onClick={() => setAnnounce(false)}
-              aria-label={lang === "hi" ? "बंद करें" : "Close"}
-              className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center round-full text-ink/70 transition hover:bg-ink/10 hover:text-ink"
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
