@@ -5,9 +5,22 @@ import { apiFetch, assetUrl } from "@/lib/api";
 
 const AUTO_ADVANCE_MS = 5000;
 
+/**
+ * Auto-rotating image slot for a homepage section (hero background, About
+ * photo, etc.), managed from the admin "Home Edit" page. Falls back to a
+ * static local image when no slides have been uploaded for `section`.
+ *
+ * Renders a positioned box (sized via `aspectRatio`, styled via
+ * `className`) with each slide absolutely filling it and cross-fading.
+ * Pass `fill` instead when the parent itself already defines the box
+ * (hero-style full-bleed background) — no `aspectRatio`/`className` needed.
+ */
 export default function SectionImageSlider({ section, fallback, alt = "", fill = false, aspectRatio, className = "" }) {
   const fallbackSlides = fallback ? [{ imageUrl: fallback, alt }] : [];
   const [slides, setSlides] = useState(fallbackSlides);
+  // Hold rendering until the admin slides have loaded — otherwise the static
+  // fallback flashes on every refresh before the real photo swaps in.
+  const [loaded, setLoaded] = useState(false);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -16,7 +29,10 @@ export default function SectionImageSlider({ section, fallback, alt = "", fill =
       .then((d) => {
         if (active && d.slides?.length) setSlides(d.slides);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoaded(true);
+      });
     return () => {
       active = false;
     };
@@ -46,27 +62,13 @@ export default function SectionImageSlider({ section, fallback, alt = "", fill =
     />
   ));
 
-  const hasImages = slides.length > 0;
+  const ready = loaded && slides.length > 0;
 
-  if (fill) {
-    return hasImages ? (
-      <>{images}</>
-    ) : (
-      <div className="flex h-full w-full items-center justify-center bg-ink/10 text-sm font-medium text-ink/50">
-        Image jald hi upload hogi
-      </div>
-    );
-  }
+  if (fill) return ready ? <>{images}</> : null;
 
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ aspectRatio }}>
-      {hasImages ? (
-        images
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-ink/10 text-sm font-medium text-ink/50">
-          Image jald hi upload hogi
-        </div>
-      )}
+      {ready ? images : null}
     </div>
   );
 }
