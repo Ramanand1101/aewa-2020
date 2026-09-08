@@ -9,9 +9,30 @@ const BLUE = [30, 64, 175];
 const NAVY = [34, 57, 43];
 const GOLD = [217, 154, 61];
 
-const CAT = { A: "GOVT / CONTRACT", B: "PRIVATE", C: "PROFESSIONAL", D: "OTHERS" };
-
 const money = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
+
+// Amount in words, Indian numbering (lakh / crore). Whole rupees only.
+function amountInWords(num) {
+  const n = Math.floor(Math.abs(Number(num) || 0));
+  if (n === 0) return "Zero Rupees Only";
+  const ones = [
+    "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+    "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+  ];
+  const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  const two = (x) => (x < 20 ? ones[x] : tens[Math.floor(x / 10)] + (x % 10 ? " " + ones[x % 10] : ""));
+  const three = (x) => (x >= 100 ? ones[Math.floor(x / 100)] + " Hundred" + (x % 100 ? " " + two(x % 100) : "") : two(x));
+  const parts = [];
+  const crore = Math.floor(n / 10000000);
+  const lakh = Math.floor((n / 100000) % 100);
+  const thousand = Math.floor((n / 1000) % 100);
+  const hundred = n % 1000;
+  if (crore) parts.push(three(crore) + " Crore");
+  if (lakh) parts.push(two(lakh) + " Lakh");
+  if (thousand) parts.push(two(thousand) + " Thousand");
+  if (hundred) parts.push(three(hundred));
+  return parts.join(" ") + " Rupees Only";
+}
 const fmtDate = (v) =>
   v ? new Date(v).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, "-") : "-";
 
@@ -178,23 +199,136 @@ async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) 
   doc.save(filename);
 }
 
-export function openDonationReceipt(user, amount, date) {
-  return openReceiptPdf({
-    categoryLabel: `CATEGORY ${CAT[user.userType] || user.userType || "-"}`,
-    rows: [
-      ["Thank You For Donation To Sh./Smt./M/S", user.name],
-      ["From Sh./Smt./M/S", user.fatherOrHusbandName],
-      ["Mobile", user.phone],
-      ["Email", user.email],
-      ["Donated Amount", money(amount)],
-      ["On", date],
-      ["Transaction ID", user.paymentTransactionId || "-"],
-      ["Cause For Donation", "SAHYOG"]
-    ],
-    thanks: "Thank You For Your Donation",
-    title: `AEWA Donation Receipt - ${user.membershipId || user.name}`,
-    filename: `AEWA-Receipt-${user.membershipId || "donation"}.pdf`
-  });
+// Faithful reproduction of the association's printed DONATION RECEIPT book —
+// same headings, field lines and wording, with the member's details filled in.
+export async function openDonationReceipt(user, amount, date) {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "pt", format: "a5", orientation: "landscape" });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const mid = W / 2;
+  const L = 40;
+  const R = W - 40;
+
+  // solid green frame
+  doc.setDrawColor(...GREEN);
+  doc.setLineWidth(3);
+  doc.rect(14, 14, W - 28, H - 28);
+  doc.setLineWidth(0.6);
+  doc.rect(21, 21, W - 42, H - 42);
+
+  // top row — Regd. No. (left), DONATION RECEIPT (centre), Date (right)
+  doc.setFont("times", "bold");
+  doc.setFontSize(8);
+  doc.setTextColor(...NAVY);
+  doc.text("Regd. No.: FAI/01041/2020-2021", L, 40);
+  doc.setFont("times", "normal");
+  doc.setFontSize(8);
+  doc.text("Sr. No.:", L, 54);
+  doc.setFont("times", "bold");
+  doc.setFontSize(12);
+  doc.text(String(user.membershipId || "-"), L + 34, 55);
+
+  doc.setFont("times", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(...NAVY);
+  doc.text("DONATION RECEIPT", mid, 40, { align: "center" });
+  const drw = doc.getTextWidth("DONATION RECEIPT");
+  doc.setLineWidth(1);
+  doc.line(mid - drw / 2, 44, mid + drw / 2, 44);
+
+  doc.setFont("times", "normal");
+  doc.setFontSize(9);
+  doc.text(`Date : ${date || "................"}`, R, 40, { align: "right" });
+
+  // logo watermark
+  const logo = await logoDataUrl();
+  if (logo) {
+    const s = 150;
+    doc.saveGraphicsState();
+    doc.setGState(new doc.GState({ opacity: 0.08 }));
+    doc.addImage(logo, "PNG", mid - s / 2, H / 2 - s / 2, s, s);
+    doc.restoreGraphicsState();
+  }
+
+  // organisation block
+  doc.setFont("times", "bold");
+  doc.setTextColor(...GREEN);
+  doc.setFontSize(20);
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 78, { align: "center" });
+
+  doc.setFont("times", "normal");
+  doc.setTextColor(...NAVY);
+  doc.setFontSize(9);
+  doc.text("PAN No.: AAKAA7218H", mid, 92, { align: "center" });
+  doc.text("(A Employee Charitable Society)", mid, 103, { align: "center" });
+  doc.setFont("times", "bold");
+  doc.text("Office", mid, 114, { align: "center" });
+  doc.setFont("times", "normal");
+  doc.setFontSize(8.5);
+  doc.text("Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001", mid, 125, { align: "center" });
+  doc.text("Helpline No.: 9415488357   |   Email : aeaup.2020@gmail.com", mid, 136, { align: "center" });
+
+  // fill-in lines
+  const dotted = (x1, x2, y) => {
+    doc.setDrawColor(120, 125, 122);
+    doc.setLineWidth(0.5);
+    doc.setLineDashPattern([1, 1.6], 0);
+    doc.line(x1, y, x2, y);
+    doc.setLineDashPattern([], 0);
+  };
+  const field = (label, value, x, y, endX) => {
+    doc.setFont("times", "normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(...NAVY);
+    doc.text(label, x, y);
+    const lx = x + doc.getTextWidth(label) + 6;
+    doc.setFont("times", "bold");
+    doc.setFontSize(10.5);
+    if (value) doc.text(String(value), lx + 2, y - 1.5);
+    dotted(lx, endX, y + 1.5);
+  };
+
+  const addr = [user.address, user.postingDistrict?.name || user.district, user.state, user.pincode]
+    .filter(Boolean)
+    .join(", ");
+  let y = 162;
+  field("Received with thanks from", user.name, L, y, R);
+  y += 22;
+  field("S/O, D/O, W/O", user.fatherOrHusbandName, L, y, mid + 28);
+  field("PAN No.:", user.pan, mid + 40, y, R);
+  y += 22;
+  field("Address", addr, L, y, R);
+  y += 22;
+  field("Online/NEFT/RTGS/Cash/Cheque No./Bank Draft", user.paymentTransactionId, L, y, R);
+  y += 22;
+  field("on", date, L, y, mid - 60);
+  field("Bank of Rs.", Number(amount || 0).toLocaleString("en-IN"), mid - 46, y, R - 24);
+  doc.setFont("times", "normal");
+  doc.setFontSize(9.5);
+  doc.text("(in", R - 20, y);
+  y += 22;
+  field("words", amountInWords(amount), L, y, R - 14);
+  doc.text(")", R - 12, y);
+  y += 20;
+  doc.setFont("times", "normal");
+  doc.setFontSize(9.5);
+  doc.setTextColor(...NAVY);
+  doc.text("towards the Corpus fund of the Society.", L, y);
+
+  // signatures
+  const sy = H - 40;
+  doc.setDrawColor(...NAVY);
+  doc.setLineWidth(0.6);
+  doc.line(L, sy - 4, L + 130, sy - 4);
+  doc.line(R - 190, sy - 4, R, sy - 4);
+  doc.setFont("times", "bold");
+  doc.setFontSize(9);
+  doc.text("Sign. of Treasurer", L, sy + 8);
+  doc.text("Sign. of Authorized Members of Society", R, sy + 8, { align: "right" });
+
+  doc.setProperties({ title: `AEWA Donation Receipt - ${user.membershipId || user.name}` });
+  doc.save(`AEWA-Receipt-${user.membershipId || "donation"}.pdf`);
 }
 
 export function openKanyadanReceipt(user, k) {
