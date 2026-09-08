@@ -238,9 +238,10 @@ export const TRANSLATIONS = {
     en: "The amount entered is less than this category's fee. Please enter the correct amount."
   },
   "register.amountAutoFilled": {
-    hi: "✓ स्क्रीनशॉट से राशि मिली — ₹{amt} अपने आप भर दी गई है, ज़रूरत हो तो बदल लें।",
-    en: "✓ Amount found in screenshot — filled in as ₹{amt}, edit it if that's wrong."
+    hi: "✓ स्क्रीनशॉट से राशि मिली — ₹{amt} भर कर लॉक कर दी गई है, ताकि इससे छेड़छाड़ न हो सके।",
+    en: "✓ Amount found in screenshot — filled in as ₹{amt} and locked so it can't be tampered with."
   },
+  "register.amountEditUnlock": { hi: "राशि गलत है? बदलें", en: "Amount wrong? Edit" },
   "register.amountNotFound": {
     hi: "स्क्रीनशॉट में राशि नहीं मिली, कृपया ऊपर खुद भरें।",
     en: "Couldn't find an amount in the screenshot, please enter it above."

@@ -172,6 +172,8 @@ export default function PaymentProofUpload({
   const [ocrText, setOcrText] = useState("");
   const [idCandidates, setIdCandidates] = useState([]);
   const [amountCandidates, setAmountCandidates] = useState([]);
+  const [autoFilledAmount, setAutoFilledAmount] = useState(null);
+  const [amountLocked, setAmountLocked] = useState(false);
   const [showIdPopup, setShowIdPopup] = useState(false);
   const [txnCheck, setTxnCheck] = useState("idle"); // idle | checking | available | taken
   const [bankVerify, setBankVerify] = useState({ status: "idle" }); // idle | checking | verified | not_found | mismatch | error
@@ -259,6 +261,8 @@ export default function PaymentProofUpload({
     setOcrText("");
     setIdCandidates([]);
     setAmountCandidates([]);
+    setAutoFilledAmount(null);
+    setAmountLocked(false);
     setShowIdPopup(false);
     setUploadStatus("uploading");
     let didUpload = false;
@@ -295,6 +299,8 @@ export default function PaymentProofUpload({
         // likely the real one, not a stray number on the screenshot);
         // otherwise take the first amount found near a currency symbol.
         const best = amounts.find((a) => a === Number(expectedAmount)) ?? amounts[0];
+        setAutoFilledAmount(best);
+        setAmountLocked(true);
         onPaidAmountChange?.(String(best));
       }
     } catch (err) {
@@ -339,16 +345,30 @@ export default function PaymentProofUpload({
 
       <div>
         <label className="label">{t("register.paidAmount")}</label>
-        <input
-          required
-          type="text"
-          inputMode="numeric"
-          pattern="\d*"
-          placeholder="0"
-          className={`input ${amountTooLow ? "border-red-500" : amountMismatch ? "border-rust" : ""}`}
-          value={paidAmount ?? ""}
-          onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            required
+            readOnly={amountLocked}
+            type="text"
+            inputMode="numeric"
+            pattern="\d*"
+            placeholder="0"
+            className={`input flex-1 ${amountLocked ? "cursor-not-allowed bg-ink/5 text-ink/70" : ""} ${
+              amountTooLow ? "border-red-500" : amountMismatch ? "border-rust" : ""
+            }`}
+            value={paidAmount ?? ""}
+            onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
+          />
+          {amountLocked && (
+            <button
+              type="button"
+              onClick={() => setAmountLocked(false)}
+              className="shrink-0 text-xs font-semibold text-saffron underline"
+            >
+              {t("register.amountEditUnlock")}
+            </button>
+          )}
+        </div>
         {amountTooLow ? (
           <p className="mt-1 text-xs font-semibold text-red-600">
             {t("register.paidAmountTooLow").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
@@ -358,9 +378,9 @@ export default function PaymentProofUpload({
             {t("register.paidAmountHint").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
           </p>
         ) : null}
-        {ocrStatus === "done" && amountCandidates.length > 0 && (
+        {ocrStatus === "done" && amountCandidates.length > 0 && autoFilledAmount != null && (
           <p className="mt-1 text-xs font-semibold text-green">
-            {t("register.amountAutoFilled").replace("{amt}", Number(paidAmount || 0).toLocaleString("en-IN"))}
+            {t("register.amountAutoFilled").replace("{amt}", Number(autoFilledAmount).toLocaleString("en-IN"))}
           </p>
         )}
         {ocrStatus === "done" && amountCandidates.length === 0 && (
