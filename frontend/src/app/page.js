@@ -26,9 +26,9 @@ const HERO_FEATURE_ICONS = {
 
 function HeroFeatureCard({ icon, color, title, desc }) {
   return (
-    <div className="round-xl flex items-center gap-3 bg-white p-4 text-left shadow-card">
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center round-full text-white ${color}`}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <div className="round-xl flex items-center gap-3 bg-white p-5 text-left shadow-card">
+      <span className={`flex h-12 w-12 shrink-0 items-center justify-center round-full text-white ${color}`}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           {icon}
         </svg>
       </span>
@@ -150,51 +150,51 @@ export default function HomePage() {
         </svg>
 
         <div className="relative">
-          <div className="relative h-[260px] sm:h-[340px] lg:h-[400px]" style={{ clipPath: "url(#hero-wave)" }}>
+          <div className="relative h-[380px] sm:h-[480px] lg:h-[600px]" style={{ clipPath: "url(#hero-wave)" }}>
             <SectionImageSlider section="hero" fill />
             <div aria-hidden="true" className="absolute inset-0 bg-ink/15" />
           </div>
 
           {/* Floating "Stronger Together" badge, overlapping the photo's edge */}
-          <div className="round-xl absolute bottom-2 right-4 flex max-w-[220px] items-center gap-3 bg-ink px-4 py-3 text-white shadow-lifted sm:bottom-4 sm:right-10 sm:max-w-xs">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center round-full bg-white/15">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="round-xl absolute bottom-3 right-4 flex max-w-[260px] items-center gap-3 bg-ink px-5 py-4 text-white shadow-lifted sm:bottom-6 sm:right-10 sm:max-w-sm">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center round-full bg-white/15">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 {HERO_FEATURE_ICONS.people}
               </svg>
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-bold leading-tight">{t("home2.hero.badgeTitle")}</p>
-              <p className="text-[11px] leading-snug text-white/70">{t("home2.hero.badgeSub")}</p>
+              <p className="text-base font-bold leading-tight">{t("home2.hero.badgeTitle")}</p>
+              <p className="text-xs leading-snug text-white/70">{t("home2.hero.badgeSub")}</p>
             </div>
           </div>
         </div>
 
         <div className="section-wide relative text-center">
-          <span className="round-full inline-flex items-center gap-2 bg-saffron/10 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-saffron">
+          <span className="round-full inline-flex items-center gap-2 bg-saffron/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-saffron">
             {t("nav.orgName")}
           </span>
-          <h1 className="font-hero mt-4 text-4xl font-extrabold leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
+          <h1 className="font-hero mt-5 text-5xl font-extrabold leading-[1.1] text-ink sm:text-6xl lg:text-7xl">
             {t("home2.hero.heading1")} {t("home2.hero.heading2")}
             <br />
             <span className="text-saffron">{t("home2.hero.heading3")}</span>
           </h1>
-          <p className="font-hi mx-auto mt-5 max-w-lg leading-relaxed text-ink/65">{t("home2.hero.text")}</p>
+          <p className="font-hi mx-auto mt-6 max-w-xl text-base leading-relaxed text-ink/65">{t("home2.hero.text")}</p>
 
-          <div className="mx-auto mt-8 grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <HeroFeatureCard icon={HERO_FEATURE_ICONS.shield} color="bg-saffron" title={t("home2.hero.f1Title")} desc={t("home2.hero.f1Desc")} />
             <HeroFeatureCard icon={HERO_FEATURE_ICONS.heart} color="bg-gold" title={t("home2.hero.f2Title")} desc={t("home2.hero.f2Desc")} />
             <HeroFeatureCard icon={HERO_FEATURE_ICONS.people} color="bg-saffron" title={t("home2.hero.f3Title")} desc={t("home2.hero.f3Desc")} />
 
-            <div className="round-xl flex items-center gap-3 bg-ink p-4 text-left text-white shadow-card">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center round-full bg-white/15">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="round-xl flex items-center gap-3 bg-ink p-5 text-left text-white shadow-card">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center round-full bg-white/15">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 3l4 4h-3v9h-2V7H8l4-4zM5 19h14v2H5z" />
                 </svg>
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-bold leading-tight">{t("home2.hero.installTitle")}</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-white/70">{t("home2.hero.installText")}</p>
-                <button onClick={installApp} className="mt-1.5 text-[11px] font-bold text-gold hover:underline">
+                <p className="mt-0.5 text-xs leading-snug text-white/70">{t("home2.hero.installText")}</p>
+                <button onClick={installApp} className="mt-1.5 text-xs font-bold text-gold hover:underline">
                   {t("home2.hero.installBtn")} →
                 </button>
               </div>
