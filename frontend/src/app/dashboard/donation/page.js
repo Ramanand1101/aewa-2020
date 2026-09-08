@@ -4,63 +4,57 @@ import { useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
-
-function toDataUrl(file) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result);
-    r.onerror = rej;
-    r.readAsDataURL(file);
-  });
-}
+import PaymentProofUpload from "@/components/PaymentProofUpload";
 
 export default function DonationUploadPage() {
   const { user, setUser } = useMember();
   const { t } = useLanguage();
-  const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState(null);
   const [txn, setTxn] = useState("");
   const [amount, setAmount] = useState("");
+  const [shotUrl, setShotUrl] = useState("");
+  const [ocrVerified, setOcrVerified] = useState(false);
+  const [duplicate, setDuplicate] = useState(false);
+  const [tooLow, setTooLow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [err, setErr] = useState("");
 
-  function pick(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
-  }
+  const blocked = duplicate || tooLow || !shotUrl || !txn.trim();
 
   async function submit(e) {
     e.preventDefault();
-    if (!file || !txn.trim()) {
+    if (!shotUrl || !txn.trim()) {
       setErr(t("dash.donation.need"));
+      return;
+    }
+    if (duplicate) {
+      setErr(t("register.txnDuplicate"));
       return;
     }
     setBusy(true);
     setErr("");
     setMsg(null);
     try {
-      const up = await apiFetch("/api/upload", {
-        method: "POST",
-        body: JSON.stringify({ fileDataUrl: await toDataUrl(file), folder: "donations" })
-      });
+      // Same rigour as registration: OCR-checked screenshot + transaction ID,
+      // amount locked to the screenshot, and flagged for admin verification
+      // (paymentBankVerified reset to false).
       await apiFetch(`/api/users/${user._id}`, {
         method: "PATCH",
         body: JSON.stringify({
-          paymentScreenshotUrl: up.url,
+          paymentScreenshotUrl: shotUrl,
           paymentTransactionId: txn.trim(),
-          paymentAmount: amount ? Number(amount) : undefined
+          paymentAmount: amount ? Number(amount) : undefined,
+          paymentOcrVerified: ocrVerified,
+          paymentBankVerified: false
         })
       });
       const me = await apiFetch("/api/auth/me");
       setUser(me.user);
       setMsg(t("dash.donation.done"));
-      setFile(null);
-      setPreview(null);
       setTxn("");
       setAmount("");
+      setShotUrl("");
+      setOcrVerified(false);
     } catch (e2) {
       setErr(e2.message || "Upload failed");
     } finally {
@@ -71,35 +65,28 @@ export default function DonationUploadPage() {
   return (
     <div>
       <h1 className="mb-4 text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.donation")}</h1>
-      <form onSubmit={submit} className="round-xl max-w-lg space-y-4 border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
+      <form onSubmit={submit} className="round-xl max-w-lg space-y-4 border border-ink/10 bg-white p-5 shadow-card sm:p-7">
         <p className="font-hi text-sm text-ink/60">{t("dash.donation.help")}</p>
 
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink/70">{t("dash.donation.screenshot")}</span>
-          <input type="file" accept="image/*" onChange={pick} className="block w-full text-sm" />
-        </label>
-        {preview && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="" className="max-h-48 rounded-lg border border-ink/10" />
-        )}
-
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink/70">{t("dash.f.txnId")}</span>
-          <input value={txn} onChange={(e) => setTxn(e.target.value)} className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none" />
-        </label>
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink/70">{t("dash.f.amountPaid")} (₹)</span>
-          <input
-            inputMode="numeric"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
-          />
-        </label>
+        <PaymentProofUpload
+          userType={user.userType}
+          transactionId={txn}
+          onTransactionIdChange={setTxn}
+          paidAmount={amount}
+          onPaidAmountChange={setAmount}
+          onScreenshotUploaded={setShotUrl}
+          onOcrVerifiedChange={setOcrVerified}
+          onDuplicateChange={setDuplicate}
+          onAmountTooLowChange={setTooLow}
+        />
 
         {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
         {msg && <p className="text-sm font-semibold text-green">{msg}</p>}
-        <button type="submit" disabled={busy} className="round-lg bg-green px-6 py-2.5 text-sm font-bold text-white transition hover:brightness-110">
+        <button
+          type="submit"
+          disabled={busy || blocked}
+          className="round-full bg-green px-6 py-2.5 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+        >
           {busy ? t("dash.saving") : t("dash.donation.submit")}
         </button>
       </form>
