@@ -300,7 +300,10 @@ export default function PaymentProofUpload({
         // otherwise take the first amount found near a currency symbol.
         const best = amounts.find((a) => a === Number(expectedAmount)) ?? amounts[0];
         setAutoFilledAmount(best);
-        setAmountLocked(true);
+        // Only lock when the screenshot amount actually matches the category
+        // fee. If it doesn't (e.g. an unrelated payment screenshot), pre-fill
+        // it but leave the field editable so the member can correct it.
+        setAmountLocked(!expectedAmount || best === Number(expectedAmount));
         onPaidAmountChange?.(String(best));
       }
     } catch (err) {
@@ -379,9 +382,15 @@ export default function PaymentProofUpload({
           </p>
         ) : null}
         {ocrStatus === "done" && amountCandidates.length > 0 && autoFilledAmount != null && (
-          <p className="mt-1 text-xs font-semibold text-green">
-            {t("register.amountAutoFilled").replace("{amt}", Number(autoFilledAmount).toLocaleString("en-IN"))}
-          </p>
+          amountLocked ? (
+            <p className="mt-1 text-xs font-semibold text-green">
+              {t("register.amountAutoFilled").replace("{amt}", Number(autoFilledAmount).toLocaleString("en-IN"))}
+            </p>
+          ) : String(paidAmount ?? "") === String(autoFilledAmount) ? (
+            <p className="mt-1 text-xs font-semibold text-saffron">
+              {t("register.amountAutoSuggested").replace("{amt}", Number(autoFilledAmount).toLocaleString("en-IN"))}
+            </p>
+          ) : null
         )}
         {ocrStatus === "done" && amountCandidates.length === 0 && (
           <p className="mt-1 text-xs text-ink/50">{t("register.amountNotFound")}</p>

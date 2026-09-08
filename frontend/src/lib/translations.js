@@ -241,6 +241,10 @@ export const TRANSLATIONS = {
     hi: "✓ स्क्रीनशॉट से राशि मिली — ₹{amt} भर कर लॉक कर दी गई है, ताकि इससे छेड़छाड़ न हो सके।",
     en: "✓ Amount found in screenshot — filled in as ₹{amt} and locked so it can't be tampered with."
   },
+  "register.amountAutoSuggested": {
+    hi: "स्क्रीनशॉट में ₹{amt} मिला, जो इस श्रेणी के शुल्क से अलग है — सही राशि भरें।",
+    en: "Screenshot shows ₹{amt}, which doesn't match this category's fee — enter the correct amount."
+  },
   "register.amountEditUnlock": { hi: "राशि गलत है? बदलें", en: "Amount wrong? Edit" },
   "register.amountNotFound": {
     hi: "स्क्रीनशॉट में राशि नहीं मिली, कृपया ऊपर खुद भरें।",
