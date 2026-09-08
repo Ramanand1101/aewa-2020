@@ -263,16 +263,16 @@ export const TRANSLATIONS = {
     en: "Tap the correct ID to confirm it, then continue. If none look right, close this and type it in manually below."
   },
   "register.ocrEnterManually": { hi: "मैं खुद लिखूंगा/लिखूंगी", en: "I'll type it myself" },
-  "register.bankVerifyBtn": { hi: "भुगतान सत्यापित करें (बैंक SMS)", en: "Verify Payment (Bank SMS)" },
+  "register.bankVerifyBtn": { hi: "भुगतान सत्यापित करें", en: "Verify Payment" },
   "register.bankVerifyChecking": { hi: "जाँच हो रही है...", en: "Checking..." },
-  "register.bankVerifySuccess": { hi: "✅ भुगतान की पुष्टि हो गई — बैंक SMS से मेल खाया।", en: "✅ Payment confirmed — matched with bank SMS." },
+  "register.bankVerifySuccess": { hi: "✅ भुगतान की पुष्टि हो गई।", en: "✅ Payment confirmed." },
   "register.bankVerifyMismatch": {
     hi: "⚠️ इस आईडी से भुगतान मिला, पर राशि ₹{amt} थी, दर्ज राशि से अलग।",
     en: "⚠️ A payment with this ID arrived, but for ₹{amt} — not the amount entered."
   },
   "register.bankVerifyNotFound": {
-    hi: "अभी पुष्टि नहीं हुई — बैंक SMS नहीं आया। आप फिर भी आगे बढ़ सकते हैं, इसकी जाँच मैन्युअल भी होगी।",
-    en: "Not confirmed yet — the bank SMS hasn't arrived. You can still continue; it'll be checked manually too."
+    hi: "अभी पुष्टि नहीं हुई। आप फिर भी आगे बढ़ सकते हैं, इसकी जाँच मैन्युअल भी होगी।",
+    en: "Not confirmed yet. You can still continue; it'll be checked manually too."
   },
   "register.bankVerifyError": { hi: "अभी जाँच नहीं हो पाई, कृपया दोबारा प्रयास करें।", en: "Couldn't check right now, please try again." },
   "register.paymentRequired": {
