@@ -152,17 +152,23 @@ const PRINCIPLES = [
 
 // One flowing page, no jump-nav — each block gets an icon + eyebrow label so
 // a reader can still tell sections apart while scrolling straight through.
-function SectionBlock({ id, icon, eyebrow, title, band, children }) {
+// Alternates two brand tones (green / gold) instead of plain white/cream.
+function SectionBlock({ id, icon, eyebrow, title, tone, children }) {
+  const green = tone === "green";
+  const bg = green ? "bg-saffron" : "bg-gold";
+  const eyebrowCls = green ? "text-white" : "text-ink";
+  const iconWrap = green ? "bg-white/15 text-white" : "bg-white/40 text-ink";
+  const headingCls = green ? "text-white" : "text-ink";
   return (
-    <section id={id} className={band ? "bg-cream" : "bg-white"}>
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-        <div className="flex items-center gap-2.5 text-saffron">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-saffron/10">
+    <section id={id} className={bg}>
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className={`flex items-center gap-2.5 ${eyebrowCls}`}>
+          <span className={`flex h-10 w-10 shrink-0 items-center justify-center ${iconWrap}`}>
             <Icon d={icon} />
           </span>
           <span className="text-xs font-bold uppercase tracking-widest">{eyebrow}</span>
         </div>
-        <h2 className="font-serif mt-4 text-2xl font-bold text-ink sm:text-3xl">{title}</h2>
+        <h2 className={`font-serif mt-4 text-2xl font-bold sm:text-3xl ${headingCls}`}>{title}</h2>
         <div className="mt-5">{children}</div>
       </div>
     </section>
@@ -197,15 +203,51 @@ export default function AboutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
 
-  const P = ({ children }) => <p className="mt-4 leading-relaxed text-ink/75">{children}</p>;
+  // Same group photos as the homepage hero, tiled into a scattered collage
+  // behind the "ABOUT US" title instead of one static banner image.
+  const [heroSlides, setHeroSlides] = useState([]);
+  useEffect(() => {
+    apiFetch("/api/site-slides?section=hero")
+      .then((d) => setHeroSlides(d.slides || []))
+      .catch(() => {});
+  }, []);
+  const TILE_COUNT = 12;
+  const ROTATIONS = [-4, 3, -2, 4, -3, 2, -5, 3, -2, 4, -3, 2];
+  const collageTiles = Array.from({ length: TILE_COUNT }, (_, i) =>
+    heroSlides.length ? heroSlides[i % heroSlides.length] : null
+  );
+
+  const P = ({ children, light }) => (
+    <p className={`mt-4 leading-relaxed ${light ? "text-white/85" : "text-ink/75"}`}>{children}</p>
+  );
 
   return (
     <div>
-      {/* Hero banner + breadcrumb */}
-      <section className="relative">
-        <img src="/img/hero-banner.png" alt="" className="h-52 w-full object-cover sm:h-72" />
-        <div className="absolute inset-0 bg-ink/60" />
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-4 text-center">
+      {/* Hero — scattered photo collage (same group photos as the homepage
+          hero) with the page title overlaid, breadcrumb on top */}
+      <section className="relative overflow-hidden bg-navy py-14 sm:py-20">
+        <div className="mx-auto grid max-w-6xl grid-cols-4 gap-3 px-6 sm:grid-cols-6 sm:gap-4 lg:px-10">
+          {collageTiles.map((slide, i) => (
+            <div
+              key={i}
+              className="aspect-square overflow-hidden bg-white p-1 shadow-lifted"
+              style={{ transform: `rotate(${ROTATIONS[i % ROTATIONS.length]}deg)` }}
+            >
+              {slide ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={slide._id ? assetUrl(slide.imageUrl) : slide.imageUrl}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="h-full w-full bg-ink/10" />
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink/60 px-4 text-center">
           <div className="flex items-center gap-2 bg-white/15 p-1.5 backdrop-blur">
             <Link href="/" className="flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-white/20">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -215,25 +257,28 @@ export default function AboutPage() {
             </Link>
             <span className="bg-white px-4 py-1.5 text-sm font-semibold text-saffron">{t("about.title")}</span>
           </div>
+          <h1 className="font-hero text-4xl font-extrabold uppercase tracking-tight text-white sm:text-6xl">
+            {t("about.title")}
+          </h1>
           <p className="max-w-2xl text-sm font-medium text-white/90 sm:text-base">{L(T.tagline)}</p>
         </div>
       </section>
 
-      <SectionBlock id="about" icon={ICONS.info} eyebrow={L(T.aboutEyebrow)} title={L(T.aboutTitle)}>
-        <P>{L(T.aboutP1)}</P>
-        <P>{L(T.aboutP2)}</P>
-        <div className="mt-6 inline-block bg-rust/10 px-4 py-2 text-sm font-semibold text-saffron">
+      <SectionBlock id="about" icon={ICONS.info} eyebrow={L(T.aboutEyebrow)} title={L(T.aboutTitle)} tone="green">
+        <P light>{L(T.aboutP1)}</P>
+        <P light>{L(T.aboutP2)}</P>
+        <div className="mt-6 inline-block bg-white/20 px-4 py-2 text-sm font-semibold text-white">
           {L(T.regNo)}: FAI/01041/2020-2021
         </div>
       </SectionBlock>
 
-      <SectionBlock id="mission" icon={ICONS.target} eyebrow={L(T.aboutEyebrow)} title={L(T.missionTitle)} band>
+      <SectionBlock id="mission" icon={ICONS.target} eyebrow={L(T.aboutEyebrow)} title={L(T.missionTitle)} tone="gold">
         <P>{L(T.missionP1)}</P>
         <P>{L(T.missionP2)}</P>
       </SectionBlock>
 
-      <SectionBlock id="what" icon={ICONS.work} eyebrow={L(T.aboutEyebrow)} title={L(T.whatTitle)}>
-        <P>{L(T.whatIntro)}</P>
+      <SectionBlock id="what" icon={ICONS.work} eyebrow={L(T.aboutEyebrow)} title={L(T.whatTitle)} tone="green">
+        <P light>{L(T.whatIntro)}</P>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           {SERVICES.map((s) => (
             <div key={s.title.en} className="border border-ink/10 bg-white p-6 shadow-sm">
@@ -247,7 +292,7 @@ export default function AboutPage() {
         </div>
       </SectionBlock>
 
-      <SectionBlock id="who" icon={ICONS.people} eyebrow={L(T.aboutEyebrow)} title={L(T.whoTitle)} band>
+      <SectionBlock id="who" icon={ICONS.people} eyebrow={L(T.aboutEyebrow)} title={L(T.whoTitle)} tone="gold">
         <P>
           {lang === "hi" ? (
             <>
@@ -282,18 +327,18 @@ export default function AboutPage() {
         </div>
       </SectionBlock>
 
-      <SectionBlock id="membership" icon={ICONS.card} eyebrow={L(T.aboutEyebrow)} title={L(T.membershipTitle)}>
-        <P>{L(T.membershipP1)}</P>
-        <P>{L(T.membershipP2)}</P>
+      <SectionBlock id="membership" icon={ICONS.card} eyebrow={L(T.aboutEyebrow)} title={L(T.membershipTitle)} tone="green">
+        <P light>{L(T.membershipP1)}</P>
+        <P light>{L(T.membershipP2)}</P>
         <Link
           href="/register"
-          className="mt-6 inline-block bg-rust px-6 py-3 text-sm font-bold text-ink transition hover:brightness-95"
+          className="mt-6 inline-block bg-white px-6 py-3 text-sm font-bold text-saffron transition hover:brightness-95"
         >
           {t("nav.register")} →
         </Link>
       </SectionBlock>
 
-      <SectionBlock id="vision" icon={ICONS.eye} eyebrow={L(T.aboutEyebrow)} title={L(T.visionTitle)} band>
+      <SectionBlock id="vision" icon={ICONS.eye} eyebrow={L(T.aboutEyebrow)} title={L(T.visionTitle)} tone="gold">
         <p className="text-lg font-semibold text-saffron">{L(T.visionHeadline)}</p>
         <P>{L(T.visionP1)}</P>
         <P>{L(T.visionP2)}</P>
