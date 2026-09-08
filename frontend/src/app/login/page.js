@@ -20,7 +20,8 @@ export default function LoginPage() {
     try {
       const data = await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify(form) });
       setSession(data.token, data.user);
-      router.push("/dashboard");
+      const isTeam = ["district_team", "state_team", "super_admin"].includes(data.user?.role);
+      router.push(isTeam ? "/admin" : "/dashboard");
     } catch (err) {
       setError(err.message || t("login.defaultError"));
     } finally {

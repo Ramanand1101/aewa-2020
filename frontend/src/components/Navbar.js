@@ -28,6 +28,7 @@ export default function Navbar() {
 
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const initial = (user?.name || "?").trim().charAt(0).toUpperCase();
+  const homeHref = ["district_team", "state_team", "super_admin"].includes(user?.role) ? "/admin" : "/dashboard";
 
   return (
     <header className="sticky top-0 z-50 border-b border-ink/[0.08] bg-cream/85 shadow-[0_1px_20px_-8px_rgba(18,36,25,0.15)] backdrop-blur-md">
@@ -51,7 +52,7 @@ export default function Navbar() {
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <LanguageToggle />
             {user ? (
-              <Link href="/dashboard" className="flex items-center gap-2" aria-label={t("nav.orgName")}>
+              <Link href={homeHref} className="flex items-center gap-2" aria-label={t("nav.orgName")}>
                 <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
                   {initial}
                 </span>
@@ -124,7 +125,7 @@ export default function Navbar() {
           ))}
           <div className="mt-2 flex gap-2">
             {user ? (
-              <Link href="/dashboard" className="btn-primary flex-1 py-2 text-center text-sm" onClick={() => setOpen(false)}>{user.name}</Link>
+              <Link href={homeHref} className="btn-primary flex-1 py-2 text-center text-sm" onClick={() => setOpen(false)}>{user.name}</Link>
             ) : (
               <>
                 <Link href="/login" className="round-full flex-1 border-2 border-ink px-4 py-2 text-center text-sm font-semibold text-ink" onClick={() => setOpen(false)}>{t("nav.login")}</Link>
