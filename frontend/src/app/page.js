@@ -83,20 +83,23 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero — full-bleed photo with a solid amber content box (Naandi style) */}
-      <section className="relative flex min-h-[540px] items-center overflow-hidden bg-navy text-white sm:min-h-[640px]">
-        <SectionImageSlider section="hero" fill />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-ink/75 via-ink/40 to-transparent" />
-        <div className="section-wide relative">
-          <div className="max-w-xl rounded-[2rem] border border-white/20 bg-navy/90 p-8 shadow-lifted backdrop-blur-md sm:p-10">
+      {/* Hero — photo on top, centered text card below (stacked, not overlaid) */}
+      <section className="relative overflow-hidden bg-navy text-white">
+        <div className="relative h-[280px] sm:h-[380px] lg:h-[440px]">
+          <SectionImageSlider section="hero" fill />
+          <div aria-hidden="true" className="absolute inset-0 bg-ink/25" />
+        </div>
+
+        <div className="section-wide relative -mt-16 pb-16 sm:-mt-20 sm:pb-20">
+          <div className="mx-auto max-w-2xl rounded-[2rem] border border-white/20 bg-navy/95 p-8 text-center shadow-lifted backdrop-blur-md sm:p-10">
             <span className="round-full inline-flex items-center gap-2 bg-gold px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink">
               {t("nav.orgName")}
             </span>
             <h1 className="font-hero mt-4 text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl">
               {t("home2.hero.heading1")} {t("home2.hero.heading2")} {t("home2.hero.heading3")}
             </h1>
-            <p className="font-hi mt-5 max-w-lg leading-relaxed text-white/85">{t("home2.hero.text")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p className="font-hi mx-auto mt-5 max-w-lg leading-relaxed text-white/85">{t("home2.hero.text")}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href="/about" className="round-full bg-white px-7 py-3 text-sm font-bold text-ink shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
                 {t("home2.hero.cta1")} →
               </Link>
