@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
@@ -198,19 +198,6 @@ export default function PaymentProofUpload({
   }, [transactionId]);
 
   const expectedAmount = expectedAmountProp ?? cfg?.joiningFees?.[userType];
-
-  // Prefill the paid-amount field with this category's fee. Re-fills on an
-  // actual category change (the old amount belonged to a different fee), but
-  // leaves a value alone if the user edited it without switching category.
-  const prevUserTypeRef = useRef(userType);
-  useEffect(() => {
-    const categoryChanged = prevUserTypeRef.current !== userType;
-    if (expectedAmount && (categoryChanged || !paidAmount)) {
-      onPaidAmountChange?.(String(expectedAmount));
-    }
-    prevUserTypeRef.current = userType;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userType, expectedAmount]);
 
   const amountEntered = Number(paidAmount) || 0;
   const amountMismatch = Boolean(expectedAmount) && amountEntered > 0 && amountEntered !== Number(expectedAmount);
