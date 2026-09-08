@@ -4,10 +4,19 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, getToken, clearSession } from "@/lib/api";
+import { useLanguage } from "@/lib/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
 
 const AdminUserContext = createContext(null);
 export const useAdminUser = () => useContext(AdminUserContext);
+
+function Icon({ path, className = "h-[18px] w-[18px] shrink-0" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
 
 // Every admin page. `perm` is the permission key a district_team / state_team
 // admin needs (assigned by super_admin on /admin/access). Overview is always
@@ -46,7 +55,9 @@ const ROLE_LABEL = { member: "Member", district_team: "District Team", state_tea
 export default function AdminLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [state, setState] = useState({ loading: true, user: null });
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!getToken()) {
@@ -63,6 +74,8 @@ export default function AdminLayout({ children }) {
       })
       .catch(() => router.replace("/login"));
   }, [router]);
+
+  useEffect(() => setOpen(false), [pathname]);
 
   const isSuper = state.user?.role === "super_admin";
   const perms = useMemo(() => new Set(state.user?.permissions || []), [state.user]);
@@ -86,77 +99,130 @@ export default function AdminLayout({ children }) {
   }, [pathname, state.loading, state.user, isSuper, perms, router]);
 
   if (state.loading) {
-    return <div className="section text-ink/60">Loading admin panel…</div>;
+    return (
+      <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-cream">
+        <span className="round-full h-9 w-9 animate-spin border-[3px] border-ink/20 border-t-navy" aria-hidden />
+        <p className="text-sm font-semibold text-ink/60">Loading admin panel…</p>
+      </div>
+    );
   }
 
+  const user = state.user;
   const isActive = (item) =>
     item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
+  const initial = (user.name || "?").trim().charAt(0).toUpperCase();
+  const roleLabel = ROLE_LABEL[user.role] || user.role;
+  const scope =
+    (user.role === "district_team" && user.postingDistrict?.name) ||
+    (user.role === "state_team" && user.state) ||
+    null;
 
   function logout() {
     clearSession();
     router.replace("/login");
   }
 
-  return (
-    <AdminUserContext.Provider value={state.user}>
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:px-8">
-        <aside className="lg:w-60 lg:shrink-0">
-          <div className="rounded-2xl border border-ink/10 bg-white p-4 shadow-sm lg:sticky lg:top-24">
-            <div className="px-2 pb-3">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink/40">Signed in</p>
-                <LanguageToggle />
-              </div>
-              <div className="mt-2 flex items-center gap-2">
-                <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
-                  {(state.user.name || "?").trim().charAt(0).toUpperCase()}
-                </span>
-                <span className="min-w-0 leading-tight">
-                  <span className="block truncate text-sm font-semibold text-ink">{state.user.name}</span>
-                  {state.user.membershipId && (
-                    <span className="block font-mono text-[10px] text-ink/45">{state.user.membershipId}</span>
-                  )}
-                </span>
-              </div>
-              <p className="mt-1.5 text-xs text-ink/50">{ROLE_LABEL[state.user.role] || state.user.role}</p>
-              {state.user.role === "district_team" && state.user.postingDistrict?.name && (
-                <p className="text-xs text-ink/40">{state.user.postingDistrict.name}</p>
-              )}
-              {state.user.role === "state_team" && state.user.state && (
-                <p className="text-xs text-ink/40">{state.user.state}</p>
-              )}
-            </div>
-            <nav className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
-              {nav.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                    isActive(item) ? "bg-navy text-white" : "text-ink/70 hover:bg-navy/5 hover:text-ink"
-                  }`}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d={item.icon} />
-                  </svg>
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-            {!isSuper && nav.length <= 1 && (
-              <p className="mt-3 px-2 text-xs text-ink/45">
-                No sections assigned yet. Ask a Super Admin to grant access.
-              </p>
-            )}
-            <button
-              onClick={logout}
-              className="mt-3 w-full rounded-lg border border-ink/15 px-3 py-2 text-sm font-semibold text-ink/70 transition hover:bg-navy/5"
-            >
-              Log out
-            </button>
-          </div>
-        </aside>
+  const SidebarInner = (
+    <div className="flex h-full flex-col">
+      <Link href="/" className="flex items-center gap-2.5 px-5 pb-4 pt-5 transition hover:opacity-90">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/img/logo-aewa.jpg" alt="" className="logo-round h-10 w-10 shrink-0 object-cover" />
+        <div className="min-w-0 leading-tight">
+          <p className="text-base font-extrabold text-white">AEWA</p>
+          <p className="truncate text-[10px] text-white/50">{t("dash.nav.admin")}</p>
+        </div>
+      </Link>
 
-        <main className="min-w-0 flex-1">{children}</main>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3">
+        {nav.map((item) => {
+          const active = isActive(item);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`round-lg flex items-center gap-3 border-l-[3px] px-3 py-2.5 text-sm font-semibold transition ${
+                active
+                  ? "border-gold bg-white/15 text-white"
+                  : "border-transparent text-white/75 hover:border-white/20 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Icon path={item.icon} className={`h-[18px] w-[18px] shrink-0 ${active ? "text-gold" : "text-white/60"}`} />
+              <span className="truncate">{item.label}</span>
+            </Link>
+          );
+        })}
+        {!isSuper && nav.length <= 1 && (
+          <p className="px-3 pt-3 text-xs leading-snug text-white/55">
+            No sections assigned yet. Ask a Super Admin to grant access.
+          </p>
+        )}
+      </nav>
+
+      <div className="space-y-1 border-t border-white/10 p-3">
+        <button
+          onClick={logout}
+          className="round-lg block w-full px-3 py-2.5 text-left text-sm font-semibold text-white/80 hover:bg-white/10"
+        >
+          {t("dash.nav.logout")}
+        </button>
+        <Link href="/" className="round-lg block px-3 py-2 text-left text-xs font-semibold text-white/50 hover:bg-white/10">
+          ← {t("dash.backToSite")}
+        </Link>
+        <div className="round-lg mt-2 bg-white/5 p-3">
+          <p className="text-[11px] font-semibold leading-snug text-white/70">{t("dash.tagline")}</p>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <AdminUserContext.Provider value={user}>
+      {/* App shell — covers the site chrome; only the content scrolls */}
+      <div className="fixed inset-0 z-[60] flex overflow-hidden bg-cream">
+        <aside className="hidden w-64 shrink-0 bg-navy lg:block">{SidebarInner}</aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink/10 bg-white px-4 py-3 sm:px-6">
+            <div className="flex items-center gap-3">
+              <button onClick={() => setOpen(true)} className="text-ink lg:hidden" aria-label="Menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+              <div className="leading-tight">
+                <p className="font-bold text-ink">{t("dash.nav.admin")}</p>
+                <p className="hidden text-[11px] text-ink/40 sm:block">{roleLabel}{scope ? ` · ${scope}` : ""}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <LanguageToggle />
+              <div className="hidden items-center gap-2 sm:flex">
+                <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
+                  {initial}
+                </span>
+                <span className="leading-tight">
+                  <span className="block text-sm font-semibold text-ink">{user.name}</span>
+                  <span className="block font-mono text-[10px] text-ink/45">{user.membershipId || roleLabel}</span>
+                </span>
+              </div>
+              <button onClick={logout} className="text-ink/60 hover:text-ink" aria-label={t("dash.nav.logout")}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        </div>
+
+        {/* Mobile drawer */}
+        {open && (
+          <div className="fixed inset-0 z-[70] lg:hidden">
+            <div className="absolute inset-0 bg-ink/50" onClick={() => setOpen(false)} />
+            <aside className="absolute inset-y-0 left-0 w-64 bg-navy shadow-xl">{SidebarInner}</aside>
+          </div>
+        )}
       </div>
     </AdminUserContext.Provider>
   );
