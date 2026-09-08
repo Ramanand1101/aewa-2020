@@ -77,6 +77,46 @@ export default function DashboardLayout({ children }) {
       </div>
     );
 
+  // Gate: only an admin-approved (active) member — or a team/admin account —
+  // may see the dashboard. Everyone else gets a status screen.
+  const isTeam = ["district_team", "state_team", "super_admin"].includes(user.role);
+  if (!isTeam && user.status !== "active") {
+    const suspended = user.status === "suspended" || user.status === "rejected";
+    return (
+      <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-cream px-6 text-center">
+        <span className="flex h-16 w-16 items-center justify-center round-full bg-saffron/10 text-saffron">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            {suspended ? (
+              <><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></>
+            ) : (
+              <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>
+            )}
+          </svg>
+        </span>
+        <div className="max-w-md">
+          <h1 className="font-serif text-2xl font-extrabold text-ink">
+            {t(suspended ? "dashboard.gate.suspendedTitle" : "dashboard.gate.pendingTitle")}
+          </h1>
+          <p className="font-hi mt-3 text-sm leading-relaxed text-ink/70">
+            {t(suspended ? "dashboard.gate.suspendedText" : "dashboard.gate.pendingText")}
+          </p>
+          {user.membershipId && <p className="mt-3 font-mono text-xs text-ink/45">{user.membershipId}</p>}
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {!suspended && (
+            <button onClick={() => window.location.reload()} className="btn-primary text-sm">
+              {t("dashboard.gate.checkStatus")}
+            </button>
+          )}
+          <Link href="/contact" className="btn-outline text-sm">{t("dashboard.gate.contact")}</Link>
+          <button onClick={logout} className="round-full px-6 py-3 text-sm font-bold text-ink/55 transition hover:text-ink">
+            {t("dash.nav.logout")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const isActive = (item) =>
     item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
 

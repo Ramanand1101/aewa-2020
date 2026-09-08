@@ -308,6 +308,12 @@ export const TRANSLATIONS = {
   // Dashboard
   "dashboard.loading": { hi: "लोड हो रहा है...", en: "Loading..." },
   "dashboard.title": { hi: "मेरा डैशबोर्ड", en: "My Dashboard" },
+  "dashboard.gate.pendingTitle": { hi: "आपका पंजीकरण समीक्षाधीन है", en: "Your registration is under review" },
+  "dashboard.gate.pendingText": { hi: "टीम आपके भुगतान और विवरण की पुष्टि कर रही है। स्वीकृति मिलते ही आपका डैशबोर्ड खुल जाएगा — इसमें आमतौर पर 1–2 कार्यदिवस लगते हैं।", en: "The team is verifying your payment and details. Your dashboard will open as soon as it is approved — this usually takes 1–2 working days." },
+  "dashboard.gate.suspendedTitle": { hi: "आपका खाता निलंबित है", en: "Your account is suspended" },
+  "dashboard.gate.suspendedText": { hi: "आपके खाते तक पहुँच फ़िलहाल रोक दी गई है। कृपया अपनी ज़िला टीम या सहायता से संपर्क करें।", en: "Access to your account is currently on hold. Please contact your district team or support." },
+  "dashboard.gate.checkStatus": { hi: "स्थिति फिर से जाँचें", en: "Check status again" },
+  "dashboard.gate.contact": { hi: "सहायता से संपर्क करें", en: "Contact support" },
 
   "dash.title": { hi: "सदस्य पैनल", en: "Member Panel" },
   "dash.tagline": { hi: "सेवा | सहयोग | साथ", en: "Service | Support | Together" },
