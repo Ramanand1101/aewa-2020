@@ -104,6 +104,7 @@ function RegisterEditor({ register, onSaved, onDeleted }) {
   });
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
+  const [showRaw, setShowRaw] = useState(false);
   const set = (k, v) => {
     setMsg("");
     setF((x) => ({ ...x, [k]: v }));
@@ -185,40 +186,47 @@ function RegisterEditor({ register, onSaved, onDeleted }) {
       <div className="mt-4 text-sm">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
           <span className="font-medium text-ink/70">
-            Rows — one per line: <code className="bg-navy/5 px-1">Date, Cheque/Cash, Name, Hq, Company, Given By, Amount</code>.
-            Paste from Excel (tab-separated) or comma-separated. ({pv.count} rows · total ₹{pv.total.toLocaleString("en-IN")})
+            Rows: <code className="bg-navy/5 px-1">Date, Cheque/Cash, Name, Hq, Company, Given By, Amount</code>
+            &nbsp;· {pv.count} rows · total ₹{pv.total.toLocaleString("en-IN")}
           </span>
-          <label className="shrink-0 cursor-pointer text-xs font-semibold text-saffron underline">
-            ⬆ Import CSV file
-            <input
-              type="file"
-              accept=".csv,text/csv,text/plain"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => {
-                  const HEAD = /^(date|sr|s\.?\s*no|#)\b/i;
-                  const text = String(reader.result || "")
-                    .replace(/^﻿/, "")
-                    .split(/\r?\n/)
-                    .map((l) => l.trim())
-                    .filter(Boolean)
-                    .filter((l, i) => !(i === 0 && HEAD.test(csvSplit(l)[0] || "")))
-                    .map((l) => csvSplit(l).join("\t"))
-                    .join("\n");
-                  set("rowsText", text.trim());
-                };
-                reader.readAsText(file);
-                e.target.value = "";
-              }}
-            />
-          </label>
+          <div className="flex shrink-0 items-center gap-3">
+            <label className="cursor-pointer text-xs font-semibold text-saffron underline">
+              ⬆ Import CSV file
+              <input
+                type="file"
+                accept=".csv,text/csv,text/plain"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    const HEAD = /^(date|sr|s\.?\s*no|#)\b/i;
+                    const text = String(reader.result || "")
+                      .replace(/^﻿/, "")
+                      .split(/\r?\n/)
+                      .map((l) => l.trim())
+                      .filter(Boolean)
+                      .filter((l, i) => !(i === 0 && HEAD.test(csvSplit(l)[0] || "")))
+                      .map((l) => csvSplit(l).join("\t"))
+                      .join("\n");
+                    set("rowsText", text.trim());
+                  };
+                  reader.readAsText(file);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <button type="button" onClick={() => setShowRaw((v) => !v)} className="text-xs font-semibold text-ink/50 underline">
+              {showRaw ? "Hide text box" : "✎ Edit as text"}
+            </button>
+          </div>
         </div>
-        <textarea rows={8} value={f.rowsText} onChange={(e) => set("rowsText", e.target.value)}
-          placeholder={"02/04/2025\t000098\tSukhdev Varma'Daughter\tBahraich\tDehat\tSrikant\t5100"}
-          className="w-full rounded-lg border border-ink/20 px-3 py-2 font-mono text-xs focus:border-saffron focus:outline-none" />
+        {(showRaw || pv.count === 0) && (
+          <textarea rows={6} value={f.rowsText} onChange={(e) => set("rowsText", e.target.value)}
+            placeholder={"02/04/2025\t000098\tSukhdev Varma'Daughter\tBahraich\tDehat\tSrikant\t5100"}
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 font-mono text-xs focus:border-saffron focus:outline-none" />
+        )}
       </div>
 
       {/* Live parsed preview — how the rows will actually be saved / shown */}
