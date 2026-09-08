@@ -24,6 +24,25 @@ const csvEsc = (v) => {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 
+// Split one CSV line into fields, honouring quotes and escaped quotes ("").
+function csvSplit(line) {
+  const out = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { out.push(cur); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map((c) => c.trim());
+}
+
 function downloadCsv(filename, rows, flat, meta) {
   const head = ["Date", "Cheque/Cash", "Name", "Hq", "Company", "Given By", "Amount"];
   const lines = [];
@@ -163,15 +182,44 @@ function RegisterEditor({ register, onSaved, onDeleted }) {
         {inp("noteEn", "Note paragraph — English", true)}
       </div>
 
-      <label className="mt-4 block text-sm">
-        <span className="mb-1 block font-medium text-ink/70">
-          Rows — one per line, columns in order: <code className="bg-navy/5 px-1">Date, Cheque/Cash, Name, Hq, Company, Given By, Amount</code>.
-          Paste straight from Excel (tab-separated) or type comma-separated. ({pv.count} rows · total ₹{pv.total.toLocaleString("en-IN")})
-        </span>
+      <div className="mt-4 text-sm">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <span className="font-medium text-ink/70">
+            Rows — one per line: <code className="bg-navy/5 px-1">Date, Cheque/Cash, Name, Hq, Company, Given By, Amount</code>.
+            Paste from Excel (tab-separated) or comma-separated. ({pv.count} rows · total ₹{pv.total.toLocaleString("en-IN")})
+          </span>
+          <label className="shrink-0 cursor-pointer text-xs font-semibold text-saffron underline">
+            ⬆ Import CSV file
+            <input
+              type="file"
+              accept=".csv,text/csv,text/plain"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  const HEAD = /^(date|sr|s\.?\s*no|#)\b/i;
+                  const text = String(reader.result || "")
+                    .replace(/^﻿/, "")
+                    .split(/\r?\n/)
+                    .map((l) => l.trim())
+                    .filter(Boolean)
+                    .filter((l, i) => !(i === 0 && HEAD.test(csvSplit(l)[0] || "")))
+                    .map((l) => csvSplit(l).join("\t"))
+                    .join("\n");
+                  set("rowsText", text.trim());
+                };
+                reader.readAsText(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </div>
         <textarea rows={8} value={f.rowsText} onChange={(e) => set("rowsText", e.target.value)}
           placeholder={"02/04/2025\t000098\tSukhdev Varma'Daughter\tBahraich\tDehat\tSrikant\t5100"}
           className="w-full rounded-lg border border-ink/20 px-3 py-2 font-mono text-xs focus:border-saffron focus:outline-none" />
-      </label>
+      </div>
 
       {/* Live parsed preview — how the rows will actually be saved / shown */}
       <div className="mt-3 overflow-x-auto rounded-lg border border-ink/10">
