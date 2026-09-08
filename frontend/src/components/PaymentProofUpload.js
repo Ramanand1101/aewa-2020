@@ -60,6 +60,15 @@ function extractAmountCandidates(text) {
   const labelPattern = /(?:Amount(?:\s*Paid)?|Paid|Total)[:\s]*₹?\s*([\d,]+(?:\.\d{1,2})?)/gi;
   while ((m = labelPattern.exec(text))) add(m[1]);
 
+  // Phone-camera OCR very often mangles the ₹ glyph into noise or drops it
+  // entirely, so the two patterns above can miss a real amount like
+  // "Paid to Sunil Kumar Paan Shop ₹20". Fall back to scanning near common
+  // receipt phrasing (works across GPay/PhonePe/Paytm) for the first digit
+  // run after the keyword, symbol or not.
+  const contextPattern =
+    /(?:Paid\s*to|Debited\s*from|Credited\s*to|You\s*paid|You\s*received|Sent\s*to|Received\s*from)\b[\s\S]{0,40}?([\d,]+(?:\.\d{1,2})?)(?=\s|$)/gi;
+  while ((m = contextPattern.exec(text))) add(m[1]);
+
   return found;
 }
 
