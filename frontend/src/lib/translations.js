@@ -645,6 +645,27 @@ export const TRANSLATIONS = {
   "home2.hero.cta2": { hi: "रजिस्टर करें", en: "Register" },
   "home2.hero.supportersLabel": { hi: "सदस्यों का समुदाय", en: "Supporters" },
   "home2.hero.supportersSub": { hi: "मिलकर बदलाव ला रहे हैं", en: "Making a Difference" },
+  "home2.hero.badgeTitle": { hi: "साथ मिलकर मज़बूत", en: "Stronger Together" },
+  "home2.hero.badgeSub": { hi: "एक बेहतर कृषि भविष्य के लिए", en: "For a brighter agricultural tomorrow" },
+
+  "home2.hero.f1Title": { hi: "आर्थिक सुरक्षा", en: "Financial Security" },
+  "home2.hero.f1Desc": { hi: "ज़रूरत के समय साथ", en: "Support when it matters most" },
+  "home2.hero.f2Title": { hi: "कठिन समय में देखभाल", en: "Care in Difficult Times" },
+  "home2.hero.f2Desc": { hi: "बीमारी और पारिवारिक ज़रूरतों में", en: "For illness and family needs" },
+  "home2.hero.f3Title": { hi: "एक मज़बूत समुदाय", en: "A Stronger Community" },
+  "home2.hero.f3Desc": { hi: "एक बेहतर कल के लिए एकजुट", en: "United for a brighter tomorrow" },
+
+  "home2.hero.installTitle": { hi: "AEWA ऐप इंस्टॉल करें", en: "Install the AEWA App" },
+  "home2.hero.installText": { hi: "हमेशा जुड़े रहें, जानकारी पाएँ और सहयोग पाएँ।", en: "Stay connected, informed, and supported — always." },
+  "home2.hero.installBtn": { hi: "इंस्टॉल करें", en: "Install Now" },
+
+  "home2.hero.statMembers": { hi: "सदस्य और बढ़ते हुए", en: "Members & Growing" },
+  "home2.hero.statTransparent": { hi: "पारदर्शी एवं भरोसेमंद", en: "Transparent & Trusted" },
+  "home2.hero.statSupport": { hi: "सहयोग", en: "Support" },
+  "home2.hero.statSupportSub": { hi: "ज़रूरत के हर पल में", en: "In Times of Need" },
+  "home2.hero.statStronger": { hi: "मज़बूती", en: "Stronger" },
+  "home2.hero.statStrongerSub": { hi: "कृषि समुदाय के लिए", en: "Agricultural Community" },
+  "home2.hero.statTagline": { hi: "लोग · उद्देश्य · प्रगति", en: "People · Purpose · Progress" },
 
   // Home v2 — about
   "home2.about.eyebrow": { hi: "हमारे बारे में", en: "ABOUT US" },

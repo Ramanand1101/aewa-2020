@@ -43,10 +43,14 @@ export default function PWARegister() {
     const onPrompt = (e) => {
       e.preventDefault();
       setDeferred(e);
+      // Also stash it globally so other install buttons on the page (e.g.
+      // the homepage hero card) can trigger the same native prompt.
+      window.__aewaInstallPrompt = e;
     };
     const onInstalled = () => {
       setHidden(true);
       setDeferred(null);
+      window.__aewaInstallPrompt = null;
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);

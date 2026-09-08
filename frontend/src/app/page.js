@@ -13,15 +13,72 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 
+const HERO_FEATURE_ICONS = {
+  // shield + check — financial security
+  shield: <><path d="M12 3l7 3v5c0 4.6-3.1 8.3-7 10-3.9-1.7-7-5.4-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></>,
+  // heart — care in difficult times
+  heart: <path d="M12 20s-6.5-4.2-9-8.2C1.4 9 2.7 5.7 6 5.7c1.9 0 3.2 1 4 2.1.8-1.1 2.1-2.1 4-2.1 3.3 0 4.6 3.3 3 6.1-2.5 4-9 8.2-9 8.2z" />,
+  // people — a stronger community
+  people: <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.3c2.5.4 4.5 2.4 4.5 5.7" /></>,
+  // leaf — agricultural community
+  leaf: <path d="M5 19c8 0 14-6 14-14 0 0-11-2-14 5C2 15 5 19 5 19zM5 19c2-4 5-7 9-9" />
+};
+
+function HeroFeatureCard({ icon, color, title, desc }) {
+  return (
+    <div className="round-xl flex items-center gap-3 bg-white p-4 text-left shadow-card">
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center round-full text-white ${color}`}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {icon}
+        </svg>
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-bold leading-tight text-ink">{title}</p>
+        <p className="text-xs leading-snug text-ink/55">{desc}</p>
+      </div>
+    </div>
+  );
+}
+
+function HeroStat({ icon, value, label }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center round-full bg-white/10 text-white">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {icon}
+        </svg>
+      </span>
+      <div className="min-w-0 leading-tight">
+        <p className="text-lg font-extrabold text-white sm:text-xl">{value}</p>
+        <p className="text-xs text-white/60">{label}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const { t, lang } = useLanguage();
   const [homeContent, setHomeContent] = useState(null);
+  const [memberCount, setMemberCount] = useState(null);
 
   useEffect(() => {
     apiFetch("/api/home-content")
       .then((d) => setHomeContent(d.content))
       .catch(() => {});
+    apiFetch("/api/stats")
+      .then((d) => setMemberCount(d.total))
+      .catch(() => {});
   }, []);
+
+  async function installApp() {
+    const e = typeof window !== "undefined" && window.__aewaInstallPrompt;
+    if (!e) return;
+    e.prompt();
+    try {
+      await e.userChoice;
+    } catch {}
+    window.__aewaInstallPrompt = null;
+  }
 
   const suffix = lang === "hi" ? "Hi" : "En";
   const hc = (key) => homeContent && homeContent[`${key}${suffix}`];
@@ -83,30 +140,85 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero — photo on top, centered text card below (stacked, not overlaid) */}
-      <section className="relative overflow-hidden bg-navy text-white">
-        <div className="relative h-[280px] sm:h-[380px] lg:h-[440px]">
-          <SectionImageSlider section="hero" fill />
-          <div aria-hidden="true" className="absolute inset-0 bg-ink/25" />
+      {/* Hero — wavy-bottom photo with a floating badge, centered heading,
+          feature cards + app-install card, and a stats bar */}
+      <section className="relative overflow-hidden bg-cream">
+        <svg width="0" height="0" className="absolute">
+          <clipPath id="hero-wave" clipPathUnits="objectBoundingBox">
+            <path d="M0,0 H1 V0.8 C0.75,1 0.25,0.65 0,0.9 Z" />
+          </clipPath>
+        </svg>
+
+        <div className="relative">
+          <div className="relative h-[260px] sm:h-[340px] lg:h-[400px]" style={{ clipPath: "url(#hero-wave)" }}>
+            <SectionImageSlider section="hero" fill />
+            <div aria-hidden="true" className="absolute inset-0 bg-ink/15" />
+          </div>
+
+          {/* Floating "Stronger Together" badge, overlapping the photo's edge */}
+          <div className="round-xl absolute bottom-2 right-4 flex max-w-[220px] items-center gap-3 bg-ink px-4 py-3 text-white shadow-lifted sm:bottom-4 sm:right-10 sm:max-w-xs">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center round-full bg-white/15">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {HERO_FEATURE_ICONS.people}
+              </svg>
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold leading-tight">{t("home2.hero.badgeTitle")}</p>
+              <p className="text-[11px] leading-snug text-white/70">{t("home2.hero.badgeSub")}</p>
+            </div>
+          </div>
         </div>
 
-        <div className="section-wide relative -mt-16 pb-16 sm:-mt-20 sm:pb-20">
-          <div className="mx-auto max-w-2xl rounded-[2rem] border border-white/20 bg-navy/95 p-8 text-center shadow-lifted backdrop-blur-md sm:p-10">
-            <span className="round-full inline-flex items-center gap-2 bg-gold px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink">
-              {t("nav.orgName")}
-            </span>
-            <h1 className="font-hero mt-4 text-4xl font-extrabold leading-[1.1] text-white sm:text-5xl lg:text-6xl">
-              {t("home2.hero.heading1")} {t("home2.hero.heading2")} {t("home2.hero.heading3")}
-            </h1>
-            <p className="font-hi mx-auto mt-5 max-w-lg leading-relaxed text-white/85">{t("home2.hero.text")}</p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/about" className="round-full bg-white px-7 py-3 text-sm font-bold text-ink shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
-                {t("home2.hero.cta1")} →
-              </Link>
-              <Link href="/register" className="round-full border-2 border-white/80 px-7 py-3 text-sm font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-ink">
-                {t("home2.hero.cta2")} →
-              </Link>
+        <div className="section-wide relative text-center">
+          <span className="round-full inline-flex items-center gap-2 bg-saffron/10 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-saffron">
+            {t("nav.orgName")}
+          </span>
+          <h1 className="font-hero mt-4 text-4xl font-extrabold leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
+            {t("home2.hero.heading1")} {t("home2.hero.heading2")}
+            <br />
+            <span className="text-saffron">{t("home2.hero.heading3")}</span>
+          </h1>
+          <p className="font-hi mx-auto mt-5 max-w-lg leading-relaxed text-ink/65">{t("home2.hero.text")}</p>
+
+          <div className="mx-auto mt-8 grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <HeroFeatureCard icon={HERO_FEATURE_ICONS.shield} color="bg-saffron" title={t("home2.hero.f1Title")} desc={t("home2.hero.f1Desc")} />
+            <HeroFeatureCard icon={HERO_FEATURE_ICONS.heart} color="bg-gold" title={t("home2.hero.f2Title")} desc={t("home2.hero.f2Desc")} />
+            <HeroFeatureCard icon={HERO_FEATURE_ICONS.people} color="bg-saffron" title={t("home2.hero.f3Title")} desc={t("home2.hero.f3Desc")} />
+
+            <div className="round-xl flex items-center gap-3 bg-ink p-4 text-left text-white shadow-card">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center round-full bg-white/15">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3l4 4h-3v9h-2V7H8l4-4zM5 19h14v2H5z" />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold leading-tight">{t("home2.hero.installTitle")}</p>
+                <p className="mt-0.5 text-[11px] leading-snug text-white/70">{t("home2.hero.installText")}</p>
+                <button onClick={installApp} className="mt-1.5 text-[11px] font-bold text-gold hover:underline">
+                  {t("home2.hero.installBtn")} →
+                </button>
+              </div>
             </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/about" className="round-full bg-saffron px-7 py-3 text-sm font-bold text-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lifted">
+              {t("home2.hero.cta1")} →
+            </Link>
+            <Link href="/register" className="round-full border-2 border-ink/20 px-7 py-3 text-sm font-bold text-ink transition duration-200 hover:-translate-y-0.5 hover:bg-ink hover:text-white">
+              {t("home2.hero.cta2")} →
+            </Link>
+          </div>
+        </div>
+
+        {/* Stats bar */}
+        <div className="mt-12 bg-ink py-6">
+          <div className="section-wide flex flex-wrap items-center justify-center gap-x-10 gap-y-5 sm:justify-between">
+            <HeroStat icon={HERO_FEATURE_ICONS.people} value={memberCount != null ? `${memberCount.toLocaleString("en-IN")}+` : "…"} label={t("home2.hero.statMembers")} />
+            <HeroStat icon={HERO_FEATURE_ICONS.shield} value="100%" label={t("home2.hero.statTransparent")} />
+            <HeroStat icon={HERO_FEATURE_ICONS.heart} value={t("home2.hero.statSupport")} label={t("home2.hero.statSupportSub")} />
+            <HeroStat icon={HERO_FEATURE_ICONS.leaf} value={t("home2.hero.statStronger")} label={t("home2.hero.statStrongerSub")} />
+            <p className="font-hi hidden text-sm italic text-white/50 lg:block">{t("home2.hero.statTagline")}</p>
           </div>
         </div>
       </section>
