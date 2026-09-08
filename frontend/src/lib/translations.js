@@ -241,9 +241,9 @@ export const TRANSLATIONS = {
     hi: "✓ स्क्रीनशॉट से राशि मिली — ₹{amt} भर कर लॉक कर दी गई है, ताकि इससे छेड़छाड़ न हो सके।",
     en: "✓ Amount found in screenshot — filled in as ₹{amt} and locked so it can't be tampered with."
   },
-  "register.amountAutoSuggested": {
-    hi: "स्क्रीनशॉट में ₹{amt} मिला, जो इस श्रेणी के शुल्क से अलग है — सही राशि भरें।",
-    en: "Screenshot shows ₹{amt}, which doesn't match this category's fee — enter the correct amount."
+  "register.amountEditedWarning": {
+    hi: "⚠️ आपने राशि बदली है — यह स्क्रीनशॉट में दिख रही ₹{amt} से मेल नहीं खाती। यह पंजीकरण टीम द्वारा भुगतान की पुष्टि के बाद ही सक्रिय होगा।",
+    en: "⚠️ You changed the amount — it doesn't match the ₹{amt} shown in the screenshot. This registration will stay pending until the team confirms the payment."
   },
   "register.amountEditUnlock": { hi: "राशि गलत है? बदलें", en: "Amount wrong? Edit" },
   "register.amountNotFound": {
