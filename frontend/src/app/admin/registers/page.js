@@ -137,10 +137,61 @@ function RegisterEditor({ register, onSaved, onDeleted }) {
           Rows — one per line, columns in order: <code className="bg-navy/5 px-1">Date, Cheque/Cash, Name, Hq, Company, Given By, Amount</code>.
           Paste straight from Excel (tab-separated) or type comma-separated. ({pv.count} rows · total ₹{pv.total.toLocaleString("en-IN")})
         </span>
-        <textarea rows={12} value={f.rowsText} onChange={(e) => set("rowsText", e.target.value)}
+        <textarea rows={8} value={f.rowsText} onChange={(e) => set("rowsText", e.target.value)}
           placeholder={"02/04/2025\t000098\tSukhdev Varma'Daughter\tBahraich\tDehat\tSrikant\t5100"}
           className="w-full rounded-lg border border-ink/20 px-3 py-2 font-mono text-xs focus:border-saffron focus:outline-none" />
       </label>
+
+      {/* Live parsed preview — how the rows will actually be saved / shown */}
+      <div className="mt-3 overflow-x-auto rounded-lg border border-ink/10">
+        <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+          <thead className="bg-navy/5 text-ink/60">
+            <tr>
+              <th className="px-2 py-2 font-semibold">#</th>
+              <th className="px-2 py-2 font-semibold">Date</th>
+              <th className="px-2 py-2 font-semibold">Cheque/Cash</th>
+              <th className="px-2 py-2 font-semibold">Name</th>
+              <th className="px-2 py-2 font-semibold">Hq</th>
+              <th className="px-2 py-2 font-semibold">Company</th>
+              <th className="px-2 py-2 font-semibold">Given By</th>
+              <th className="px-2 py-2 text-right font-semibold">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pv.rows.length === 0 && (
+              <tr>
+                <td colSpan={8} className="px-2 py-4 text-center text-ink/40">No rows yet — paste from Excel above.</td>
+              </tr>
+            )}
+            {pv.rows.map((r, i) => {
+              const amt = r.amount || Number(f.flatAmount) || 0;
+              return (
+                <tr key={i} className={`border-t border-ink/10 ${i % 2 ? "bg-ink/[0.02]" : ""}`}>
+                  <td className="px-2 py-1.5 text-ink/40">{i + 1}</td>
+                  <td className="whitespace-nowrap px-2 py-1.5">{r.date || "—"}</td>
+                  <td className="whitespace-nowrap px-2 py-1.5">{r.mode || "—"}</td>
+                  <td className="px-2 py-1.5 font-medium text-ink">{r.name || "—"}</td>
+                  <td className="px-2 py-1.5">{r.hq || "—"}</td>
+                  <td className="px-2 py-1.5">{r.company || "—"}</td>
+                  <td className="px-2 py-1.5">{r.givenBy || "—"}</td>
+                  <td className={`whitespace-nowrap px-2 py-1.5 text-right font-semibold ${r.amount ? "text-ink" : "text-saffron"}`}>
+                    ₹{amt.toLocaleString("en-IN")}
+                    {!r.amount && Number(f.flatAmount) > 0 && <span className="ml-1 text-[10px] font-normal text-ink/40">(flat)</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+          {pv.rows.length > 0 && (
+            <tfoot>
+              <tr className="border-t-2 border-ink/15 bg-navy/5 font-bold text-ink">
+                <td className="px-2 py-2" colSpan={7}>{pv.count} rows</td>
+                <td className="px-2 py-2 text-right">₹{pv.total.toLocaleString("en-IN")}</td>
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
 
       <div className="mt-4 flex flex-wrap items-end gap-4">
         <label className="text-sm">
