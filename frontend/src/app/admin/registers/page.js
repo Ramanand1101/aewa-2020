@@ -19,6 +19,37 @@ const rowsToText = (rows) =>
     .map((r) => COLS.map((c) => (c === "amount" ? r[c] || "" : r[c] || "")).join("\t"))
     .join("\n");
 
+const csvEsc = (v) => {
+  const s = String(v ?? "");
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+
+function downloadCsv(filename, rows, flat, meta) {
+  const head = ["Date", "Cheque/Cash", "Name", "Hq", "Company", "Given By", "Amount"];
+  const lines = [];
+  if (meta?.title) lines.push(csvEsc(meta.title));
+  if (meta?.period) lines.push(csvEsc(meta.period));
+  if (lines.length) lines.push("");
+  lines.push(head.join(","));
+  let total = 0;
+  rows.forEach((r) => {
+    const amt = r.amount || Number(flat) || 0;
+    total += amt;
+    lines.push([r.date, r.mode, r.name, r.hq, r.company, r.givenBy, amt].map(csvEsc).join(","));
+  });
+  lines.push("");
+  lines.push(["", "", "", "", "", "Total", total].map(csvEsc).join(","));
+  // BOM so Excel opens the UTF-8 (Hindi names) correctly; CRLF line ends.
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
 function parsePreview(text, flat) {
   const rows = text
     .split("\n")
@@ -209,9 +240,24 @@ function RegisterEditor({ register, onSaved, onDeleted }) {
         </label>
       </div>
 
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <button onClick={save} disabled={saving} className={btn("success")}>
           {saving ? "Saving…" : isNew ? "Create register" : "Save"}
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            downloadCsv(
+              `AEWA-${f.kind}-${(f.periodEn || f.periodHi || "register").replace(/[^\w-]+/g, "_")}.csv`,
+              pv.rows,
+              f.flatAmount,
+              { title: f.titleEn || f.titleHi, period: f.periodEn || f.periodHi }
+            )
+          }
+          disabled={pv.rows.length === 0}
+          className={btn("ghost")}
+        >
+          ⬇ Download Excel ({pv.count})
         </button>
         {!isNew && <button onClick={remove} disabled={saving} className={btn("danger")}>Delete</button>}
         {msg && <span className="text-sm font-semibold text-ink/70">{msg}</span>}
