@@ -151,6 +151,7 @@ export default function PaymentProofUpload({
   onScreenshotUploaded,
   onOcrVerifiedChange,
   onDuplicateChange,
+  onAmountTooLowChange,
   paidAmount,
   onPaidAmountChange
 }) {
@@ -201,6 +202,14 @@ export default function PaymentProofUpload({
 
   const amountEntered = Number(paidAmount) || 0;
   const amountMismatch = Boolean(expectedAmount) && amountEntered > 0 && amountEntered !== Number(expectedAmount);
+  // Underpaying is blocked at submit — paying more than the category fee
+  // (e.g. rounding up, an extra contribution) is fine and not flagged.
+  const amountTooLow = Boolean(expectedAmount) && amountEntered > 0 && amountEntered < Number(expectedAmount);
+
+  useEffect(() => {
+    onAmountTooLowChange?.(amountTooLow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [amountTooLow]);
 
   // Stale once the payer edits the ID/amount after a check — force a re-check.
   useEffect(() => {
@@ -327,11 +336,15 @@ export default function PaymentProofUpload({
           inputMode="numeric"
           pattern="\d*"
           placeholder="0"
-          className={`input ${amountMismatch ? "border-rust" : ""}`}
+          className={`input ${amountTooLow ? "border-red-500" : amountMismatch ? "border-rust" : ""}`}
           value={paidAmount ?? ""}
           onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
         />
-        {expectedAmount ? (
+        {amountTooLow ? (
+          <p className="mt-1 text-xs font-semibold text-red-600">
+            {t("register.paidAmountTooLow").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
+          </p>
+        ) : expectedAmount ? (
           <p className={`mt-1 text-xs ${amountMismatch ? "font-semibold text-saffron" : "text-ink/50"}`}>
             {t("register.paidAmountHint").replace("{amt}", Number(expectedAmount).toLocaleString("en-IN"))}
           </p>

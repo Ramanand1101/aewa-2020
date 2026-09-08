@@ -59,6 +59,7 @@ export default function AddVyawasthaPage() {
   const [amount, setAmount] = useState("");
   const [ocrVerified, setOcrVerified] = useState(false);
   const [dup, setDup] = useState(false);
+  const [amountTooLow, setAmountTooLow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -81,6 +82,10 @@ export default function AddVyawasthaPage() {
     e.preventDefault();
     if (dup) {
       setErr(t("register.txnDuplicate"));
+      return;
+    }
+    if (amountTooLow) {
+      setErr(t("register.paidAmountTooLowGeneric"));
       return;
     }
     if (!screenshotUrl || !amount || !date || !txn.trim()) {
@@ -153,6 +158,7 @@ export default function AddVyawasthaPage() {
                 onScreenshotUploaded={setScreenshotUrl}
                 onOcrVerifiedChange={setOcrVerified}
                 onDuplicateChange={setDup}
+                onAmountTooLowChange={setAmountTooLow}
                 paidAmount={amount}
                 onPaidAmountChange={setAmount}
               />

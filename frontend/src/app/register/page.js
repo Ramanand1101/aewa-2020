@@ -38,7 +38,8 @@ const EMPTY_FORM = {
   paymentTransactionId: "",
   paymentAmount: "",
   paymentOcrVerified: false,
-  paymentTxnDuplicate: false
+  paymentTxnDuplicate: false,
+  paymentAmountTooLow: false
 };
 
 export default function RegisterPage() {
@@ -152,6 +153,10 @@ export default function RegisterPage() {
     }
     if (form.paymentTxnDuplicate) {
       setError(t("register.txnDuplicate"));
+      return;
+    }
+    if (form.paymentAmountTooLow) {
+      setError(t("register.paidAmountTooLowGeneric"));
       return;
     }
     if (!form.paymentScreenshotUrl || !form.paymentTransactionId) {
@@ -302,6 +307,7 @@ export default function RegisterPage() {
                 onScreenshotUploaded={(url) => set("paymentScreenshotUrl", url)}
                 onOcrVerifiedChange={(v) => set("paymentOcrVerified", v)}
                 onDuplicateChange={(v) => set("paymentTxnDuplicate", v)}
+                onAmountTooLowChange={(v) => set("paymentAmountTooLow", v)}
                 paidAmount={form.paymentAmount}
                 onPaidAmountChange={(v) => set("paymentAmount", v)}
               />

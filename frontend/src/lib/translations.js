@@ -229,6 +229,14 @@ export const TRANSLATIONS = {
   "register.txnAvailable": { hi: "✓ ट्रांजेक्शन आईडी मान्य है", en: "✓ Transaction ID is valid" },
   "register.paidAmount": { hi: "भुगतान की गई राशि (₹) *", en: "Amount Paid (₹) *" },
   "register.paidAmountHint": { hi: "इस श्रेणी का निर्धारित शुल्क: ₹{amt}", en: "Fee set for this category: ₹{amt}" },
+  "register.paidAmountTooLow": {
+    hi: "यह राशि इस श्रेणी के निर्धारित शुल्क ₹{amt} से कम है। कृपया सही राशि दर्ज करें — इससे कम राशि पर रजिस्ट्रेशन नहीं हो सकता।",
+    en: "This is less than the fee set for this category (₹{amt}). Please enter the correct amount — registration can't proceed below this."
+  },
+  "register.paidAmountTooLowGeneric": {
+    hi: "दर्ज की गई राशि इस श्रेणी के निर्धारित शुल्क से कम है। कृपया सही राशि भरें।",
+    en: "The amount entered is less than this category's fee. Please enter the correct amount."
+  },
   "register.amountAutoFilled": {
     hi: "✓ स्क्रीनशॉट से राशि मिली — ₹{amt} अपने आप भर दी गई है, ज़रूरत हो तो बदल लें।",
     en: "✓ Amount found in screenshot — filled in as ₹{amt}, edit it if that's wrong."
