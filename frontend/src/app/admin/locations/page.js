@@ -90,18 +90,43 @@ export default function LocationsPage() {
             <>
               <Th>District</Th>
               <Th>State</Th>
+              <Th>Division</Th>
             </>
           }
         >
           {loading ? (
-            <EmptyRow colSpan={2}>Loading…</EmptyRow>
+            <EmptyRow colSpan={3}>Loading…</EmptyRow>
           ) : visibleDistricts.length === 0 ? (
-            <EmptyRow colSpan={2}>No districts.</EmptyRow>
+            <EmptyRow colSpan={3}>No districts.</EmptyRow>
           ) : (
             visibleDistricts.map((d) => (
               <tr key={d._id}>
                 <Td className="font-medium text-ink">{d.name}</Td>
                 <Td className="text-ink/60">{d.state}</Td>
+                <Td>
+                  {canEdit ? (
+                    <button
+                      onClick={async () => {
+                        const division = window.prompt(`Division for ${d.name}:`, d.division || "");
+                        if (division === null) return;
+                        try {
+                          await apiFetch(`/api/locations/districts/${d._id}`, {
+                            method: "PATCH",
+                            body: JSON.stringify({ division: division.trim() })
+                          });
+                          loadDistricts();
+                        } catch (err) {
+                          setError(err.message || "Could not update division");
+                        }
+                      }}
+                      className="text-xs font-semibold text-saffron underline"
+                    >
+                      {d.division || "Set division"}
+                    </button>
+                  ) : (
+                    <span className="text-xs text-ink/60">{d.division || "—"}</span>
+                  )}
+                </Td>
               </tr>
             ))
           )}

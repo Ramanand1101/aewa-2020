@@ -11,7 +11,7 @@ const DISTRICT_BLOCK_INCLUDE = {
   postingDistrict: { select: { id: true, name: true } },
   postingBlock: { select: { id: true, name: true } }
 };
-const ADMIN_ROLES = ["district_team", "state_team", "super_admin"];
+const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admin"];
 
 const stripHash = (u) => {
   if (u) delete u.passwordHash;
@@ -132,10 +132,10 @@ router.get("/admin/summary", requireAuth, requireRole(...ADMIN_ROLES), attachDis
 // super_admin only: list the admin accounts (for access control) …
 router.get("/admin/team", requireAuth, requireRole("super_admin"), async (_req, res) => {
   const admins = await prisma.user.findMany({
-    where: { role: { in: ["district_team", "state_team"] } },
+    where: { role: { in: ["district_team", "division_team", "state_team"] } },
     select: {
       id: true, name: true, email: true, phone: true, role: true, permissions: true,
-      state: true, membershipId: true,
+      state: true, division: true, membershipId: true,
       postingDistrict: { select: { id: true, name: true } }
     },
     orderBy: { createdAt: "desc" }
@@ -179,8 +179,12 @@ router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, r
     delete body.role;
     delete body.status;
     delete body.userType;
+    delete body.division;
   }
-  if (body.role && req.user.role !== "super_admin") delete body.role;
+  if (req.user.role !== "super_admin") {
+    if (body.role) delete body.role;
+    if ("division" in body) delete body.division;
+  }
 
   try {
     const user = await prisma.user.update({ where: { id: req.params.id }, data: body });

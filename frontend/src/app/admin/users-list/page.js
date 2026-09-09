@@ -21,7 +21,7 @@ import {
 const USER_TYPES = ["A", "B", "C", "D"];
 const TYPE_LABEL = { A: "Government", B: "Private", C: "Professional", D: "Others" };
 const STATUS_OPTS = ["pending", "active", "suspended"];
-const ROLE_LABEL = { member: "Member", district_team: "District Team", state_team: "State Team", super_admin: "Super Admin" };
+const ROLE_LABEL = { member: "Member", district_team: "District Team", division_team: "Division Team", state_team: "State Team", super_admin: "Super Admin" };
 
 function maskAadhaar(a) {
   const s = String(a || "");

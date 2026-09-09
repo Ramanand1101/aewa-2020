@@ -50,7 +50,7 @@ const HOME_EDIT_ITEM = {
   icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"
 };
 
-const ROLE_LABEL = { member: "Member", district_team: "District Team", state_team: "State Team", super_admin: "Super Admin" };
+const ROLE_LABEL = { member: "Member", district_team: "District Team", division_team: "Division Team", state_team: "State Team", super_admin: "Super Admin" };
 
 export default function AdminLayout({ children }) {
   const router = useRouter();
@@ -66,7 +66,7 @@ export default function AdminLayout({ children }) {
     }
     apiFetch("/api/auth/me")
       .then(({ user }) => {
-        if (!user || !["district_team", "state_team", "super_admin"].includes(user.role)) {
+        if (!user || !["district_team", "division_team", "state_team", "super_admin"].includes(user.role)) {
           router.replace("/dashboard");
           return;
         }
@@ -114,6 +114,7 @@ export default function AdminLayout({ children }) {
   const roleLabel = ROLE_LABEL[user.role] || user.role;
   const scope =
     (user.role === "district_team" && user.postingDistrict?.name) ||
+    (user.role === "division_team" && user.division && `${user.division} Division`) ||
     (user.role === "state_team" && user.state) ||
     null;
 

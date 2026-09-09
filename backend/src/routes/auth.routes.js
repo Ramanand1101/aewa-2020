@@ -26,7 +26,9 @@ function userResponse(user) {
     postingBlock: user.postingBlock,
     membershipId: user.membershipId,
     role: user.role,
-    status: user.status
+    status: user.status,
+    state: user.state,
+    division: user.division
   });
 }
 

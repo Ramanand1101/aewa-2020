@@ -18,9 +18,20 @@ export default function AdminOverviewPage() {
   if (error) return <p className="text-sm font-semibold text-red-600">{error}</p>;
   if (!data) return <p className="text-ink/55">Loading overview…</p>;
 
+  const scopeLabel = data.scope
+    ? data.scope.division
+      ? `${data.scope.division} Division · ${data.scope.districtCount} districts`
+      : data.scope.state
+      ? `${data.scope.state} · ${data.scope.districtCount} districts`
+      : null
+    : null;
+
   return (
     <div>
-      <PageHeading title="Overview" subtitle="Snapshot of AEWA membership, sahyog and support activity." />
+      <PageHeading
+        title="Overview"
+        subtitle={scopeLabel ? `Your area: ${scopeLabel}` : "Snapshot of AEWA membership, sahyog and support activity."}
+      />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active members" value={data.members.active} tone="green" />
@@ -60,6 +71,32 @@ export default function AdminOverviewPage() {
           </div>
         </div>
       </div>
+
+      {data.byDistrict?.length > 0 && (
+        <div className="mt-6 overflow-x-auto rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
+          <p className="text-sm font-bold text-ink">Members by district</p>
+          <table className="mt-3 w-full min-w-[420px] text-left text-sm">
+            <thead className="text-ink/50">
+              <tr>
+                <th className="py-1.5 font-semibold">District</th>
+                <th className="py-1.5 text-right font-semibold">Active</th>
+                <th className="py-1.5 text-right font-semibold">Pending</th>
+                <th className="py-1.5 text-right font-semibold">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.byDistrict.map((r) => (
+                <tr key={r.district} className="border-t border-ink/10">
+                  <td className="py-1.5 font-medium text-ink">{r.district}</td>
+                  <td className="py-1.5 text-right text-green">{r.active}</td>
+                  <td className="py-1.5 text-right text-saffron">{r.pending}</td>
+                  <td className="py-1.5 text-right font-bold text-ink">{r.total}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">

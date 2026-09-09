@@ -79,7 +79,7 @@ export default function DashboardLayout({ children }) {
 
   // Gate: only an admin-approved (active) member — or a team/admin account —
   // may see the dashboard. Everyone else gets a status screen.
-  const isTeam = ["district_team", "state_team", "super_admin"].includes(user.role);
+  const isTeam = ["district_team", "division_team", "state_team", "super_admin"].includes(user.role);
   if (!isTeam && user.status !== "active") {
     const suspended = user.status === "suspended" || user.status === "rejected";
     return (
@@ -151,7 +151,7 @@ export default function DashboardLayout({ children }) {
             </Link>
           );
         })}
-        {["district_team", "state_team", "super_admin"].includes(user.role) && (
+        {["district_team", "division_team", "state_team", "super_admin"].includes(user.role) && (
           <Link
             href="/admin"
             className="round-lg flex items-center gap-3 border-l-[3px] border-transparent px-3 py-2.5 text-sm font-semibold text-gold hover:bg-white/10"

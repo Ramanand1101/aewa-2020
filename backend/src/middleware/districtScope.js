@@ -11,15 +11,31 @@ const prisma = require("../prisma");
  *   - anyone else (member, anonymous, or not yet resolved): req.scope = null
  */
 async function attachDistrictScope(req, res, next) {
-  if (!req.user || !["district_team", "state_team"].includes(req.user.role)) {
+  if (!req.user || !["district_team", "division_team", "state_team"].includes(req.user.role)) {
     req.scope = null;
     return next();
   }
   try {
     const admin = await prisma.user.findUnique({
       where: { id: req.user.id },
-      select: { postingDistrictId: true, state: true }
+      select: { postingDistrictId: true, state: true, division: true }
     });
+
+    if (req.user.role === "division_team") {
+      if (!admin?.division) {
+        return res.status(403).json({ error: "आपका मंडल सेट नहीं है, कृपया सुपर एडमिन से संपर्क करें।" });
+      }
+      const districts = await prisma.district.findMany({
+        where: { division: admin.division },
+        select: { id: true, name: true }
+      });
+      req.scope = {
+        division: admin.division,
+        districtIds: districts.map((d) => d.id),
+        districtNames: districts.map((d) => d.name)
+      };
+      return next();
+    }
 
     if (req.user.role === "district_team") {
       if (!admin?.postingDistrictId) {

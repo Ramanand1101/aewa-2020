@@ -44,14 +44,31 @@ router.get("/admin/districts", requireAuth, requireRole("super_admin"), async (_
 });
 
 router.post("/districts", requireAuth, requireRole("super_admin"), async (req, res) => {
-  const { name, state } = req.body;
+  const { name, state, division } = req.body;
   if (!name) return res.status(400).json({ error: "District name is required." });
   const trimmed = name.trim();
   const st = state || "Uttar Pradesh";
   const exists = await prisma.district.findFirst({ where: { name: trimmed, state: st } });
   if (exists) return res.status(409).json({ error: "District already exists." });
-  const district = await prisma.district.create({ data: { name: trimmed, state: st } });
+  const district = await prisma.district.create({
+    data: { name: trimmed, state: st, division: division ? String(division).trim() : null }
+  });
   res.status(201).json({ district: withMongoIds(district) });
+});
+
+// super_admin: set / clear a district's revenue division.
+router.patch("/districts/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
+  const { division, state } = req.body || {};
+  const data = {};
+  if (division !== undefined) data.division = division ? String(division).trim() : null;
+  if (state !== undefined && state) data.state = String(state).trim();
+  try {
+    const district = await prisma.district.update({ where: { id: req.params.id }, data });
+    res.json({ district: withMongoIds(district) });
+  } catch (err) {
+    if (err.code === "P2025") return res.status(404).json({ error: "District not found." });
+    throw err;
+  }
 });
 
 router.post("/districts/:districtId/blocks", requireAuth, requireRole("super_admin"), async (req, res) => {

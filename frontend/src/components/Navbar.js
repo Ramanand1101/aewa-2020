@@ -28,7 +28,7 @@ export default function Navbar() {
 
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const initial = (user?.name || "?").trim().charAt(0).toUpperCase();
-  const homeHref = ["district_team", "state_team", "super_admin"].includes(user?.role) ? "/admin" : "/dashboard";
+  const homeHref = ["district_team", "division_team", "state_team", "super_admin"].includes(user?.role) ? "/admin" : "/dashboard";
 
   return (
     <header className="sticky top-0 z-50 border-b border-ink/[0.08] bg-cream/85 shadow-[0_1px_20px_-8px_rgba(18,36,25,0.15)] backdrop-blur-md">

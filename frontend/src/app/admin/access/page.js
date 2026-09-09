@@ -18,7 +18,7 @@ const FEATURES = [
   { key: "locations", label: "Locations" }
 ];
 
-const ROLE_LABEL = { district_team: "District Team", state_team: "State Team" };
+const ROLE_LABEL = { district_team: "District Team", division_team: "Division Team", state_team: "State Team" };
 
 export default function AccessControlPage() {
   const admin = useAdminUser();
@@ -102,7 +102,13 @@ export default function AccessControlPage() {
                   <p className="font-bold text-ink">{a.name}</p>
                   <p className="text-xs text-ink/55">
                     {ROLE_LABEL[a.role] || a.role}
-                    {a.postingDistrict?.name ? ` · ${a.postingDistrict.name}` : a.state ? ` · ${a.state}` : ""} · {a.email}
+                    {a.role === "division_team" && a.division
+                      ? ` · ${a.division} Division`
+                      : a.postingDistrict?.name
+                      ? ` · ${a.postingDistrict.name}`
+                      : a.state
+                      ? ` · ${a.state}`
+                      : ""}{" · "}{a.email}
                   </p>
                 </div>
                 <div className="flex gap-2 text-xs">

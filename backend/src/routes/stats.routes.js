@@ -21,7 +21,7 @@ router.get("/", async (_req, res) => {
 router.get(
   "/admin/overview",
   requireAuth,
-  requireRole("district_team", "state_team", "super_admin"),
+  requireRole("district_team", "division_team", "state_team", "super_admin"),
   attachDistrictScope,
   async (req, res) => {
     const scope = req.scope;
@@ -33,6 +33,7 @@ router.get(
       membersPending,
       membersSuspended,
       byType,
+      byDistrictRows,
       sahyogAgg,
       kanyadanByStatus,
       messagesNew,
@@ -45,6 +46,10 @@ router.get(
       prisma.user.count({ where: { ...userWhere, status: "pending" } }),
       prisma.user.count({ where: { ...userWhere, status: "suspended" } }),
       prisma.user.groupBy({ by: ["userType"], where: userWhere, _count: { _all: true } }),
+      // Per-district breakdown — only meaningful for a state/division admin
+      scope
+        ? prisma.user.groupBy({ by: ["postingDistrictId", "status"], where: userWhere, _count: { _all: true } })
+        : Promise.resolve([]),
       prisma.sahyog.groupBy({
         by: ["status"],
         where: districtWhere,
@@ -82,7 +87,29 @@ router.get(
     const kanyadan = {};
     for (const row of kanyadanByStatus) kanyadan[row.status] = row._count._all;
 
+    // District-wise member counts for a state / division admin's overview.
+    let byDistrict = [];
+    if (scope && byDistrictRows.length) {
+      const districts = await prisma.district.findMany({
+        where: { id: { in: scope.districtIds } },
+        select: { id: true, name: true }
+      });
+      const nameOf = Object.fromEntries(districts.map((d) => [d.id, d.name]));
+      const map = {};
+      for (const id of scope.districtIds) map[id] = { district: nameOf[id] || "—", active: 0, pending: 0, total: 0 };
+      for (const row of byDistrictRows) {
+        const m = map[row.postingDistrictId];
+        if (!m) continue;
+        if (row.status === "active") m.active += row._count._all;
+        if (row.status === "pending") m.pending += row._count._all;
+        m.total += row._count._all;
+      }
+      byDistrict = Object.values(map).sort((a, b) => b.total - a.total);
+    }
+
     res.json({
+      scope: scope ? { state: scope.state || null, division: scope.division || null, districtCount: scope.districtIds.length } : null,
+      byDistrict,
       members: {
         active: membersActive,
         pending: membersPending,

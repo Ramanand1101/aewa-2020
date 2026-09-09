@@ -30,6 +30,7 @@ enum Gender {
 enum Role {
   member
   district_team
+  division_team
   state_team
   super_admin
 }
@@ -89,6 +90,9 @@ model District {
   id        String   @id @default(cuid())
   name      String
   state     String   @default("Uttar Pradesh")
+  // Revenue division this district belongs to (e.g. "Ayodhya", "Lucknow").
+  // Plain string, mirrors `state`. Set by super_admin on /admin/locations.
+  division  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -142,6 +146,8 @@ model User {
   companyName String
 
   state    String @default("Uttar Pradesh")
+  // Revenue division a division_team admin oversees. Ignored for other roles.
+  division String?
   address  String
   pincode  String
 

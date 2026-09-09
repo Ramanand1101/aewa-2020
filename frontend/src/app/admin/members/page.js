@@ -24,6 +24,7 @@ const TYPE_OPTS = ["A", "B", "C", "D"];
 const ROLE_OPTS = [
   { value: "member", label: "Member" },
   { value: "district_team", label: "District Team" },
+  { value: "division_team", label: "Division Team" },
   { value: "state_team", label: "State Team" },
   { value: "super_admin", label: "Super Admin" }
 ];
@@ -181,7 +182,19 @@ function MembersInner() {
                   <select
                     value={u.role}
                     disabled={busyId === u._id || u._id === admin._id}
-                    onChange={(e) => patch(u._id, { role: e.target.value })}
+                    onChange={(e) => {
+                      const role = e.target.value;
+                      if (role === "division_team") {
+                        const division = window.prompt(
+                          "Division name this admin oversees (e.g. Ayodhya, Lucknow):",
+                          u.division || ""
+                        );
+                        if (division === null) return;
+                        patch(u._id, { role, division: division.trim() });
+                      } else {
+                        patch(u._id, { role });
+                      }
+                    }}
                     className="rounded-md border border-ink/20 bg-white px-2 py-1 text-xs capitalize focus:border-saffron focus:outline-none disabled:opacity-50"
                   >
                     {ROLE_OPTS.map((r) => (
