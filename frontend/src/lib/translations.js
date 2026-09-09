@@ -378,7 +378,7 @@ export const TRANSLATIONS = {
   "dash.donation.screenshot": { hi: "भुगतान स्क्रीनशॉट", en: "Payment screenshot" },
   "dash.donation.need": { hi: "स्क्रीनशॉट और ट्रांज़ेक्शन आईडी दोनों आवश्यक हैं।", en: "Screenshot and transaction ID are both required." },
   "dash.donation.submit": { hi: "जमा करें", en: "Submit" },
-  "dash.donation.done": { hi: "अपलोड हो गया। एडमिन समीक्षा करेंगे।", en: "Uploaded. The admin team will review it." },
+  "dash.donation.done": { hi: "अपलोड हो गया। टीम समीक्षा करेगी।", en: "Uploaded — our team will review it." },
 
   "dash.sahyog.viewFull": { hi: "पूरी सूची देखें", en: "View full list" },
   "dash.sahyog.intro": { hi: "आपके द्वारा दिया गया सहयोग / योगदान।", en: "The sahyog / contributions you have given." },
@@ -711,6 +711,12 @@ export const TRANSLATIONS = {
   // Home v2 — updates
   "home2.updates.heading": { hi: "नवीनतम अपडेट", en: "Latest Updates" },
   "home2.updates.viewAll": { hi: "सभी देखें →", en: "View All Stories →" },
+  "home2.media.heading": { hi: "मीडिया व कार्यक्रम", en: "Media & Events" },
+  "home2.media.media": { hi: "मीडिया", en: "Media" },
+  "home2.media.music": { hi: "संगीत", en: "Music" },
+  "home2.media.gallery": { hi: "गैलरी", en: "Gallery" },
+  "home2.media.video": { hi: "वीडियो", en: "Video" },
+  "home2.media.events": { hi: "कार्यक्रम", en: "Events" },
   "home2.updates.readMore": { hi: "और पढ़ें →", en: "Read More →" },
 
   // Home v2 — network band (replaces fabricated partner logos)

@@ -16,7 +16,7 @@ export default function DonationUploadPage() {
   const [duplicate, setDuplicate] = useState(false);
   const [tooLow, setTooLow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
+  const [done, setDone] = useState(false);
   const [err, setErr] = useState("");
 
   const blocked = duplicate || tooLow || !shotUrl || !txn.trim();
@@ -33,7 +33,7 @@ export default function DonationUploadPage() {
     }
     setBusy(true);
     setErr("");
-    setMsg(null);
+    setDone(false);
     try {
       // Same rigour as registration: OCR-checked screenshot + transaction ID,
       // amount locked to the screenshot, and flagged for admin verification
@@ -50,7 +50,7 @@ export default function DonationUploadPage() {
       });
       const me = await apiFetch("/api/auth/me");
       setUser(me.user);
-      setMsg(t("dash.donation.done"));
+      setDone(true);
       setTxn("");
       setAmount("");
       setShotUrl("");
@@ -81,7 +81,7 @@ export default function DonationUploadPage() {
         />
 
         {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
-        {msg && <p className="text-sm font-semibold text-green">{msg}</p>}
+        {done && <p className="font-hi text-sm font-semibold text-green">{t("dash.donation.done")}</p>}
         <button
           type="submit"
           disabled={busy || blocked}
