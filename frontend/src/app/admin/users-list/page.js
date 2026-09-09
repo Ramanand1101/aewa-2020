@@ -19,7 +19,6 @@ import {
 } from "@/components/admin/ui";
 
 const USER_TYPES = ["A", "B", "C", "D"];
-const TYPE_LABEL = { A: "Government", B: "Private", C: "Professional", D: "Others" };
 const STATUS_OPTS = ["pending", "active", "suspended"];
 const ROLE_LABEL = { member: "Member", district_team: "District Team", division_team: "Division Team", state_team: "State Team", super_admin: "Super Admin" };
 
@@ -92,7 +91,7 @@ export default function AdminUsersListPage() {
           label="Category"
           value={filters.userType}
           onChange={(v) => setFilter("userType", v)}
-          options={USER_TYPES.map((c) => ({ value: c, label: `${c} — ${TYPE_LABEL[c]}` }))}
+          options={USER_TYPES.map((c) => ({ value: c, label: c }))}
         />
         {admin?.role !== "district_team" && (
           <SelectField
@@ -137,7 +136,7 @@ export default function AdminUsersListPage() {
                 <Td className="max-w-xs text-xs text-ink/70">{u.address || "—"}</Td>
                 <Td>{u.postingDistrict?.name || "—"}</Td>
                 <Td>{u.postingBlock?.name || "—"}</Td>
-                <Td>{TYPE_LABEL[u.userType] || u.userType}</Td>
+                <Td>{u.userType}</Td>
                 <Td>
                   <Badge>{u.status}</Badge>
                 </Td>
