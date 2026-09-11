@@ -197,6 +197,10 @@ router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, r
 
 // super_admin only: hard-delete a member record.
 router.delete("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
+  // A member's Payment rows (registration/donation/vyawastha) reference them
+  // by userId with no cascade — delete those first or this fails with a
+  // foreign-key violation for any member who has ever made a payment.
+  await prisma.payment.deleteMany({ where: { userId: req.params.id } });
   await prisma.user.deleteMany({ where: { id: req.params.id } });
   res.json({ message: "Member deleted" });
 });
