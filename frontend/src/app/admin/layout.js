@@ -164,9 +164,7 @@ export default function AdminLayout({ children }) {
           );
         })}
         {!isSuper && nav.length <= 1 && (
-          <p className="px-3 pt-3 text-xs leading-snug text-white/55">
-            No sections assigned yet. Ask a Super Admin to grant access.
-          </p>
+          <p className="px-3 pt-3 text-xs leading-snug text-white/55">{t("admin.overviewOnlyAccess")}</p>
         )}
       </nav>
 

@@ -472,6 +472,10 @@ export const TRANSLATIONS = {
   "admin.district": { hi: "जिला", en: "District" },
   "admin.action": { hi: "कार्रवाई", en: "Action" },
   "admin.noPending": { hi: "कोई समीक्षाधीन सदस्य नहीं है।", en: "No members pending review." },
+  "admin.overviewOnlyAccess": {
+    hi: "अभी सिर्फ Overview का एक्सेस है। अन्य सेक्शन (Members, Sahyog आदि) के लिए Super Admin से एक्सेस माँगें।",
+    en: "You currently have access to Overview only. Ask a Super Admin to grant access to other sections (Members, Sahyog, etc.)."
+  },
   "admin.approve": { hi: "Approve", en: "Approve" },
   "admin.reject": { hi: "Reject", en: "Reject" },
 
