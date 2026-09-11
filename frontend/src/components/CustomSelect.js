@@ -10,7 +10,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
  *
  * `options`: [{ value, label }]
  */
-export default function CustomSelect({ options, value, onChange, placeholder, disabled = false }) {
+export default function CustomSelect({
+  options,
+  value,
+  onChange,
+  placeholder,
+  disabled = false,
+  compact = false,
+  triggerClassName = ""
+}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const rootRef = useRef(null);
@@ -44,11 +52,23 @@ export default function CustomSelect({ options, value, onChange, placeholder, di
       <button
         type="button"
         disabled={disabled}
-        className="input flex items-center justify-between text-left disabled:cursor-not-allowed disabled:opacity-50"
+        className={`flex items-center justify-between text-left disabled:cursor-not-allowed disabled:opacity-50 ${
+          compact
+            ? "gap-1 rounded-md border border-ink/20 bg-white px-2 py-1 text-xs focus:border-saffron focus:outline-none"
+            : "input"
+        } ${triggerClassName}`}
         onClick={() => setOpen((o) => !o)}
       >
         <span className={selected ? "" : "text-ink/40"}>{selected ? selected.label : placeholder}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}>
+        <svg
+          width={compact ? "14" : "16"}
+          height={compact ? "14" : "16"}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          className={`shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
+        >
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>

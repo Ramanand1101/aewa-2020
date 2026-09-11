@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import { DIVISION_NAMES } from "@/lib/divisions";
+import CustomSelect from "@/components/CustomSelect";
 import {
   Badge,
   TableShell,
@@ -200,37 +201,27 @@ function MembersInner() {
               </Td>
               <Td>
                 {admin?.role === "super_admin" ? (
-                  <div className="flex flex-col gap-1">
-                    <select
+                  <div className="flex w-36 flex-col gap-1">
+                    <CustomSelect
+                      compact
                       value={u.role}
                       disabled={busyId === u._id || u._id === admin._id}
-                      onChange={(e) => {
-                        const role = e.target.value;
+                      onChange={(role) => {
                         // Default to the first division so scoping is never
                         // left blank — the dropdown below lets them fix it.
                         patch(u._id, role === "division_team" ? { role, division: u.division || DIVISION_NAMES[0] } : { role });
                       }}
-                      className="rounded-md border border-ink/20 bg-white px-2 py-1 text-xs capitalize focus:border-saffron focus:outline-none disabled:opacity-50"
-                    >
-                      {ROLE_OPTS.map((r) => (
-                        <option key={r.value} value={r.value}>
-                          {r.label}
-                        </option>
-                      ))}
-                    </select>
+                      options={ROLE_OPTS}
+                    />
                     {u.role === "division_team" && (
-                      <select
+                      <CustomSelect
+                        compact
                         value={u.division || ""}
                         disabled={busyId === u._id}
-                        onChange={(e) => patch(u._id, { division: e.target.value })}
-                        className="rounded-md border border-green/40 bg-green/5 px-2 py-1 text-xs font-semibold text-ink focus:border-saffron focus:outline-none disabled:opacity-50"
-                      >
-                        {DIVISION_NAMES.map((d) => (
-                          <option key={d} value={d}>
-                            {d} Division
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(division) => patch(u._id, { division })}
+                        options={DIVISION_NAMES.map((d) => ({ value: d, label: `${d} Division` }))}
+                        triggerClassName="border-green/40 bg-green/5 font-semibold"
+                      />
                     )}
                   </div>
                 ) : (
