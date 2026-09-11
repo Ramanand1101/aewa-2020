@@ -12,6 +12,11 @@ const DISTRICT_BLOCK_INCLUDE = {
   postingBlock: { select: { id: true, name: true } }
 };
 const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admin"];
+// A freshly-promoted division/state team member otherwise sees an empty
+// sidebar (just Overview) until a super_admin separately visits Access
+// Control — give them working day-to-day access out of the box; a super
+// admin can still fine-tune (or take away) permissions there afterwards.
+const DEFAULT_TEAM_PERMISSIONS = ["members", "sahyog", "sahyog-list", "kanyadan"];
 
 const stripHash = (u) => {
   if (u) delete u.passwordHash;
@@ -197,6 +202,13 @@ router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, r
   if (req.user.role !== "super_admin") {
     if (body.role) delete body.role;
     if ("division" in body) delete body.division;
+  }
+
+  if (body.role && ["division_team", "state_team"].includes(body.role)) {
+    const target = await prisma.user.findUnique({ where: { id: req.params.id }, select: { role: true, permissions: true } });
+    if (target && target.role !== body.role && (!target.permissions || target.permissions.length === 0)) {
+      body.permissions = DEFAULT_TEAM_PERMISSIONS;
+    }
   }
 
   try {
