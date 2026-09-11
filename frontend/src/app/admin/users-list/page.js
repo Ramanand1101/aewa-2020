@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
+import { openDonationReceipt } from "@/lib/receipt";
 import { useAdminUser } from "../layout";
 import {
   PageHeading,
@@ -178,17 +179,29 @@ export default function AdminUsersListPage() {
                       <Detail label="Amount Paid" value={u.paymentAmount ? "₹" + Number(u.paymentAmount).toLocaleString("en-IN") : "—"} />
                       <Detail label="OCR Verified" value={u.paymentOcrVerified ? "Yes" : "No — needs manual check"} />
                     </dl>
-                    {u.paymentScreenshotUrl && (
-                      <div className="mt-4">
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">Payment Screenshot</dt>
-                        <a href={assetUrl(u.paymentScreenshotUrl)} target="_blank" rel="noopener noreferrer">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={assetUrl(u.paymentScreenshotUrl)}
-                            alt="Payment screenshot"
-                            className="mt-1 max-h-48 border border-ink/10"
-                          />
-                        </a>
+                    {(u.paymentTransactionId || u.paymentAmount || u.paymentScreenshotUrl) && (
+                      <div className="mt-4 flex flex-wrap items-start gap-6">
+                        {u.paymentScreenshotUrl && (
+                          <div>
+                            <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">Payment Screenshot</dt>
+                            <a href={assetUrl(u.paymentScreenshotUrl)} target="_blank" rel="noopener noreferrer">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={assetUrl(u.paymentScreenshotUrl)}
+                                alt="Payment screenshot"
+                                className="mt-1 max-h-48 border border-ink/10"
+                              />
+                            </a>
+                          </div>
+                        )}
+                        <button
+                          onClick={() =>
+                            openDonationReceipt(u, u.paymentAmount, fmtDate(u.lastContributionAt || u.updatedAt))
+                          }
+                          className="mt-1 shrink-0 rounded-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
+                        >
+                          Download Receipt
+                        </button>
                       </div>
                     )}
                   </td>
