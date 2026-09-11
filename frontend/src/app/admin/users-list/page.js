@@ -206,14 +206,14 @@ export default function AdminUsersListPage() {
         head={
           <>
             <Th>#</Th>
-            <Th>Aadhaar</Th>
+            <Th className="hidden sm:table-cell">Aadhaar</Th>
             <Th>Name</Th>
-            <Th>Address</Th>
-            <Th>District</Th>
-            <Th>Block</Th>
+            <Th className="hidden sm:table-cell">Address</Th>
+            <Th className="hidden sm:table-cell">District</Th>
+            <Th className="hidden sm:table-cell">Block</Th>
             <Th>Category</Th>
             <Th>Status</Th>
-            <Th>Registered</Th>
+            <Th className="hidden sm:table-cell">Registered</Th>
           </>
         }
       >
@@ -229,16 +229,16 @@ export default function AdminUsersListPage() {
                 className={`cursor-pointer hover:bg-navy/[0.03] ${openId === u._id ? "bg-navy/5" : ""}`}
               >
                 <Td className="text-ink/50">{startIndex + i + 1}</Td>
-                <Td className="font-mono text-xs">{maskAadhaar(u.aadhaarNumber)}</Td>
+                <Td className="hidden font-mono text-xs sm:table-cell">{maskAadhaar(u.aadhaarNumber)}</Td>
                 <Td className="font-medium text-ink">{u.name}</Td>
-                <Td className="max-w-xs text-xs text-ink/70">{u.address || "—"}</Td>
-                <Td>{u.postingDistrict?.name || "—"}</Td>
-                <Td>{u.postingBlock?.name || "—"}</Td>
+                <Td className="hidden max-w-xs text-xs text-ink/70 sm:table-cell">{u.address || "—"}</Td>
+                <Td className="hidden sm:table-cell">{u.postingDistrict?.name || "—"}</Td>
+                <Td className="hidden sm:table-cell">{u.postingBlock?.name || "—"}</Td>
                 <Td>{u.userType}</Td>
                 <Td>
                   <Badge>{u.status}</Badge>
                 </Td>
-                <Td className="whitespace-nowrap text-xs text-ink/60">{fmtDateTime(u.joinedAt || u.createdAt)}</Td>
+                <Td className="hidden whitespace-nowrap text-xs text-ink/60 sm:table-cell">{fmtDateTime(u.joinedAt || u.createdAt)}</Td>
               </tr>
               {openId === u._id && (
                 <tr className="bg-navy/[0.03]">

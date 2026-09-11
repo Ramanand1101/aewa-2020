@@ -104,7 +104,12 @@ router.post("/register", async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const countInType = await prisma.user.count({ where: { userType } });
-    const membershipId = `AEWA-${userType}-${String(countInType + 1).padStart(6, "0")}`;
+    // Numbering per category starts at 1000 (not 1) — countInType + 1 is the
+    // usual "next sequence number"; +999 shifts that base up to 1000 while
+    // staying monotonic (no two registrations can ever land on the same
+    // number, unlike clamping to a fixed 1000 floor would).
+    const MEMBERSHIP_SEQ_BASE = 999;
+    const membershipId = `AEWA-${userType}-${String(countInType + 1 + MEMBERSHIP_SEQ_BASE).padStart(6, "0")}`;
 
     const user = await prisma.user.create({
       data: {

@@ -89,7 +89,7 @@ export function Td({ children, className = "" }) {
 export function TableShell({ head, children }) {
   return (
     <div className="-mx-4 mt-4 overflow-x-auto border-y border-ink/10 bg-white shadow-sm sm:mx-0 sm:rounded-xl sm:border">
-      <table className="w-full min-w-[640px] text-sm">
+      <table className="w-full min-w-full text-sm sm:min-w-[640px]">
         <thead className="bg-navy text-white">
           <tr>{head}</tr>
         </thead>
@@ -145,7 +145,7 @@ export function SelectField({ label, value, onChange, options, allLabel = "All" 
   // Every admin filter uses the same custom panel (a search box appears inside
   // automatically for long lists like districts/states).
   return (
-    <label className="block text-sm">
+    <label className="block w-full text-sm sm:w-auto">
       <span className="mb-1 block font-medium text-ink/70">{label}</span>
       <div className="w-full sm:w-52">
         <CustomSelect

@@ -241,7 +241,7 @@ export async function openDonationReceipt(user, amount, date) {
   doc.setFontSize(9);
   doc.text(`Date : ${date || "................"}`, R, 40, { align: "right" });
 
-  // logo watermark
+  // logo watermark — faint, full-size, behind the whole receipt body
   const logo = await logoDataUrl();
   if (logo) {
     const s = 150;
@@ -251,23 +251,30 @@ export async function openDonationReceipt(user, amount, date) {
     doc.restoreGraphicsState();
   }
 
+  // header logo — small, full-opacity, directly above the org name (a proper
+  // letterhead mark, distinct from the faint watermark above)
+  if (logo) {
+    const hs = 28;
+    doc.addImage(logo, imgFormat(logo) || "PNG", mid - hs / 2, 48, hs, hs);
+  }
+
   // organisation block
   doc.setFont("times", "bold");
   doc.setTextColor(...GREEN);
   doc.setFontSize(20);
-  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 78, { align: "center" });
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION", mid, 90, { align: "center" });
 
   doc.setFont("times", "normal");
   doc.setTextColor(...NAVY);
   doc.setFontSize(9);
-  doc.text("PAN No.: AAKAA7218H", mid, 92, { align: "center" });
-  doc.text("(A Employee Charitable Society)", mid, 103, { align: "center" });
+  doc.text("PAN No.: AAKAA7218H", mid, 104, { align: "center" });
+  doc.text("(A Employee Charitable Society)", mid, 115, { align: "center" });
   doc.setFont("times", "bold");
-  doc.text("Office", mid, 114, { align: "center" });
+  doc.text("Office", mid, 126, { align: "center" });
   doc.setFont("times", "normal");
   doc.setFontSize(8.5);
-  doc.text("Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001", mid, 125, { align: "center" });
-  doc.text("Helpline No.: 9415488357   |   Email : aeaup.2020@gmail.com", mid, 136, { align: "center" });
+  doc.text("Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001", mid, 137, { align: "center" });
+  doc.text("Helpline No.: 9415488357   |   Email : aeaup.2020@gmail.com", mid, 148, { align: "center" });
 
   // fill-in lines
   const dotted = (x1, x2, y) => {
@@ -292,7 +299,7 @@ export async function openDonationReceipt(user, amount, date) {
   const addr = [user.address, user.postingDistrict?.name || user.district, user.state, user.pincode]
     .filter(Boolean)
     .join(", ");
-  let y = 162;
+  let y = 174;
   field("Received with thanks from", user.name, L, y, R);
   y += 22;
   field("S/O, D/O, W/O", user.fatherOrHusbandName, L, y, mid + 28);
