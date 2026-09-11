@@ -51,6 +51,73 @@ router.post(
   }
 );
 
+// Bulk import from a CSV — same fields/rules as the single-record POST above,
+// just looped. alertNumber auto-continues from the current max for any row
+// that doesn't supply one (mirrors scripts/import-sahyog.js's numbering).
+// Best-effort: a bad row is skipped and reported rather than failing the
+// whole batch, since a CSV pasted from Excel commonly has a stray blank/typo row.
+router.post(
+  "/bulk",
+  requireAuth,
+  requireRole(...ADMIN_ROLES),
+  requirePermission("sahyog"),
+  attachDistrictScope,
+  async (req, res) => {
+    const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
+    if (!rows.length) return res.status(400).json({ error: "No rows to import." });
+
+    let nextAlert = (await prisma.sahyog.aggregate({ _max: { alertNumber: true } }))._max.alertNumber || 0;
+    const created = [];
+    const errors = [];
+
+    for (let i = 0; i < rows.length; i++) {
+      const row = { ...rows[i] };
+      try {
+        if (!row.memberName || !String(row.memberName).trim()) throw new Error("Member name is required.");
+
+        let district = row.district;
+        if (req.scope) {
+          if (req.user.role === "district_team") district = req.scope.districtNames[0];
+          else if (!district || !req.scope.districtNames.includes(district)) {
+            throw new Error("District must be within your state.");
+          }
+        }
+        if (!district || !String(district).trim()) throw new Error("District is required.");
+
+        let alertNumber;
+        if (row.alertNumber) {
+          alertNumber = Math.trunc(Number(row.alertNumber));
+          nextAlert = Math.max(nextAlert, alertNumber);
+        } else {
+          nextAlert += 1;
+          alertNumber = nextAlert;
+        }
+
+        const record = await prisma.sahyog.create({
+          data: {
+            alertNumber,
+            memberName: String(row.memberName).trim(),
+            membershipId: row.membershipId ? String(row.membershipId).trim() : null,
+            district,
+            category: row.category ? String(row.category).trim().toUpperCase() : null,
+            reason: row.reason ? String(row.reason).trim().toLowerCase() : "death",
+            amountCollected: Number(row.amountCollected) || 0,
+            beneficiaryName: row.beneficiaryName ? String(row.beneficiaryName).trim() : null,
+            status: row.status ? String(row.status).trim().toLowerCase() : "ongoing",
+            remarks: row.remarks ? String(row.remarks).trim() : null,
+            date: row.date ? new Date(row.date) : new Date()
+          }
+        });
+        created.push(withMongoIds(record));
+      } catch (err) {
+        errors.push({ row: i + 1, memberName: row.memberName || "", error: err.message });
+      }
+    }
+
+    res.status(created.length ? 201 : 400).json({ created: created.length, errors, records: created });
+  }
+);
+
 router.patch(
   "/:id",
   requireAuth,

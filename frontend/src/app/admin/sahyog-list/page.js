@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
-import { PageHeading, Badge, Toolbar, SelectField, fmtDate, fmtINR } from "@/components/admin/ui";
+import { PageHeading, Badge, Toolbar, SelectField, TableShell, Th, Td, EmptyRow, fmtDate, fmtINR } from "@/components/admin/ui";
 
 const LIST_TYPES = [
   { value: "death", label: "Deceased Person (दिवंगत व्यक्ति सहयोग सूची)" },
@@ -70,29 +70,44 @@ export default function AdminSahyogListPage() {
         </div>
       </div>
 
-      <div className="mt-8 space-y-4">
-        {loading && <p className="text-ink/50">{t("sahyogList.loading")}</p>}
-        {!loading && data.cases.length === 0 && <p className="text-ink/50">{t("sahyogList.none")}</p>}
-        {data.cases.map((c) => (
-          <div key={c._id} className="flex flex-col justify-between gap-2 border border-ink/10 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
-            <div>
-              <p className="font-bold text-ink">
-                {t("sahyogList.alertPrefix")}{c.alertNumber} — {c.memberName}
-              </p>
-              <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink/60">
-                <span>{t("sahyogList.district")} {c.district}</span>
-                <span>· {t("sahyogList.userType")} {c.category}</span>
-                <span className="capitalize">· {c.reason}</span>
-                <Badge>{c.status === "completed" ? "completed" : "ongoing"}</Badge>
-              </p>
-              {c.remarks && <p className="mt-1 text-sm text-ink/50">{c.remarks}</p>}
-            </div>
-            <div className="text-right">
-              <p className="text-xl font-extrabold text-saffron">{fmtINR(c.amountCollected)}</p>
-              <p className="text-xs text-ink/40">{fmtDate(c.date)}</p>
-            </div>
-          </div>
-        ))}
+      <div className="mt-8">
+        <TableShell
+          head={
+            <>
+              <Th>Alert #</Th>
+              <Th>Member</Th>
+              <Th>District</Th>
+              <Th>Category</Th>
+              <Th>Reason</Th>
+              <Th>Amount</Th>
+              <Th>Date</Th>
+              <Th>Status</Th>
+              <Th>Remarks</Th>
+            </>
+          }
+        >
+          {loading ? (
+            <EmptyRow colSpan={9}>{t("sahyogList.loading")}</EmptyRow>
+          ) : data.cases.length === 0 ? (
+            <EmptyRow colSpan={9}>{t("sahyogList.none")}</EmptyRow>
+          ) : (
+            data.cases.map((c) => (
+              <tr key={c._id} className="hover:bg-navy/[0.02]">
+                <Td className="font-mono text-xs">{c.alertNumber}</Td>
+                <Td className="font-medium text-ink">{c.memberName}</Td>
+                <Td>{c.district}</Td>
+                <Td>{c.category || "—"}</Td>
+                <Td className="capitalize">{c.reason}</Td>
+                <Td className="font-semibold text-saffron">{fmtINR(c.amountCollected)}</Td>
+                <Td className="text-xs text-ink/60">{fmtDate(c.date)}</Td>
+                <Td>
+                  <Badge>{c.status === "completed" ? "completed" : "ongoing"}</Badge>
+                </Td>
+                <Td className="max-w-xs text-ink/60">{c.remarks || "—"}</Td>
+              </tr>
+            ))
+          )}
+        </TableShell>
       </div>
     </div>
   );
