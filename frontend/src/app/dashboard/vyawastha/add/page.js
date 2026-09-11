@@ -95,15 +95,23 @@ export default function AddVyawasthaPage() {
     setBusy(true);
     setErr("");
     try {
+      // Its own Payment row (purpose: "vyawastha") — NOT a User.payment*
+      // write — so this can never clobber this member's registration payment
+      // proof (see schema.prisma's Payment model comment for why that used
+      // to happen).
+      await apiFetch("/api/payments", {
+        method: "POST",
+        body: JSON.stringify({
+          purpose: "vyawastha",
+          screenshotUrl,
+          transactionId: txn.trim(),
+          amount: Number(amount),
+          ocrVerified
+        })
+      });
       await apiFetch(`/api/users/${user._id}`, {
         method: "PATCH",
-        body: JSON.stringify({
-          paymentScreenshotUrl: screenshotUrl,
-          paymentTransactionId: txn.trim(),
-          paymentAmount: Number(amount),
-          paymentOcrVerified: ocrVerified,
-          lastContributionAt: new Date(date).toISOString()
-        })
+        body: JSON.stringify({ lastContributionAt: new Date(date).toISOString() })
       });
       const me = await apiFetch("/api/auth/me");
       setUser(me.user);

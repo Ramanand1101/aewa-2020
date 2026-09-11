@@ -159,6 +159,8 @@ model User {
   referralSource String
   termsAccepted  Boolean
 
+  // Registration payment proof ONLY from here on — see Payment model below for
+  // why donation/vyawastha payments must never write these columns again.
   paymentScreenshotUrl String?
   paymentTransactionId String?
   paymentAmount        Float?
@@ -166,6 +168,8 @@ model User {
   // Server-side confirmation from an actual bank credit SMS (via BankSms) —
   // a much stronger signal than the client-side OCR screenshot check above.
   paymentBankVerified  Boolean @default(false)
+
+  payments Payment[]
 
   profilePhotoUrl String?
   idProofUrl      String?
@@ -407,4 +411,44 @@ model BankSms {
   @@index([utrNumber])
   @@index([status])
   @@map("bank_sms")
+}
+
+// One row per payment a member has ever submitted proof for, keyed by
+// `purpose` — donation, sahyog and vyawastha payments used to be written
+// straight onto User.payment* (the same columns registration itself used),
+// so any later donation/vyawastha upload silently overwrote and permanently
+// lost that member's original registration payment proof. Registration
+// still also writes User.payment* directly (kept as the fast, single-row
+// read every existing admin/member view already relies on) — but it is now
+// the ONLY flow allowed to touch those columns; every other purpose only
+// ever creates a row here, so nothing overwrites anything else again. See
+// the historical backfill in scripts/backfillPayments.js for what already
+// existed on User at the time this table was introduced (tagged "legacy" —
+// its true purpose can't be recovered since it was already overwritten).
+enum PaymentPurpose {
+  registration
+  donation
+  vyawastha
+  legacy
+}
+
+model Payment {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id])
+  purpose       PaymentPurpose
+  screenshotUrl String?
+  transactionId String?
+  amount        Float?
+  ocrVerified   Boolean        @default(false)
+  bankVerified  Boolean        @default(false)
+  // Free-text context — used by the legacy backfill to record what this row's
+  // purpose is a best-effort guess from, since it couldn't be known for certain.
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([userId, purpose])
+  @@index([transactionId])
+  @@map("payments")
 }

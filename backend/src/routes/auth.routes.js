@@ -89,10 +89,13 @@ router.post("/register", async (req, res) => {
 
     const txn = String(paymentTransactionId || "").trim();
     if (txn) {
-      const txnUsed = await prisma.user.findFirst({
-        where: { paymentTransactionId: { equals: txn, mode: "insensitive" } }
-      });
-      if (txnUsed) {
+      // A transaction ID already spent on someone's registration (User) or on
+      // a donation/vyawastha payment (Payment) can't be reused for this one.
+      const [txnUsedOnUser, txnUsedOnPayment] = await Promise.all([
+        prisma.user.findFirst({ where: { paymentTransactionId: { equals: txn, mode: "insensitive" } } }),
+        prisma.payment.findFirst({ where: { transactionId: { equals: txn, mode: "insensitive" } } })
+      ]);
+      if (txnUsedOnUser || txnUsedOnPayment) {
         return res
           .status(409)
           .json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
@@ -137,6 +140,26 @@ router.post("/register", async (req, res) => {
       },
       include: LOCATION_INCLUDE
     });
+
+    // Registration's own payment record — User.payment* above stays the fast,
+    // single-row read every existing view already relies on; this Payment row
+    // is just so registration shows up consistently alongside donation/
+    // vyawastha payments in a member's full history (GET /api/payments/user/:id).
+    try {
+      await prisma.payment.create({
+        data: {
+          userId: user.id,
+          purpose: "registration",
+          screenshotUrl: paymentScreenshotUrl,
+          transactionId: txn || null,
+          amount: paymentAmount ? Number(paymentAmount) : null,
+          ocrVerified: Boolean(paymentOcrVerified)
+        }
+      });
+    } catch (paymentErr) {
+      // Never block a successful registration over this secondary record.
+      console.error("[Register] Payment row creation failed:", paymentErr.message);
+    }
 
     const token = signToken({ id: user.id, role: user.role });
 
@@ -209,11 +232,11 @@ router.post("/change-password", requireAuth, async (req, res) => {
 router.get("/txn-available", async (req, res) => {
   const txn = String(req.query.txnId || "").trim();
   if (!txn) return res.json({ available: true });
-  const used = await prisma.user.findFirst({
-    where: { paymentTransactionId: { equals: txn, mode: "insensitive" } },
-    select: { id: true }
-  });
-  res.json({ available: !used });
+  const [usedOnUser, usedOnPayment] = await Promise.all([
+    prisma.user.findFirst({ where: { paymentTransactionId: { equals: txn, mode: "insensitive" } }, select: { id: true } }),
+    prisma.payment.findFirst({ where: { transactionId: { equals: txn, mode: "insensitive" } }, select: { id: true } })
+  ]);
+  res.json({ available: !usedOnUser && !usedOnPayment });
 });
 
 module.exports = router;

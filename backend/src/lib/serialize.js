@@ -34,6 +34,17 @@ function mapUserWrite(body = {}) {
   delete b.updatedAt;
   delete b.passwordHash; // never mass-assignable through PATCH
 
+  // These columns are registration's own payment proof — nothing else may
+  // ever write them again (that's exactly what let a later donation/vyawastha
+  // upload silently overwrite and permanently lose a member's registration
+  // proof). Every other payment purpose goes through POST /api/payments
+  // instead, which creates its own Payment row and never touches these.
+  delete b.paymentScreenshotUrl;
+  delete b.paymentTransactionId;
+  delete b.paymentAmount;
+  delete b.paymentOcrVerified;
+  delete b.paymentBankVerified;
+
   if ("postingDistrict" in b) {
     b.postingDistrictId = b.postingDistrict || null;
     delete b.postingDistrict;

@@ -46,17 +46,37 @@ router.post("/webhook", async (req, res) => {
   let matched = false;
   if (utrNumber && amount) {
     const utrNorm = normalizeUtr(utrNumber);
-    const candidates = await prisma.user.findMany({
-      where: { paymentTransactionId: { not: null }, paymentBankVerified: false },
-      select: { id: true, paymentTransactionId: true, paymentAmount: true }
-    });
-    const hit = candidates.find(
+
+    // Registration payments (User.paymentTransactionId) and every donation/
+    // vyawastha payment (its own Payment row) are both eligible — a real bank
+    // credit SMS should verify whichever of them it's actually for.
+    const [userCandidates, paymentCandidates] = await Promise.all([
+      prisma.user.findMany({
+        where: { paymentTransactionId: { not: null }, paymentBankVerified: false },
+        select: { id: true, paymentTransactionId: true, paymentAmount: true }
+      }),
+      prisma.payment.findMany({
+        where: { transactionId: { not: null }, bankVerified: false },
+        select: { id: true, userId: true, transactionId: true, amount: true }
+      })
+    ]);
+
+    const userHit = userCandidates.find(
       (u) => normalizeUtr(u.paymentTransactionId) === utrNorm && Number(u.paymentAmount) === Number(amount)
     );
-    if (hit) {
-      await prisma.user.update({ where: { id: hit.id }, data: { paymentBankVerified: true } });
-      await prisma.bankSms.update({ where: { id: record.id }, data: { status: "matched", matchedUserId: hit.id } });
+    if (userHit) {
+      await prisma.user.update({ where: { id: userHit.id }, data: { paymentBankVerified: true } });
+      await prisma.bankSms.update({ where: { id: record.id }, data: { status: "matched", matchedUserId: userHit.id } });
       matched = true;
+    } else {
+      const paymentHit = paymentCandidates.find(
+        (p) => normalizeUtr(p.transactionId) === utrNorm && Number(p.amount) === Number(amount)
+      );
+      if (paymentHit) {
+        await prisma.payment.update({ where: { id: paymentHit.id }, data: { bankVerified: true } });
+        await prisma.bankSms.update({ where: { id: record.id }, data: { status: "matched", matchedUserId: paymentHit.userId } });
+        matched = true;
+      }
     }
   }
 

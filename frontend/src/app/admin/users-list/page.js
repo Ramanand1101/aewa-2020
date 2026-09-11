@@ -46,6 +46,19 @@ export default function AdminUsersListPage() {
   const [resp, setResp] = useState({ users: [], total: 0, page: 1, pages: 1 });
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
+  // Registration's own payment still reads straight off u.payment* (now
+  // permanently isolated from donation/vyawastha — see Payment model comment
+  // in schema.prisma). Every other payment purpose lives in its own Payment
+  // row, fetched lazily per member the first time their row is expanded.
+  const [otherPayments, setOtherPayments] = useState({}); // { [userId]: Payment[] }
+
+  useEffect(() => {
+    if (!openId || otherPayments[openId] !== undefined) return;
+    apiFetch(`/api/payments/user/${openId}`)
+      .then((d) => setOtherPayments((prev) => ({ ...prev, [openId]: (d.payments || []).filter((p) => p.purpose !== "registration") })))
+      .catch(() => setOtherPayments((prev) => ({ ...prev, [openId]: [] })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId]);
 
   useEffect(() => {
     apiFetch("/api/locations/districts")
@@ -202,6 +215,38 @@ export default function AdminUsersListPage() {
                         >
                           Download Receipt
                         </button>
+                      </div>
+                    )}
+                    {otherPayments[u._id]?.length > 0 && (
+                      <div className="mt-5 border-t border-ink/10 pt-4">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-ink/45">
+                          Other Payments ({otherPayments[u._id].length})
+                        </p>
+                        <div className="mt-2 space-y-2">
+                          {otherPayments[u._id].map((p) => (
+                            <div key={p._id || p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                              <Badge>{p.purpose}</Badge>
+                              <span className="text-ink/60">{fmtDateTime(p.createdAt)}</span>
+                              <span className="font-semibold text-ink">
+                                {p.amount ? "₹" + Number(p.amount).toLocaleString("en-IN") : "—"}
+                              </span>
+                              <span className="break-anywhere text-ink/70">{p.transactionId || "—"}</span>
+                              <span className={p.ocrVerified ? "font-semibold text-green" : "text-ink/45"}>
+                                {p.ocrVerified ? "OCR ✓" : "OCR ✗"}
+                              </span>
+                              {p.screenshotUrl && (
+                                <a
+                                  href={assetUrl(p.screenshotUrl)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold text-navy underline"
+                                >
+                                  screenshot
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </td>

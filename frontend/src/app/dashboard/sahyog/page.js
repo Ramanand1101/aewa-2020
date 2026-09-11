@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { assetUrl } from "@/lib/api";
+import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import { openDonationReceipt } from "@/lib/receipt";
 import { useMember } from "../layout";
@@ -24,12 +25,22 @@ function Field({ label, value, accent }) {
 export default function DashSahyogPage() {
   const { t } = useLanguage();
   const { user } = useMember();
+  const [payment, setPayment] = useState(null); // most recent donation payment, or undefined once loaded-and-empty
+  const [loaded, setLoaded] = useState(false);
 
-  if (!user) return null;
+  useEffect(() => {
+    if (!user) return;
+    apiFetch("/api/payments/mine?purpose=donation")
+      .then((d) => setPayment(d.payments?.[0] || null))
+      .catch(() => setPayment(null))
+      .finally(() => setLoaded(true));
+  }, [user]);
 
-  const hasPayment = user.paymentTransactionId || user.paymentAmount || user.paymentScreenshotUrl;
-  const donatedOn = fmtDate(user.lastContributionAt || user.updatedAt);
-  const statusText = user.paymentOcrVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending");
+  if (!user || !loaded) return null;
+
+  const hasPayment = Boolean(payment);
+  const donatedOn = fmtDate(payment?.createdAt);
+  const statusText = payment?.ocrVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending");
 
   return (
     <div>
@@ -55,25 +66,25 @@ export default function DashSahyogPage() {
             </p>
             <p className="mt-0.5 text-xs font-semibold text-ink/50">{t("dash.sahyog.vyawasthaCard")}</p>
             <Field label={t("dash.sahyog.donatedOn")} value={donatedOn} />
-            {user.paymentTransactionId && <Field label={t("dash.sahyog.txnId")} value={user.paymentTransactionId} />}
-            <Field label={t("dash.sahyog.amount")} value={inr(user.paymentAmount)} accent />
+            {payment.transactionId && <Field label={t("dash.sahyog.txnId")} value={payment.transactionId} />}
+            <Field label={t("dash.sahyog.amount")} value={inr(payment.amount)} accent />
             <span
               className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
-                user.paymentOcrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
+                payment.ocrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
               }`}
             >
               {statusText}
             </span>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
-                onClick={() => openDonationReceipt(user, user.paymentAmount, donatedOn)}
+                onClick={() => openDonationReceipt(user, payment.amount, donatedOn)}
                 className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
               >
                 {t("dash.sahyog.downloadReceipt")}
               </button>
-              {user.paymentScreenshotUrl && (
+              {payment.screenshotUrl && (
                 <a
-                  href={assetUrl(user.paymentScreenshotUrl)}
+                  href={assetUrl(payment.screenshotUrl)}
                   target="_blank"
                   rel="noreferrer"
                   className="round-lg border border-green px-4 py-2 text-xs font-bold text-green transition hover:bg-green hover:text-white"

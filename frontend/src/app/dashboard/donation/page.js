@@ -36,16 +36,18 @@ export default function DonationUploadPage() {
     setDone(false);
     try {
       // Same rigour as registration: OCR-checked screenshot + transaction ID,
-      // amount locked to the screenshot, and flagged for admin verification
-      // (paymentBankVerified reset to false).
-      await apiFetch(`/api/users/${user._id}`, {
-        method: "PATCH",
+      // amount locked to the screenshot. Its own Payment row (purpose:
+      // "donation") — NOT a User.payment* write — so this can never clobber
+      // this member's registration payment proof (see schema.prisma's Payment
+      // model comment for why that used to happen).
+      await apiFetch("/api/payments", {
+        method: "POST",
         body: JSON.stringify({
-          paymentScreenshotUrl: shotUrl,
-          paymentTransactionId: txn.trim(),
-          paymentAmount: amount ? Number(amount) : undefined,
-          paymentOcrVerified: ocrVerified,
-          paymentBankVerified: false
+          purpose: "donation",
+          screenshotUrl: shotUrl,
+          transactionId: txn.trim(),
+          amount: amount ? Number(amount) : undefined,
+          ocrVerified
         })
       });
       const me = await apiFetch("/api/auth/me");
