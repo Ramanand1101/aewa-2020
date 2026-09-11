@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import { TableShell, Th, Td, EmptyRow, PageHeading, SelectField, btn } from "@/components/admin/ui";
+import { DIVISION_NAMES } from "@/lib/divisions";
 
 export default function LocationsPage() {
   const admin = useAdminUser();
@@ -105,24 +106,28 @@ export default function LocationsPage() {
                 <Td className="text-ink/60">{d.state}</Td>
                 <Td>
                   {canEdit ? (
-                    <button
-                      onClick={async () => {
-                        const division = window.prompt(`Division for ${d.name}:`, d.division || "");
-                        if (division === null) return;
+                    <select
+                      value={d.division || ""}
+                      onChange={async (e) => {
                         try {
                           await apiFetch(`/api/locations/districts/${d._id}`, {
                             method: "PATCH",
-                            body: JSON.stringify({ division: division.trim() })
+                            body: JSON.stringify({ division: e.target.value })
                           });
                           loadDistricts();
                         } catch (err) {
                           setError(err.message || "Could not update division");
                         }
                       }}
-                      className="text-xs font-semibold text-saffron underline"
+                      className="rounded-md border border-ink/20 bg-white px-2 py-1 text-xs focus:border-saffron focus:outline-none"
                     >
-                      {d.division || "Set division"}
-                    </button>
+                      <option value="">— none —</option>
+                      {DIVISION_NAMES.map((div) => (
+                        <option key={div} value={div}>
+                          {div}
+                        </option>
+                      ))}
+                    </select>
                   ) : (
                     <span className="text-xs text-ink/60">{d.division || "—"}</span>
                   )}

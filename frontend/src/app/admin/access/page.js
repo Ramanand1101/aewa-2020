@@ -88,11 +88,11 @@ export default function AccessControlPage() {
     <div>
       <PageHeading
         title="Access Control"
-        subtitle="Choose which sections each District / State Team admin can manage. Super Admins always have full access."
+        subtitle="Choose which sections each Division / State Team admin can manage. Super Admins always have full access."
       />
 
       {admins.length === 0 ? (
-        <p className="mt-6 text-ink/45">No District/State Team admins yet. Set a member's role to “District Team” or “State Team” from the Members page first.</p>
+        <p className="mt-6 text-ink/45">No Division/State Team admins yet. Set a member's role to “Division Team” or “State Team” from the Members page first.</p>
       ) : (
         <div className="mt-6 space-y-6">
           {admins.map((a) => (

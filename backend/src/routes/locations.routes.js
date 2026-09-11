@@ -12,10 +12,12 @@ router.get("/states", async (_req, res) => {
 });
 
 router.get("/districts", async (req, res) => {
-  const where = req.query.state ? { state: req.query.state } : {};
+  const where = {};
+  if (req.query.state) where.state = req.query.state;
+  if (req.query.division) where.division = req.query.division;
   const districts = await prisma.district.findMany({
     where,
-    select: { id: true, name: true, state: true },
+    select: { id: true, name: true, state: true, division: true },
     orderBy: { name: "asc" }
   });
   res.json({ districts: withMongoIds(districts) });

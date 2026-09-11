@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
+import { DIVISION_NAMES } from "@/lib/divisions";
 import {
   Badge,
   TableShell,
@@ -21,14 +22,15 @@ import {
 
 const STATUS_OPTS = ["pending", "active", "suspended"];
 const TYPE_OPTS = ["A", "B", "C", "D"];
+// district_team is retired in favour of division_team — kept in ROLE_LABEL
+// only so any lingering old record still renders a sensible label.
 const ROLE_OPTS = [
   { value: "member", label: "Member" },
-  { value: "district_team", label: "District Team" },
   { value: "division_team", label: "Division Team" },
   { value: "state_team", label: "State Team" },
   { value: "super_admin", label: "Super Admin" }
 ];
-const ROLE_LABEL = Object.fromEntries(ROLE_OPTS.map((o) => [o.value, o.label]));
+const ROLE_LABEL = { district_team: "District Team", ...Object.fromEntries(ROLE_OPTS.map((o) => [o.value, o.label])) };
 
 export default function MembersPage() {
   return (
@@ -53,11 +55,15 @@ function MembersInner() {
   const [busyId, setBusyId] = useState(null);
   const [districts, setDistricts] = useState([]);
 
-  // District filter is only useful above district level (a District Team admin
-  // is already locked to one district on the backend).
+  // District filter is only useful above district level — a division_team
+  // admin is already locked to their division's districts on the backend, so
+  // only offer those in the dropdown too (state_team similarly, by state).
   useEffect(() => {
     if (!admin || admin.role === "district_team") return;
-    const qs = admin.role === "state_team" && admin.state ? `?state=${encodeURIComponent(admin.state)}` : "";
+    const params = new URLSearchParams();
+    if (admin.role === "state_team" && admin.state) params.set("state", admin.state);
+    if (admin.role === "division_team" && admin.division) params.set("division", admin.division);
+    const qs = params.toString() ? `?${params}` : "";
     apiFetch(`/api/locations/districts${qs}`)
       .then((d) => setDistricts(d.districts || []))
       .catch(() => {});
@@ -179,32 +185,44 @@ function MembersInner() {
               </Td>
               <Td>
                 {admin?.role === "super_admin" ? (
-                  <select
-                    value={u.role}
-                    disabled={busyId === u._id || u._id === admin._id}
-                    onChange={(e) => {
-                      const role = e.target.value;
-                      if (role === "division_team") {
-                        const division = window.prompt(
-                          "Division name this admin oversees (e.g. Ayodhya, Lucknow):",
-                          u.division || ""
-                        );
-                        if (division === null) return;
-                        patch(u._id, { role, division: division.trim() });
-                      } else {
-                        patch(u._id, { role });
-                      }
-                    }}
-                    className="rounded-md border border-ink/20 bg-white px-2 py-1 text-xs capitalize focus:border-saffron focus:outline-none disabled:opacity-50"
-                  >
-                    {ROLE_OPTS.map((r) => (
-                      <option key={r.value} value={r.value}>
-                        {r.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex flex-col gap-1">
+                    <select
+                      value={u.role}
+                      disabled={busyId === u._id || u._id === admin._id}
+                      onChange={(e) => {
+                        const role = e.target.value;
+                        // Default to the first division so scoping is never
+                        // left blank — the dropdown below lets them fix it.
+                        patch(u._id, role === "division_team" ? { role, division: u.division || DIVISION_NAMES[0] } : { role });
+                      }}
+                      className="rounded-md border border-ink/20 bg-white px-2 py-1 text-xs capitalize focus:border-saffron focus:outline-none disabled:opacity-50"
+                    >
+                      {ROLE_OPTS.map((r) => (
+                        <option key={r.value} value={r.value}>
+                          {r.label}
+                        </option>
+                      ))}
+                    </select>
+                    {u.role === "division_team" && (
+                      <select
+                        value={u.division || ""}
+                        disabled={busyId === u._id}
+                        onChange={(e) => patch(u._id, { division: e.target.value })}
+                        className="rounded-md border border-green/40 bg-green/5 px-2 py-1 text-xs font-semibold text-ink focus:border-saffron focus:outline-none disabled:opacity-50"
+                      >
+                        {DIVISION_NAMES.map((d) => (
+                          <option key={d} value={d}>
+                            {d} Division
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
                 ) : (
-                  <span className="text-xs text-ink/60">{ROLE_LABEL[u.role] || u.role}</span>
+                  <span className="text-xs text-ink/60">
+                    {ROLE_LABEL[u.role] || u.role}
+                    {u.role === "division_team" && u.division ? ` · ${u.division}` : ""}
+                  </span>
                 )}
               </Td>
               <Td>
