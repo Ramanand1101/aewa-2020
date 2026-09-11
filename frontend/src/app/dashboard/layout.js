@@ -54,8 +54,18 @@ export default function DashboardLayout({ children }) {
       return;
     }
     apiFetch("/api/auth/me")
-      .then((d) => (d.user ? setUser(d.user) : router.push("/login")))
-      .catch(() => router.push("/login"))
+      .then((d) => {
+        if (d.user) return setUser(d.user);
+        // Account no longer exists (e.g. deleted by an admin) — the stored
+        // token/user are stale, so drop them instead of leaving the navbar
+        // showing a signed-in identity that can't actually do anything.
+        clearSession();
+        router.push("/login");
+      })
+      .catch(() => {
+        clearSession();
+        router.push("/login");
+      })
       .finally(() => setLoading(false));
   }, [router]);
 

@@ -66,13 +66,24 @@ export default function AdminLayout({ children }) {
     }
     apiFetch("/api/auth/me")
       .then(({ user }) => {
-        if (!user || !["district_team", "division_team", "state_team", "super_admin"].includes(user.role)) {
+        if (!user) {
+          // Account no longer exists (e.g. deleted by an admin) — drop the
+          // stale token/user instead of leaving the navbar showing a
+          // signed-in identity that can't actually do anything.
+          clearSession();
+          router.replace("/login");
+          return;
+        }
+        if (!["district_team", "division_team", "state_team", "super_admin"].includes(user.role)) {
           router.replace("/dashboard");
           return;
         }
         setState({ loading: false, user });
       })
-      .catch(() => router.replace("/login"));
+      .catch(() => {
+        clearSession();
+        router.replace("/login");
+      });
   }, [router]);
 
   useEffect(() => setOpen(false), [pathname]);

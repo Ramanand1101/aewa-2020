@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
-import { getStoredUser } from "@/lib/api";
+import { apiFetch, getStoredUser, clearSession } from "@/lib/api";
 import LanguageToggle from "@/components/LanguageToggle";
 
 const LINK_KEYS = [
@@ -25,6 +25,21 @@ export default function Navbar() {
 
   // localStorage is client-only — read after mount so SSR markup stays stable.
   useEffect(() => setUser(getStoredUser()), [pathname]);
+
+  // One-time background check: if the cached account was deleted (or the
+  // token's otherwise dead) don't keep showing a signed-in identity that
+  // can't actually do anything — drop it.
+  useEffect(() => {
+    if (!getStoredUser()) return;
+    apiFetch("/api/auth/me")
+      .then((d) => {
+        if (!d.user) {
+          clearSession();
+          setUser(null);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const initial = (user?.name || "?").trim().charAt(0).toUpperCase();
