@@ -9,6 +9,66 @@ const BLUE = [30, 64, 175];
 const NAVY = [34, 57, 43];
 const GOLD = [217, 154, 61];
 
+// Show the finished PDF in an on-page preview before actually saving it, so
+// the user can check it looks right first instead of a file just landing in
+// Downloads. Built with plain DOM (not a React modal) since this file is
+// called directly from onClick handlers across several unrelated pages.
+// The overlay itself — not window.open — hosts the preview, so it's never
+// popup-blocked; the in-modal Download button is its own fresh click, which
+// keeps doc.save() safely tied to a real user gesture on mobile.
+function previewThenSave(doc, filename) {
+  const blobUrl = doc.output("bloburl");
+
+  const overlay = document.createElement("div");
+  overlay.style.cssText =
+    "position:fixed;inset:0;z-index:9999;background:rgba(32,38,28,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;";
+
+  const frame = document.createElement("iframe");
+  frame.src = blobUrl;
+  frame.title = filename;
+  frame.style.cssText =
+    "width:100%;max-width:640px;height:75vh;border:none;border-radius:10px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,0.4);";
+
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex;gap:10px;";
+
+  const cleanup = () => {
+    if (overlay.parentNode) document.body.removeChild(overlay);
+    URL.revokeObjectURL(blobUrl);
+    document.removeEventListener("keydown", onKey);
+  };
+  function onKey(e) {
+    if (e.key === "Escape") cleanup();
+  }
+  document.addEventListener("keydown", onKey);
+  overlay.addEventListener("mousedown", (e) => {
+    if (e.target === overlay) cleanup();
+  });
+
+  const downloadBtn = document.createElement("button");
+  downloadBtn.type = "button";
+  downloadBtn.textContent = "Download";
+  downloadBtn.style.cssText =
+    "background:#84AF50;color:#fff;font-weight:700;font-size:14px;padding:10px 26px;border-radius:8px;border:none;cursor:pointer;";
+  downloadBtn.onclick = () => {
+    doc.save(filename);
+    cleanup();
+  };
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.textContent = "Close";
+  closeBtn.style.cssText =
+    "background:#fff;color:#20261C;font-weight:700;font-size:14px;padding:10px 26px;border-radius:8px;border:none;cursor:pointer;";
+  closeBtn.onclick = cleanup;
+
+  row.appendChild(downloadBtn);
+  row.appendChild(closeBtn);
+  overlay.appendChild(frame);
+  overlay.appendChild(row);
+  document.body.appendChild(overlay);
+}
+
 const money = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
 
 // Amount in words, Indian numbering (lakh / crore). Whole rupees only.
@@ -192,11 +252,7 @@ async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) 
 
   doc.setProperties({ title });
 
-  // jsPDF's own save() (blob + a hidden <a download> click) works reliably on
-  // both desktop and mobile browsers — window.open() after these awaited
-  // image fetches is no longer tied closely enough to the click to count as
-  // "user-initiated" on mobile Safari/Chrome, so it silently gets blocked.
-  doc.save(filename);
+  previewThenSave(doc, filename);
 }
 
 // Faithful reproduction of the association's printed DONATION RECEIPT book —
@@ -335,7 +391,7 @@ export async function openDonationReceipt(user, amount, date) {
   doc.text("Sign. of Authorized Members of Society", R, sy + 8, { align: "right" });
 
   doc.setProperties({ title: `AEWA Donation Receipt - ${user.membershipId || user.name}` });
-  doc.save(`AEWA-Receipt-${user.membershipId || "donation"}.pdf`);
+  previewThenSave(doc, `AEWA-Receipt-${user.membershipId || "donation"}.pdf`);
 }
 
 export function openKanyadanReceipt(user, k) {
@@ -524,7 +580,5 @@ export async function openIdCard(user, categoryLabel) {
 
   doc.setProperties({ title: `AEWA ID Card - ${user.membershipId || user.name}` });
 
-  // See the comment in openReceiptPdf — save() works reliably on mobile,
-  // window.open() after these awaited image fetches often doesn't.
-  doc.save(`AEWA-IDCard-${user.membershipId || "member"}.pdf`);
+  previewThenSave(doc, `AEWA-IDCard-${user.membershipId || "member"}.pdf`);
 }
