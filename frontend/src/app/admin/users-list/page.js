@@ -15,6 +15,7 @@ import {
   SelectField,
   SearchField,
   Badge,
+  btn,
   fmtDate,
   fmtDateTime
 } from "@/components/admin/ui";
@@ -27,6 +28,45 @@ function maskAadhaar(a) {
   const s = String(a || "");
   if (s.length < 6) return s || "—";
   return s.slice(0, 4) + "******" + s.slice(-2);
+}
+
+const csvEsc = (v) => {
+  const s = String(v ?? "");
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+
+const CSV_HEAD = [
+  "Membership ID", "Name", "Aadhaar", "Phone", "Email", "Category", "Status",
+  "Address", "District", "Block", "Registered At"
+];
+
+function csvRow(u) {
+  return [
+    u.membershipId,
+    u.name,
+    maskAadhaar(u.aadhaarNumber), // same masking shown on-screen — never export the raw number
+    u.phone,
+    u.email,
+    u.userType,
+    u.status,
+    u.address,
+    u.postingDistrict?.name,
+    u.postingBlock?.name,
+    fmtDateTime(u.joinedAt || u.createdAt)
+  ].map(csvEsc);
+}
+
+function downloadCsv(filename, rows) {
+  const lines = [CSV_HEAD.join(","), ...rows.map((r) => r.join(","))];
+  // BOM so Excel opens the UTF-8 (Hindi names/addresses) correctly; CRLF line ends.
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
 function Detail({ label, value }) {
@@ -46,6 +86,7 @@ export default function AdminUsersListPage() {
   const [resp, setResp] = useState({ users: [], total: 0, page: 1, pages: 1 });
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
+  const [exporting, setExporting] = useState(false);
   // Registration's own payment still reads straight off u.payment* (now
   // permanently isolated from donation/vyawastha — see Payment model comment
   // in schema.prisma). Every other payment purpose lives in its own Payment
@@ -90,6 +131,36 @@ export default function AdminUsersListPage() {
     setFilters((f) => ({ ...f, [key]: value }));
   }
 
+  // Exports every member matching the current filters — not just the page on
+  // screen — looping /admin/all (capped at 100/request server-side) until done.
+  async function exportCsv() {
+    setExporting(true);
+    try {
+      const params = new URLSearchParams({ limit: "100" });
+      if (filters.status) params.set("status", filters.status);
+      if (filters.userType) params.set("userType", filters.userType);
+      if (filters.district) params.set("district", filters.district);
+      if (filters.q) params.set("q", filters.q);
+
+      let all = [];
+      let p = 1;
+      // eslint-disable-next-line no-constant-condition
+      while (true) {
+        params.set("page", String(p));
+        const d = await apiFetch(`/api/users/admin/all?${params}`);
+        all = all.concat(d.users || []);
+        if (p >= (d.pages || 1)) break;
+        p++;
+      }
+
+      downloadCsv(`aewa-members-${new Date().toISOString().slice(0, 10)}.csv`, all.map(csvRow));
+    } catch (e) {
+      alert(e.message || "Export failed");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const startIndex = (resp.page - 1) * 25;
 
   return (
@@ -97,7 +168,11 @@ export default function AdminUsersListPage() {
       <PageHeading
         title="Users List"
         subtitle={`${resp.total.toLocaleString("en-IN")} registered member${resp.total === 1 ? "" : "s"} — click a row for full details.`}
-      />
+      >
+        <button onClick={exportCsv} disabled={exporting || resp.total === 0} className={btn("ghost")}>
+          {exporting ? "Exporting…" : "Download CSV"}
+        </button>
+      </PageHeading>
 
       <Toolbar>
         <SelectField label="Status" value={filters.status} onChange={(v) => setFilter("status", v)} options={STATUS_OPTS} />
