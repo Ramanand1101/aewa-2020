@@ -37,7 +37,8 @@ const csvEsc = (v) => {
 
 const CSV_HEAD = [
   "Membership ID", "Name", "Aadhaar", "Phone", "Email", "Category", "Status",
-  "Address", "District", "Block", "Registered At"
+  "Address", "District", "Block", "Registered At",
+  "Transaction ID", "Amount Paid", "OCR Verified", "Payment Screenshot URL"
 ];
 
 function csvRow(u) {
@@ -52,7 +53,15 @@ function csvRow(u) {
     u.address,
     u.postingDistrict?.name,
     u.postingBlock?.name,
-    fmtDateTime(u.joinedAt || u.createdAt)
+    fmtDateTime(u.joinedAt || u.createdAt),
+    // Registration's own payment — same fields the detail view's top summary
+    // shows (never overwritten by a later donation/vyawastha payment, see
+    // schema.prisma's Payment model comment). A CSV cell can't hold an image,
+    // so the screenshot is its URL — open it to view.
+    u.paymentTransactionId,
+    u.paymentAmount,
+    u.paymentOcrVerified ? "Yes" : "No",
+    u.paymentScreenshotUrl ? assetUrl(u.paymentScreenshotUrl) : ""
   ].map(csvEsc);
 }
 
