@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { apiFetch, getToken, clearSession } from "@/lib/api";
+import { apiFetch, getToken, getStoredUser, clearSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
 
@@ -63,6 +63,14 @@ export default function AdminLayout({ children }) {
     if (!getToken()) {
       router.replace("/login");
       return;
+    }
+    // If a valid-looking admin session is already cached (e.g. the tab was
+    // backgrounded and the browser reloaded it on return), render from that
+    // immediately instead of blanking the whole panel behind a spinner
+    // while /api/auth/me revalidates in the background below.
+    const cached = getStoredUser();
+    if (cached && ["district_team", "division_team", "state_team", "super_admin"].includes(cached.role)) {
+      setState({ loading: false, user: cached });
     }
     apiFetch("/api/auth/me")
       .then(({ user }) => {

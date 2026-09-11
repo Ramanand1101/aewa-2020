@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import { PageHeading, btn } from "@/components/admin/ui";
+import CustomSelect from "@/components/CustomSelect";
 
 const FEATURES = [
   { key: "members", label: "Members" },
@@ -121,26 +122,29 @@ export default function AccessControlPage() {
                 </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                {FEATURES.map((f) => {
-                  const on = draft[a._id]?.has(f.key);
-                  return (
-                    <label
-                      key={f.key}
-                      className={`flex cursor-pointer items-center gap-2 border px-3 py-2 text-sm ${
-                        on ? "border-green bg-green/5 font-semibold text-ink" : "border-ink/15 text-ink/70"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={!!on}
-                        onChange={() => toggle(a._id, f.key)}
-                        className="accent-green"
-                      />
-                      {f.label}
-                    </label>
-                  );
-                })}
+              <div className="mt-4 max-w-md">
+                <CustomSelect
+                  multiple
+                  options={FEATURES.map((f) => ({ value: f.key, label: f.label }))}
+                  value={[...(draft[a._id] || [])]}
+                  onChange={(keys) => setDraft((d) => ({ ...d, [a._id]: new Set(keys) }))}
+                  placeholder="Select sections…"
+                />
+                {draft[a._id]?.size > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {FEATURES.filter((f) => draft[a._id]?.has(f.key)).map((f) => (
+                      <span
+                        key={f.key}
+                        className="round-full flex items-center gap-1 border border-green/40 bg-green/5 px-2.5 py-1 text-xs font-semibold text-ink"
+                      >
+                        {f.label}
+                        <button type="button" onClick={() => toggle(a._id, f.key)} className="text-ink/40 hover:text-red-600" aria-label={`Remove ${f.label}`}>
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="mt-4 flex items-center gap-3">
