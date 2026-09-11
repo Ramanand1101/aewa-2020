@@ -28,7 +28,7 @@ export const TRANSLATIONS = {
   "footer.usersList": { hi: "Users List", en: "Users List" },
   "footer.kanyadanYojana": { hi: "Kanyadan Yojana", en: "Kanyadan Yojana" },
   "footer.vyawasthaShulk": { hi: "Vyawastha Shulk", en: "Vyawastha Shulk" },
-  "footer.districtLogin": { hi: "मंडल स्तर लॉगिन", en: "Division Level Login" },
+  "footer.districtLogin": { hi: "Division Level Login", en: "Division Level Login" },
   "footer.contactUs": { hi: "Contact Us", en: "Contact Us" },
   "footer.contactNote": { hi: "किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "For any issue, please contact your district team." },
   "footer.contactForm": { hi: "Contact Form →", en: "Contact Form →" },
