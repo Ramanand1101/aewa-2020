@@ -46,6 +46,7 @@ function MembersInner() {
   const [filters, setFilters] = useState({
     status: search.get("status") || "",
     userType: "",
+    division: "",
     district: "",
     q: ""
   });
@@ -74,6 +75,7 @@ function MembersInner() {
     const params = new URLSearchParams({ page: String(page), limit: "20" });
     if (filters.status) params.set("status", filters.status);
     if (filters.userType) params.set("userType", filters.userType);
+    if (filters.division) params.set("division", filters.division);
     if (filters.district) params.set("district", filters.district);
     if (filters.q) params.set("q", filters.q);
     apiFetch(`/api/users/admin/all?${params}`)
@@ -89,7 +91,9 @@ function MembersInner() {
 
   function setFilter(key, value) {
     setPage(1);
-    setFilters((f) => ({ ...f, [key]: value }));
+    // Changing the division invalidates whatever specific district was
+    // picked — clear it so the two filters can't disagree.
+    setFilters((f) => ({ ...f, [key]: value, ...(key === "division" ? { district: "" } : {}) }));
   }
 
   async function patch(id, body) {
@@ -103,6 +107,9 @@ function MembersInner() {
       setBusyId(null);
     }
   }
+
+  // District dropdown narrows to the picked division's districts, if any.
+  const districtOptions = filters.division ? districts.filter((d) => d.division === filters.division) : districts;
 
   async function remove(id, name) {
     if (!window.confirm(`Permanently delete "${name}"? This cannot be undone.`)) return;
@@ -134,12 +141,20 @@ function MembersInner() {
           onChange={(v) => setFilter("userType", v)}
           options={TYPE_OPTS}
         />
+        {!["district_team", "division_team"].includes(admin?.role) && (
+          <SelectField
+            label="Division"
+            value={filters.division}
+            onChange={(v) => setFilter("division", v)}
+            options={DIVISION_NAMES}
+          />
+        )}
         {admin?.role !== "district_team" && (
           <SelectField
             label="District"
             value={filters.district}
             onChange={(v) => setFilter("district", v)}
-            options={districts.map((d) => ({ value: d._id, label: d.name }))}
+            options={districtOptions.map((d) => ({ value: d._id, label: d.name }))}
           />
         )}
         <SearchField

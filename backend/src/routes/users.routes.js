@@ -61,7 +61,7 @@ router.get("/", async (req, res) => {
 
 // Admin-only: full member list across every status, filterable + paginated.
 router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
-  const { status, userType, district, role, q, page = 1, limit = 20 } = req.query;
+  const { status, userType, district, division, role, q, page = 1, limit = 20 } = req.query;
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
 
@@ -69,11 +69,24 @@ router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistric
   if (status) where.status = status;
   if (userType) where.userType = userType;
   if (role) where.role = role;
+
+  // A `division` filter narrows to that division's districts, resolved here
+  // (Prisma has no cross-table where-on-relation-field for a plain string
+  // column) and then intersected with whatever scope/district filter applies.
+  let divisionDistrictIds = null;
+  if (division) {
+    const rows = await prisma.district.findMany({ where: { division }, select: { id: true } });
+    divisionDistrictIds = rows.map((r) => r.id);
+  }
+
   if (req.scope) {
-    where.postingDistrictId =
-      district && req.scope.districtIds.includes(district) ? district : { in: req.scope.districtIds };
+    let allowed = district && req.scope.districtIds.includes(district) ? [district] : req.scope.districtIds;
+    if (divisionDistrictIds) allowed = allowed.filter((id) => divisionDistrictIds.includes(id));
+    where.postingDistrictId = { in: allowed };
   } else if (district) {
     where.postingDistrictId = district;
+  } else if (divisionDistrictIds) {
+    where.postingDistrictId = { in: divisionDistrictIds };
   }
   if (ci(q)) {
     where.OR = [
