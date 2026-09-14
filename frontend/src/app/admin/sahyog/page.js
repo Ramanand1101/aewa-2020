@@ -370,63 +370,124 @@ export default function SahyogPage() {
         />
       </Toolbar>
 
-      <TableShell
-        head={
-          <>
-            <Th>Alert #</Th>
-            <Th>Member</Th>
-            <Th>District</Th>
-            <Th>Reason</Th>
-            <Th>Amount</Th>
-            <Th>Date</Th>
-            <Th>Status</Th>
-            <Th className="text-right">Actions</Th>
-          </>
-        }
-      >
+      {/* Mobile: cards — the sm+ table needs a horizontal scroll to reach
+          Amount/Date/Status/Actions, which is easy to miss on a phone. */}
+      <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <EmptyRow colSpan={8}>Loading…</EmptyRow>
+          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
         ) : cases.length === 0 ? (
-          <EmptyRow colSpan={8}>No sahyog cases.</EmptyRow>
+          <p className="py-8 text-center text-sm text-ink/50">No sahyog cases.</p>
         ) : (
           cases.map((c) => (
-            <tr key={c._id} className="hover:bg-navy/[0.02]">
-              <Td className="font-mono text-xs">{c.alertNumber}</Td>
-              <Td>
-                <div className="font-medium text-ink">{c.memberName}</div>
-                <div className="font-mono text-xs text-ink/45">{c.membershipId || "—"}</div>
-              </Td>
-              <Td>{c.district}</Td>
-              <Td className="capitalize">{c.reason}</Td>
-              <Td className="font-semibold">{fmtINR(c.amountCollected)}</Td>
-              <Td className="text-xs text-ink/60">{fmtDate(c.date)}</Td>
-              <Td>
+            <div key={c._id} className="round-xl border border-ink/10 bg-white p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-ink/40">Alert #{c.alertNumber}</p>
+                  <p className="truncate font-bold text-ink">{c.memberName}</p>
+                  <p className="font-mono text-xs text-ink/45">{c.membershipId || "—"}</p>
+                </div>
                 <Badge>{c.status}</Badge>
-              </Td>
-              <Td className="text-right">
-                <div className="flex justify-end gap-1.5">
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/40">District</p>
+                  <p className="text-ink">{c.district}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/40">Reason</p>
+                  <p className="capitalize text-ink">{c.reason}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/40">Amount</p>
+                  <p className="font-semibold text-ink">{fmtINR(c.amountCollected)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/40">Date</p>
+                  <p className="text-ink">{fmtDate(c.date)}</p>
+                </div>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <button
+                  disabled={busyId === c._id}
+                  onClick={() => setStatus(c._id, c.status === "ongoing" ? "completed" : "ongoing")}
+                  className={btn("ghost") + " flex-1 !py-1.5 text-xs"}
+                >
+                  Mark {c.status === "ongoing" ? "completed" : "ongoing"}
+                </button>
+                {admin?.role === "super_admin" && (
                   <button
                     disabled={busyId === c._id}
-                    onClick={() => setStatus(c._id, c.status === "ongoing" ? "completed" : "ongoing")}
-                    className={btn("ghost") + " !px-2.5 !py-1 text-xs"}
+                    onClick={() => remove(c._id)}
+                    className={btn("danger") + " flex-1 !py-1.5 text-xs"}
                   >
-                    Mark {c.status === "ongoing" ? "completed" : "ongoing"}
+                    Delete
                   </button>
-                  {admin?.role === "super_admin" && (
-                    <button
-                      disabled={busyId === c._id}
-                      onClick={() => remove(c._id)}
-                      className={btn("danger") + " !px-2.5 !py-1 text-xs"}
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </Td>
-            </tr>
+                )}
+              </div>
+            </div>
           ))
         )}
-      </TableShell>
+      </div>
+
+      <div className="hidden sm:block">
+        <TableShell
+          head={
+            <>
+              <Th>Alert #</Th>
+              <Th>Member</Th>
+              <Th>District</Th>
+              <Th>Reason</Th>
+              <Th>Amount</Th>
+              <Th>Date</Th>
+              <Th>Status</Th>
+              <Th className="text-right">Actions</Th>
+            </>
+          }
+        >
+          {loading ? (
+            <EmptyRow colSpan={8}>Loading…</EmptyRow>
+          ) : cases.length === 0 ? (
+            <EmptyRow colSpan={8}>No sahyog cases.</EmptyRow>
+          ) : (
+            cases.map((c) => (
+              <tr key={c._id} className="hover:bg-navy/[0.02]">
+                <Td className="font-mono text-xs">{c.alertNumber}</Td>
+                <Td>
+                  <div className="font-medium text-ink">{c.memberName}</div>
+                  <div className="font-mono text-xs text-ink/45">{c.membershipId || "—"}</div>
+                </Td>
+                <Td>{c.district}</Td>
+                <Td className="capitalize">{c.reason}</Td>
+                <Td className="font-semibold">{fmtINR(c.amountCollected)}</Td>
+                <Td className="text-xs text-ink/60">{fmtDate(c.date)}</Td>
+                <Td>
+                  <Badge>{c.status}</Badge>
+                </Td>
+                <Td className="text-right">
+                  <div className="flex justify-end gap-1.5">
+                    <button
+                      disabled={busyId === c._id}
+                      onClick={() => setStatus(c._id, c.status === "ongoing" ? "completed" : "ongoing")}
+                      className={btn("ghost") + " !px-2.5 !py-1 text-xs"}
+                    >
+                      Mark {c.status === "ongoing" ? "completed" : "ongoing"}
+                    </button>
+                    {admin?.role === "super_admin" && (
+                      <button
+                        disabled={busyId === c._id}
+                        onClick={() => remove(c._id)}
+                        className={btn("danger") + " !px-2.5 !py-1 text-xs"}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </Td>
+              </tr>
+            ))
+          )}
+        </TableShell>
+      </div>
     </div>
   );
 }

@@ -83,58 +83,103 @@ export default function MessagesPage() {
         <SearchField value={filters.q} onChange={(v) => setFilter("q", v)} placeholder="Name, phone, text" />
       </Toolbar>
 
-      <TableShell
-        head={
-          <>
-            <Th>From</Th>
-            <Th>Message</Th>
-            <Th>Received</Th>
-            <Th>Status</Th>
-            <Th className="text-right">Actions</Th>
-          </>
-        }
-      >
+      {/* Mobile: cards */}
+      <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <EmptyRow colSpan={5}>Loading…</EmptyRow>
+          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
         ) : resp.messages.length === 0 ? (
-          <EmptyRow colSpan={5}>No messages.</EmptyRow>
+          <p className="py-8 text-center text-sm text-ink/50">No messages.</p>
         ) : (
           resp.messages.map((m) => (
-            <tr key={m._id} className="align-top hover:bg-navy/[0.02]">
-              <Td>
-                <div className="font-medium text-ink">{m.name}</div>
-                <div className="text-xs text-ink/55">{m.phone}</div>
-                {m.email && <div className="text-xs text-ink/55">{m.email}</div>}
-                {m.district && <div className="text-xs text-ink/45">{m.district}</div>}
-              </Td>
-              <Td className="max-w-md text-ink/75">{m.message}</Td>
-              <Td className="whitespace-nowrap text-xs text-ink/60">{fmtDateTime(m.createdAt)}</Td>
-              <Td>
-                <Badge>{m.status}</Badge>
-              </Td>
-              <Td className="text-right">
-                <div className="flex flex-wrap justify-end gap-1.5">
-                  {m.status !== "read" && (
-                    <button disabled={busyId === m._id} onClick={() => patch(m._id, "read")} className={btn("ghost") + " !px-2.5 !py-1 text-xs"}>
-                      Mark read
-                    </button>
-                  )}
-                  {m.status !== "resolved" && (
-                    <button disabled={busyId === m._id} onClick={() => patch(m._id, "resolved")} className={btn("success") + " !px-2.5 !py-1 text-xs"}>
-                      Resolve
-                    </button>
-                  )}
-                  {admin?.role === "super_admin" && (
-                    <button disabled={busyId === m._id} onClick={() => remove(m._id)} className={btn("danger") + " !px-2.5 !py-1 text-xs"}>
-                      Delete
-                    </button>
-                  )}
+            <div key={m._id} className="round-xl border border-ink/10 bg-white p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-bold text-ink">{m.name}</p>
+                  <p className="text-xs text-ink/55">{m.phone}</p>
+                  {m.email && <p className="text-xs text-ink/55">{m.email}</p>}
+                  {m.district && <p className="text-xs text-ink/45">{m.district}</p>}
                 </div>
-              </Td>
-            </tr>
+                <Badge>{m.status}</Badge>
+              </div>
+              <p className="mt-3 text-sm text-ink/75">{m.message}</p>
+              <p className="mt-2 text-xs text-ink/60">{fmtDateTime(m.createdAt)}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {m.status !== "read" && (
+                  <button disabled={busyId === m._id} onClick={() => patch(m._id, "read")} className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}>
+                    Mark read
+                  </button>
+                )}
+                {m.status !== "resolved" && (
+                  <button disabled={busyId === m._id} onClick={() => patch(m._id, "resolved")} className={btn("success") + " !px-2.5 !py-1.5 text-xs"}>
+                    Resolve
+                  </button>
+                )}
+                {admin?.role === "super_admin" && (
+                  <button disabled={busyId === m._id} onClick={() => remove(m._id)} className={btn("danger") + " !px-2.5 !py-1.5 text-xs"}>
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
           ))
         )}
-      </TableShell>
+      </div>
+
+      {/* sm+ : table */}
+      <div className="hidden sm:block">
+        <TableShell
+          head={
+            <>
+              <Th>From</Th>
+              <Th>Message</Th>
+              <Th>Received</Th>
+              <Th>Status</Th>
+              <Th className="text-right">Actions</Th>
+            </>
+          }
+        >
+          {loading ? (
+            <EmptyRow colSpan={5}>Loading…</EmptyRow>
+          ) : resp.messages.length === 0 ? (
+            <EmptyRow colSpan={5}>No messages.</EmptyRow>
+          ) : (
+            resp.messages.map((m) => (
+              <tr key={m._id} className="align-top hover:bg-navy/[0.02]">
+                <Td>
+                  <div className="font-medium text-ink">{m.name}</div>
+                  <div className="text-xs text-ink/55">{m.phone}</div>
+                  {m.email && <div className="text-xs text-ink/55">{m.email}</div>}
+                  {m.district && <div className="text-xs text-ink/45">{m.district}</div>}
+                </Td>
+                <Td className="max-w-md text-ink/75">{m.message}</Td>
+                <Td className="whitespace-nowrap text-xs text-ink/60">{fmtDateTime(m.createdAt)}</Td>
+                <Td>
+                  <Badge>{m.status}</Badge>
+                </Td>
+                <Td className="text-right">
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    {m.status !== "read" && (
+                      <button disabled={busyId === m._id} onClick={() => patch(m._id, "read")} className={btn("ghost") + " !px-2.5 !py-1 text-xs"}>
+                        Mark read
+                      </button>
+                    )}
+                    {m.status !== "resolved" && (
+                      <button disabled={busyId === m._id} onClick={() => patch(m._id, "resolved")} className={btn("success") + " !px-2.5 !py-1 text-xs"}>
+                        Resolve
+                      </button>
+                    )}
+                    {admin?.role === "super_admin" && (
+                      <button disabled={busyId === m._id} onClick={() => remove(m._id)} className={btn("danger") + " !px-2.5 !py-1 text-xs"}>
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </Td>
+              </tr>
+            ))
+          )}
+        </TableShell>
+      </div>
 
       <Pager page={resp.page || page} pages={resp.pages} onPage={setPage} />
     </div>

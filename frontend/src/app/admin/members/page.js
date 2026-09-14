@@ -165,50 +165,48 @@ function MembersInner() {
         />
       </Toolbar>
 
-      <TableShell
-        head={
-          <>
-            <Th>Member ID</Th>
-            <Th>Name</Th>
-            <Th>Contact</Th>
-            <Th>Category</Th>
-            <Th>District</Th>
-            <Th>Joined</Th>
-            <Th>Status</Th>
-            <Th>Role</Th>
-            <Th>Actions</Th>
-          </>
-        }
-      >
+      {/* Mobile: cards */}
+      <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <EmptyRow colSpan={9}>Loading…</EmptyRow>
+          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
         ) : resp.users.length === 0 ? (
-          <EmptyRow colSpan={9}>No members found.</EmptyRow>
+          <p className="py-8 text-center text-sm text-ink/50">No members found.</p>
         ) : (
           resp.users.map((u) => (
-            <tr key={u._id} className="hover:bg-navy/[0.02]">
-              <Td className="font-mono text-xs">{u.membershipId}</Td>
-              <Td className="font-medium text-ink">{u.name}</Td>
-              <Td className="text-xs text-ink/60">
-                <div>{u.email}</div>
-                <div>{u.phone}</div>
-              </Td>
-              <Td>{u.userType}</Td>
-              <Td>{u.postingDistrict?.name || "—"}</Td>
-              <Td className="text-xs text-ink/60">{fmtDate(u.joinedAt || u.createdAt)}</Td>
-              <Td>
+            <div key={u._id} className="round-xl border border-ink/10 bg-white p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] text-ink/40">{u.membershipId}</p>
+                  <p className="truncate font-bold text-ink">{u.name}</p>
+                  <p className="text-xs text-ink/60">{u.email}</p>
+                  <p className="text-xs text-ink/60">{u.phone}</p>
+                </div>
                 <Badge>{u.status}</Badge>
-              </Td>
-              <Td>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/40">Category</p>
+                  <p className="text-ink">{u.userType}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/40">District</p>
+                  <p className="text-ink">{u.postingDistrict?.name || "—"}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/40">Joined</p>
+                  <p className="text-ink">{fmtDate(u.joinedAt || u.createdAt)}</p>
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink/40">Role</p>
                 {admin?.role === "super_admin" ? (
-                  <div className="flex w-36 flex-col gap-1">
+                  <div className="flex flex-col gap-1.5">
                     <CustomSelect
                       compact
                       value={u.role}
                       disabled={busyId === u._id || u._id === admin._id}
                       onChange={(role) => {
-                        // Default to the first division so scoping is never
-                        // left blank — the dropdown below lets them fix it.
                         patch(u._id, role === "division_team" ? { role, division: u.division || DIVISION_NAMES[0] } : { role });
                       }}
                       options={ROLE_OPTS}
@@ -230,42 +228,146 @@ function MembersInner() {
                     {u.role === "division_team" && u.division ? ` · ${u.division}` : ""}
                   </span>
                 )}
-              </Td>
-              <Td>
-                <div className="flex gap-1.5">
-                  {u.status !== "active" && (
-                    <button
-                      disabled={busyId === u._id}
-                      onClick={() => patch(u._id, { status: "active" })}
-                      className={btn("success") + " !px-2.5 !py-1 text-xs"}
-                    >
-                      Approve
-                    </button>
-                  )}
-                  {u.status !== "suspended" && (
-                    <button
-                      disabled={busyId === u._id}
-                      onClick={() => patch(u._id, { status: "suspended" })}
-                      className={btn("ghost") + " !px-2.5 !py-1 text-xs"}
-                    >
-                      Suspend
-                    </button>
-                  )}
-                  {admin?.role === "super_admin" && (
-                    <button
-                      disabled={busyId === u._id}
-                      onClick={() => remove(u._id, u.name)}
-                      className={btn("danger") + " !px-2.5 !py-1 text-xs"}
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </Td>
-            </tr>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {u.status !== "active" && (
+                  <button
+                    disabled={busyId === u._id}
+                    onClick={() => patch(u._id, { status: "active" })}
+                    className={btn("success") + " !px-2.5 !py-1.5 text-xs"}
+                  >
+                    Approve
+                  </button>
+                )}
+                {u.status !== "suspended" && (
+                  <button
+                    disabled={busyId === u._id}
+                    onClick={() => patch(u._id, { status: "suspended" })}
+                    className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
+                  >
+                    Suspend
+                  </button>
+                )}
+                {admin?.role === "super_admin" && (
+                  <button
+                    disabled={busyId === u._id}
+                    onClick={() => remove(u._id, u.name)}
+                    className={btn("danger") + " !px-2.5 !py-1.5 text-xs"}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
           ))
         )}
-      </TableShell>
+      </div>
+
+      {/* sm+ : table */}
+      <div className="hidden sm:block">
+        <TableShell
+          head={
+            <>
+              <Th>Member ID</Th>
+              <Th>Name</Th>
+              <Th>Contact</Th>
+              <Th>Category</Th>
+              <Th>District</Th>
+              <Th>Joined</Th>
+              <Th>Status</Th>
+              <Th>Role</Th>
+              <Th>Actions</Th>
+            </>
+          }
+        >
+          {loading ? (
+            <EmptyRow colSpan={9}>Loading…</EmptyRow>
+          ) : resp.users.length === 0 ? (
+            <EmptyRow colSpan={9}>No members found.</EmptyRow>
+          ) : (
+            resp.users.map((u) => (
+              <tr key={u._id} className="hover:bg-navy/[0.02]">
+                <Td className="font-mono text-xs">{u.membershipId}</Td>
+                <Td className="font-medium text-ink">{u.name}</Td>
+                <Td className="text-xs text-ink/60">
+                  <div>{u.email}</div>
+                  <div>{u.phone}</div>
+                </Td>
+                <Td>{u.userType}</Td>
+                <Td>{u.postingDistrict?.name || "—"}</Td>
+                <Td className="text-xs text-ink/60">{fmtDate(u.joinedAt || u.createdAt)}</Td>
+                <Td>
+                  <Badge>{u.status}</Badge>
+                </Td>
+                <Td>
+                  {admin?.role === "super_admin" ? (
+                    <div className="flex w-36 flex-col gap-1">
+                      <CustomSelect
+                        compact
+                        value={u.role}
+                        disabled={busyId === u._id || u._id === admin._id}
+                        onChange={(role) => {
+                          // Default to the first division so scoping is never
+                          // left blank — the dropdown below lets them fix it.
+                          patch(u._id, role === "division_team" ? { role, division: u.division || DIVISION_NAMES[0] } : { role });
+                        }}
+                        options={ROLE_OPTS}
+                      />
+                      {u.role === "division_team" && (
+                        <CustomSelect
+                          compact
+                          value={u.division || ""}
+                          disabled={busyId === u._id}
+                          onChange={(division) => patch(u._id, { division })}
+                          options={DIVISION_NAMES.map((d) => ({ value: d, label: `${d} Division` }))}
+                          triggerClassName="border-green/40 bg-green/5 font-semibold"
+                        />
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-xs text-ink/60">
+                      {ROLE_LABEL[u.role] || u.role}
+                      {u.role === "division_team" && u.division ? ` · ${u.division}` : ""}
+                    </span>
+                  )}
+                </Td>
+                <Td>
+                  <div className="flex gap-1.5">
+                    {u.status !== "active" && (
+                      <button
+                        disabled={busyId === u._id}
+                        onClick={() => patch(u._id, { status: "active" })}
+                        className={btn("success") + " !px-2.5 !py-1 text-xs"}
+                      >
+                        Approve
+                      </button>
+                    )}
+                    {u.status !== "suspended" && (
+                      <button
+                        disabled={busyId === u._id}
+                        onClick={() => patch(u._id, { status: "suspended" })}
+                        className={btn("ghost") + " !px-2.5 !py-1 text-xs"}
+                      >
+                        Suspend
+                      </button>
+                    )}
+                    {admin?.role === "super_admin" && (
+                      <button
+                        disabled={busyId === u._id}
+                        onClick={() => remove(u._id, u.name)}
+                        className={btn("danger") + " !px-2.5 !py-1 text-xs"}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </Td>
+              </tr>
+            ))
+          )}
+        </TableShell>
+      </div>
 
       <Pager page={resp.page || page} pages={resp.pages} onPage={setPage} />
     </div>

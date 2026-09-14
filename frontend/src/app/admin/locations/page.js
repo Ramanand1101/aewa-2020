@@ -5,6 +5,9 @@ import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import { TableShell, Th, Td, EmptyRow, PageHeading, SelectField, btn } from "@/components/admin/ui";
 import { DIVISION_NAMES } from "@/lib/divisions";
+import CustomSelect from "@/components/CustomSelect";
+
+const DIVISION_OPTIONS = [{ value: "", label: "— none —" }, ...DIVISION_NAMES.map((d) => ({ value: d, label: d }))];
 
 export default function LocationsPage() {
   const admin = useAdminUser();
@@ -86,56 +89,95 @@ export default function LocationsPage() {
             </button>
           </form>
         )}
-        <TableShell
-          head={
-            <>
-              <Th>District</Th>
-              <Th>State</Th>
-              <Th>Division</Th>
-            </>
-          }
-        >
+        {/* Mobile: cards */}
+        <div className="space-y-3 sm:hidden">
           {loading ? (
-            <EmptyRow colSpan={3}>Loading…</EmptyRow>
+            <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
           ) : visibleDistricts.length === 0 ? (
-            <EmptyRow colSpan={3}>No districts.</EmptyRow>
+            <p className="py-8 text-center text-sm text-ink/50">No districts.</p>
           ) : (
             visibleDistricts.map((d) => (
-              <tr key={d._id}>
-                <Td className="font-medium text-ink">{d.name}</Td>
-                <Td className="text-ink/60">{d.state}</Td>
-                <Td>
+              <div key={d._id} className="round-xl border border-ink/10 bg-white p-4 shadow-sm">
+                <p className="font-bold text-ink">{d.name}</p>
+                <p className="text-sm text-ink/60">{d.state}</p>
+                <div className="mt-2">
                   {canEdit ? (
-                    <select
+                    <CustomSelect
+                      compact
+                      options={DIVISION_OPTIONS}
                       value={d.division || ""}
-                      onChange={async (e) => {
+                      onChange={async (v) => {
                         try {
                           await apiFetch(`/api/locations/districts/${d._id}`, {
                             method: "PATCH",
-                            body: JSON.stringify({ division: e.target.value })
+                            body: JSON.stringify({ division: v })
                           });
                           loadDistricts();
                         } catch (err) {
                           setError(err.message || "Could not update division");
                         }
                       }}
-                      className="rounded-md border border-ink/20 bg-white px-2 py-1 text-xs focus:border-saffron focus:outline-none"
-                    >
-                      <option value="">— none —</option>
-                      {DIVISION_NAMES.map((div) => (
-                        <option key={div} value={div}>
-                          {div}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder="— none —"
+                    />
                   ) : (
                     <span className="text-xs text-ink/60">{d.division || "—"}</span>
                   )}
-                </Td>
-              </tr>
+                </div>
+              </div>
             ))
           )}
-        </TableShell>
+        </div>
+
+        {/* sm+ : table */}
+        <div className="hidden sm:block">
+          <TableShell
+            head={
+              <>
+                <Th>District</Th>
+                <Th>State</Th>
+                <Th>Division</Th>
+              </>
+            }
+          >
+            {loading ? (
+              <EmptyRow colSpan={3}>Loading…</EmptyRow>
+            ) : visibleDistricts.length === 0 ? (
+              <EmptyRow colSpan={3}>No districts.</EmptyRow>
+            ) : (
+              visibleDistricts.map((d) => (
+                <tr key={d._id}>
+                  <Td className="font-medium text-ink">{d.name}</Td>
+                  <Td className="text-ink/60">{d.state}</Td>
+                  <Td>
+                    {canEdit ? (
+                      <div className="w-44">
+                        <CustomSelect
+                          compact
+                          options={DIVISION_OPTIONS}
+                          value={d.division || ""}
+                          onChange={async (v) => {
+                            try {
+                              await apiFetch(`/api/locations/districts/${d._id}`, {
+                                method: "PATCH",
+                                body: JSON.stringify({ division: v })
+                              });
+                              loadDistricts();
+                            } catch (err) {
+                              setError(err.message || "Could not update division");
+                            }
+                          }}
+                          placeholder="— none —"
+                        />
+                      </div>
+                    ) : (
+                      <span className="text-xs text-ink/60">{d.division || "—"}</span>
+                    )}
+                  </Td>
+                </tr>
+              ))
+            )}
+          </TableShell>
+        </div>
       </div>
     </div>
   );
