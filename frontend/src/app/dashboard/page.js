@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMember } from "./layout";
 import { useLanguage } from "@/lib/LanguageContext";
 import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
+import { bloodGroupLabel } from "@/lib/bloodGroup";
 
 const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
@@ -71,6 +72,7 @@ export default function ViewProfilePage() {
           <Row label={t("dash.f.aadhaar")} value={user.aadhaarNumber} />
           <Row label={t("dash.f.email")} value={user.email} />
           <Row label={t("dash.f.gender")} value={user.gender} />
+          <Row label={t("dash.f.bloodGroup")} value={bloodGroupLabel(user.bloodGroup)} />
           <Row label={t("dash.f.dob")} value={d(user.dob)} />
           <Row label={t("dash.f.mobile")} value={user.phone} />
           <Row label={t("dash.f.father")} value={user.fatherOrHusbandName} />

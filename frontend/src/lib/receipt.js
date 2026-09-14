@@ -3,6 +3,7 @@
 // browser PDF viewer, mirroring the old NSCT downloadSahyog.php flow.
 
 import { assetUrl } from "@/lib/api";
+import { bloodGroupLabel } from "@/lib/bloodGroup";
 
 const GREEN = [31, 122, 53];
 const BLUE = [30, 64, 175];
@@ -539,6 +540,7 @@ export async function openIdCard(user, categoryLabel) {
 
   const fields = [
     ["Mobile", user.phone || "-"],
+    ["Blood Group", bloodGroupLabel(user.bloodGroup) || "-"],
     ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"],
     ["State", user.state || "-"],
     ["Email", user.email || "-"],

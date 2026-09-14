@@ -7,6 +7,8 @@ const { withMongoIds } = require("../lib/serialize");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
+// Prisma enum identifiers -> the pretty label the frontend sends/shows.
+const BLOOD_GROUP_LIST = ["A_POS", "A_NEG", "B_POS", "B_NEG", "AB_POS", "AB_NEG", "O_POS", "O_NEG"];
 
 const LOCATION_INCLUDE = {
   postingDistrict: { select: { id: true, name: true } },
@@ -36,7 +38,7 @@ router.post("/register", async (req, res) => {
   try {
     const {
       name, fatherOrHusbandName, pan, email, phone, password, confirmPassword,
-      userType, dob, gender, nomineeName, nomineeRelation, nomineeMobile,
+      userType, dob, gender, bloodGroup, nomineeName, nomineeRelation, nomineeMobile,
       designation, headQuarter, subHeadquarter, companyName, state, address, pincode,
       postingDistrict, postingBlock, referralSource, termsAccepted,
       paymentScreenshotUrl, paymentTransactionId, paymentAmount, paymentOcrVerified
@@ -44,7 +46,7 @@ router.post("/register", async (req, res) => {
 
     const requiredFields = {
       name, fatherOrHusbandName, pan, email, phone, password, confirmPassword,
-      userType, dob, gender, nomineeName, nomineeRelation, nomineeMobile,
+      userType, dob, gender, bloodGroup, nomineeName, nomineeRelation, nomineeMobile,
       designation, headQuarter, companyName, state, address, pincode,
       referralSource, paymentScreenshotUrl, paymentTransactionId
     };
@@ -60,6 +62,9 @@ router.post("/register", async (req, res) => {
     }
     if (!USER_TYPE_LIST.includes(userType)) {
       return res.status(400).json({ error: "अमान्य यूज़र टाइप (Invalid user type)." });
+    }
+    if (!BLOOD_GROUP_LIST.includes(bloodGroup)) {
+      return res.status(400).json({ error: "कृपया रक्त समूह चुनें (Please select your blood group)." });
     }
     if (!/^[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}$/.test(pan)) {
       return res.status(400).json({ error: "अमान्य पैन नंबर (Invalid PAN number)." });
@@ -122,6 +127,7 @@ router.post("/register", async (req, res) => {
         userType,
         dob: new Date(dob),
         gender,
+        bloodGroup,
         nomineeName,
         nomineeRelation,
         nomineeMobile,

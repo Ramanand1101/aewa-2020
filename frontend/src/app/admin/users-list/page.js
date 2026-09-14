@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { openDonationReceipt } from "@/lib/receipt";
+import { bloodGroupLabel } from "@/lib/bloodGroup";
 import { useAdminUser } from "../layout";
 import {
   PageHeading,
@@ -250,6 +251,7 @@ export default function AdminUsersListPage() {
                       <Detail label="Phone" value={u.phone} />
                       <Detail label="Email" value={u.email} />
                       <Detail label="Gender" value={u.gender} />
+                      <Detail label="Blood Group" value={bloodGroupLabel(u.bloodGroup)} />
                       <Detail label="Date of Birth" value={u.dob ? fmtDate(u.dob) : "—"} />
                       <Detail label="Designation" value={u.designation} />
                       <Detail label="Head Quarter" value={u.headQuarter} />

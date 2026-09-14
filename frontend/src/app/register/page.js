@@ -9,6 +9,7 @@ import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
 import CategorySelect from "@/components/CategorySelect";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
+import { BLOOD_GROUPS } from "@/lib/bloodGroup";
 
 const EMPTY_FORM = {
   name: "",
@@ -20,6 +21,7 @@ const EMPTY_FORM = {
   confirmPassword: "",
   dob: "",
   gender: "",
+  bloodGroup: "",
   email: "",
   nomineeName: "",
   nomineeRelation: "",
@@ -145,6 +147,10 @@ export default function RegisterPage() {
     }
     if (!form.gender) {
       setError(t("register.genderRequired"));
+      return;
+    }
+    if (!form.bloodGroup) {
+      setError(t("register.bloodGroupRequired"));
       return;
     }
     if (form.password !== form.confirmPassword) {
@@ -343,6 +349,15 @@ export default function RegisterPage() {
               options={GENDERS}
               value={form.gender}
               onChange={(v) => set("gender", v)}
+              placeholder={t("register.selectPlaceholder")}
+            />
+          </div>
+          <div>
+            <label className="label">{t("register.bloodGroup")}</label>
+            <CustomSelect
+              options={BLOOD_GROUPS}
+              value={form.bloodGroup}
+              onChange={(v) => set("bloodGroup", v)}
               placeholder={t("register.selectPlaceholder")}
             />
           </div>
