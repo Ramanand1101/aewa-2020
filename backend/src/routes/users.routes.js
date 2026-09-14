@@ -99,7 +99,7 @@ router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistric
       { membershipId: ci(q) },
       { email: ci(q) },
       { phone: ci(q) },
-      { aadhaarNumber: ci(q) }
+      { pan: ci(q) }
     ];
   }
 

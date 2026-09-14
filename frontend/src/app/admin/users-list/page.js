@@ -25,19 +25,13 @@ const USER_TYPES = ["A", "B", "C", "D"];
 const STATUS_OPTS = ["pending", "active", "suspended"];
 const ROLE_LABEL = { member: "Member", district_team: "District Team", division_team: "Division Team", state_team: "State Team", super_admin: "Super Admin" };
 
-function maskAadhaar(a) {
-  const s = String(a || "");
-  if (s.length < 6) return s || "—";
-  return s.slice(0, 4) + "******" + s.slice(-2);
-}
-
 const csvEsc = (v) => {
   const s = String(v ?? "");
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 
 const CSV_HEAD = [
-  "Membership ID", "Name", "Aadhaar", "Phone", "Email", "Category", "Status",
+  "Membership ID", "Name", "PAN", "Phone", "Email", "Category", "Status",
   "Address", "District", "Block", "Registered At",
   "Transaction ID", "Amount Paid", "OCR Verified", "Payment Screenshot URL"
 ];
@@ -46,7 +40,7 @@ function csvRow(u) {
   return [
     u.membershipId,
     u.name,
-    maskAadhaar(u.aadhaarNumber), // same masking shown on-screen — never export the raw number
+    u.pan,
     u.phone,
     u.email,
     u.userType,
@@ -200,14 +194,14 @@ export default function AdminUsersListPage() {
             options={districts.map((d) => ({ value: d._id, label: d.name }))}
           />
         )}
-        <SearchField value={filters.q} onChange={(v) => setFilter("q", v)} placeholder="Name, ID, Aadhaar, phone, email" />
+        <SearchField value={filters.q} onChange={(v) => setFilter("q", v)} placeholder="Name, ID, PAN, phone, email" />
       </Toolbar>
 
       <TableShell
         head={
           <>
             <Th>#</Th>
-            <Th className="hidden sm:table-cell">Aadhaar</Th>
+            <Th className="hidden sm:table-cell">PAN</Th>
             <Th>Name</Th>
             <Th className="hidden sm:table-cell">Address</Th>
             <Th className="hidden sm:table-cell">District</Th>
@@ -230,7 +224,7 @@ export default function AdminUsersListPage() {
                 className={`cursor-pointer hover:bg-navy/[0.03] ${openId === u._id ? "bg-navy/5" : ""}`}
               >
                 <Td className="text-ink/50">{startIndex + i + 1}</Td>
-                <Td className="hidden font-mono text-xs sm:table-cell">{maskAadhaar(u.aadhaarNumber)}</Td>
+                <Td className="hidden font-mono text-xs sm:table-cell">{u.pan || "—"}</Td>
                 <Td className="font-medium text-ink">{u.name}</Td>
                 <Td className="hidden max-w-xs text-xs text-ink/70 sm:table-cell">{u.address || "—"}</Td>
                 <Td className="hidden sm:table-cell">{u.postingDistrict?.name || "—"}</Td>
@@ -246,7 +240,7 @@ export default function AdminUsersListPage() {
                   <td colSpan={9} className="px-4 py-5">
                     <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                       <Detail label="Membership ID" value={u.membershipId} />
-                      <Detail label="Aadhaar" value={maskAadhaar(u.aadhaarNumber)} />
+                      <Detail label="PAN" value={u.pan} />
                       <Detail label="Father / Husband" value={u.fatherOrHusbandName} />
                       <Detail label="Phone" value={u.phone} />
                       <Detail label="Email" value={u.email} />
