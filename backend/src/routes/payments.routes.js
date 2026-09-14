@@ -10,7 +10,7 @@ const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admi
 // directly (see auth.routes.js) and never comes through this route; "legacy"
 // only exists from the one-time backfill (scripts/backfillPayments.js) and is
 // never created by a live request.
-const SUBMITTABLE_PURPOSES = ["donation", "vyawastha"];
+const SUBMITTABLE_PURPOSES = ["donation", "vyawastha", "campaign"];
 
 // A transaction ID must be usable only once, whether it was already spent on
 // registration (User.paymentTransactionId) or on an earlier donation/vyawastha
@@ -29,12 +29,21 @@ async function isTxnTaken(txn) {
 // in schema.prisma for why).
 router.post("/", requireAuth, async (req, res) => {
   try {
-    const { purpose, screenshotUrl, transactionId, amount, ocrVerified } = req.body || {};
+    const { purpose, screenshotUrl, transactionId, amount, ocrVerified, campaignId } = req.body || {};
     if (!SUBMITTABLE_PURPOSES.includes(purpose)) {
       return res.status(400).json({ error: `purpose must be one of: ${SUBMITTABLE_PURPOSES.join(", ")}` });
     }
     if (!screenshotUrl || !String(transactionId || "").trim()) {
       return res.status(400).json({ error: "Payment screenshot and transaction ID are required." });
+    }
+
+    let campaign = null;
+    if (purpose === "campaign") {
+      if (!campaignId) return res.status(400).json({ error: "campaignId is required for a campaign donation." });
+      campaign = await prisma.campaign.findUnique({ where: { id: campaignId } });
+      if (!campaign || campaign.status !== "active") {
+        return res.status(400).json({ error: "This campaign is no longer accepting donations." });
+      }
     }
 
     const txn = String(transactionId).trim();
@@ -50,7 +59,8 @@ router.post("/", requireAuth, async (req, res) => {
         transactionId: txn,
         amount: amount !== undefined && amount !== null && amount !== "" ? Number(amount) : null,
         ocrVerified: Boolean(ocrVerified),
-        bankVerified: false
+        bankVerified: false,
+        campaignId: campaign ? campaign.id : null
       }
     });
 

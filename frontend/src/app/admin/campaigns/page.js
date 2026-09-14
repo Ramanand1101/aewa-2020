@@ -1,0 +1,215 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { apiFetch, assetUrl } from "@/lib/api";
+import { Badge, PageHeading, btn } from "@/components/admin/ui";
+
+const BLANK = { title: "", description: "", targetAmount: "" };
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+
+export default function AdminCampaignsPage() {
+  const [campaigns, setCampaigns] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState(BLANK);
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [busyId, setBusyId] = useState(null);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    apiFetch("/api/campaigns/admin/all")
+      .then((d) => setCampaigns(d.campaigns || []))
+      .catch(() => setCampaigns([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(load, [load]);
+
+  function pickFile(e) {
+    const f = e.target.files?.[0];
+    setFile(f || null);
+    setPreview(f ? URL.createObjectURL(f) : null);
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!form.title.trim() || !form.description.trim()) {
+      setError("Title and description are required.");
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      const fileDataUrl = file ? await fileToDataUrl(file) : undefined;
+      await apiFetch("/api/campaigns", {
+        method: "POST",
+        body: JSON.stringify({
+          title: form.title,
+          description: form.description,
+          targetAmount: form.targetAmount || undefined,
+          fileDataUrl
+        })
+      });
+      setForm(BLANK);
+      setFile(null);
+      setPreview(null);
+      e.target.reset();
+      load();
+    } catch (err) {
+      setError(err.message || "Could not create campaign");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleStatus(c) {
+    setBusyId(c._id);
+    try {
+      await apiFetch(`/api/campaigns/${c._id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: c.status === "active" ? "closed" : "active" })
+      });
+      load();
+    } catch (err) {
+      alert(err.message || "Update failed");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function remove(id) {
+    if (!window.confirm("Delete this campaign? Past donations toward it are kept on record.")) return;
+    setBusyId(id);
+    try {
+      await apiFetch(`/api/campaigns/${id}`, { method: "DELETE" });
+      load();
+    } catch (err) {
+      alert(err.message || "Delete failed");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <div>
+      <PageHeading
+        title="Campaigns"
+        subtitle="Create a donation drive — it shows on the home page and every member's dashboard with a Donate button."
+      />
+
+      <form onSubmit={submit} className="mt-6 grid gap-4 rounded-xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-2">
+        <label className="text-sm sm:col-span-2">
+          <span className="mb-1 block font-medium text-ink/70">Title *</span>
+          <input
+            required
+            value={form.title}
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+            placeholder="e.g. Flood Relief — Ayodhya Division"
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+          />
+        </label>
+        <label className="text-sm sm:col-span-2">
+          <span className="mb-1 block font-medium text-ink/70">Description *</span>
+          <textarea
+            required
+            rows={3}
+            value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            placeholder="What this donation drive is for, who it helps, etc."
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+          />
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block font-medium text-ink/70">Target amount (₹) — optional</span>
+          <input
+            type="number"
+            value={form.targetAmount}
+            onChange={(e) => setForm({ ...form, targetAmount: e.target.value })}
+            placeholder="Leave blank for no fixed goal"
+            className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+          />
+        </label>
+        <label className="text-sm">
+          <span className="mb-1 block font-medium text-ink/70">Cover image — optional</span>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={pickFile}
+            className="block w-full text-sm text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-navy file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white"
+          />
+        </label>
+
+        <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
+          {preview && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="preview" className="h-20 w-32 rounded-lg border border-ink/10 object-cover" />
+          )}
+          <button type="submit" disabled={saving} className={btn("success")}>
+            {saving ? "Creating…" : "+ Create campaign"}
+          </button>
+          {error && <span className="text-sm font-semibold text-red-600">{error}</span>}
+        </div>
+      </form>
+
+      <div className="mt-6 space-y-3">
+        {loading ? (
+          <p className="text-ink/55">Loading…</p>
+        ) : campaigns.length === 0 ? (
+          <p className="text-ink/45">No campaigns yet.</p>
+        ) : (
+          campaigns.map((c) => (
+            <div key={c._id} className="round-xl flex flex-col gap-4 border border-ink/10 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
+              {c.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={assetUrl(c.imageUrl)}
+                  alt=""
+                  className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-16 sm:w-24"
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-bold text-ink">{c.title}</p>
+                  <Badge tone={c.status === "active" ? "green" : "slate"}>{c.status}</Badge>
+                </div>
+                <p className="mt-0.5 line-clamp-2 text-sm text-ink/60">{c.description}</p>
+                <p className="mt-1 text-xs font-semibold text-saffron">
+                  {fmtINR(c.raisedAmount)} raised{c.targetAmount ? ` of ${fmtINR(c.targetAmount)} goal` : ""} ·{" "}
+                  {c.donationCount ?? 0} donation{c.donationCount === 1 ? "" : "s"}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                <button
+                  disabled={busyId === c._id}
+                  onClick={() => toggleStatus(c)}
+                  className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
+                >
+                  {c.status === "active" ? "Close" : "Reopen"}
+                </button>
+                <button
+                  disabled={busyId === c._id}
+                  onClick={() => remove(c._id)}
+                  className={btn("danger") + " !px-2.5 !py-1.5 text-xs"}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useMember } from "./layout";
 import { useLanguage } from "@/lib/LanguageContext";
+import { apiFetch, assetUrl } from "@/lib/api";
 import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
 
@@ -34,6 +36,13 @@ function Section({ title, children }) {
 export default function ViewProfilePage() {
   const { user } = useMember();
   const { t } = useLanguage();
+  const [campaigns, setCampaigns] = useState([]);
+
+  useEffect(() => {
+    apiFetch("/api/campaigns")
+      .then((d) => setCampaigns(d.campaigns || []))
+      .catch(() => {});
+  }, []);
 
   return (
     <div>
@@ -46,6 +55,46 @@ export default function ViewProfilePage() {
           {t("dash.profile.edit")}
         </Link>
       </div>
+
+      {campaigns.length > 0 && (
+        <div className="round-xl mb-5 border border-ink/10 bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-saffron">{t("campaigns.dashTitle")}</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {campaigns.map((c) => {
+              const pct = c.targetAmount
+                ? Math.min(100, Math.round((c.raisedAmount / c.targetAmount) * 100))
+                : null;
+              return (
+                <div key={c._id} className="round-lg flex flex-col overflow-hidden border border-ink/10 bg-cream/50">
+                  {c.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={assetUrl(c.imageUrl)} alt="" className="h-24 w-full object-cover" />
+                  )}
+                  <div className="flex flex-1 flex-col p-3.5">
+                    <p className="line-clamp-1 text-sm font-bold text-ink">{c.title}</p>
+                    <p className="mt-1 line-clamp-2 flex-1 text-xs text-ink/60">{c.description}</p>
+                    <p className="mt-2 text-xs font-bold text-saffron">
+                      ₹{Number(c.raisedAmount || 0).toLocaleString("en-IN")}
+                      {c.targetAmount ? ` / ₹${Number(c.targetAmount).toLocaleString("en-IN")}` : ""}
+                    </p>
+                    {pct !== null && (
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/10">
+                        <div className="h-full rounded-full bg-green" style={{ width: `${pct}%` }} />
+                      </div>
+                    )}
+                    <Link
+                      href={`/donate/${c._id}`}
+                      className="round-full mt-3 inline-flex items-center justify-center bg-navy px-4 py-1.5 text-xs font-semibold text-white transition hover:brightness-110"
+                    >
+                      {t("campaigns.donateNow")}
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
         <div className="round-lg mb-6 flex flex-col items-center gap-4 bg-navy p-5 text-white sm:flex-row sm:items-center">

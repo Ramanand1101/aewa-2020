@@ -11,7 +11,7 @@ import BrushEdge from "@/components/BrushEdge";
 import IndiaMap from "@/components/IndiaMap";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, assetUrl } from "@/lib/api";
 
 const HERO_FEATURE_ICONS = {
   // shield + check — financial security
@@ -60,6 +60,7 @@ export default function HomePage() {
   const { t, lang } = useLanguage();
   const [homeContent, setHomeContent] = useState(null);
   const [memberCount, setMemberCount] = useState(null);
+  const [campaigns, setCampaigns] = useState([]);
 
   useEffect(() => {
     apiFetch("/api/home-content")
@@ -67,6 +68,9 @@ export default function HomePage() {
       .catch(() => {});
     apiFetch("/api/stats")
       .then((d) => setMemberCount(d.total))
+      .catch(() => {});
+    apiFetch("/api/campaigns")
+      .then((d) => setCampaigns(d.campaigns || []))
       .catch(() => {});
   }, []);
 
@@ -304,6 +308,53 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Active donation campaigns — admin-created via /admin/campaigns; only
+          renders once at least one is active, so it's invisible until used. */}
+      {campaigns.length > 0 && (
+        <section className="w-full bg-mist">
+          <div className="section-wide">
+            <span className="eyebrow text-saffron">{t("campaigns.homeTitle")}</span>
+            <h2 className="font-serif mt-3 text-3xl font-bold text-ink sm:text-4xl">{t("campaigns.homeTitle")}</h2>
+            <p className="font-hi mt-3 max-w-2xl text-ink/70">{t("campaigns.homeSubtitle")}</p>
+
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {campaigns.map((c) => {
+                const pct = c.targetAmount ? Math.min(100, Math.round((c.raisedAmount / c.targetAmount) * 100)) : null;
+                return (
+                  <div key={c._id} className="round-xl flex flex-col overflow-hidden bg-white shadow-card">
+                    {c.imageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={assetUrl(c.imageUrl)} alt="" className="h-40 w-full object-cover" />
+                    )}
+                    <div className="flex flex-1 flex-col p-5">
+                      <h3 className="font-serif text-lg font-bold text-ink">{c.title}</h3>
+                      <p className="mt-2 line-clamp-3 flex-1 text-sm text-ink/65">{c.description}</p>
+                      <div className="mt-4">
+                        <p className="text-sm font-bold text-saffron">
+                          ₹{Number(c.raisedAmount || 0).toLocaleString("en-IN")}
+                          {c.targetAmount ? ` / ₹${Number(c.targetAmount).toLocaleString("en-IN")}` : ""}
+                        </p>
+                        {pct !== null && (
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
+                            <div className="h-full rounded-full bg-green" style={{ width: `${pct}%` }} />
+                          </div>
+                        )}
+                      </div>
+                      <Link
+                        href={`/donate/${c._id}`}
+                        className="round-full mt-4 inline-flex items-center justify-center gap-1.5 bg-navy px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-navy/85"
+                      >
+                        {t("campaigns.donateNow")} <span aria-hidden>→</span>
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Impact — torn-paper yellow band: heading + CTA left, inline stats right */}
       <section className="relative isolate w-full overflow-hidden bg-gold">

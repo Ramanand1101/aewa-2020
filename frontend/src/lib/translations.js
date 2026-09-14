@@ -786,7 +786,45 @@ export const TRANSLATIONS = {
   "profilePhoto.noPhoto": { hi: "No Photo", en: "No Photo" },
   "profilePhoto.uploading": { hi: "अपलोड हो रहा है...", en: "Uploading..." },
   "profilePhoto.success": { hi: "फोटो सफलतापूर्वक अपलोड हुई!", en: "Photo uploaded successfully!" },
-  "profilePhoto.error": { hi: "अपलोड असफल, पुनः प्रयास करें।", en: "Upload failed, please try again." }
+  "profilePhoto.error": { hi: "अपलोड असफल, पुनः प्रयास करें।", en: "Upload failed, please try again." },
+
+  // Donation campaigns (admin-created causes shown on home page + dashboard)
+  "campaigns.homeTitle": { hi: "सक्रिय दान अभियान", en: "Active Campaigns" },
+  "campaigns.homeSubtitle": {
+    hi: "इन अभियानों में योगदान देकर ज़रूरतमंद सदस्यों की मदद करें।",
+    en: "Support members in need by contributing to these active drives."
+  },
+  "campaigns.donateNow": { hi: "अभी दान करें", en: "Donate Now" },
+  "campaigns.raised": { hi: "अब तक जुटाया गया", en: "Raised so far" },
+  "campaigns.goal": { hi: "लक्ष्य", en: "Goal" },
+  "campaigns.dashTitle": { hi: "सक्रिय दान अभियान", en: "Active Campaigns" },
+  "campaigns.dashEmpty": { hi: "अभी कोई सक्रिय अभियान नहीं है।", en: "No active campaigns right now." },
+  "donate.notFound": { hi: "यह अभियान नहीं मिला।", en: "This campaign could not be found." },
+  "donate.closed": { hi: "यह अभियान अभी दान के लिए बंद है।", en: "This campaign is currently closed to donations." },
+  "donate.backHome": { hi: "← होम पर वापस जाएँ", en: "← Back to home" },
+  "donate.loginRequiredTitle": { hi: "दान करने के लिए लॉगिन करें", en: "Log in to donate" },
+  "donate.loginRequiredHint": {
+    hi: "आपके दान की पुष्टि के लिए एक सदस्य खाता आवश्यक है।",
+    en: "A member account is required so we can confirm and record your donation."
+  },
+  "donate.login": { hi: "लॉगिन करें", en: "Log in" },
+  "donate.register": { hi: "रजिस्टर करें", en: "Register" },
+  "donate.formTitle": { hi: "दान विवरण", en: "Donation Details" },
+  "donate.amountLabel": { hi: "राशि (₹) *", en: "Amount (₹) *" },
+  "donate.submit": { hi: "दान भेजें", en: "Submit Donation" },
+  "donate.sending": { hi: "भेजा जा रहा है…", en: "Submitting…" },
+  "donate.successTitle": { hi: "धन्यवाद!", en: "Thank you!" },
+  "donate.successHint": {
+    hi: "आपका दान सफलतापूर्वक दर्ज हो गया है। इसे अपने डैशबोर्ड पर देख सकते हैं।",
+    en: "Your donation has been recorded successfully. You can see it on your dashboard."
+  },
+  "donate.viewDashboard": { hi: "डैशबोर्ड पर जाएँ", en: "Go to dashboard" },
+  "donate.scanPay": { hi: "स्कैन कर भुगतान करें", en: "Scan & Pay" },
+  "donate.scanPayHint": {
+    hi: "किसी भी राशि से इस अभियान में योगदान दें।",
+    en: "Contribute any amount toward this campaign."
+  },
+  "donate.needAll": { hi: "कृपया राशि, स्क्रीनशॉट और ट्रांज़ेक्शन आईडी भरें।", en: "Please fill in the amount, screenshot, and transaction ID." }
 };
 
 export function getTranslation(key, lang) {

@@ -447,6 +447,7 @@ enum PaymentPurpose {
   registration
   donation
   vyawastha
+  campaign
   legacy
 }
 
@@ -463,10 +464,40 @@ model Payment {
   // Free-text context — used by the legacy backfill to record what this row's
   // purpose is a best-effort guess from, since it couldn't be known for certain.
   notes         String?
+  // Only set when purpose = campaign — which cause this donation went toward.
+  campaignId    String?
+  campaign      Campaign?      @relation(fields: [campaignId], references: [id])
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
   @@index([userId, purpose])
   @@index([transactionId])
+  @@index([campaignId])
   @@map("payments")
+}
+
+enum CampaignStatus {
+  active
+  closed
+}
+
+// Admin-created donation drives shown on the public home page and every
+// member's dashboard — e.g. "flood relief for X district" — distinct from
+// the fixed, always-on flows (registration/vyawastha/individual Sahyog
+// cases). A donor picks their own amount; there's no fixed fee to enforce.
+model Campaign {
+  id           String         @id @default(cuid())
+  title        String
+  description  String
+  imageUrl     String?
+  publicId     String?
+  targetAmount Float?
+  status       CampaignStatus @default(active)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  payments Payment[]
+
+  @@index([status, createdAt])
+  @@map("campaigns")
 }
