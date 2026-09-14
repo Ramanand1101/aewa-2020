@@ -82,6 +82,95 @@ function Detail({ label, value }) {
   );
 }
 
+// The full field list shown when a row/card is expanded — shared by both the
+// desktop table and the mobile card list so they never drift apart.
+function MemberDetail({ u, otherPayments }) {
+  return (
+    <>
+      <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Detail label="Membership ID" value={u.membershipId} />
+        <Detail label="PAN" value={u.pan} />
+        <Detail label="Father / Husband" value={u.fatherOrHusbandName} />
+        <Detail label="Phone" value={u.phone} />
+        <Detail label="Email" value={u.email} />
+        <Detail label="Gender" value={u.gender} />
+        <Detail label="Blood Group" value={bloodGroupLabel(u.bloodGroup)} />
+        <Detail label="Date of Birth" value={u.dob ? fmtDate(u.dob) : "—"} />
+        <Detail label="Designation" value={u.designation} />
+        <Detail label="Head Quarter" value={u.headQuarter} />
+        {u.userType === "D" && <Detail label="Sub-Headquarter/Tehsil" value={u.subHeadquarter} />}
+        <Detail label="Company Name" value={u.companyName} />
+        {(u.profession || u.workplace) && (
+          <>
+            <Detail label="Profession (legacy)" value={u.profession} />
+            <Detail label="Workplace (legacy)" value={u.workplace} />
+          </>
+        )}
+        <Detail label="Full Address" value={u.address} />
+        <Detail label="Pincode" value={u.pincode} />
+        <Detail label="State" value={u.state} />
+        <Detail label="Posting District" value={u.postingDistrict?.name} />
+        <Detail label="Posting Block" value={u.postingBlock?.name} />
+        <Detail label="Nominee Name" value={u.nomineeName} />
+        <Detail label="Nominee Relation" value={u.nomineeRelation} />
+        <Detail label="Nominee Mobile" value={u.nomineeMobile} />
+        <Detail label="Referral Source" value={u.referralSource} />
+        <Detail label="Role" value={ROLE_LABEL[u.role] || u.role} />
+        <Detail label="Registered At" value={fmtDateTime(u.joinedAt || u.createdAt)} />
+        <Detail label="Transaction ID" value={u.paymentTransactionId} />
+        <Detail label="Amount Paid" value={u.paymentAmount ? "₹" + Number(u.paymentAmount).toLocaleString("en-IN") : "—"} />
+        <Detail label="OCR Verified" value={u.paymentOcrVerified ? "Yes" : "No — needs manual check"} />
+      </dl>
+      {(u.paymentTransactionId || u.paymentAmount || u.paymentScreenshotUrl) && (
+        <div className="mt-4 flex flex-wrap items-start gap-6">
+          {u.paymentScreenshotUrl && (
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">Payment Screenshot</dt>
+              <a href={assetUrl(u.paymentScreenshotUrl)} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={assetUrl(u.paymentScreenshotUrl)}
+                  alt="Payment screenshot"
+                  className="mt-1 max-h-48 border border-ink/10"
+                />
+              </a>
+            </div>
+          )}
+          <button
+            onClick={() => openDonationReceipt(u, u.paymentAmount, fmtDate(u.lastContributionAt || u.updatedAt))}
+            className="mt-1 shrink-0 rounded-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
+          >
+            Download Receipt
+          </button>
+        </div>
+      )}
+      {otherPayments?.length > 0 && (
+        <div className="mt-5 border-t border-ink/10 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/45">Other Payments ({otherPayments.length})</p>
+          <div className="mt-2 space-y-2">
+            {otherPayments.map((p) => (
+              <div key={p._id || p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                <Badge>{p.purpose}</Badge>
+                <span className="text-ink/60">{fmtDateTime(p.createdAt)}</span>
+                <span className="font-semibold text-ink">{p.amount ? "₹" + Number(p.amount).toLocaleString("en-IN") : "—"}</span>
+                <span className="break-anywhere text-ink/70">{p.transactionId || "—"}</span>
+                <span className={p.ocrVerified ? "font-semibold text-green" : "text-ink/45"}>
+                  {p.ocrVerified ? "OCR ✓" : "OCR ✗"}
+                </span>
+                {p.screenshotUrl && (
+                  <a href={assetUrl(p.screenshotUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline">
+                    screenshot
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function AdminUsersListPage() {
   const admin = useAdminUser();
   const [filters, setFilters] = useState({ status: "", userType: "", district: "", q: "" });
@@ -197,145 +286,101 @@ export default function AdminUsersListPage() {
         <SearchField value={filters.q} onChange={(v) => setFilter("q", v)} placeholder="Name, ID, PAN, phone, email" />
       </Toolbar>
 
-      <TableShell
-        head={
-          <>
-            <Th>#</Th>
-            <Th className="hidden sm:table-cell">PAN</Th>
-            <Th>Name</Th>
-            <Th className="hidden sm:table-cell">Address</Th>
-            <Th className="hidden sm:table-cell">District</Th>
-            <Th className="hidden sm:table-cell">Block</Th>
-            <Th>Category</Th>
-            <Th>Status</Th>
-            <Th className="hidden sm:table-cell">Registered</Th>
-          </>
-        }
-      >
+      {/* Mobile: tap-to-expand cards — a table with most columns hidden
+          below sm left PAN/Address/District/Registered permanently
+          unreachable on a phone, unlike the sm+ table's overflow-x scroll
+          pattern elsewhere in admin. */}
+      <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <EmptyRow colSpan={9}>Loading…</EmptyRow>
+          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
         ) : resp.users.length === 0 ? (
-          <EmptyRow colSpan={9}>No members found.</EmptyRow>
+          <p className="py-8 text-center text-sm text-ink/50">No members found.</p>
         ) : (
           resp.users.map((u, i) => (
-            <Fragment key={u._id}>
-              <tr
+            <div key={u._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
+              <button
+                type="button"
                 onClick={() => setOpenId(openId === u._id ? null : u._id)}
-                className={`cursor-pointer hover:bg-navy/[0.03] ${openId === u._id ? "bg-navy/5" : ""}`}
+                className={`flex w-full items-start justify-between gap-3 p-4 text-left ${openId === u._id ? "bg-navy/5" : ""}`}
               >
-                <Td className="text-ink/50">{startIndex + i + 1}</Td>
-                <Td className="hidden font-mono text-xs sm:table-cell">{u.pan || "—"}</Td>
-                <Td className="font-medium text-ink">{u.name}</Td>
-                <Td className="hidden max-w-xs text-xs text-ink/70 sm:table-cell">{u.address || "—"}</Td>
-                <Td className="hidden sm:table-cell">{u.postingDistrict?.name || "—"}</Td>
-                <Td className="hidden sm:table-cell">{u.postingBlock?.name || "—"}</Td>
-                <Td>{u.userType}</Td>
-                <Td>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold text-ink/40">
+                    #{startIndex + i + 1} · {u.membershipId || "—"}
+                  </p>
+                  <p className="truncate font-bold text-ink">{u.name}</p>
+                  <p className="mt-0.5 truncate text-xs text-ink/60">
+                    {u.postingDistrict?.name || "—"}
+                    {u.postingBlock?.name ? ` · ${u.postingBlock.name}` : ""}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <Badge>{u.status}</Badge>
-                </Td>
-                <Td className="hidden whitespace-nowrap text-xs text-ink/60 sm:table-cell">{fmtDateTime(u.joinedAt || u.createdAt)}</Td>
-              </tr>
+                  <span className="text-xs font-semibold text-ink/70">Cat. {u.userType}</span>
+                </div>
+              </button>
               {openId === u._id && (
-                <tr className="bg-navy/[0.03]">
-                  <td colSpan={9} className="px-4 py-5">
-                    <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-                      <Detail label="Membership ID" value={u.membershipId} />
-                      <Detail label="PAN" value={u.pan} />
-                      <Detail label="Father / Husband" value={u.fatherOrHusbandName} />
-                      <Detail label="Phone" value={u.phone} />
-                      <Detail label="Email" value={u.email} />
-                      <Detail label="Gender" value={u.gender} />
-                      <Detail label="Blood Group" value={bloodGroupLabel(u.bloodGroup)} />
-                      <Detail label="Date of Birth" value={u.dob ? fmtDate(u.dob) : "—"} />
-                      <Detail label="Designation" value={u.designation} />
-                      <Detail label="Head Quarter" value={u.headQuarter} />
-                      {u.userType === "D" && <Detail label="Sub-Headquarter/Tehsil" value={u.subHeadquarter} />}
-                      <Detail label="Company Name" value={u.companyName} />
-                      {(u.profession || u.workplace) && (
-                        <>
-                          <Detail label="Profession (legacy)" value={u.profession} />
-                          <Detail label="Workplace (legacy)" value={u.workplace} />
-                        </>
-                      )}
-                      <Detail label="Full Address" value={u.address} />
-                      <Detail label="Pincode" value={u.pincode} />
-                      <Detail label="State" value={u.state} />
-                      <Detail label="Posting District" value={u.postingDistrict?.name} />
-                      <Detail label="Posting Block" value={u.postingBlock?.name} />
-                      <Detail label="Nominee Name" value={u.nomineeName} />
-                      <Detail label="Nominee Relation" value={u.nomineeRelation} />
-                      <Detail label="Nominee Mobile" value={u.nomineeMobile} />
-                      <Detail label="Referral Source" value={u.referralSource} />
-                      <Detail label="Role" value={ROLE_LABEL[u.role] || u.role} />
-                      <Detail label="Registered At" value={fmtDateTime(u.joinedAt || u.createdAt)} />
-                      <Detail label="Transaction ID" value={u.paymentTransactionId} />
-                      <Detail label="Amount Paid" value={u.paymentAmount ? "₹" + Number(u.paymentAmount).toLocaleString("en-IN") : "—"} />
-                      <Detail label="OCR Verified" value={u.paymentOcrVerified ? "Yes" : "No — needs manual check"} />
-                    </dl>
-                    {(u.paymentTransactionId || u.paymentAmount || u.paymentScreenshotUrl) && (
-                      <div className="mt-4 flex flex-wrap items-start gap-6">
-                        {u.paymentScreenshotUrl && (
-                          <div>
-                            <dt className="text-xs font-semibold uppercase tracking-wide text-ink/45">Payment Screenshot</dt>
-                            <a href={assetUrl(u.paymentScreenshotUrl)} target="_blank" rel="noopener noreferrer">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={assetUrl(u.paymentScreenshotUrl)}
-                                alt="Payment screenshot"
-                                className="mt-1 max-h-48 border border-ink/10"
-                              />
-                            </a>
-                          </div>
-                        )}
-                        <button
-                          onClick={() =>
-                            openDonationReceipt(u, u.paymentAmount, fmtDate(u.lastContributionAt || u.updatedAt))
-                          }
-                          className="mt-1 shrink-0 rounded-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
-                        >
-                          Download Receipt
-                        </button>
-                      </div>
-                    )}
-                    {otherPayments[u._id]?.length > 0 && (
-                      <div className="mt-5 border-t border-ink/10 pt-4">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-ink/45">
-                          Other Payments ({otherPayments[u._id].length})
-                        </p>
-                        <div className="mt-2 space-y-2">
-                          {otherPayments[u._id].map((p) => (
-                            <div key={p._id || p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                              <Badge>{p.purpose}</Badge>
-                              <span className="text-ink/60">{fmtDateTime(p.createdAt)}</span>
-                              <span className="font-semibold text-ink">
-                                {p.amount ? "₹" + Number(p.amount).toLocaleString("en-IN") : "—"}
-                              </span>
-                              <span className="break-anywhere text-ink/70">{p.transactionId || "—"}</span>
-                              <span className={p.ocrVerified ? "font-semibold text-green" : "text-ink/45"}>
-                                {p.ocrVerified ? "OCR ✓" : "OCR ✗"}
-                              </span>
-                              {p.screenshotUrl && (
-                                <a
-                                  href={assetUrl(p.screenshotUrl)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-semibold text-navy underline"
-                                >
-                                  screenshot
-                                </a>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </td>
-                </tr>
+                <div className="border-t border-ink/10 bg-navy/[0.03] p-4">
+                  <MemberDetail u={u} otherPayments={otherPayments[u._id]} />
+                </div>
               )}
-            </Fragment>
+            </div>
           ))
         )}
-      </TableShell>
+      </div>
+
+      {/* sm+ : the full table, all columns reachable (scrollable on narrower
+          tablets via TableShell's overflow-x-auto wrapper). */}
+      <div className="hidden sm:block">
+        <TableShell
+          head={
+            <>
+              <Th>#</Th>
+              <Th>PAN</Th>
+              <Th>Name</Th>
+              <Th>Address</Th>
+              <Th>District</Th>
+              <Th>Block</Th>
+              <Th>Category</Th>
+              <Th>Status</Th>
+              <Th>Registered</Th>
+            </>
+          }
+        >
+          {loading ? (
+            <EmptyRow colSpan={9}>Loading…</EmptyRow>
+          ) : resp.users.length === 0 ? (
+            <EmptyRow colSpan={9}>No members found.</EmptyRow>
+          ) : (
+            resp.users.map((u, i) => (
+              <Fragment key={u._id}>
+                <tr
+                  onClick={() => setOpenId(openId === u._id ? null : u._id)}
+                  className={`cursor-pointer hover:bg-navy/[0.03] ${openId === u._id ? "bg-navy/5" : ""}`}
+                >
+                  <Td className="text-ink/50">{startIndex + i + 1}</Td>
+                  <Td className="font-mono text-xs">{u.pan || "—"}</Td>
+                  <Td className="font-medium text-ink">{u.name}</Td>
+                  <Td className="max-w-xs text-xs text-ink/70">{u.address || "—"}</Td>
+                  <Td>{u.postingDistrict?.name || "—"}</Td>
+                  <Td>{u.postingBlock?.name || "—"}</Td>
+                  <Td>{u.userType}</Td>
+                  <Td>
+                    <Badge>{u.status}</Badge>
+                  </Td>
+                  <Td className="whitespace-nowrap text-xs text-ink/60">{fmtDateTime(u.joinedAt || u.createdAt)}</Td>
+                </tr>
+                {openId === u._id && (
+                  <tr className="bg-navy/[0.03]">
+                    <td colSpan={9} className="px-4 py-5">
+                      <MemberDetail u={u} otherPayments={otherPayments[u._id]} />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))
+          )}
+        </TableShell>
+      </div>
 
       <Pager page={resp.page || page} pages={resp.pages} onPage={setPage} />
     </div>
