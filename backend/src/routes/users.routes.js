@@ -24,8 +24,6 @@ const stripHash = (u) => {
 };
 
 // Public: paginated, filterable member directory (no sensitive fields exposed).
-const maskAadhaar = (a) => (a && a.length >= 6 ? `${a.slice(0, 4)}******${a.slice(-2)}` : null);
-
 router.get("/", async (req, res) => {
   const { userType, district, q, page = 1, limit = 20 } = req.query;
   const pageNum = parseInt(page, 10) || 1;
@@ -35,12 +33,11 @@ router.get("/", async (req, res) => {
   const where = { status: "active", role: "member" };
   if (userType) where.userType = userType;
   if (district) where.postingDistrictId = district;
-  // Search: a 10-digit value is a mobile, a 12-digit value an Aadhaar — both
-  // matched exactly (no enumeration); anything else is a name substring.
+  // Search: a 10-digit value is a mobile (matched exactly, no enumeration);
+  // anything else is a name substring.
   const query = (q || "").trim();
   if (query) {
     if (/^\d{10}$/.test(query)) where.phone = query;
-    else if (/^\d{12}$/.test(query)) where.aadhaarNumber = query;
     else where.name = { contains: query, mode: "insensitive" };
   }
 
@@ -49,7 +46,6 @@ router.get("/", async (req, res) => {
       where,
       select: {
         id: true, name: true, membershipId: true, userType: true, joinedAt: true, createdAt: true,
-        aadhaarNumber: true,
         postingDistrict: { select: { id: true, name: true } },
         postingBlock: { select: { name: true } }
       },
@@ -60,8 +56,7 @@ router.get("/", async (req, res) => {
     prisma.user.count({ where })
   ]);
 
-  const safe = users.map((u) => ({ ...u, aadhaarNumber: maskAadhaar(u.aadhaarNumber) }));
-  res.json({ users: withMongoIds(safe), total, page: pageNum, pages: Math.ceil(total / limitNum) });
+  res.json({ users: withMongoIds(users), total, page: pageNum, pages: Math.ceil(total / limitNum) });
 });
 
 // Admin-only: full member list across every status, filterable + paginated.

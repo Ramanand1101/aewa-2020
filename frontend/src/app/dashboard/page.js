@@ -69,7 +69,6 @@ export default function ViewProfilePage() {
 
         <Section title={t("dash.profile.basic")}>
           <Row label={t("dash.f.name")} value={user.name} />
-          <Row label={t("dash.f.aadhaar")} value={user.aadhaarNumber} />
           <Row label={t("dash.f.email")} value={user.email} />
           <Row label={t("dash.f.gender")} value={user.gender} />
           <Row label={t("dash.f.bloodGroup")} value={bloodGroupLabel(user.bloodGroup)} />
