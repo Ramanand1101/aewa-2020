@@ -57,7 +57,14 @@ export default function Navbar() {
               className="logo-round h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-ink/10 sm:h-12 sm:w-12"
             />
             <div className="min-w-0 leading-tight">
-              <div className="line-clamp-2 font-serif text-[13px] font-bold leading-tight tracking-wide text-ink sm:text-sm md:text-base">
+              {/* Below ~380px there isn't room for the full org name without
+                  breaking mid-word (line-clamp truncates wherever the line
+                  happens to end) — show the short brand mark instead, same
+                  as the admin/member sidebars already do. */}
+              <div className="font-serif text-base font-bold leading-tight tracking-wide text-ink sm:hidden">
+                AEWA
+              </div>
+              <div className="hidden line-clamp-2 font-serif text-[13px] font-bold leading-tight tracking-wide text-ink sm:block sm:text-sm md:text-base">
                 {t("nav.orgName")}
               </div>
               <div className="truncate text-[10px] text-ink/50 sm:text-xs">{t("nav.orgNameHi")}</div>
