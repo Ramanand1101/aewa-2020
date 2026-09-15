@@ -464,6 +464,7 @@ export const TRANSLATIONS = {
 
   // Admin page
   "admin.title": { hi: "Admin Panel", en: "Admin Panel" },
+  "admin.myProfile": { hi: "मेरी प्रोफ़ाइल", en: "My Profile" },
   "admin.subtitle": { hi: "जिला/प्रदेश टीम के लिए सदस्य सत्यापन पैनल।", en: "Member verification panel for district/state teams." },
   "admin.activeMembers": { hi: "सक्रिय सदस्य", en: "Active Members" },
   "admin.pendingReview": { hi: "समीक्षाधीन", en: "Pending Review" },

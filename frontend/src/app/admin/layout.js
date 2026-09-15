@@ -184,6 +184,16 @@ export default function AdminLayout({ children }) {
       </nav>
 
       <div className="space-y-1 border-t border-white/10 p-3">
+        <Link
+          href="/dashboard"
+          className="round-lg flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-white/80 hover:bg-white/10"
+        >
+          <Icon
+            path="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.7-8 6v1a1 1 0 001 1h14a1 1 0 001-1v-1c0-3.3-3.6-6-8-6z"
+            className="h-[18px] w-[18px] shrink-0 text-white/60"
+          />
+          {t("admin.myProfile")}
+        </Link>
         <button
           onClick={logout}
           className="round-lg block w-full px-3 py-2.5 text-left text-sm font-semibold text-white/80 hover:bg-white/10"
@@ -221,7 +231,7 @@ export default function AdminLayout({ children }) {
             </div>
             <div className="flex items-center gap-3">
               <LanguageToggle />
-              <div className="hidden items-center gap-2 sm:flex">
+              <Link href="/dashboard" className="hidden items-center gap-2 sm:flex" title={t("admin.myProfile")}>
                 <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
                   {initial}
                 </span>
@@ -229,7 +239,7 @@ export default function AdminLayout({ children }) {
                   <span className="block text-sm font-semibold text-ink">{user.name}</span>
                   <span className="block font-mono text-[10px] text-ink/45">{user.membershipId || roleLabel}</span>
                 </span>
-              </div>
+              </Link>
               <button onClick={logout} className="text-ink/60 hover:text-ink" aria-label={t("dash.nav.logout")}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
