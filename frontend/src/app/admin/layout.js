@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, getToken, getStoredUser, clearSession } from "@/lib/api";
+import { useLanguage } from "@/lib/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
 
 const AdminUserContext = createContext(null);
@@ -21,37 +22,37 @@ function Icon({ path, className = "h-[18px] w-[18px] shrink-0" }) {
 // admin needs (assigned by super_admin on /admin/access). Overview is always
 // visible; super_admin sees everything regardless of `permissions`.
 const NAV_ITEMS = [
-  { href: "/admin", label: "Overview", exact: true, always: true, icon: "M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z" },
-  { href: "/admin/members", label: "Members", perm: "members", icon: "M16 11a4 4 0 100-8 4 4 0 000 8zm-8 0a4 4 0 100-8 4 4 0 000 8zm0 2c-3 0-6 1.5-6 4v3h9v-3c0-1 .4-2 1-2.7A9 9 0 008 13zm8 0a9 9 0 00-1 .1c.9 1 1 2 1 3.9v3h7v-3c0-2.5-3-4-7-4z" },
-  { href: "/admin/users-list", label: "Users List", perm: "users-list", icon: "M4 6h16M4 12h16M4 18h16" },
-  { href: "/admin/sahyog", label: "Sahyog Cases", perm: "sahyog", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
-  { href: "/admin/sahyog-list", label: "Sahyog List", perm: "sahyog-list", icon: "M4 6h16M4 12h16M4 18h16" },
-  { href: "/admin/registers", label: "Registers", perm: "sahyog-list", icon: "M4 4h16v16H4V4zm2 4h12M6 12h12M6 16h8" },
-  { href: "/admin/kanyadan", label: "Kanyadan", perm: "kanyadan", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" },
-  { href: "/admin/messages", label: "Messages", perm: "messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
-  { href: "/admin/gallery", label: "Gallery", perm: "gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
-  { href: "/admin/payments", label: "Payments", perm: "payments", icon: "M3 6h18v12H3V6zm0 4h18M6 15h4" },
-  { href: "/admin/newsletter", label: "Newsletter", perm: "newsletter", icon: "M3 5h18v14H3V5zm2 2v.5l7 4.5 7-4.5V7H5z" },
-  { href: "/admin/locations", label: "Locations", perm: "locations", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" }
+  { href: "/admin", labelKey: "admin.nav.overview", exact: true, always: true, icon: "M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z" },
+  { href: "/admin/members", labelKey: "admin.nav.members", perm: "members", icon: "M16 11a4 4 0 100-8 4 4 0 000 8zm-8 0a4 4 0 100-8 4 4 0 000 8zm0 2c-3 0-6 1.5-6 4v3h9v-3c0-1 .4-2 1-2.7A9 9 0 008 13zm8 0a9 9 0 00-1 .1c.9 1 1 2 1 3.9v3h7v-3c0-2.5-3-4-7-4z" },
+  { href: "/admin/users-list", labelKey: "admin.nav.usersList", perm: "users-list", icon: "M4 6h16M4 12h16M4 18h16" },
+  { href: "/admin/sahyog", labelKey: "admin.nav.sahyogCases", perm: "sahyog", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
+  { href: "/admin/sahyog-list", labelKey: "admin.nav.sahyogList", perm: "sahyog-list", icon: "M4 6h16M4 12h16M4 18h16" },
+  { href: "/admin/registers", labelKey: "admin.nav.registers", perm: "sahyog-list", icon: "M4 4h16v16H4V4zm2 4h12M6 12h12M6 16h8" },
+  { href: "/admin/kanyadan", labelKey: "admin.nav.kanyadan", perm: "kanyadan", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" },
+  { href: "/admin/messages", labelKey: "admin.nav.messages", perm: "messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
+  { href: "/admin/gallery", labelKey: "admin.nav.gallery", perm: "gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
+  { href: "/admin/payments", labelKey: "admin.nav.payments", perm: "payments", icon: "M3 6h18v12H3V6zm0 4h18M6 15h4" },
+  { href: "/admin/newsletter", labelKey: "admin.nav.newsletter", perm: "newsletter", icon: "M3 5h18v14H3V5zm2 2v.5l7 4.5 7-4.5V7H5z" },
+  { href: "/admin/locations", labelKey: "admin.nav.locations", perm: "locations", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" }
 ];
 
 const ACCESS_ITEM = {
   href: "/admin/access",
-  label: "Access Control",
+  labelKey: "admin.nav.accessControl",
   superOnly: true,
   icon: "M12 2a5 5 0 00-5 5v3H5v12h14V10h-2V7a5 5 0 00-5-5zm-3 8V7a3 3 0 016 0v3H9zm3 3a2 2 0 011 3.7V19h-2v-2.3A2 2 0 0112 13z"
 };
 
 const HOME_EDIT_ITEM = {
   href: "/admin/home-edit",
-  label: "Home Edit",
+  labelKey: "admin.nav.homeEdit",
   superOnly: true,
   icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"
 };
 
 const CAMPAIGNS_ITEM = {
   href: "/admin/campaigns",
-  label: "Campaigns",
+  labelKey: "admin.nav.campaigns",
   superOnly: true,
   icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z"
 };
@@ -61,6 +62,7 @@ const ROLE_LABEL = { member: "Member", district_team: "District Team", division_
 export default function AdminLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [state, setState] = useState({ loading: true, user: null });
   const [open, setOpen] = useState(false);
 
@@ -154,7 +156,7 @@ export default function AdminLayout({ children }) {
         <img src="/img/logo-aewa.jpg" alt="" className="logo-round h-10 w-10 shrink-0 object-cover" />
         <div className="min-w-0 leading-tight">
           <p className="text-base font-extrabold text-white">AEWA</p>
-          <p className="truncate text-[10px] text-white/50">Admin Panel</p>
+          <p className="truncate text-[10px] text-white/50">{t("dash.nav.admin")}</p>
         </div>
       </Link>
 
@@ -172,12 +174,12 @@ export default function AdminLayout({ children }) {
               }`}
             >
               <Icon path={item.icon} className={`h-[18px] w-[18px] shrink-0 ${active ? "text-gold" : "text-white/60"}`} />
-              <span className="truncate">{item.label}</span>
+              <span className="truncate">{t(item.labelKey)}</span>
             </Link>
           );
         })}
         {!isSuper && nav.length <= 1 && (
-          <p className="px-3 pt-3 text-xs leading-snug text-white/55">You currently have access to Overview only. Ask a Super Admin to grant access to other sections (Members, Sahyog, etc.).</p>
+          <p className="px-3 pt-3 text-xs leading-snug text-white/55">{t("admin.overviewOnlyAccess")}</p>
         )}
       </nav>
 
@@ -190,19 +192,19 @@ export default function AdminLayout({ children }) {
             path="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.7-8 6v1a1 1 0 001 1h14a1 1 0 001-1v-1c0-3.3-3.6-6-8-6z"
             className="h-[18px] w-[18px] shrink-0 text-white/60"
           />
-          My Profile
+          {t("admin.myProfile")}
         </Link>
         <button
           onClick={logout}
           className="round-lg block w-full px-3 py-2.5 text-left text-sm font-semibold text-white/80 hover:bg-white/10"
         >
-          Logout
+          {t("dash.nav.logout")}
         </button>
         <Link href="/" className="round-lg block px-3 py-2 text-left text-xs font-semibold text-white/50 hover:bg-white/10">
-          ← Back to Site
+          ← {t("dash.backToSite")}
         </Link>
         <div className="round-lg mt-2 bg-white/5 p-3">
-          <p className="text-[11px] font-semibold leading-snug text-white/70">Service | Support | Together</p>
+          <p className="text-[11px] font-semibold leading-snug text-white/70">{t("dash.tagline")}</p>
         </div>
       </div>
     </div>
@@ -223,13 +225,13 @@ export default function AdminLayout({ children }) {
                 </svg>
               </button>
               <div className="leading-tight">
-                <p className="font-bold text-ink">Admin Panel</p>
+                <p className="font-bold text-ink">{t("dash.nav.admin")}</p>
                 <p className="hidden text-[11px] text-ink/40 sm:block">{roleLabel}{scope ? ` · ${scope}` : ""}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <LanguageToggle />
-              <Link href="/dashboard" className="hidden items-center gap-2 sm:flex" title="My Profile">
+              <Link href="/dashboard" className="hidden items-center gap-2 sm:flex" title={t("admin.myProfile")}>
                 <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
                   {initial}
                 </span>
@@ -238,7 +240,7 @@ export default function AdminLayout({ children }) {
                   <span className="block font-mono text-[10px] text-ink/45">{user.membershipId || roleLabel}</span>
                 </span>
               </Link>
-              <button onClick={logout} className="text-ink/60 hover:text-ink" aria-label="Logout">
+              <button onClick={logout} className="text-ink/60 hover:text-ink" aria-label={t("dash.nav.logout")}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
                 </svg>
