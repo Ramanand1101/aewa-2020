@@ -4,7 +4,6 @@ import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, getToken, getStoredUser, clearSession } from "@/lib/api";
-import { useLanguage } from "@/lib/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
 
 const AdminUserContext = createContext(null);
@@ -62,7 +61,6 @@ const ROLE_LABEL = { member: "Member", district_team: "District Team", division_
 export default function AdminLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { t } = useLanguage();
   const [state, setState] = useState({ loading: true, user: null });
   const [open, setOpen] = useState(false);
 
@@ -156,7 +154,7 @@ export default function AdminLayout({ children }) {
         <img src="/img/logo-aewa.jpg" alt="" className="logo-round h-10 w-10 shrink-0 object-cover" />
         <div className="min-w-0 leading-tight">
           <p className="text-base font-extrabold text-white">AEWA</p>
-          <p className="truncate text-[10px] text-white/50">{t("dash.nav.admin")}</p>
+          <p className="truncate text-[10px] text-white/50">Admin Panel</p>
         </div>
       </Link>
 
@@ -179,7 +177,7 @@ export default function AdminLayout({ children }) {
           );
         })}
         {!isSuper && nav.length <= 1 && (
-          <p className="px-3 pt-3 text-xs leading-snug text-white/55">{t("admin.overviewOnlyAccess")}</p>
+          <p className="px-3 pt-3 text-xs leading-snug text-white/55">You currently have access to Overview only. Ask a Super Admin to grant access to other sections (Members, Sahyog, etc.).</p>
         )}
       </nav>
 
@@ -192,19 +190,19 @@ export default function AdminLayout({ children }) {
             path="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.7-8 6v1a1 1 0 001 1h14a1 1 0 001-1v-1c0-3.3-3.6-6-8-6z"
             className="h-[18px] w-[18px] shrink-0 text-white/60"
           />
-          {t("admin.myProfile")}
+          My Profile
         </Link>
         <button
           onClick={logout}
           className="round-lg block w-full px-3 py-2.5 text-left text-sm font-semibold text-white/80 hover:bg-white/10"
         >
-          {t("dash.nav.logout")}
+          Logout
         </button>
         <Link href="/" className="round-lg block px-3 py-2 text-left text-xs font-semibold text-white/50 hover:bg-white/10">
-          ← {t("dash.backToSite")}
+          ← Back to Site
         </Link>
         <div className="round-lg mt-2 bg-white/5 p-3">
-          <p className="text-[11px] font-semibold leading-snug text-white/70">{t("dash.tagline")}</p>
+          <p className="text-[11px] font-semibold leading-snug text-white/70">Service | Support | Together</p>
         </div>
       </div>
     </div>
@@ -225,13 +223,13 @@ export default function AdminLayout({ children }) {
                 </svg>
               </button>
               <div className="leading-tight">
-                <p className="font-bold text-ink">{t("dash.nav.admin")}</p>
+                <p className="font-bold text-ink">Admin Panel</p>
                 <p className="hidden text-[11px] text-ink/40 sm:block">{roleLabel}{scope ? ` · ${scope}` : ""}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
               <LanguageToggle />
-              <Link href="/dashboard" className="hidden items-center gap-2 sm:flex" title={t("admin.myProfile")}>
+              <Link href="/dashboard" className="hidden items-center gap-2 sm:flex" title="My Profile">
                 <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
                   {initial}
                 </span>
@@ -240,7 +238,7 @@ export default function AdminLayout({ children }) {
                   <span className="block font-mono text-[10px] text-ink/45">{user.membershipId || roleLabel}</span>
                 </span>
               </Link>
-              <button onClick={logout} className="text-ink/60 hover:text-ink" aria-label={t("dash.nav.logout")}>
+              <button onClick={logout} className="text-ink/60 hover:text-ink" aria-label="Logout">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
                 </svg>
