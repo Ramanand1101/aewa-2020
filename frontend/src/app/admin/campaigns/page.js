@@ -17,6 +17,29 @@ function fileToDataUrl(file) {
 }
 
 const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "");
+
+function csvCell(v) {
+  const s = String(v ?? "");
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function downloadDonationsCsv(campaign) {
+  const rows = [["Donor Name", "Membership ID", "Phone", "District", "Amount (₹)", "Transaction ID", "Date"]];
+  for (const d of campaign.donations || []) {
+    rows.push([d.donorName, d.membershipId, d.phone, d.district, d.amount, d.transactionId, fmtDate(d.date)]);
+  }
+  const csv = rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${campaign.title.replace(/[^a-z0-9]+/gi, "-")}-donations.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
 
 export default function AdminCampaignsPage() {
   const admin = useAdminUser();
@@ -204,12 +227,20 @@ export default function AdminCampaignsPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-1.5">
-                  {c.byDistrict?.length > 0 && (
+                  {c.donations?.length > 0 && (
+                    <button
+                      onClick={() => downloadDonationsCsv(c)}
+                      className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
+                    >
+                      ⬇ CSV
+                    </button>
+                  )}
+                  {(c.byDistrict?.length > 0 || c.donations?.length > 0) && (
                     <button
                       onClick={() => setOpenDistrictsId(openDistrictsId === c._id ? null : c._id)}
                       className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
                     >
-                      {openDistrictsId === c._id ? "Hide" : "By District"}
+                      {openDistrictsId === c._id ? "Hide" : "Details"}
                     </button>
                   )}
                   {isSuper && (
@@ -233,18 +264,49 @@ export default function AdminCampaignsPage() {
                 </div>
               </div>
 
-              {openDistrictsId === c._id && c.byDistrict?.length > 0 && (
+              {openDistrictsId === c._id && (
                 <div className="mt-3 border-t border-ink/10 pt-3">
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-                    {c.byDistrict.map((d) => (
-                      <div key={d.district} className="round-lg bg-cream/70 px-3 py-2">
-                        <p className="text-xs font-semibold text-ink">{d.district}</p>
-                        <p className="text-xs text-ink/60">
-                          {fmtINR(d.raised)} · {d.count} donation{d.count === 1 ? "" : "s"}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                  {c.byDistrict?.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                      {c.byDistrict.map((d) => (
+                        <div key={d.district} className="round-lg bg-cream/70 px-3 py-2">
+                          <p className="text-xs font-semibold text-ink">{d.district}</p>
+                          <p className="text-xs text-ink/60">
+                            {fmtINR(d.raised)} · {d.count} donation{d.count === 1 ? "" : "s"}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {c.donations?.length > 0 && (
+                    <div className="mt-4 overflow-x-auto">
+                      <table className="w-full min-w-[640px] text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-ink/10 text-ink/50">
+                            <th className="py-1.5 pr-3 font-semibold">Donor</th>
+                            <th className="py-1.5 pr-3 font-semibold">Membership ID</th>
+                            <th className="py-1.5 pr-3 font-semibold">District</th>
+                            <th className="py-1.5 pr-3 font-semibold">Amount</th>
+                            <th className="py-1.5 pr-3 font-semibold">Transaction ID</th>
+                            <th className="py-1.5 pr-3 font-semibold">Date</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {c.donations.map((d) => (
+                            <tr key={d.id} className="border-b border-ink/5">
+                              <td className="py-1.5 pr-3 font-medium text-ink">{d.donorName}</td>
+                              <td className="py-1.5 pr-3 text-ink/70">{d.membershipId}</td>
+                              <td className="py-1.5 pr-3 text-ink/70">{d.district}</td>
+                              <td className="py-1.5 pr-3 font-semibold text-saffron">{fmtINR(d.amount)}</td>
+                              <td className="py-1.5 pr-3 text-ink/50">{d.transactionId || "—"}</td>
+                              <td className="py-1.5 pr-3 text-ink/50">{fmtDate(d.date)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

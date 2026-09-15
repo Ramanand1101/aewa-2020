@@ -57,8 +57,19 @@ router.get(
       include: {
         payments: {
           select: {
+            id: true,
             amount: true,
-            user: { select: { postingDistrictId: true, postingDistrict: { select: { name: true } } } }
+            transactionId: true,
+            createdAt: true,
+            user: {
+              select: {
+                name: true,
+                membershipId: true,
+                phone: true,
+                postingDistrictId: true,
+                postingDistrict: { select: { name: true } }
+              }
+            }
           }
         }
       }
@@ -78,11 +89,25 @@ router.get(
       }
       const byDistrict = Object.values(byDistrictMap).sort((a, b) => b.raised - a.raised);
 
+      const donations = scoped
+        .map((p) => ({
+          id: p.id,
+          donorName: p.user?.name || "Unknown",
+          membershipId: p.user?.membershipId || "",
+          phone: p.user?.phone || "",
+          district: p.user?.postingDistrict?.name || "Unknown",
+          amount: p.amount || 0,
+          transactionId: p.transactionId || "",
+          date: p.createdAt
+        }))
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+
       return {
         ...c,
         raisedAmount: raisedAmount(scoped),
         donationCount: scoped.length,
-        byDistrict
+        byDistrict,
+        donations
       };
     });
     res.json({ campaigns: withMongoIds(withTotals) });
