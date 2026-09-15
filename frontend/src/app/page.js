@@ -229,8 +229,9 @@ export default function HomePage() {
 
       {/* Active donation campaigns — admin-created via /admin/campaigns; only
           renders once at least one is active, so it's invisible until used.
-          Placed right after the hero (highest-priority, time-sensitive asks)
-          and sized generously since there's usually just one or two live. */}
+          Placed right after the hero (highest-priority, time-sensitive asks).
+          Compact card size regardless of count — a single campaign should
+          look like a card, not take over the page as a second hero. */}
       {campaigns.length > 0 && (
         <section className="w-full bg-mist">
           <div className="section-wide">
@@ -238,32 +239,32 @@ export default function HomePage() {
             <h2 className="font-serif mt-3 text-3xl font-bold text-ink sm:text-4xl">{t("campaigns.homeTitle")}</h2>
             <p className="font-hi mt-3 max-w-2xl text-ink/70">{t("campaigns.homeSubtitle")}</p>
 
-            <div className={`mt-10 grid gap-8 ${campaigns.length >= 3 ? "lg:grid-cols-2" : ""}`}>
+            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {campaigns.map((c) => {
                 const pct = c.targetAmount ? Math.min(100, Math.round((c.raisedAmount / c.targetAmount) * 100)) : null;
                 return (
-                  <div key={c._id} className="round-2xl overflow-hidden bg-white shadow-lifted">
+                  <div key={c._id} className="round-2xl flex max-w-sm flex-col overflow-hidden bg-white shadow-card">
                     {c.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(c.imageUrl)} alt="" className="h-64 w-full object-cover sm:h-80 lg:h-96" />
+                      <img src={assetUrl(c.imageUrl)} alt="" className="h-40 w-full object-cover" />
                     )}
-                    <div className="p-6 sm:p-8">
-                      <h3 className="font-serif text-2xl font-bold text-ink sm:text-3xl">{c.title}</h3>
-                      <p className="mt-3 text-base leading-relaxed text-ink/65">{c.description}</p>
-                      <div className="mt-5">
-                        <p className="text-xl font-bold text-saffron sm:text-2xl">
+                    <div className="flex flex-1 flex-col p-5">
+                      <h3 className="font-serif text-lg font-bold text-ink">{c.title}</h3>
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/65">{c.description}</p>
+                      <div className="mt-4">
+                        <p className="text-base font-bold text-saffron">
                           ₹{Number(c.raisedAmount || 0).toLocaleString("en-IN")}
                           {c.targetAmount ? ` / ₹${Number(c.targetAmount).toLocaleString("en-IN")}` : ""}
                         </p>
                         {pct !== null && (
-                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-ink/10">
+                          <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10">
                             <div className="h-full rounded-full bg-green" style={{ width: `${pct}%` }} />
                           </div>
                         )}
                       </div>
                       <Link
                         href={`/donate/${c._id}`}
-                        className="round-full mt-6 inline-flex items-center justify-center gap-2 bg-navy px-8 py-3.5 text-base font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-navy/85 hover:shadow-lifted"
+                        className="round-full mt-4 inline-flex items-center justify-center gap-2 bg-navy px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-navy/85 hover:shadow-lifted"
                       >
                         {t("campaigns.donateNow")} <span aria-hidden>→</span>
                       </Link>
