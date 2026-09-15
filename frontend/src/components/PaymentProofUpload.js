@@ -69,6 +69,18 @@ function extractAmountCandidates(text) {
     /(?:Paid\s*to|Debited\s*from|Credited\s*to|You\s*paid|You\s*received|Sent\s*to|Received\s*from)\b[\s\S]{0,40}?([\d,]+(?:\.\d{1,2})?)(?=\s|$)/gi;
   while ((m = contextPattern.exec(text))) add(m[1]);
 
+  // Last resort: every UPI app (GPay, PhonePe, Paytm, BHIM) leads with the
+  // amount as its own big, standalone line before any other text — so if
+  // the ₹ glyph got mangled badly enough that none of the patterns above
+  // matched (common; Tesseract's default English model reads ₹ poorly even
+  // on a clean screenshot), take the first line if it's essentially just a
+  // number with a bit of symbol noise around it.
+  if (found.length === 0) {
+    const firstLine = (text.split(/\r?\n/).find((l) => l.trim()) || "").trim();
+    const solo = firstLine.match(/^[^\d]{0,3}([\d,]{1,7}(?:\.\d{1,2})?)[^\d]{0,3}$/);
+    if (solo) add(solo[1]);
+  }
+
   return found;
 }
 
