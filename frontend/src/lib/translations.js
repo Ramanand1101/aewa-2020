@@ -320,6 +320,7 @@ export const TRANSLATIONS = {
   "dash.tagline": { hi: "सेवा | सहयोग | साथ", en: "Service | Support | Together" },
   "dash.helpSupport": { hi: "सहायता व समर्थन", en: "Help & Support" },
   "dash.nav.profile": { hi: "प्रोफ़ाइल देखें", en: "View Profile" },
+  "dash.nav.campaigns": { hi: "सक्रिय अभियान", en: "Active Campaigns" },
   "dash.nav.idCard": { hi: "ID कार्ड डाउनलोड करें", en: "Download ID Card" },
   "dash.nav.donation": { hi: "भुगतान अपलोड करें", en: "Upload Donation" },
   "dash.nav.viewSahyog": { hi: "सभी सहयोग देखें", en: "View All Sahyog" },

@@ -25,6 +25,8 @@ const ICONS = {
   sahyog: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z",
   kanyadan: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z",
   vyawastha: "M3 6h18v12H3V6zm0 4h18M6 15h4",
+  campaign:
+    "M9 4.5C9.8 4.5 10.54 5.27 11.13 6.5H9a1 1 0 010-2zm6 0a1 1 0 010 2h-2.13c.59-1.23 1.33-2 2.13-2zM17.82 6.5c.11-.31.18-.65.18-1A2.5 2.5 0 0015.5 3c-1.44 0-2.6.99-3.5 2.4C11.1 3.99 9.94 3 8.5 3A2.5 2.5 0 006 5.5c0 .35.07.69.18 1H4a2 2 0 00-2 2v3h20v-3a2 2 0 00-2-2h-2.18zM2 20a2 2 0 002 2h7V11H2v9zm11 2h7a2 2 0 002-2v-9h-9v11z",
   key: "M12 2a5 5 0 00-5 5v3H5v12h14V10h-2V7a5 5 0 00-5-5zm-3 8V7a3 3 0 016 0v3H9zm3 3a2 2 0 011 3.7V19h-2v-2.3A2 2 0 0112 13z",
   shield: "M12 2l7 3v6c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V5l7-3z",
   info: "M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
@@ -32,6 +34,7 @@ const ICONS = {
 
 const NAV = [
   { href: "/dashboard", key: "dash.nav.profile", icon: ICONS.profile, exact: true },
+  { href: "/dashboard/campaigns", key: "dash.nav.campaigns", icon: ICONS.campaign },
   { href: "/dashboard/id-card", key: "dash.nav.idCard", icon: ICONS.idCard },
   { href: "/dashboard/donation", key: "dash.nav.donation", icon: ICONS.upload },
   { href: "/dashboard/sahyog", key: "dash.nav.viewSahyog", icon: ICONS.sahyog },
