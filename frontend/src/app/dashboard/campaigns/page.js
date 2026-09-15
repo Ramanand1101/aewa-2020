@@ -30,7 +30,7 @@ export default function DashboardCampaignsPage() {
           {campaigns.map((c) => {
             const pct = c.targetAmount ? Math.min(100, Math.round((c.raisedAmount / c.targetAmount) * 100)) : null;
             return (
-              <div key={c._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
+              <div key={c._id} className="round-xl w-full max-w-sm overflow-hidden border border-ink/10 bg-white shadow-sm">
                 {c.imageUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={assetUrl(c.imageUrl)} alt="" className="h-40 w-full object-cover" />
