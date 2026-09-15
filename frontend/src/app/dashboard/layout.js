@@ -143,6 +143,13 @@ export default function DashboardLayout({ children }) {
         </div>
       </Link>
 
+      {/* On mobile the drawer covers the header (where this toggle normally
+          lives) entirely, so there'd be no way to switch language without
+          closing the drawer first — give the sidebar its own copy too. */}
+      <div className="px-5 pb-3">
+        <LanguageToggle className="bg-white/10" />
+      </div>
+
       <nav className="flex-1 space-y-1 overflow-y-auto px-3">
         {NAV.map((item) => {
           const active = isActive(item);
