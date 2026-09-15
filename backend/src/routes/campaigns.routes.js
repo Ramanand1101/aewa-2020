@@ -1,12 +1,15 @@
 const express = require("express");
 const prisma = require("../prisma");
-const { requireAuth, requireRole } = require("../middleware/auth");
+const { requireAuth, requireRole, requirePermission } = require("../middleware/auth");
+const { attachDistrictScope } = require("../middleware/districtScope");
 const { saveImage, deleteImage } = require("../config/storage");
 const { withMongoIds } = require("../lib/serialize");
 
 const router = express.Router();
-// Campaigns control what appears on the public home page — kept super_admin
-// only, same as Home Edit, rather than opened up via PERMISSION_KEYS.
+const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admin"];
+// Creating/closing/deleting a campaign controls what appears on the public
+// home page — kept super_admin only, same as Home Edit. Viewing (below) is
+// open to any admin with the "campaigns" permission, scoped to their area.
 const adminOnly = [requireAuth, requireRole("super_admin")];
 
 function raisedAmount(payments) {
@@ -37,18 +40,54 @@ router.get("/:id", async (req, res) => {
 });
 
 // Admin: every campaign (including closed ones) for the management screen.
-router.get("/admin/all", ...adminOnly, async (_req, res) => {
-  const campaigns = await prisma.campaign.findMany({
-    orderBy: { createdAt: "desc" },
-    include: { payments: { select: { amount: true } } }
-  });
-  const withTotals = campaigns.map(({ payments, ...c }) => ({
-    ...c,
-    raisedAmount: raisedAmount(payments),
-    donationCount: payments.length
-  }));
-  res.json({ campaigns: withMongoIds(withTotals) });
-});
+// A district/division/state team admin sees the same list but their
+// raisedAmount/donationCount/byDistrict are scoped to donors posted within
+// their area (division_team -> their division's districts, state_team ->
+// their whole state's districts) rather than the campaign's true global
+// total — matching how Members/Sahyog/Kanyadan are already scoped.
+router.get(
+  "/admin/all",
+  requireAuth,
+  requireRole(...ADMIN_ROLES),
+  requirePermission("campaigns"),
+  attachDistrictScope,
+  async (req, res) => {
+    const campaigns = await prisma.campaign.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        payments: {
+          select: {
+            amount: true,
+            user: { select: { postingDistrictId: true, postingDistrict: { select: { name: true } } } }
+          }
+        }
+      }
+    });
+
+    const withTotals = campaigns.map(({ payments, ...c }) => {
+      const scoped = req.scope
+        ? payments.filter((p) => p.user?.postingDistrictId && req.scope.districtIds.includes(p.user.postingDistrictId))
+        : payments;
+
+      const byDistrictMap = {};
+      for (const p of scoped) {
+        const name = p.user?.postingDistrict?.name || "Unknown";
+        byDistrictMap[name] = byDistrictMap[name] || { district: name, raised: 0, count: 0 };
+        byDistrictMap[name].raised += p.amount || 0;
+        byDistrictMap[name].count += 1;
+      }
+      const byDistrict = Object.values(byDistrictMap).sort((a, b) => b.raised - a.raised);
+
+      return {
+        ...c,
+        raisedAmount: raisedAmount(scoped),
+        donationCount: scoped.length,
+        byDistrict
+      };
+    });
+    res.json({ campaigns: withMongoIds(withTotals) });
+  }
+);
 
 router.post("/", ...adminOnly, async (req, res) => {
   try {

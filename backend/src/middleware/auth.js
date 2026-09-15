@@ -12,7 +12,8 @@ const PERMISSION_KEYS = [
   "gallery",
   "payments",
   "newsletter",
-  "locations"
+  "locations",
+  "campaigns"
 ];
 
 function getTokenFromHeader(req) {

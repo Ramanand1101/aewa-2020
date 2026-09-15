@@ -12,6 +12,7 @@ const FEATURES = [
   { key: "sahyog", label: "Sahyog Cases" },
   { key: "sahyog-list", label: "Sahyog List" },
   { key: "kanyadan", label: "Kanyadan" },
+  { key: "campaigns", label: "Campaigns" },
   { key: "messages", label: "Messages" },
   { key: "gallery", label: "Gallery" },
   { key: "payments", label: "Payments" },

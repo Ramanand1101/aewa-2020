@@ -29,6 +29,7 @@ const NAV_ITEMS = [
   { href: "/admin/sahyog-list", labelKey: "admin.nav.sahyogList", perm: "sahyog-list", icon: "M4 6h16M4 12h16M4 18h16" },
   { href: "/admin/registers", labelKey: "admin.nav.registers", perm: "sahyog-list", icon: "M4 4h16v16H4V4zm2 4h12M6 12h12M6 16h8" },
   { href: "/admin/kanyadan", labelKey: "admin.nav.kanyadan", perm: "kanyadan", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" },
+  { href: "/admin/campaigns", labelKey: "admin.nav.campaigns", perm: "campaigns", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
   { href: "/admin/messages", labelKey: "admin.nav.messages", perm: "messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
   { href: "/admin/gallery", labelKey: "admin.nav.gallery", perm: "gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
   { href: "/admin/payments", labelKey: "admin.nav.payments", perm: "payments", icon: "M3 6h18v12H3V6zm0 4h18M6 15h4" },
@@ -48,13 +49,6 @@ const HOME_EDIT_ITEM = {
   labelKey: "admin.nav.homeEdit",
   superOnly: true,
   icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"
-};
-
-const CAMPAIGNS_ITEM = {
-  href: "/admin/campaigns",
-  labelKey: "admin.nav.campaigns",
-  superOnly: true,
-  icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z"
 };
 
 const ROLE_LABEL = { member: "Member", district_team: "District Team", division_team: "Division Team", state_team: "State Team", super_admin: "Super Admin" };
@@ -109,14 +103,14 @@ export default function AdminLayout({ children }) {
   const nav = useMemo(() => {
     if (!state.user) return [];
     const items = NAV_ITEMS.filter((i) => i.always || isSuper || perms.has(i.perm));
-    if (isSuper) items.push(CAMPAIGNS_ITEM, HOME_EDIT_ITEM, ACCESS_ITEM);
+    if (isSuper) items.push(HOME_EDIT_ITEM, ACCESS_ITEM);
     return items;
   }, [state.user, isSuper, perms]);
 
   // Bounce an admin who direct-links to a page they can't access.
   useEffect(() => {
     if (state.loading || !state.user || isSuper) return;
-    const item = [...NAV_ITEMS, CAMPAIGNS_ITEM, HOME_EDIT_ITEM, ACCESS_ITEM].find((i) =>
+    const item = [...NAV_ITEMS, HOME_EDIT_ITEM, ACCESS_ITEM].find((i) =>
       i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(i.href + "/")
     );
     if (item && !item.always && (item.superOnly || !perms.has(item.perm))) {

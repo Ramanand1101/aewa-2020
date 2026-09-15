@@ -16,7 +16,7 @@ const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admi
 // sidebar (just Overview) until a super_admin separately visits Access
 // Control — give them working day-to-day access out of the box; a super
 // admin can still fine-tune (or take away) permissions there afterwards.
-const DEFAULT_TEAM_PERMISSIONS = ["members", "users-list", "sahyog", "sahyog-list", "kanyadan"];
+const DEFAULT_TEAM_PERMISSIONS = ["members", "users-list", "sahyog", "sahyog-list", "kanyadan", "campaigns"];
 
 const stripHash = (u) => {
   if (u) delete u.passwordHash;

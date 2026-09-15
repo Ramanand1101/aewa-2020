@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { Badge, PageHeading, btn } from "@/components/admin/ui";
+import { useAdminUser } from "../layout";
 
 const BLANK = { title: "", description: "", targetAmount: "" };
 
@@ -18,6 +19,9 @@ function fileToDataUrl(file) {
 const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
 export default function AdminCampaignsPage() {
+  const admin = useAdminUser();
+  const isSuper = admin?.role === "super_admin";
+  const scopeLabel = admin?.role === "division_team" ? admin.division : admin?.role === "state_team" ? admin.state : null;
   const [campaigns, setCampaigns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(BLANK);
@@ -26,6 +30,7 @@ export default function AdminCampaignsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [openDistrictsId, setOpenDistrictsId] = useState(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -106,9 +111,14 @@ export default function AdminCampaignsPage() {
     <div>
       <PageHeading
         title="Campaigns"
-        subtitle="Create a donation drive — it shows on the home page and every member's dashboard with a Donate button."
+        subtitle={
+          isSuper
+            ? "Create a donation drive — it shows on the home page and every member's dashboard with a Donate button."
+            : `Donations toward each campaign from members posted in${scopeLabel ? ` ${scopeLabel}` : " your area"}.`
+        }
       />
 
+      {isSuper && (
       <form onSubmit={submit} className="mt-6 grid gap-4 rounded-xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-2">
         <label className="text-sm sm:col-span-2">
           <span className="mb-1 block font-medium text-ink/70">Title *</span>
@@ -162,6 +172,7 @@ export default function AdminCampaignsPage() {
           {error && <span className="text-sm font-semibold text-red-600">{error}</span>}
         </div>
       </form>
+      )}
 
       <div className="mt-6 space-y-3">
         {loading ? (
@@ -170,42 +181,72 @@ export default function AdminCampaignsPage() {
           <p className="text-ink/45">No campaigns yet.</p>
         ) : (
           campaigns.map((c) => (
-            <div key={c._id} className="round-xl flex flex-col gap-4 border border-ink/10 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
-              {c.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={assetUrl(c.imageUrl)}
-                  alt=""
-                  className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-16 sm:w-24"
-                />
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-bold text-ink">{c.title}</p>
-                  <Badge tone={c.status === "active" ? "green" : "slate"}>{c.status}</Badge>
+            <div key={c._id} className="round-xl border border-ink/10 bg-white p-4 shadow-sm">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                {c.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={assetUrl(c.imageUrl)}
+                    alt=""
+                    className="h-24 w-full shrink-0 rounded-lg object-cover sm:h-16 sm:w-24"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-bold text-ink">{c.title}</p>
+                    <Badge tone={c.status === "active" ? "green" : "slate"}>{c.status}</Badge>
+                  </div>
+                  <p className="mt-0.5 line-clamp-2 text-sm text-ink/60">{c.description}</p>
+                  <p className="mt-1 text-xs font-semibold text-saffron">
+                    {fmtINR(c.raisedAmount)} raised{c.targetAmount ? ` of ${fmtINR(c.targetAmount)} goal` : ""} ·{" "}
+                    {c.donationCount ?? 0} donation{c.donationCount === 1 ? "" : "s"}
+                    {!isSuper ? " in your area" : ""}
+                  </p>
                 </div>
-                <p className="mt-0.5 line-clamp-2 text-sm text-ink/60">{c.description}</p>
-                <p className="mt-1 text-xs font-semibold text-saffron">
-                  {fmtINR(c.raisedAmount)} raised{c.targetAmount ? ` of ${fmtINR(c.targetAmount)} goal` : ""} ·{" "}
-                  {c.donationCount ?? 0} donation{c.donationCount === 1 ? "" : "s"}
-                </p>
+                <div className="flex shrink-0 gap-1.5">
+                  {c.byDistrict?.length > 0 && (
+                    <button
+                      onClick={() => setOpenDistrictsId(openDistrictsId === c._id ? null : c._id)}
+                      className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
+                    >
+                      {openDistrictsId === c._id ? "Hide" : "By District"}
+                    </button>
+                  )}
+                  {isSuper && (
+                    <>
+                      <button
+                        disabled={busyId === c._id}
+                        onClick={() => toggleStatus(c)}
+                        className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
+                      >
+                        {c.status === "active" ? "Close" : "Reopen"}
+                      </button>
+                      <button
+                        disabled={busyId === c._id}
+                        onClick={() => remove(c._id)}
+                        className={btn("danger") + " !px-2.5 !py-1.5 text-xs"}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="flex shrink-0 gap-1.5">
-                <button
-                  disabled={busyId === c._id}
-                  onClick={() => toggleStatus(c)}
-                  className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
-                >
-                  {c.status === "active" ? "Close" : "Reopen"}
-                </button>
-                <button
-                  disabled={busyId === c._id}
-                  onClick={() => remove(c._id)}
-                  className={btn("danger") + " !px-2.5 !py-1.5 text-xs"}
-                >
-                  Delete
-                </button>
-              </div>
+
+              {openDistrictsId === c._id && c.byDistrict?.length > 0 && (
+                <div className="mt-3 border-t border-ink/10 pt-3">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                    {c.byDistrict.map((d) => (
+                      <div key={d.district} className="round-lg bg-cream/70 px-3 py-2">
+                        <p className="text-xs font-semibold text-ink">{d.district}</p>
+                        <p className="text-xs text-ink/60">
+                          {fmtINR(d.raised)} · {d.count} donation{d.count === 1 ? "" : "s"}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ))
         )}

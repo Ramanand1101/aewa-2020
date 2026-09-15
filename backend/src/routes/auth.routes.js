@@ -30,7 +30,8 @@ function userResponse(user) {
     role: user.role,
     status: user.status,
     state: user.state,
-    division: user.division
+    division: user.division,
+    permissions: user.permissions
   });
 }
 
