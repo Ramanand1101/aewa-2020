@@ -5,7 +5,7 @@ const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds } = require("../lib/serialize");
 
 const router = express.Router();
-const ADMIN_ROLES = ["district_team", "state_team", "super_admin"];
+const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admin"];
 
 // Public list (also used by the admin Sahyog / Sahyog List pages).
 router.get("/", attachUser, attachDistrictScope, async (req, res) => {
