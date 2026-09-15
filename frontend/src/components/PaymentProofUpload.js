@@ -361,24 +361,43 @@ export default function PaymentProofUpload({
       <div>
         <label className="label">{t("register.paidAmount")}</label>
         <div className="flex items-center gap-2">
-          <input
-            required
-            readOnly={amountLocked}
-            type="text"
-            inputMode="numeric"
-            pattern="\d*"
-            placeholder="0"
-            className={`input flex-1 ${amountLocked ? "cursor-not-allowed bg-ink/5 text-ink/70" : ""} ${
-              amountTooLow ? "border-red-500" : amountMismatch ? "border-rust" : ""
-            }`}
-            value={paidAmount ?? ""}
-            onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
-          />
+          <div className="relative flex-1">
+            {amountLocked && (
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink/40"
+                aria-hidden="true"
+              >
+                <rect x="5" y="11" width="14" height="9" rx="2" />
+                <path d="M8 11V8a4 4 0 118 0v3" />
+              </svg>
+            )}
+            <input
+              required
+              readOnly={amountLocked}
+              type="text"
+              inputMode="numeric"
+              pattern="\d*"
+              placeholder="0"
+              className={`input ${amountLocked ? "cursor-not-allowed bg-ink/5 pl-9 text-ink/70" : ""} ${
+                amountTooLow ? "border-red-500" : amountMismatch ? "border-rust" : ""
+              }`}
+              value={paidAmount ?? ""}
+              onChange={(e) => onPaidAmountChange(e.target.value.replace(/\D/g, ""))}
+            />
+          </div>
           {amountLocked && (
             <button
               type="button"
               onClick={() => setAmountLocked(false)}
-              className="shrink-0 text-xs font-semibold text-saffron underline"
+              className="round-full shrink-0 border border-saffron bg-saffron/10 px-3 py-2 text-xs font-bold text-saffron transition hover:bg-saffron hover:text-white"
             >
               {t("register.amountEditUnlock")}
             </button>
