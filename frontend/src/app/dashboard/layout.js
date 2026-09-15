@@ -145,8 +145,10 @@ export default function DashboardLayout({ children }) {
 
       {/* On mobile the drawer covers the header (where this toggle normally
           lives) entirely, so there'd be no way to switch language without
-          closing the drawer first — give the sidebar its own copy too. */}
-      <div className="px-5 pb-3">
+          closing the drawer first — give the sidebar its own copy too. The
+          desktop sidebar sits alongside the header (both visible at once),
+          so hide this copy there instead of showing it twice. */}
+      <div className="px-5 pb-3 lg:hidden">
         <LanguageToggle className="bg-white/10" />
       </div>
 
