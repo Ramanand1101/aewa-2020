@@ -11,6 +11,14 @@ router.get("/states", async (_req, res) => {
   res.json({ states });
 });
 
+router.get("/divisions", async (req, res) => {
+  const where = { division: { not: null } };
+  if (req.query.state) where.state = req.query.state;
+  const rows = await prisma.district.findMany({ where, distinct: ["division"], select: { division: true } });
+  const divisions = rows.map((r) => r.division).filter(Boolean).sort((a, b) => a.localeCompare(b));
+  res.json({ divisions });
+});
+
 router.get("/districts", async (req, res) => {
   const where = {};
   if (req.query.state) where.state = req.query.state;

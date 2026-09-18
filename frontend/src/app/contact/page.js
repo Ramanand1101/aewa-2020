@@ -1,14 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
+import CustomSelect from "@/components/CustomSelect";
 
 export default function ContactPage() {
   const { t } = useLanguage();
   const [form, setForm] = useState({ name: "", email: "", phone: "", district: "", message: "" });
   const [status, setStatus] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [divisions, setDivisions] = useState([]);
+
+  useEffect(() => {
+    apiFetch("/api/locations/divisions")
+      .then((d) => setDivisions(d.divisions || []))
+      .catch(() => setDivisions([]));
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -54,7 +62,12 @@ export default function ContactPage() {
           </div>
           <div>
             <label className="label">{t("contact.district")}</label>
-            <input className="input" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} />
+            <CustomSelect
+              options={divisions.map((d) => ({ value: d, label: d }))}
+              value={form.district}
+              onChange={(v) => setForm({ ...form, district: v })}
+              placeholder={t("register.selectPlaceholder")}
+            />
           </div>
           <div>
             <label className="label">{t("contact.message")}</label>
