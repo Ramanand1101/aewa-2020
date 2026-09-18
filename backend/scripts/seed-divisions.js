@@ -1,6 +1,7 @@
 /**
- * One-time (idempotent) setup for the division tier:
- *   1. Stamps District.division on every UP district from the UP_DIVISIONS map.
+ * One-time (idempotent) setup for the division tier, across every state in
+ * STATE_DIVISIONS:
+ *   1. Stamps District.division on every district from the map.
  *   2. Migrates every existing `district_team` admin up to `division_team`,
  *      using their posting district's division.
  *
@@ -8,26 +9,34 @@
  */
 require("dotenv").config();
 const prisma = require("../src/prisma");
-const { UP_DIVISIONS } = require("../src/lib/divisions");
+const { STATE_DIVISIONS } = require("../src/lib/divisions");
 
 async function main() {
   let districtsUpdated = 0;
-  for (const [division, districtNames] of Object.entries(UP_DIVISIONS)) {
-    const { count } = await prisma.district.updateMany({
-      where: { name: { in: districtNames }, state: "Uttar Pradesh" },
-      data: { division }
-    });
-    districtsUpdated += count;
-    if (count !== districtNames.length) {
-      const found = await prisma.district.findMany({
-        where: { name: { in: districtNames }, state: "Uttar Pradesh" },
-        select: { name: true }
+  for (const [state, divisions] of Object.entries(STATE_DIVISIONS)) {
+    console.log(`\n${state}:`);
+    for (const [division, districtNames] of Object.entries(divisions)) {
+      const { count } = await prisma.district.updateMany({
+        where: { name: { in: districtNames }, state },
+        data: { division }
       });
-      const missing = districtNames.filter((n) => !found.some((f) => f.name === n));
-      if (missing.length) console.warn(`  ⚠ ${division}: district(s) not found — ${missing.join(", ")}`);
+      districtsUpdated += count;
+      if (count !== districtNames.length) {
+        const found = await prisma.district.findMany({
+          where: { name: { in: districtNames }, state },
+          select: { name: true }
+        });
+        const missing = districtNames.filter((n) => !found.some((f) => f.name === n));
+        if (missing.length) console.warn(`  ⚠ ${division}: district(s) not found — ${missing.join(", ")}`);
+      } else {
+        console.log(`  ✓ ${division}: ${count} district(s)`);
+      }
     }
+    const total = await prisma.district.count({ where: { state } });
+    const withDivision = await prisma.district.count({ where: { state, division: { not: null } } });
+    if (withDivision !== total) console.warn(`  ⚠ ${state}: ${total - withDivision}/${total} district(s) still have no division.`);
   }
-  console.log(`Districts stamped with a division: ${districtsUpdated}`);
+  console.log(`\nDistricts stamped with a division: ${districtsUpdated}`);
 
   const legacy = await prisma.user.findMany({
     where: { role: "district_team" },
