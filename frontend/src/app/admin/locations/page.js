@@ -4,10 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import { TableShell, Th, Td, EmptyRow, PageHeading, SelectField, btn } from "@/components/admin/ui";
-import { DIVISION_NAMES } from "@/lib/divisions";
 import CustomSelect from "@/components/CustomSelect";
 
-const DIVISION_OPTIONS = [{ value: "", label: "— none —" }, ...DIVISION_NAMES.map((d) => ({ value: d, label: d }))];
+const DIVISION_NEW = "__new__";
 
 export default function LocationsPage() {
   const admin = useAdminUser();
@@ -15,6 +14,7 @@ export default function LocationsPage() {
   const [districts, setDistricts] = useState([]);
   const [states, setStates] = useState([]);
   const [stateFilter, setStateFilter] = useState("Uttar Pradesh");
+  const [divisions, setDivisions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newDistrict, setNewDistrict] = useState("");
   const [error, setError] = useState("");
@@ -35,6 +35,43 @@ export default function LocationsPage() {
       .then((d) => setStates(d.states || []))
       .catch(() => {});
   }, []);
+
+  // Divisions in use — scoped to the state being viewed (or every state, for
+  // "All States"). No hardcoded list: whatever's actually on a district here
+  // shows up, and typing a new one below adds it on the spot.
+  const loadDivisions = useCallback(() => {
+    const qs = stateFilter ? `?state=${encodeURIComponent(stateFilter)}` : "";
+    apiFetch(`/api/locations/divisions${qs}`)
+      .then((d) => setDivisions(d.divisions || []))
+      .catch(() => setDivisions([]));
+  }, [stateFilter]);
+
+  useEffect(loadDivisions, [loadDivisions]);
+
+  const divisionOptions = [
+    { value: "", label: "— none —" },
+    ...divisions.map((d) => ({ value: d, label: d })),
+    { value: DIVISION_NEW, label: "+ Add new division…" }
+  ];
+
+  async function updateDivision(districtId, value) {
+    let division = value;
+    if (value === DIVISION_NEW) {
+      const name = window.prompt("New division name:");
+      if (!name || !name.trim()) return;
+      division = name.trim();
+    }
+    try {
+      await apiFetch(`/api/locations/districts/${districtId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ division })
+      });
+      setDivisions((prev) => (division && !prev.includes(division) ? [...prev, division].sort((a, b) => a.localeCompare(b)) : prev));
+      loadDistricts();
+    } catch (err) {
+      setError(err.message || "Could not update division");
+    }
+  }
 
   const visibleDistricts = stateFilter ? districts.filter((d) => d.state === stateFilter) : districts;
 
@@ -104,19 +141,9 @@ export default function LocationsPage() {
                   {canEdit ? (
                     <CustomSelect
                       compact
-                      options={DIVISION_OPTIONS}
+                      options={divisionOptions}
                       value={d.division || ""}
-                      onChange={async (v) => {
-                        try {
-                          await apiFetch(`/api/locations/districts/${d._id}`, {
-                            method: "PATCH",
-                            body: JSON.stringify({ division: v })
-                          });
-                          loadDistricts();
-                        } catch (err) {
-                          setError(err.message || "Could not update division");
-                        }
-                      }}
+                      onChange={(v) => updateDivision(d._id, v)}
                       placeholder="— none —"
                     />
                   ) : (
@@ -153,19 +180,9 @@ export default function LocationsPage() {
                       <div className="w-44">
                         <CustomSelect
                           compact
-                          options={DIVISION_OPTIONS}
+                          options={divisionOptions}
                           value={d.division || ""}
-                          onChange={async (v) => {
-                            try {
-                              await apiFetch(`/api/locations/districts/${d._id}`, {
-                                method: "PATCH",
-                                body: JSON.stringify({ division: v })
-                              });
-                              loadDistricts();
-                            } catch (err) {
-                              setError(err.message || "Could not update division");
-                            }
-                          }}
+                          onChange={(v) => updateDivision(d._id, v)}
                           placeholder="— none —"
                         />
                       </div>

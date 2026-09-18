@@ -4,7 +4,6 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
-import { DIVISION_NAMES } from "@/lib/divisions";
 import CustomSelect from "@/components/CustomSelect";
 import {
   Badge,
@@ -32,6 +31,7 @@ const ROLE_OPTS = [
   { value: "super_admin", label: "Super Admin" }
 ];
 const ROLE_LABEL = { district_team: "District Team", ...Object.fromEntries(ROLE_OPTS.map((o) => [o.value, o.label])) };
+const DIVISION_NEW = "__new__";
 
 export default function MembersPage() {
   return (
@@ -56,6 +56,35 @@ function MembersInner() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [districts, setDistricts] = useState([]);
+  const [allDivisions, setAllDivisions] = useState([]);
+
+  // Every division actually in use, across every state — no longer a
+  // hardcoded UP-only list, so this works as more states come online.
+  const loadDivisions = useCallback(() => {
+    apiFetch("/api/locations/divisions")
+      .then((d) => setAllDivisions(d.divisions || []))
+      .catch(() => {});
+  }, []);
+  useEffect(loadDivisions, [loadDivisions]);
+
+  const divisionSelectOptions = [
+    ...allDivisions.map((d) => ({ value: d, label: `${d} Division` })),
+    { value: DIVISION_NEW, label: "+ Add new division…" }
+  ];
+
+  // Assigning a division that doesn't exist yet effectively creates it —
+  // there's no separate "Division" table, just this string on District/User.
+  function onDivisionSelect(id, value) {
+    if (value === DIVISION_NEW) {
+      const name = window.prompt("New division name:");
+      if (!name || !name.trim()) return;
+      const trimmed = name.trim();
+      setAllDivisions((prev) => (prev.includes(trimmed) ? prev : [...prev, trimmed].sort((a, b) => a.localeCompare(b))));
+      patch(id, { division: trimmed });
+      return;
+    }
+    patch(id, { division: value });
+  }
 
   // District filter is only useful above district level — a division_team
   // admin is already locked to their division's districts on the backend, so
@@ -147,7 +176,7 @@ function MembersInner() {
             label="Division"
             value={filters.division}
             onChange={(v) => setFilter("division", v)}
-            options={DIVISION_NAMES}
+            options={allDivisions}
           />
         )}
         {admin?.role !== "district_team" && (
@@ -207,7 +236,7 @@ function MembersInner() {
                       value={u.role}
                       disabled={busyId === u._id || u._id === admin._id}
                       onChange={(role) => {
-                        patch(u._id, role === "division_team" ? { role, division: u.division || DIVISION_NAMES[0] } : { role });
+                        patch(u._id, role === "division_team" ? { role, division: u.division || allDivisions[0] || "" } : { role });
                       }}
                       options={ROLE_OPTS}
                     />
@@ -216,8 +245,8 @@ function MembersInner() {
                         compact
                         value={u.division || ""}
                         disabled={busyId === u._id}
-                        onChange={(division) => patch(u._id, { division })}
-                        options={DIVISION_NAMES.map((d) => ({ value: d, label: `${d} Division` }))}
+                        onChange={(division) => onDivisionSelect(u._id, division)}
+                        options={divisionSelectOptions}
                         triggerClassName="border-green/40 bg-green/5 font-semibold"
                       />
                     )}
@@ -310,7 +339,7 @@ function MembersInner() {
                         onChange={(role) => {
                           // Default to the first division so scoping is never
                           // left blank — the dropdown below lets them fix it.
-                          patch(u._id, role === "division_team" ? { role, division: u.division || DIVISION_NAMES[0] } : { role });
+                          patch(u._id, role === "division_team" ? { role, division: u.division || allDivisions[0] || "" } : { role });
                         }}
                         options={ROLE_OPTS}
                       />
@@ -319,8 +348,8 @@ function MembersInner() {
                           compact
                           value={u.division || ""}
                           disabled={busyId === u._id}
-                          onChange={(division) => patch(u._id, { division })}
-                          options={DIVISION_NAMES.map((d) => ({ value: d, label: `${d} Division` }))}
+                          onChange={(division) => onDivisionSelect(u._id, division)}
+                          options={divisionSelectOptions}
                           triggerClassName="border-green/40 bg-green/5 font-semibold"
                         />
                       )}
