@@ -29,7 +29,7 @@ export default function ContactPage() {
         <h1 className="text-3xl font-bold text-ink">{t("contact.title")}</h1>
         <p className="font-hi mt-4 text-ink/70">{t("contact.intro")}</p>
         <div className="mt-6 space-y-3 text-sm text-ink/70">
-          <p className="font-hi font-bold text-ink">{t("contact.emailHeading")}</p>
+          <p className="font-hi text-lg font-bold text-ink">{t("contact.emailHeading")}</p>
           <p>{t("contact.email")}</p>
           <p className="font-hi">{t("contact.districtNote")}</p>
         </div>
