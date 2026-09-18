@@ -7,16 +7,27 @@ import CustomSelect from "@/components/CustomSelect";
 
 export default function ContactPage() {
   const { t } = useLanguage();
-  const [form, setForm] = useState({ name: "", email: "", phone: "", district: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", state: "", district: "", message: "" });
   const [status, setStatus] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [states, setStates] = useState([]);
   const [divisions, setDivisions] = useState([]);
 
   useEffect(() => {
-    apiFetch("/api/locations/divisions")
+    apiFetch("/api/locations/states")
+      .then((d) => setStates(d.states || []))
+      .catch(() => setStates([]));
+  }, []);
+
+  useEffect(() => {
+    if (!form.state) {
+      setDivisions([]);
+      return;
+    }
+    apiFetch(`/api/locations/divisions?state=${encodeURIComponent(form.state)}`)
       .then((d) => setDivisions(d.divisions || []))
       .catch(() => setDivisions([]));
-  }, []);
+  }, [form.state]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -24,7 +35,7 @@ export default function ContactPage() {
     try {
       await apiFetch("/api/contact", { method: "POST", body: JSON.stringify(form) });
       setStatus("success");
-      setForm({ name: "", email: "", phone: "", district: "", message: "" });
+      setForm({ name: "", email: "", phone: "", state: "", district: "", message: "" });
     } catch (err) {
       setErrorMsg(err.message);
       setStatus("error");
@@ -37,9 +48,7 @@ export default function ContactPage() {
         <h1 className="text-3xl font-bold text-ink">{t("contact.title")}</h1>
         <p className="font-hi mt-4 text-ink/70">{t("contact.intro")}</p>
         <div className="mt-6 space-y-3 text-sm text-ink/70">
-          <p className="font-hi text-lg font-bold text-ink">
-            <span className="text-green">AEWA</span> {t("contact.emailHeading")}
-          </p>
+          <p className="font-hi text-lg font-bold text-ink">{t("contact.emailHeading")}</p>
           <p>{t("contact.email")}</p>
           <p className="font-hi">{t("contact.districtNote")}</p>
         </div>
@@ -59,6 +68,15 @@ export default function ContactPage() {
           <div>
             <label className="label">{t("contact.emailOptional")}</label>
             <input type="email" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          </div>
+          <div>
+            <label className="label">{t("contact.state")}</label>
+            <CustomSelect
+              options={states.map((s) => ({ value: s, label: s }))}
+              value={form.state}
+              onChange={(v) => setForm({ ...form, state: v, district: "" })}
+              placeholder={t("register.selectPlaceholder")}
+            />
           </div>
           <div>
             <label className="label">{t("contact.district")}</label>

@@ -247,6 +247,7 @@ model ContactMessage {
   name      String
   email     String?
   phone     String
+  state     String?
   district  String?
   message   String
   status    ContactStatus @default(new)

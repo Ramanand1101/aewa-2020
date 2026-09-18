@@ -5,7 +5,7 @@ const { withMongoIds, ci } = require("../lib/serialize");
 
 const router = express.Router();
 
-const ALLOWED_CREATE = ["name", "email", "phone", "district", "message"];
+const ALLOWED_CREATE = ["name", "email", "phone", "state", "district", "message"];
 
 router.post("/", async (req, res) => {
   try {

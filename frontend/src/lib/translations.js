@@ -532,6 +532,7 @@ export const TRANSLATIONS = {
   "contact.name": { hi: "नाम", en: "Name" },
   "contact.mobile": { hi: "मोबाइल नंबर", en: "Mobile Number" },
   "contact.emailOptional": { hi: "ईमेल (वैकल्पिक)", en: "Email (optional)" },
+  "contact.state": { hi: "राज्य", en: "State" },
   "contact.district": { hi: "मंडल", en: "Division" },
   "contact.message": { hi: "संदेश", en: "Message" },
   "contact.sending": { hi: "भेजा जा रहा है...", en: "Sending..." },
