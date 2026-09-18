@@ -56,6 +56,12 @@ function mapUserWrite(body = {}) {
   if (b.postingDistrictId === "") b.postingDistrictId = null;
   if (b.postingBlockId === "") b.postingBlockId = null;
 
+  // bloodGroup is an optional enum — "" isn't a valid Prisma enum value, so
+  // treat it as "clear it". gender is required, so an empty submission just
+  // means "leave it alone" rather than trying to null out a non-nullable column.
+  if (b.bloodGroup === "") b.bloodGroup = null;
+  if (b.gender === "") delete b.gender;
+
   if (typeof b.dob === "string" && b.dob) b.dob = new Date(b.dob);
   if (b.paymentAmount !== undefined && b.paymentAmount !== null && b.paymentAmount !== "") {
     b.paymentAmount = Number(b.paymentAmount);

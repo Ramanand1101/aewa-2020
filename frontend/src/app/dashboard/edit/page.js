@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
+import CustomSelect from "@/components/CustomSelect";
+import { BLOOD_GROUPS } from "@/lib/bloodGroup";
 
 const FIELDS = [
   ["name", "dash.f.name"],
@@ -22,6 +24,9 @@ const FIELDS = [
   ["nomineeMobile", "dash.f.nomineeMobile"]
 ];
 
+// ISO datetime string -> yyyy-mm-dd for a native <input type="date">.
+const toDateInput = (v) => (v ? new Date(v).toISOString().slice(0, 10) : "");
+
 export default function EditProfilePage() {
   const router = useRouter();
   const { user, setUser } = useMember();
@@ -33,11 +38,44 @@ export default function EditProfilePage() {
   const initial = {
     ...Object.fromEntries(FIELDS.map(([k]) => [k, user[k] || ""])),
     designation: orLegacy(user.designation, user.profession) || "",
-    headQuarter: orLegacy(user.headQuarter, user.workplace) || ""
+    headQuarter: orLegacy(user.headQuarter, user.workplace) || "",
+    gender: user.gender || "",
+    bloodGroup: user.bloodGroup || "",
+    dob: toDateInput(user.dob),
+    state: user.state || "",
+    postingDistrict: user.postingDistrict?._id || user.postingDistrict?.id || ""
   };
   const [form, setForm] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
+  const [states, setStates] = useState([]);
+  const [districts, setDistricts] = useState([]);
+
+  const GENDERS = [
+    { value: "Male", label: t("register.genderMale") },
+    { value: "Female", label: t("register.genderFemale") }
+  ];
+
+  useEffect(() => {
+    apiFetch("/api/locations/states")
+      .then((d) => setStates(d.states || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!form.state) {
+      setDistricts([]);
+      return;
+    }
+    apiFetch(`/api/locations/districts?state=${encodeURIComponent(form.state)}`)
+      .then((d) => setDistricts(d.districts || []))
+      .catch(() => setDistricts([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.state]);
+
+  function set(field, value) {
+    setForm((f) => ({ ...f, [field]: value }));
+  }
 
   async function save(e) {
     e.preventDefault();
@@ -69,6 +107,46 @@ export default function EditProfilePage() {
               />
             </label>
           ))}
+
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.gender")}</span>
+            <CustomSelect options={GENDERS} value={form.gender} onChange={(v) => set("gender", v)} placeholder={t("register.selectPlaceholder")} />
+          </label>
+
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.bloodGroup")}</span>
+            <CustomSelect options={BLOOD_GROUPS} value={form.bloodGroup} onChange={(v) => set("bloodGroup", v)} placeholder={t("register.selectPlaceholder")} />
+          </label>
+
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.dob")}</span>
+            <input
+              type="date"
+              value={form.dob}
+              onChange={(e) => set("dob", e.target.value)}
+              className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+            />
+          </label>
+
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.state")}</span>
+            <CustomSelect
+              options={states.map((s) => ({ value: s, label: s }))}
+              value={form.state}
+              onChange={(v) => setForm((f) => ({ ...f, state: v, postingDistrict: "" }))}
+              placeholder={t("register.selectPlaceholder")}
+            />
+          </label>
+
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.postingDistrict")}</span>
+            <CustomSelect
+              options={districts.map((d) => ({ value: d._id, label: d.name }))}
+              value={form.postingDistrict}
+              onChange={(v) => set("postingDistrict", v)}
+              placeholder={t("register.selectPlaceholder")}
+            />
+          </label>
         </div>
         {err && <p className="mt-4 text-sm font-semibold text-red-600">{err}</p>}
         <div className="mt-6 flex gap-3">
