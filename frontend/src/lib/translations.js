@@ -525,7 +525,7 @@ export const TRANSLATIONS = {
   // Contact page
   "contact.title": { hi: "Contact Us", en: "Contact Us" },
   "contact.intro": { hi: "किसी भी सहायता, शिकायत या जानकारी के लिए हमसे संपर्क करें। हम कोशिश करेंगे कि आपकी समस्या जल्द से जल्द हल हो।", en: "Contact us for any help, complaint, or information. We'll try to resolve your issue as soon as possible." },
-  "contact.emailHeading": { hi: "AEWA किसी भी सवाल के लिए कृपया ईमेल करें", en: "AEWA For Any Query, Please Email Us" },
+  "contact.emailHeading": { hi: "किसी भी सवाल के लिए कृपया ईमेल करें", en: "For Any Query, Please Email Us" },
   "contact.email": { hi: "📧 aewa2020tech@gmail.com", en: "📧 aewa2020tech@gmail.com" },
   "contact.formHeading": { hi: "किसी भी सवाल के लिए यह फ़ॉर्म भरें", en: "For Any Query, Fill This Form" },
   "contact.districtNote": { hi: "📍 आप अपनी मंडल टीम से भी सीधे सम्पर्क कर सकते हैं।", en: "📍 You can also contact your division team directly." },
