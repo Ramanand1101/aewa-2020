@@ -97,7 +97,9 @@ export default function MessagesPage() {
                   <p className="font-bold text-ink">{m.name}</p>
                   <p className="text-xs text-ink/55">{m.phone}</p>
                   {m.email && <p className="text-xs text-ink/55">{m.email}</p>}
-                  {m.district && <p className="text-xs text-ink/45">{m.district}</p>}
+                  {(m.district || m.state) && (
+                    <p className="text-xs text-ink/45">{[m.district, m.state].filter(Boolean).join(", ")}</p>
+                  )}
                 </div>
                 <Badge>{m.status}</Badge>
               </div>
@@ -149,7 +151,9 @@ export default function MessagesPage() {
                   <div className="font-medium text-ink">{m.name}</div>
                   <div className="text-xs text-ink/55">{m.phone}</div>
                   {m.email && <div className="text-xs text-ink/55">{m.email}</div>}
-                  {m.district && <div className="text-xs text-ink/45">{m.district}</div>}
+                  {(m.district || m.state) && (
+                    <div className="text-xs text-ink/45">{[m.district, m.state].filter(Boolean).join(", ")}</div>
+                  )}
                 </Td>
                 <Td className="max-w-md text-ink/75">{m.message}</Td>
                 <Td className="whitespace-nowrap text-xs text-ink/60">{fmtDateTime(m.createdAt)}</Td>

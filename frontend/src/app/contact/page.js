@@ -63,7 +63,15 @@ export default function ContactPage() {
           </div>
           <div>
             <label className="label">{t("contact.mobile")}</label>
-            <input required className="input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            <input
+              required
+              inputMode="numeric"
+              pattern="\d{10}"
+              maxLength={10}
+              className="input"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })}
+            />
           </div>
           <div>
             <label className="label">{t("contact.emailOptional")}</label>
