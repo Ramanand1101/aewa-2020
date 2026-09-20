@@ -188,6 +188,17 @@ export default function EditProfilePage() {
               placeholder={t("register.selectPlaceholder")}
             />
           </label>
+
+          {/* Read-only — the division a district belongs to, not something a
+              member picks; it just follows whichever district is selected above. */}
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.division")}</span>
+            <input
+              disabled
+              value={districts.find((d) => d._id === form.postingDistrict)?.division || "—"}
+              className="w-full cursor-not-allowed rounded-lg border border-ink/10 bg-ink/5 px-3 py-2 text-ink/60"
+            />
+          </label>
         </div>
         {err && <p className="mt-4 text-sm font-semibold text-red-600">{err}</p>}
         <div className="mt-6 flex gap-3">
