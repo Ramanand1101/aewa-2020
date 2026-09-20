@@ -144,17 +144,6 @@ export default function EditProfilePage() {
             </Fragment>
           ))}
 
-          {user.userType === "D" && (
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-ink/70">{t("dash.f.subHq")}</span>
-              <input
-                value={form.subHeadquarter}
-                onChange={(e) => setForm((f) => ({ ...f, subHeadquarter: e.target.value }))}
-                className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
-              />
-            </label>
-          )}
-
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-ink/70">{t("dash.f.gender")}</span>
             <CustomSelect options={GENDERS} value={form.gender} onChange={(v) => set("gender", v)} placeholder={t("register.selectPlaceholder")} />
@@ -207,19 +196,33 @@ export default function EditProfilePage() {
 
           {/* Picking a district here sets both the real relation
               (postingDistrict) and the plain-text headQuarter copy the ID
-              card reads. Only lists districts in the division picked above. */}
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.headQuarter")}</span>
-            <CustomSelect
-              options={districts.map((d) => ({ value: d._id, label: d.name }))}
-              value={form.postingDistrict}
-              onChange={(v) => {
-                const picked = districts.find((d) => d._id === v);
-                setForm((f) => ({ ...f, postingDistrict: v, headQuarter: picked?.name || f.headQuarter }));
-              }}
-              placeholder={t("register.selectPlaceholder")}
-            />
-          </label>
+              card reads. Only lists districts in the division picked above.
+              Wrapped with Sub-Headquarter in its own row (col-span-2) so the
+              two always sit side by side, whatever else is above them. */}
+          <div className={user.userType === "D" ? "grid gap-4 sm:col-span-2 sm:grid-cols-2" : ""}>
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium text-ink/70">{t("dash.f.headQuarter")}</span>
+              <CustomSelect
+                options={districts.map((d) => ({ value: d._id, label: d.name }))}
+                value={form.postingDistrict}
+                onChange={(v) => {
+                  const picked = districts.find((d) => d._id === v);
+                  setForm((f) => ({ ...f, postingDistrict: v, headQuarter: picked?.name || f.headQuarter }));
+                }}
+                placeholder={t("register.selectPlaceholder")}
+              />
+            </label>
+            {user.userType === "D" && (
+              <label className="block text-sm">
+                <span className="mb-1 block font-medium text-ink/70">{t("dash.f.subHq")}</span>
+                <input
+                  value={form.subHeadquarter}
+                  onChange={(e) => setForm((f) => ({ ...f, subHeadquarter: e.target.value }))}
+                  className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+                />
+              </label>
+            )}
+          </div>
         </div>
         {err && <p className="mt-4 text-sm font-semibold text-red-600">{err}</p>}
         <div className="mt-6 flex gap-3">
