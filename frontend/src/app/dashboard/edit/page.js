@@ -15,14 +15,20 @@ const FIELDS = [
   ["phone", "dash.f.mobile"],
   ["designation", "dash.f.designation"],
   ["companyName", "dash.f.company"],
-  ["headQuarter", "dash.f.headQuarter"],
-  ["subHeadquarter", "dash.f.subHq"],
+  // headQuarter/subHeadquarter are handled separately below — Sub-Headquarter
+  // only exists for Category D, and Head Quarter goes with it there instead
+  // of in this generic always-shown list.
   ["address", "dash.f.address"],
   ["pincode", "dash.f.pin"],
   ["nomineeName", "dash.f.nomineeName"],
   ["nomineeRelation", "dash.f.nomineeRelation"],
   ["nomineeMobile", "dash.f.nomineeMobile"]
 ];
+
+// Category (userType) is fixed at registration — a member can't change it
+// themselves (the backend silently drops it on a self-edit PATCH), so it's
+// shown read-only here rather than as an editable field.
+const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 
 // ISO datetime string -> yyyy-mm-dd for a native <input type="date">.
 const toDateInput = (v) => (v ? new Date(v).toISOString().slice(0, 10) : "");
@@ -39,6 +45,7 @@ export default function EditProfilePage() {
     ...Object.fromEntries(FIELDS.map(([k]) => [k, user[k] || ""])),
     designation: orLegacy(user.designation, user.profession) || "",
     headQuarter: orLegacy(user.headQuarter, user.workplace) || "",
+    subHeadquarter: user.subHeadquarter || "",
     gender: user.gender || "",
     bloodGroup: user.bloodGroup || "",
     dob: toDateInput(user.dob),
@@ -97,6 +104,15 @@ export default function EditProfilePage() {
       <h1 className="mb-4 text-xl font-bold text-ink sm:text-2xl">{t("dash.profile.edit")}</h1>
       <form onSubmit={save} className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
         <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.category")}</span>
+            <input
+              disabled
+              value={CAT[user.userType] || user.userType || "—"}
+              className="w-full cursor-not-allowed rounded-lg border border-ink/10 bg-ink/5 px-3 py-2 text-ink/60"
+            />
+          </label>
+
           {FIELDS.map(([k, label]) => (
             <label key={k} className="block text-sm">
               <span className="mb-1 block font-medium text-ink/70">{t(label)}</span>
@@ -107,6 +123,27 @@ export default function EditProfilePage() {
               />
             </label>
           ))}
+
+          {user.userType === "D" && (
+            <>
+              <label className="block text-sm">
+                <span className="mb-1 block font-medium text-ink/70">{t("dash.f.headQuarter")}</span>
+                <input
+                  value={form.headQuarter}
+                  onChange={(e) => setForm((f) => ({ ...f, headQuarter: e.target.value }))}
+                  className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+                />
+              </label>
+              <label className="block text-sm">
+                <span className="mb-1 block font-medium text-ink/70">{t("dash.f.subHq")}</span>
+                <input
+                  value={form.subHeadquarter}
+                  onChange={(e) => setForm((f) => ({ ...f, subHeadquarter: e.target.value }))}
+                  className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+                />
+              </label>
+            </>
+          )}
 
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-ink/70">{t("dash.f.gender")}</span>
