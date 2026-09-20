@@ -569,10 +569,14 @@ export async function openIdCard(user, categoryLabel) {
   // starts — was flush enough to read as one crowded block.
   let gy = photoY + 35;
   const rowCount = Math.max(leftCol.length, rightCol.length);
+  // 13pt rows, not 15 — the taller header (for the email/website line) pushed
+  // photoY down 4pt, which left the last row's value text only 4pt above the
+  // "Valid up to" line and they visibly overlapped. Tightening the 4 rows
+  // buys back more than that 4pt without touching the card's W/H at all.
   for (let i = 0; i < rowCount; i++) {
     if (leftCol[i]) bulletRow(leftCol[i][0], leftCol[i][1], dx, gy);
     if (rightCol[i]) bulletRow(rightCol[i][0], rightCol[i][1], dx + colGap, gy);
-    gy += 15;
+    gy += 13;
   }
 
   // validity line — full card width, centered, sitting in the white area
