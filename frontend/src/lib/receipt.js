@@ -468,13 +468,17 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6);
-  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)", 32, 15);
+  // 3 lines now (title/reg.no/email+site) sit a bit lower than the logo's
+  // own vertical center (logo spans y 6-27, center ~16.5) — nudged all
+  // three up ~3pt so the text block centers against the logo instead of
+  // reading low.
+  doc.text("AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)", 32, 12);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(4.3);
   doc.setTextColor(205, 216, 210);
-  doc.text("Regd. No. FAI/01041/2020-2021", 32, 22.5);
+  doc.text("Regd. No. FAI/01041/2020-2021", 32, 19.5);
   doc.setFontSize(3.9);
-  doc.text(`${ORG_EMAIL}  |  ${ORG_WEBSITE}`, 32, 29);
+  doc.text(`${ORG_EMAIL}  |  ${ORG_WEBSITE}`, 32, 26);
 
   doc.setFontSize(3.9);
   doc.setTextColor(205, 216, 210);
