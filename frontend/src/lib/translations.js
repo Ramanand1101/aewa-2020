@@ -150,15 +150,12 @@ export const TRANSLATIONS = {
   "heroCard.viewFullList": { hi: "पूरी सूची देखें", en: "View Full List" },
   "heroCard.payShulk": { hi: "शुल्क जमा करें", en: "Pay Shulk" },
 
-  // Category stats (user type selector)
+  // Category stats (user type selector) — only .title is ever rendered
+  // (CategoryStats.js), no separate descriptive sub-label anymore.
   "categoryStats.a.title": { hi: "श्रेणी A", en: "Category A" },
-  "categoryStats.a.subtitle": { hi: "सरकारी व संविदाकर्मी", en: "Government & Contract Staff" },
   "categoryStats.b.title": { hi: "श्रेणी B", en: "Category B" },
-  "categoryStats.b.subtitle": { hi: "प्राइवेट कर्मी", en: "Private Employees" },
   "categoryStats.c.title": { hi: "श्रेणी C", en: "Category C" },
-  "categoryStats.c.subtitle": { hi: "प्रोफेशनल", en: "Professionals" },
   "categoryStats.d.title": { hi: "श्रेणी D", en: "Category D" },
-  "categoryStats.d.subtitle": { hi: "अन्य", en: "Others" },
   "categoryStats.total": { hi: "Total", en: "Total" },
   "categoryStats.totalUsers": { hi: "Total Users :", en: "Total Users :" },
 
@@ -295,10 +292,6 @@ export const TRANSLATIONS = {
   "register.passwordMismatch": { hi: "पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते।", en: "Password and confirm password do not match." },
   "register.termsRequired": { hi: "कृपया नियम व शर्तें स्वीकार करें।", en: "Please accept the Terms & Conditions." },
   "register.defaultError": { hi: "रजिस्ट्रेशन असफल", en: "Registration failed" },
-  "register.userTypeA": { hi: "सरकारी व संविदाकर्मी", en: "Government & Contract Staff" },
-  "register.userTypeB": { hi: "प्राइवेट कर्मी", en: "Private Employees" },
-  "register.userTypeC": { hi: "प्रोफेशनल", en: "Professionals" },
-  "register.userTypeD": { hi: "अन्य", en: "Others" },
   "register.postCategoryA": { hi: "श्रेणी A", en: "Category A" },
   "register.postCategoryB": { hi: "श्रेणी B", en: "Category B" },
   "register.postCategoryC": { hi: "श्रेणी C", en: "Category C" },
