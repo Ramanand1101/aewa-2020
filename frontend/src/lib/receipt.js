@@ -552,13 +552,15 @@ export async function openIdCard(user, categoryLabel) {
   // top-to-bottom as Mobile -> Email -> Head Quarter -> (4th row below).
   // Right column is always 4 rows, so the left one always needs a 4th item
   // too, or the last row prints with an empty left cell and looks lopsided —
-  // Sub-Headquarter fills that slot for Category D (which has one), DOB for
-  // everyone else.
+  // Sub-Headquarter fills that slot for Category D (which has one), Category
+  // itself for everyone else (wasn't shown anywhere on the card before).
   const leftCol = [
     ["Mobile", user.phone || "-"],
     ["Email", user.email || "-"],
     ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"],
-    user.userType === "D" ? ["Sub-Headquarter", user.subHeadquarter || "-"] : ["DOB", fmtDate(user.dob)]
+    user.userType === "D"
+      ? ["Sub-Headquarter", user.subHeadquarter || "-"]
+      : ["Category", user.userType ? `Category ${user.userType}` : "-"]
   ];
 
   const rightCol = [
