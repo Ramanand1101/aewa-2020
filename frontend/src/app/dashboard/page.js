@@ -91,14 +91,12 @@ export default function ViewProfilePage() {
           <Row label={t("dash.f.designation")} value={orLegacy(user.designation, user.profession)} />
           <Row label={t("dash.f.company")} value={user.companyName} />
           <Row label={t("dash.f.category")} value={categoryLabel(user.userType)} />
-          <Row label={t("dash.f.postingDistrict")} value={user.postingDistrict?.name} />
-          <Row label={t("dash.f.division")} value={user.postingDistrict?.division} />
+          <Row label={t("dash.f.headQuarter")} value={orLegacy(user.headQuarter, user.workplace)} />
           {user.subHeadquarter && <Row label={t("dash.f.subHq")} value={user.subHeadquarter} />}
         </Section>
 
         <Section title={t("dash.profile.address")}>
           <Row label={t("dash.f.address")} value={user.address} />
-          <Row label={t("dash.f.district")} value={user.postingDistrict?.name} />
           <Row label={t("dash.f.pin")} value={user.pincode} />
           <Row label={t("dash.f.state")} value={user.state} />
         </Section>

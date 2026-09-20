@@ -129,11 +129,6 @@ export default function EditProfilePage() {
             </Fragment>
           ))}
 
-          {/* Head Quarter isn't shown anymore — it's the same district as
-              Posting District below, just kept as a plain-text copy under the
-              hood (auto-synced there) because the ID card/receipts still read
-              it directly. Showing both fields here just duplicated the same
-              value on screen. */}
           {user.userType === "D" && (
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-ink/70">{t("dash.f.subHq")}</span>
@@ -175,29 +170,22 @@ export default function EditProfilePage() {
             />
           </label>
 
+          {/* Single visible field — picking a district here sets both the
+              real relation (postingDistrict, which Division/admin-scoping
+              read) and the plain-text headQuarter copy the ID card reads,
+              so there's only one thing on screen instead of three fields
+              (Posting District / Division / Head Quarter) all saying the
+              same district. */}
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.postingDistrict")}</span>
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.headQuarter")}</span>
             <CustomSelect
               options={districts.map((d) => ({ value: d._id, label: d.name }))}
               value={form.postingDistrict}
               onChange={(v) => {
-                // headQuarter (hidden from this form) stays a plain-text copy
-                // of whichever district is picked here — see note above.
                 const picked = districts.find((d) => d._id === v);
                 setForm((f) => ({ ...f, postingDistrict: v, headQuarter: picked?.name || f.headQuarter }));
               }}
               placeholder={t("register.selectPlaceholder")}
-            />
-          </label>
-
-          {/* Read-only — the division a district belongs to, not something a
-              member picks; it just follows whichever district is selected above. */}
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.division")}</span>
-            <input
-              disabled
-              value={districts.find((d) => d._id === form.postingDistrict)?.division || "—"}
-              className="w-full cursor-not-allowed rounded-lg border border-ink/10 bg-ink/5 px-3 py-2 text-ink/60"
             />
           </label>
         </div>
