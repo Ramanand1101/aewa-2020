@@ -115,7 +115,11 @@ router.post("/register", async (req, res) => {
     // staying monotonic (no two registrations can ever land on the same
     // number, unlike clamping to a fixed 1000 floor would).
     const MEMBERSHIP_SEQ_BASE = 999;
-    const membershipId = `AEWA-${userType}-${String(countInType + 1 + MEMBERSHIP_SEQ_BASE).padStart(6, "0")}`;
+    // 4 digits, not 6 — the id card/list format is meant to read as a short
+    // 4-digit member number (e.g. AEWA-B-0002), which caps each category at
+    // 9999 members. A 5th digit just prints alongside once a category passes
+    // that (10000+), it doesn't silently truncate or collide.
+    const membershipId = `AEWA-${userType}-${String(countInType + 1 + MEMBERSHIP_SEQ_BASE).padStart(4, "0")}`;
 
     const user = await prisma.user.create({
       data: {

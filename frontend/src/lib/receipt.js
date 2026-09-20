@@ -547,10 +547,12 @@ export async function openIdCard(user, categoryLabel) {
     ["Emergency No.", user.nomineeMobile || "-"]
   ];
   if (user.userType === "D") fields.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
-  fields.push(["Reg. Date", fmtDate(user.joinedAt || user.createdAt)]);
+  fields.push(["Regd. Date", fmtDate(user.joinedAt || user.createdAt)]);
 
   const colGap = (W - 9 - dx) / 2;
-  let gy = photoY + 30;
+  // Extra breathing room below the company name line before the bullet grid
+  // starts — was flush enough to read as one crowded block.
+  let gy = photoY + 35;
   for (let i = 0; i < fields.length; i += 2) {
     bulletRow(fields[i][0], fields[i][1], dx, gy);
     if (fields[i + 1]) bulletRow(fields[i + 1][0], fields[i + 1][1], dx + colGap, gy);
