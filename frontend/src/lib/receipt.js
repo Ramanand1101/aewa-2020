@@ -539,24 +539,30 @@ export async function openIdCard(user, categoryLabel) {
     doc.text(String(value ?? "-"), x + 5, y + 4);
   }
 
-  const fields = [
+  // Two explicit columns (not one row-wise list) so the left column reads
+  // top-to-bottom as Mobile -> Email -> Head Quarter -> Sub-Headquarter.
+  const leftCol = [
     ["Mobile", user.phone || "-"],
-    ["Blood Group", bloodGroupLabel(user.bloodGroup) || "-"],
-    ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"],
-    ["State", user.state || "-"],
     ["Email", user.email || "-"],
-    ["Emergency No.", user.nomineeMobile || "-"]
+    ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"]
   ];
-  if (user.userType === "D") fields.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
-  fields.push(["Regd. Date", fmtDate(user.joinedAt || user.createdAt)]);
+  if (user.userType === "D") leftCol.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
+
+  const rightCol = [
+    ["Blood Group", bloodGroupLabel(user.bloodGroup) || "-"],
+    ["State", user.state || "-"],
+    ["Emergency No.", user.nomineeMobile || "-"],
+    ["Regd. Date", fmtDate(user.joinedAt || user.createdAt)]
+  ];
 
   const colGap = (W - 9 - dx) / 2;
   // Extra breathing room below the company name line before the bullet grid
   // starts — was flush enough to read as one crowded block.
   let gy = photoY + 35;
-  for (let i = 0; i < fields.length; i += 2) {
-    bulletRow(fields[i][0], fields[i][1], dx, gy);
-    if (fields[i + 1]) bulletRow(fields[i + 1][0], fields[i + 1][1], dx + colGap, gy);
+  const rowCount = Math.max(leftCol.length, rightCol.length);
+  for (let i = 0; i < rowCount; i++) {
+    if (leftCol[i]) bulletRow(leftCol[i][0], leftCol[i][1], dx, gy);
+    if (rightCol[i]) bulletRow(rightCol[i][0], rightCol[i][1], dx + colGap, gy);
     gy += 15;
   }
 
