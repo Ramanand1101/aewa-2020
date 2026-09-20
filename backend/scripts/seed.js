@@ -47,7 +47,6 @@ async function main() {
       data: {
         name: "Super Admin",
         fatherOrHusbandName: "N/A",
-        aadhaarNumber: "999999999999",
         pan: "AAAAA9999A",
         email: adminEmail,
         phone: "9999999999",

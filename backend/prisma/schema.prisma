@@ -135,7 +135,6 @@ model User {
   id                  String    @id @default(cuid())
   name                String
   fatherOrHusbandName String
-  aadhaarNumber       String?   @unique
   pan                 String    @unique
   email               String    @unique
   phone               String    @unique
