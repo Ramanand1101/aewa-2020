@@ -329,6 +329,7 @@ export const TRANSLATIONS = {
 
   "dash.profile.edit": { hi: "विवरण संपादित करें", en: "Edit Details" },
   "dash.profile.idCard": { hi: "View/Download ID Card", en: "View/Download ID Card" },
+  "dash.profile.downloadReceipt": { hi: "रसीद डाउनलोड करें", en: "Download Receipt" },
   "dash.profile.basic": { hi: "मूल विवरण", en: "Basic Details" },
   "dash.profile.address": { hi: "पता विवरण", en: "Address Details" },
   "dash.profile.nominee": { hi: "नॉमिनी विवरण", en: "Nominee Details" },

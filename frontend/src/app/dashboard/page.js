@@ -5,7 +5,7 @@ import { useMember } from "./layout";
 import { useLanguage } from "@/lib/LanguageContext";
 import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
-import { openIdCard } from "@/lib/receipt";
+import { openIdCard, openDonationReceipt } from "@/lib/receipt";
 
 // Category is just its letter (A/B/C/D) — no descriptive sub-label, which
 // only confused members about what each one meant.
@@ -116,6 +116,18 @@ export default function ViewProfilePage() {
           />
           <Row label={t("dash.f.lastPayment")} value={d(user.lastContributionAt)} />
         </Section>
+
+        {(user.paymentTransactionId || user.paymentAmount) && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => openDonationReceipt(user, user.paymentAmount, d(user.lastContributionAt || user.updatedAt))}
+              className="round-lg bg-green px-5 py-2 text-sm font-bold text-white transition hover:brightness-110"
+            >
+              {t("dash.profile.downloadReceipt")}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
