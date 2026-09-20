@@ -7,7 +7,9 @@ import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
 import { openIdCard } from "@/lib/receipt";
 
-const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Category D" };
+// Category is just its letter (A/B/C/D) — no descriptive sub-label, which
+// only confused members about what each one meant.
+const categoryLabel = (t) => (t ? `Category ${t}` : "—");
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
 // Accounts registered before Designation/Head Quarter existed were migrated
 // with a literal "—" placeholder in those fields — fall back to the old
@@ -86,7 +88,7 @@ export default function ViewProfilePage() {
           <Row label={t("dash.f.mobile")} value={user.phone} />
           <Row label={t("dash.f.father")} value={user.fatherOrHusbandName} />
           <Row label={t("dash.f.regTime")} value={d(user.joinedAt || user.createdAt)} />
-          <Row label={t("dash.f.category")} value={CAT[user.userType] || user.userType} />
+          <Row label={t("dash.f.category")} value={categoryLabel(user.userType)} />
           <Row label={t("dash.f.designation")} value={orLegacy(user.designation, user.profession)} />
           <Row label={t("dash.f.company")} value={user.companyName} />
           <Row label={t("dash.f.postingDistrict")} value={user.postingDistrict?.name} />

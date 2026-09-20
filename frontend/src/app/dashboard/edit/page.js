@@ -28,7 +28,9 @@ const FIELDS = [
 // Category (userType) is fixed at registration — a member can't change it
 // themselves (the backend silently drops it on a self-edit PATCH), so it's
 // shown read-only here rather than as an editable field.
-const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Category D" };
+// Category is just its letter (A/B/C/D) — no descriptive sub-label, which
+// only confused members about what each one meant.
+const categoryLabel = (t) => (t ? `Category ${t}` : "—");
 
 // ISO datetime string -> yyyy-mm-dd for a native <input type="date">.
 const toDateInput = (v) => (v ? new Date(v).toISOString().slice(0, 10) : "");
@@ -108,7 +110,7 @@ export default function EditProfilePage() {
             <span className="mb-1 block font-medium text-ink/70">{t("dash.f.category")}</span>
             <input
               disabled
-              value={CAT[user.userType] || user.userType || "—"}
+              value={categoryLabel(user.userType)}
               className="w-full cursor-not-allowed rounded-lg border border-ink/10 bg-ink/5 px-3 py-2 text-ink/60"
             />
           </label>
