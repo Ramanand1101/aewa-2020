@@ -548,27 +548,29 @@ export async function openIdCard(user, categoryLabel) {
     doc.text(String(value ?? "-"), x + 5, y + 4);
   }
 
-  // Two explicit columns (not one row-wise list) so the left column reads
-  // top-to-bottom as Mobile -> Email -> Head Quarter -> (4th row below).
-  // Right column is always 4 rows, so the left one always needs a 4th item
-  // too, or the last row prints with an empty left cell and looks lopsided —
-  // Sub-Headquarter fills that slot for Category D (which has one), Category
-  // itself for everyone else (wasn't shown anywhere on the card before).
+  // Only real fields — no invented filler just to make the grid even.
+  // Left column: Mobile -> Email -> Head Quarter (+ Sub-Headquarter, but
+  // only Category D actually has one). Right column: Blood Group -> State
+  // -> Emergency No. -> Regd. Date, always.
   const leftCol = [
     ["Mobile", user.phone || "-"],
     ["Email", user.email || "-"],
-    ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"],
-    user.userType === "D"
-      ? ["Sub-Headquarter", user.subHeadquarter || "-"]
-      : ["Category", user.userType ? `Category ${user.userType}` : "-"]
+    ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"]
   ];
+  if (user.userType === "D") leftCol.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
 
   const rightCol = [
     ["Blood Group", bloodGroupLabel(user.bloodGroup) || "-"],
     ["State", user.state || "-"],
-    ["Emergency No.", user.nomineeMobile || "-"],
-    ["Regd. Date", fmtDate(user.joinedAt || user.createdAt)]
+    ["Emergency No.", user.nomineeMobile || "-"]
   ];
+  const regdRow = ["Regd. Date", fmtDate(user.joinedAt || user.createdAt)];
+  // Category D has 4 real items on each side, so Regd. Date pairs normally
+  // as row 4. Every other category has only 3 on the left — pairing Regd.
+  // Date there would leave that row's left cell empty (the "odd" look this
+  // replaces), so instead it prints alone, in the left slot, on its own
+  // trailing row below the 3 paired ones.
+  if (user.userType === "D") rightCol.push(regdRow);
 
   const colGap = (W - 9 - dx) / 2;
   // Extra breathing room below the company name line before the bullet grid
@@ -582,6 +584,10 @@ export async function openIdCard(user, categoryLabel) {
   for (let i = 0; i < rowCount; i++) {
     if (leftCol[i]) bulletRow(leftCol[i][0], leftCol[i][1], dx, gy);
     if (rightCol[i]) bulletRow(rightCol[i][0], rightCol[i][1], dx + colGap, gy);
+    gy += 13;
+  }
+  if (user.userType !== "D") {
+    bulletRow(regdRow[0], regdRow[1], dx, gy);
     gy += 13;
   }
 
