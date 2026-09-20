@@ -416,6 +416,8 @@ export function openKanyadanReceipt(user, k) {
 
 export const ORG_ADDRESS =
   "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001  |  Ph: 9415488357, 9628918829";
+export const ORG_EMAIL = "aewa2020tech@gmail.com";
+export const ORG_WEBSITE = "nsctup.com";
 
 /** Builds the membership ID card as a real PDF and opens it in a new tab. */
 export async function openIdCard(user, categoryLabel) {
@@ -433,7 +435,8 @@ export async function openIdCard(user, categoryLabel) {
   doc.roundedRect(2, 2, W - 4, H - 4, 6, 6);
 
   // header band — logo + org (left), Member ID (right)
-  const hb = 32;
+  // 36pt (not 32) to fit a 3rd line (email + website) under the reg. number.
+  const hb = 36;
   doc.setFillColor(...NAVY);
   doc.roundedRect(2, 2, W - 4, hb, 6, 6, "F");
   doc.rect(2, hb - 10, W - 4, 12, "F");
@@ -470,19 +473,21 @@ export async function openIdCard(user, categoryLabel) {
   doc.setFontSize(4.3);
   doc.setTextColor(205, 216, 210);
   doc.text("Regd. No. FAI/01041/2020-2021", 32, 22.5);
+  doc.setFontSize(3.9);
+  doc.text(`${ORG_EMAIL}  |  ${ORG_WEBSITE}`, 32, 29);
 
   doc.setFontSize(3.9);
   doc.setTextColor(205, 216, 210);
-  doc.text("MEMBER ID", W - 8, 12.5, { align: "right" });
+  doc.text("MEMBER ID", W - 8, 16, { align: "right" });
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.4);
   doc.setTextColor(...GOLD);
-  doc.text(String(user.membershipId || "-"), W - 8, 21.5, { align: "right" });
+  doc.text(String(user.membershipId || "-"), W - 8, 25, { align: "right" });
 
   // photo (left) — a natural passport-photo ratio (~3.5:4.5), cover-cropped
   // so an uploaded photo of any shape fills the box without stretching.
   const photoX = 9;
-  const photoY = 38;
+  const photoY = 42;
   const pw = 38;
   const ph = 48;
   doc.setDrawColor(...GOLD);
@@ -540,13 +545,17 @@ export async function openIdCard(user, categoryLabel) {
   }
 
   // Two explicit columns (not one row-wise list) so the left column reads
-  // top-to-bottom as Mobile -> Email -> Head Quarter -> Sub-Headquarter.
+  // top-to-bottom as Mobile -> Email -> Head Quarter -> (4th row below).
+  // Right column is always 4 rows, so the left one always needs a 4th item
+  // too, or the last row prints with an empty left cell and looks lopsided —
+  // Sub-Headquarter fills that slot for Category D (which has one), DOB for
+  // everyone else.
   const leftCol = [
     ["Mobile", user.phone || "-"],
     ["Email", user.email || "-"],
-    ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"]
+    ["Head Quarter", orLegacy(user.headQuarter, user.workplace) || "-"],
+    user.userType === "D" ? ["Sub-Headquarter", user.subHeadquarter || "-"] : ["DOB", fmtDate(user.dob)]
   ];
-  if (user.userType === "D") leftCol.push(["Sub-Headquarter", user.subHeadquarter || "-"]);
 
   const rightCol = [
     ["Blood Group", bloodGroupLabel(user.bloodGroup) || "-"],
