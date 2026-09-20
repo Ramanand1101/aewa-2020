@@ -348,6 +348,7 @@ export const TRANSLATIONS = {
   "dash.f.headQuarter": { hi: "हेड क्वार्टर", en: "Head Quarter" },
   "dash.f.subHq": { hi: "उप-मुख्यालय / तहसील", en: "Sub-Headquarter / Tehsil" },
   "dash.f.postingDistrict": { hi: "पोस्टिंग जिला", en: "Posting District" },
+  "dash.f.division": { hi: "मंडल", en: "Division" },
   "dash.f.address": { hi: "पता", en: "Address" },
   "dash.f.district": { hi: "जिला", en: "District" },
   "dash.f.block": { hi: "ब्लॉक", en: "Block" },

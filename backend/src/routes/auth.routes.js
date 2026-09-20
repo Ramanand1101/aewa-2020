@@ -11,7 +11,7 @@ const USER_TYPE_LIST = ["A", "B", "C", "D"];
 const BLOOD_GROUP_LIST = ["A_POS", "A_NEG", "B_POS", "B_NEG", "AB_POS", "AB_NEG", "O_POS", "O_NEG"];
 
 const LOCATION_INCLUDE = {
-  postingDistrict: { select: { id: true, name: true } },
+  postingDistrict: { select: { id: true, name: true, division: true } },
   postingBlock: { select: { id: true, name: true } }
 };
 
