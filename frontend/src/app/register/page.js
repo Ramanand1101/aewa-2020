@@ -29,6 +29,7 @@ const EMPTY_FORM = {
   designation: "",
   headQuarter: "",
   subHeadquarter: "",
+  postingBlock: "",
   state: "Uttar Pradesh",
   companyName: "",
   address: "",
@@ -53,6 +54,8 @@ export default function RegisterPage() {
   const [divisions, setDivisions] = useState([]);
   const [division, setDivision] = useState("");
   const [districts, setDistricts] = useState([]);
+  const [blocks, setBlocks] = useState([]);
+  const [subHeadquarterIsOther, setSubHeadquarterIsOther] = useState(false);
   const [stateIsOther, setStateIsOther] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -119,7 +122,13 @@ export default function RegisterPage() {
 
   function setHeadQuarter(districtId) {
     const d = districts.find((x) => x._id === districtId);
-    setForm((f) => ({ ...f, postingDistrict: districtId, headQuarter: d?.name || "" }));
+    setSubHeadquarterIsOther(false);
+    setForm((f) => ({ ...f, postingDistrict: districtId, headQuarter: d?.name || "", subHeadquarter: "", postingBlock: "" }));
+  }
+
+  function setSubHeadquarterValue(blockId) {
+    const b = blocks.find((x) => x._id === blockId);
+    setForm((f) => ({ ...f, postingBlock: blockId, subHeadquarter: b?.name || "" }));
   }
 
   useEffect(() => {
@@ -151,6 +160,16 @@ export default function RegisterPage() {
       .then((d) => setDistricts(d.districts || []))
       .catch(() => {});
   }, [postingState, division, divisions]);
+
+  useEffect(() => {
+    if (!form.postingDistrict) {
+      setBlocks([]);
+      return;
+    }
+    apiFetch(`/api/locations/districts/${form.postingDistrict}/blocks`)
+      .then((d) => setBlocks(d.blocks || []))
+      .catch(() => setBlocks([]));
+  }, [form.postingDistrict]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -320,13 +339,45 @@ export default function RegisterPage() {
           {form.userType === "D" && (
             <div className="sm:col-span-2">
               <label className="label">{t("register.subHeadquarter")}</label>
-              <input
-                required
-                className="input"
-                placeholder={t("register.subHeadquarterPlaceholder")}
-                value={form.subHeadquarter}
-                onChange={(e) => set("subHeadquarter", e.target.value)}
-              />
+              {blocks.length > 0 && !subHeadquarterIsOther ? (
+                <div className="space-y-1">
+                  <CustomSelect
+                    options={blocks.map((b) => ({ value: b._id, label: b.name }))}
+                    value={form.postingBlock}
+                    onChange={setSubHeadquarterValue}
+                    placeholder={t("register.selectPlaceholder")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubHeadquarterIsOther(true);
+                      setForm((f) => ({ ...f, subHeadquarter: "", postingBlock: "" }));
+                    }}
+                    className="text-xs font-semibold text-saffron underline"
+                  >
+                    {t("register.otherState")}
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <input
+                    required
+                    className="input"
+                    placeholder={t("register.subHeadquarterPlaceholder")}
+                    value={form.subHeadquarter}
+                    onChange={(e) => set("subHeadquarter", e.target.value)}
+                  />
+                  {blocks.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSubHeadquarterIsOther(false)}
+                      className="text-xs font-semibold text-saffron underline"
+                    >
+                      {t("register.chooseFromList")}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
           {form.userType && (
