@@ -94,7 +94,6 @@ export default function ViewProfilePage() {
           <Row label={t("dash.f.postingDistrict")} value={user.postingDistrict?.name} />
           <Row label={t("dash.f.division")} value={user.postingDistrict?.division} />
           {user.subHeadquarter && <Row label={t("dash.f.subHq")} value={user.subHeadquarter} />}
-          <Row label={t("dash.f.headQuarter")} value={orLegacy(user.headQuarter, user.workplace)} />
         </Section>
 
         <Section title={t("dash.profile.address")}>

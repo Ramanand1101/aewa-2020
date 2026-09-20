@@ -129,25 +129,20 @@ export default function EditProfilePage() {
             </Fragment>
           ))}
 
+          {/* Head Quarter isn't shown anymore — it's the same district as
+              Posting District below, just kept as a plain-text copy under the
+              hood (auto-synced there) because the ID card/receipts still read
+              it directly. Showing both fields here just duplicated the same
+              value on screen. */}
           {user.userType === "D" && (
-            <>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-ink/70">{t("dash.f.headQuarter")}</span>
-                <input
-                  value={form.headQuarter}
-                  onChange={(e) => setForm((f) => ({ ...f, headQuarter: e.target.value }))}
-                  className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
-                />
-              </label>
-              <label className="block text-sm">
-                <span className="mb-1 block font-medium text-ink/70">{t("dash.f.subHq")}</span>
-                <input
-                  value={form.subHeadquarter}
-                  onChange={(e) => setForm((f) => ({ ...f, subHeadquarter: e.target.value }))}
-                  className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
-                />
-              </label>
-            </>
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium text-ink/70">{t("dash.f.subHq")}</span>
+              <input
+                value={form.subHeadquarter}
+                onChange={(e) => setForm((f) => ({ ...f, subHeadquarter: e.target.value }))}
+                className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+              />
+            </label>
           )}
 
           <label className="block text-sm">
@@ -185,7 +180,12 @@ export default function EditProfilePage() {
             <CustomSelect
               options={districts.map((d) => ({ value: d._id, label: d.name }))}
               value={form.postingDistrict}
-              onChange={(v) => set("postingDistrict", v)}
+              onChange={(v) => {
+                // headQuarter (hidden from this form) stays a plain-text copy
+                // of whichever district is picked here — see note above.
+                const picked = districts.find((d) => d._id === v);
+                setForm((f) => ({ ...f, postingDistrict: v, headQuarter: picked?.name || f.headQuarter }));
+              }}
               placeholder={t("register.selectPlaceholder")}
             />
           </label>
