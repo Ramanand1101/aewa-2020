@@ -28,7 +28,7 @@ const FIELDS = [
 // Category (userType) is fixed at registration — a member can't change it
 // themselves (the backend silently drops it on a self-edit PATCH), so it's
 // shown read-only here rather than as an editable field.
-const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
+const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Category D" };
 
 // ISO datetime string -> yyyy-mm-dd for a native <input type="date">.
 const toDateInput = (v) => (v ? new Date(v).toISOString().slice(0, 10) : "");

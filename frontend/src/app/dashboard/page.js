@@ -7,7 +7,7 @@ import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
 import { openIdCard } from "@/lib/receipt";
 
-const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
+const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Category D" };
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
 // Accounts registered before Designation/Head Quarter existed were migrated
 // with a literal "—" placeholder in those fields — fall back to the old
