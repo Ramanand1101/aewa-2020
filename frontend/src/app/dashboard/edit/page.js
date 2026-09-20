@@ -58,7 +58,13 @@ export default function EditProfilePage() {
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState("");
   const [states, setStates] = useState([]);
+  const [divisions, setDivisions] = useState([]);
   const [districts, setDistricts] = useState([]);
+  // Not a real field to save — Division is always derived from whichever
+  // district is finally picked (District.division). This is just a UI
+  // filter step so the Head Quarter dropdown only lists districts in the
+  // chosen division, instead of every district in the state.
+  const [selectedDivision, setSelectedDivision] = useState(user.postingDistrict?.division || "");
 
   const GENDERS = [
     { value: "Male", label: t("register.genderMale") },
@@ -73,14 +79,23 @@ export default function EditProfilePage() {
 
   useEffect(() => {
     if (!form.state) {
+      setDivisions([]);
+      return;
+    }
+    apiFetch(`/api/locations/divisions?state=${encodeURIComponent(form.state)}`)
+      .then((d) => setDivisions(d.divisions || []))
+      .catch(() => setDivisions([]));
+  }, [form.state]);
+
+  useEffect(() => {
+    if (!form.state || !selectedDivision) {
       setDistricts([]);
       return;
     }
-    apiFetch(`/api/locations/districts?state=${encodeURIComponent(form.state)}`)
+    apiFetch(`/api/locations/districts?state=${encodeURIComponent(form.state)}&division=${encodeURIComponent(selectedDivision)}`)
       .then((d) => setDistricts(d.districts || []))
       .catch(() => setDistricts([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.state]);
+  }, [form.state, selectedDivision]);
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -165,17 +180,34 @@ export default function EditProfilePage() {
             <CustomSelect
               options={states.map((s) => ({ value: s, label: s }))}
               value={form.state}
-              onChange={(v) => setForm((f) => ({ ...f, state: v, postingDistrict: "" }))}
+              onChange={(v) => {
+                setSelectedDivision("");
+                setForm((f) => ({ ...f, state: v, postingDistrict: "" }));
+              }}
               placeholder={t("register.selectPlaceholder")}
             />
           </label>
 
-          {/* Single visible field — picking a district here sets both the
-              real relation (postingDistrict, which Division/admin-scoping
-              read) and the plain-text headQuarter copy the ID card reads,
-              so there's only one thing on screen instead of three fields
-              (Posting District / Division / Head Quarter) all saying the
-              same district. */}
+          {/* Division picked first — it's what narrows Head Quarter below to
+              just the districts in that division, instead of every district
+              in the state. Not saved directly: it's derived again from
+              whichever district ends up picked (District.division). */}
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.division")}</span>
+            <CustomSelect
+              options={divisions.map((dv) => ({ value: dv, label: dv }))}
+              value={selectedDivision}
+              onChange={(v) => {
+                setSelectedDivision(v);
+                setForm((f) => ({ ...f, postingDistrict: "" }));
+              }}
+              placeholder={t("register.selectPlaceholder")}
+            />
+          </label>
+
+          {/* Picking a district here sets both the real relation
+              (postingDistrict) and the plain-text headQuarter copy the ID
+              card reads. Only lists districts in the division picked above. */}
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-ink/70">{t("dash.f.headQuarter")}</span>
             <CustomSelect
@@ -186,17 +218,6 @@ export default function EditProfilePage() {
                 setForm((f) => ({ ...f, postingDistrict: v, headQuarter: picked?.name || f.headQuarter }));
               }}
               placeholder={t("register.selectPlaceholder")}
-            />
-          </label>
-
-          {/* Read-only — the division a district belongs to, not something a
-              member picks; it just follows whichever district is selected above. */}
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.division")}</span>
-            <input
-              disabled
-              value={districts.find((d) => d._id === form.postingDistrict)?.division || "—"}
-              className="w-full cursor-not-allowed rounded-lg border border-ink/10 bg-ink/5 px-3 py-2 text-ink/60"
             />
           </label>
         </div>
