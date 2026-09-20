@@ -35,7 +35,9 @@ const ICONS = {
 const NAV = [
   { href: "/dashboard", key: "dash.nav.profile", icon: ICONS.profile, exact: true },
   { href: "/dashboard/campaigns", key: "dash.nav.campaigns", icon: ICONS.campaign },
-  { href: "/dashboard/id-card", key: "dash.nav.idCard", icon: ICONS.idCard },
+  // ID card isn't its own tab anymore — it opens from a "View/Download" button
+  // on the profile page (dashboard/page.js) instead. The route itself still
+  // exists (linked from there), just not listed in this sidebar.
   { href: "/dashboard/donation", key: "dash.nav.donation", icon: ICONS.upload },
   { href: "/dashboard/sahyog", key: "dash.nav.viewSahyog", icon: ICONS.sahyog },
   { href: "/dashboard/kanyadan", key: "dash.nav.kanyadan", icon: ICONS.kanyadan },

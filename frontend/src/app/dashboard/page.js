@@ -39,12 +39,20 @@ export default function ViewProfilePage() {
     <div>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.profile")}</h1>
-        <Link
-          href="/dashboard/edit"
-          className="round-lg bg-green px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110"
-        >
-          {t("dash.profile.edit")}
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/dashboard/id-card"
+            className="round-lg border border-ink/20 px-5 py-2 text-sm font-semibold text-ink/70 transition hover:bg-ink/5"
+          >
+            {t("dash.profile.idCard")}
+          </Link>
+          <Link
+            href="/dashboard/edit"
+            className="round-lg bg-green px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110"
+          >
+            {t("dash.profile.edit")}
+          </Link>
+        </div>
       </div>
 
       <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-7">

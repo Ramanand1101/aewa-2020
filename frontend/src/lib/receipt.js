@@ -414,7 +414,8 @@ export function openKanyadanReceipt(user, k) {
   });
 }
 
-export const ORG_ADDRESS = "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001";
+export const ORG_ADDRESS =
+  "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001  |  Ph: 9415488357, 9628918829";
 
 /** Builds the membership ID card as a real PDF and opens it in a new tab. */
 export async function openIdCard(user, categoryLabel) {
