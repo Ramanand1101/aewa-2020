@@ -453,6 +453,13 @@ enum PaymentPurpose {
 
 model Payment {
   id            String         @id @default(cuid())
+  // Sequential receipt number — one shared counter across every payment
+  // purpose (registration, donation, vyawastha, campaign, legacy), in the
+  // exact order payments were recorded. This is what goes on a physical
+  // receipt book: never reset, never reused, always the next integer up
+  // from the last one issued. Backed by a real Postgres sequence (payments
+  // never lose a number just because a transaction rolled back elsewhere).
+  srNo          Int            @unique @default(autoincrement())
   userId        String
   user          User           @relation(fields: [userId], references: [id])
   purpose       PaymentPurpose

@@ -258,7 +258,12 @@ async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) 
 
 // Faithful reproduction of the association's printed DONATION RECEIPT book —
 // same headings, field lines and wording, with the member's details filled in.
-export async function openDonationReceipt(user, amount, date) {
+// srNo is the payment's global sequential serial number (Payment.srNo) — the
+// same number this receipt must carry in the physical book. Falls back to
+// membershipId only for a payment predating this field (shouldn't happen for
+// anything created after the srNo backfill, but keeps an old call site from
+// printing a blank).
+export async function openDonationReceipt(user, amount, date, srNo) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a5", orientation: "landscape" });
   const W = doc.internal.pageSize.getWidth();
@@ -284,7 +289,7 @@ export async function openDonationReceipt(user, amount, date) {
   doc.text("Sr. No.:", L, 54);
   doc.setFont("times", "bold");
   doc.setFontSize(12);
-  doc.text(String(user.membershipId || "-"), L + 34, 55);
+  doc.text(String(srNo ?? user.membershipId ?? "-"), L + 34, 55);
 
   doc.setFont("times", "bold");
   doc.setFontSize(13);

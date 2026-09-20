@@ -121,7 +121,7 @@ export default function ViewProfilePage() {
           <div className="mt-4">
             <button
               type="button"
-              onClick={() => openDonationReceipt(user, user.paymentAmount, d(user.lastContributionAt || user.updatedAt))}
+              onClick={() => openDonationReceipt(user, user.paymentAmount, d(user.lastContributionAt || user.updatedAt), user.payments?.[0]?.srNo)}
               className="round-lg bg-green px-5 py-2 text-sm font-bold text-white transition hover:brightness-110"
             >
               {t("dash.profile.downloadReceipt")}

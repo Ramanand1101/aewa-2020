@@ -204,6 +204,7 @@ export const TRANSLATIONS = {
   "register.nomineeRelation": { hi: "नॉमिनी से संबंध *", en: "Relation with Nominee *" },
   "register.nomineeMobile": { hi: "नॉमिनी मोबाइल नंबर *", en: "Nominee Mobile Number *" },
   "register.designation": { hi: "पदनाम *", en: "Designation *" },
+  "register.division": { hi: "मंडल *", en: "Division *" },
   "register.headQuarter": { hi: "हेड क्वार्टर *", en: "Head Quarter *" },
   "register.subHeadquarter": { hi: "उप-मुख्यालय/तहसील *", en: "Sub-Headquarter/Tehsil *" },
   "register.subHeadquarterPlaceholder": { hi: "उप-मुख्यालय / तहसील का नाम लिखें", en: "Type Sub-Headquarter / Tehsil name" },

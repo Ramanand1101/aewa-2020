@@ -12,7 +12,16 @@ const BLOOD_GROUP_LIST = ["A_POS", "A_NEG", "B_POS", "B_NEG", "AB_POS", "AB_NEG"
 
 const LOCATION_INCLUDE = {
   postingDistrict: { select: { id: true, name: true, division: true } },
-  postingBlock: { select: { id: true, name: true } }
+  postingBlock: { select: { id: true, name: true } },
+  // The registration Payment row's serial number — for the "Download Receipt"
+  // button on the member's own View Profile, which prints it in the
+  // receipt's Sr. No. slot.
+  payments: {
+    where: { purpose: "registration" },
+    select: { srNo: true },
+    orderBy: { createdAt: "asc" },
+    take: 1
+  }
 };
 
 function signToken(payload) {

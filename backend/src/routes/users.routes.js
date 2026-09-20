@@ -9,7 +9,15 @@ const router = express.Router();
 const DISTRICT_INCLUDE = { postingDistrict: { select: { id: true, name: true } } };
 const DISTRICT_BLOCK_INCLUDE = {
   postingDistrict: { select: { id: true, name: true } },
-  postingBlock: { select: { id: true, name: true } }
+  postingBlock: { select: { id: true, name: true } },
+  // The registration Payment row's serial number — for the "Download Receipt"
+  // button on this list, which prints it in the receipt's Sr. No. slot.
+  payments: {
+    where: { purpose: "registration" },
+    select: { srNo: true },
+    orderBy: { createdAt: "asc" },
+    take: 1
+  }
 };
 const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admin"];
 // A freshly-promoted division/state team member otherwise sees an empty

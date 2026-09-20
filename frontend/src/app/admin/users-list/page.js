@@ -119,6 +119,7 @@ function MemberDetail({ u, otherPayments }) {
         <Detail label="Registered At" value={fmtDateTime(u.joinedAt || u.createdAt)} />
         <Detail label="Transaction ID" value={u.paymentTransactionId} />
         <Detail label="Amount Paid" value={u.paymentAmount ? "₹" + Number(u.paymentAmount).toLocaleString("en-IN") : "—"} />
+        <Detail label="Receipt Sr. No." value={u.payments?.[0]?.srNo} />
         <Detail label="OCR Verified" value={u.paymentOcrVerified ? "Yes" : "No — needs manual check"} />
       </dl>
       {(u.paymentTransactionId || u.paymentAmount || u.paymentScreenshotUrl) && (
@@ -137,7 +138,7 @@ function MemberDetail({ u, otherPayments }) {
             </div>
           )}
           <button
-            onClick={() => openDonationReceipt(u, u.paymentAmount, fmtDate(u.lastContributionAt || u.updatedAt))}
+            onClick={() => openDonationReceipt(u, u.paymentAmount, fmtDate(u.lastContributionAt || u.updatedAt), u.payments?.[0]?.srNo)}
             className="mt-1 shrink-0 rounded-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
           >
             Download Receipt
@@ -151,6 +152,7 @@ function MemberDetail({ u, otherPayments }) {
             {otherPayments.map((p) => (
               <div key={p._id || p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                 <Badge>{p.purpose}</Badge>
+                {p.srNo != null && <span className="font-mono text-ink/50">Sr. No. {p.srNo}</span>}
                 <span className="text-ink/60">{fmtDateTime(p.createdAt)}</span>
                 <span className="font-semibold text-ink">{p.amount ? "₹" + Number(p.amount).toLocaleString("en-IN") : "—"}</span>
                 <span className="break-anywhere text-ink/70">{p.transactionId || "—"}</span>

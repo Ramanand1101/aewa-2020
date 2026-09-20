@@ -77,7 +77,7 @@ export default function DashSahyogPage() {
             </span>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
-                onClick={() => openDonationReceipt(user, payment.amount, donatedOn)}
+                onClick={() => openDonationReceipt(user, payment.amount, donatedOn, payment.srNo)}
                 className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
               >
                 {t("dash.sahyog.downloadReceipt")}
