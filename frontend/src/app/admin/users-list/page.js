@@ -197,10 +197,18 @@ export default function AdminUsersListPage() {
   }, [openId]);
 
   useEffect(() => {
-    apiFetch("/api/locations/districts")
+    if (!admin) return;
+    // Scope the filter's own options to what this admin can actually see —
+    // otherwise a division/state admin can pick a district outside their
+    // area and just get an empty (correctly-scoped) result, which reads as
+    // a bug rather than "that district isn't yours."
+    const params = new URLSearchParams();
+    if (admin.role === "state_team" && admin.state) params.set("state", admin.state);
+    if (admin.role === "division_team" && admin.division) params.set("division", admin.division);
+    apiFetch(`/api/locations/districts${params.toString() ? `?${params}` : ""}`)
       .then((d) => setDistricts(d.districts || []))
       .catch(() => {});
-  }, []);
+  }, [admin]);
 
   const load = useCallback(() => {
     setLoading(true);
