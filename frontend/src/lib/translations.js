@@ -335,7 +335,7 @@ export const TRANSLATIONS = {
   "dash.cancel": { hi: "रद्द करें", en: "Cancel" },
 
   "dash.profile.edit": { hi: "विवरण संपादित करें", en: "Edit Details" },
-  "dash.profile.idCard": { hi: "View/Download", en: "View/Download" },
+  "dash.profile.idCard": { hi: "View/Download ID Card", en: "View/Download ID Card" },
   "dash.profile.basic": { hi: "मूल विवरण", en: "Basic Details" },
   "dash.profile.address": { hi: "पता विवरण", en: "Address Details" },
   "dash.profile.nominee": { hi: "नॉमिनी विवरण", en: "Nominee Details" },

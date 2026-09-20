@@ -5,6 +5,7 @@ import { useMember } from "./layout";
 import { useLanguage } from "@/lib/LanguageContext";
 import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
+import { openIdCard } from "@/lib/receipt";
 
 const CAT = { A: "Govt / Contract", B: "Private", C: "Professional", D: "Others" };
 const d = (v) => (v ? new Date(v).toLocaleDateString("en-GB").replace(/\//g, "-") : "—");
@@ -40,12 +41,13 @@ export default function ViewProfilePage() {
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.profile")}</h1>
         <div className="flex gap-2">
-          <Link
-            href="/dashboard/id-card"
+          <button
+            type="button"
+            onClick={() => openIdCard(user, user.userType)}
             className="round-lg border border-ink/20 px-5 py-2 text-sm font-semibold text-ink/70 transition hover:bg-ink/5"
           >
             {t("dash.profile.idCard")}
-          </Link>
+          </button>
           <Link
             href="/dashboard/edit"
             className="round-lg bg-green px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110"
