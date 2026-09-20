@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { useMember } from "../layout";
@@ -106,24 +106,27 @@ export default function EditProfilePage() {
       <h1 className="mb-4 text-xl font-bold text-ink sm:text-2xl">{t("dash.profile.edit")}</h1>
       <form onSubmit={save} className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-ink/70">{t("dash.f.category")}</span>
-            <input
-              disabled
-              value={categoryLabel(user.userType)}
-              className="w-full cursor-not-allowed rounded-lg border border-ink/10 bg-ink/5 px-3 py-2 text-ink/60"
-            />
-          </label>
-
           {FIELDS.map(([k, label]) => (
-            <label key={k} className="block text-sm">
-              <span className="mb-1 block font-medium text-ink/70">{t(label)}</span>
-              <input
-                value={form[k]}
-                onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))}
-                className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
-              />
-            </label>
+            <Fragment key={k}>
+              <label className="block text-sm">
+                <span className="mb-1 block font-medium text-ink/70">{t(label)}</span>
+                <input
+                  value={form[k]}
+                  onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))}
+                  className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+                />
+              </label>
+              {k === "companyName" && (
+                <label className="block text-sm">
+                  <span className="mb-1 block font-medium text-ink/70">{t("dash.f.category")}</span>
+                  <input
+                    disabled
+                    value={categoryLabel(user.userType)}
+                    className="w-full cursor-not-allowed rounded-lg border border-ink/10 bg-ink/5 px-3 py-2 text-ink/60"
+                  />
+                </label>
+              )}
+            </Fragment>
           ))}
 
           {user.userType === "D" && (

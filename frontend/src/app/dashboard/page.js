@@ -88,9 +88,9 @@ export default function ViewProfilePage() {
           <Row label={t("dash.f.mobile")} value={user.phone} />
           <Row label={t("dash.f.father")} value={user.fatherOrHusbandName} />
           <Row label={t("dash.f.regTime")} value={d(user.joinedAt || user.createdAt)} />
-          <Row label={t("dash.f.category")} value={categoryLabel(user.userType)} />
           <Row label={t("dash.f.designation")} value={orLegacy(user.designation, user.profession)} />
           <Row label={t("dash.f.company")} value={user.companyName} />
+          <Row label={t("dash.f.category")} value={categoryLabel(user.userType)} />
           <Row label={t("dash.f.postingDistrict")} value={user.postingDistrict?.name} />
           {user.subHeadquarter && <Row label={t("dash.f.subHq")} value={user.subHeadquarter} />}
           <Row label={t("dash.f.headQuarter")} value={orLegacy(user.headQuarter, user.workplace)} />
