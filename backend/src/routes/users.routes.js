@@ -69,7 +69,7 @@ router.get("/", async (req, res) => {
 
 // Admin-only: full member list across every status, filterable + paginated.
 router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
-  const { status, userType, district, division, role, q, page = 1, limit = 20 } = req.query;
+  const { status, userType, district, division, role, q, dateFrom, dateTo, page = 1, limit = 20 } = req.query;
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
 
@@ -104,6 +104,18 @@ router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistric
       { phone: ci(q) },
       { pan: ci(q) }
     ];
+  }
+
+  // Date range filters "Registered" (joinedAt, the same field the Users
+  // List table shows) — dateTo is inclusive of the whole day picked.
+  if (dateFrom || dateTo) {
+    where.joinedAt = {};
+    if (dateFrom) where.joinedAt.gte = new Date(dateFrom);
+    if (dateTo) {
+      const end = new Date(dateTo);
+      end.setHours(23, 59, 59, 999);
+      where.joinedAt.lte = end;
+    }
   }
 
   const [users, total] = await Promise.all([

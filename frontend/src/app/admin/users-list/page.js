@@ -14,6 +14,7 @@ import {
   Pager,
   Toolbar,
   SelectField,
+  DateField,
   SearchField,
   Badge,
   btn,
@@ -175,7 +176,7 @@ function MemberDetail({ u, otherPayments }) {
 
 export default function AdminUsersListPage() {
   const admin = useAdminUser();
-  const [filters, setFilters] = useState({ status: "", userType: "", district: "", q: "" });
+  const [filters, setFilters] = useState({ status: "", userType: "", district: "", q: "", dateFrom: "", dateTo: "" });
   const [page, setPage] = useState(1);
   const [districts, setDistricts] = useState([]);
   const [resp, setResp] = useState({ users: [], total: 0, page: 1, pages: 1 });
@@ -217,6 +218,8 @@ export default function AdminUsersListPage() {
     if (filters.userType) params.set("userType", filters.userType);
     if (filters.district) params.set("district", filters.district);
     if (filters.q) params.set("q", filters.q);
+    if (filters.dateFrom) params.set("dateFrom", filters.dateFrom);
+    if (filters.dateTo) params.set("dateTo", filters.dateTo);
     apiFetch(`/api/users/admin/all?${params}`)
       .then(setResp)
       .catch(() => setResp({ users: [], total: 0, page: 1, pages: 1 }))
@@ -244,6 +247,8 @@ export default function AdminUsersListPage() {
       if (filters.userType) params.set("userType", filters.userType);
       if (filters.district) params.set("district", filters.district);
       if (filters.q) params.set("q", filters.q);
+      if (filters.dateFrom) params.set("dateFrom", filters.dateFrom);
+      if (filters.dateTo) params.set("dateTo", filters.dateTo);
 
       let all = [];
       let p = 1;
@@ -293,6 +298,8 @@ export default function AdminUsersListPage() {
             options={districts.map((d) => ({ value: d._id, label: d.name }))}
           />
         )}
+        <DateField label="From" value={filters.dateFrom} onChange={(v) => setFilter("dateFrom", v)} />
+        <DateField label="To" value={filters.dateTo} onChange={(v) => setFilter("dateTo", v)} />
         <SearchField value={filters.q} onChange={(v) => setFilter("q", v)} placeholder="Name, ID, PAN, phone, email" />
       </Toolbar>
 

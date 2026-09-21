@@ -159,6 +159,20 @@ export function SelectField({ label, value, onChange, options, allLabel = "All" 
   );
 }
 
+export function DateField({ label, value, onChange }) {
+  return (
+    <label className="block w-full text-sm sm:w-auto">
+      <span className="mb-1 block font-medium text-ink/70">{label}</span>
+      <input
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-ink focus:border-saffron focus:outline-none sm:w-40"
+      />
+    </label>
+  );
+}
+
 export function SearchField({ value, onChange, placeholder = "Search…" }) {
   return (
     <label className="block w-full text-sm sm:w-auto">
