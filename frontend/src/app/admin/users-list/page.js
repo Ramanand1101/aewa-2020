@@ -227,9 +227,14 @@ export default function AdminUsersListPage() {
   }, [page, filters]);
 
   useEffect(() => {
+    // A date range only searches once both ends are picked — searching
+    // after just "From" is set would run an open-ended query the user
+    // hasn't actually asked for yet.
+    const dateRangeHalfPicked = Boolean(filters.dateFrom) !== Boolean(filters.dateTo);
+    if (dateRangeHalfPicked) return;
     const id = setTimeout(load, filters.q ? 300 : 0);
     return () => clearTimeout(id);
-  }, [load, filters.q]);
+  }, [load, filters.q, filters.dateFrom, filters.dateTo]);
 
   function setFilter(key, value) {
     setPage(1);
