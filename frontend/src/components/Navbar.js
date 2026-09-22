@@ -13,6 +13,7 @@ const LINK_KEYS = [
   { href: "/kanyadan", key: "nav.kanyadan" },
   { href: "/vyawastha-shulk", key: "nav.vyawastha" },
   { href: "/sahyog", key: "nav.sahyog" },
+  { href: "/officials", key: "nav.officials" },
   { href: "/niyamawali", key: "nav.niyamawali" },
   { href: "/contact", key: "nav.contact" }
 ];
