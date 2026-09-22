@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const prisma = require("../prisma");
 const { requireAuth } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
+const { nextExpiryDate } = require("../lib/membership");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
@@ -161,7 +162,8 @@ router.post("/register", async (req, res) => {
         paymentAmount: paymentAmount ? Number(paymentAmount) : null,
         paymentOcrVerified: Boolean(paymentOcrVerified),
         membershipId,
-        status: "pending"
+        status: "pending",
+        validUntil: nextExpiryDate()
       },
       include: LOCATION_INCLUDE
     });
@@ -222,10 +224,16 @@ router.post("/login", async (req, res) => {
 });
 
 router.get("/me", requireAuth, async (req, res) => {
-  const user = await prisma.user.findUnique({
+  let user = await prisma.user.findUnique({
     where: { id: req.user.id },
     include: LOCATION_INCLUDE
   });
+  // Self-heal this one member's status here (cheap, single row) rather than
+  // the bulk sweep — that runs on the admin listing routes instead, where a
+  // full-table check is actually needed.
+  if (user && user.status === "active" && user.validUntil && user.validUntil < new Date()) {
+    user = await prisma.user.update({ where: { id: user.id }, data: { status: "pending" }, include: LOCATION_INCLUDE });
+  }
   if (user) delete user.passwordHash;
   res.json({ user: withMongoIds(user) });
 });

@@ -3,6 +3,7 @@ const prisma = require("../prisma");
 const { attachUser, requireAuth, requireRole, PERMISSION_KEYS } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds, ci, mapUserWrite } = require("../lib/serialize");
+const { syncExpiredMemberships } = require("../lib/membership");
 
 const router = express.Router();
 
@@ -69,6 +70,7 @@ router.get("/", async (req, res) => {
 
 // Admin-only: full member list across every status, filterable + paginated.
 router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+  await syncExpiredMemberships(prisma);
   const { status, userType, district, division, role, q, dateFrom, dateTo, page = 1, limit = 20 } = req.query;
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
@@ -137,14 +139,16 @@ router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistric
   });
 });
 
-// Admin-only: members awaiting approval.
+// Admin-only: members awaiting approval (includes members whose renewal
+// lapsed and were auto-moved to pending — see syncExpiredMemberships).
 router.get("/admin/pending", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+  await syncExpiredMemberships(prisma);
   const where = { status: "pending" };
   if (req.scope) where.postingDistrictId = { in: req.scope.districtIds };
   const users = await prisma.user.findMany({
     where,
     select: {
-      id: true, name: true, membershipId: true, userType: true, joinedAt: true,
+      id: true, name: true, membershipId: true, userType: true, joinedAt: true, validUntil: true, phone: true, email: true,
       postingDistrict: { select: { id: true, name: true } }
     },
     orderBy: { joinedAt: "desc" },
@@ -154,6 +158,7 @@ router.get("/admin/pending", requireAuth, requireRole(...ADMIN_ROLES), attachDis
 });
 
 router.get("/admin/summary", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+  await syncExpiredMemberships(prisma);
   const base = req.scope ? { postingDistrictId: { in: req.scope.districtIds } } : {};
   const [activeCount, pendingCount] = await Promise.all([
     prisma.user.count({ where: { ...base, status: "active" } }),

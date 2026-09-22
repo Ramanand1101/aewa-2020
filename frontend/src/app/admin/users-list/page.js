@@ -123,6 +123,44 @@ function Detail({ label, value }) {
   );
 }
 
+// Membership runs on a fixed 30 Nov cutoff every year (see backend's
+// membership.js) — this just renders whatever validUntil the API already
+// sent, colour-coded by how close/past it is.
+function ExpiryBadge({ validUntil }) {
+  if (!validUntil) return <span className="text-xs text-ink/35">—</span>;
+  const due = new Date(validUntil);
+  const daysLeft = Math.ceil((due - new Date()) / (1000 * 60 * 60 * 24));
+  const dateStr = due.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const tone = daysLeft < 0 ? "bg-red-100 text-red-700" : daysLeft <= 30 ? "bg-saffron/15 text-saffron" : "bg-green/10 text-green";
+  const label = daysLeft < 0 ? `Expired · ${dateStr}` : daysLeft === 0 ? "Expires today" : `${daysLeft}d left · ${dateStr}`;
+  return <span className={`round-full inline-block whitespace-nowrap px-2.5 py-0.5 text-xs font-bold ${tone}`}>{label}</span>;
+}
+
+function ContactButtons({ u }) {
+  return (
+    <div className="flex gap-1.5" onClick={(e) => e.stopPropagation()}>
+      {u.phone && (
+        <a
+          href={`tel:${u.phone}`}
+          title={`Call ${u.phone}`}
+          className="round-full flex h-7 w-7 items-center justify-center border border-ink/15 text-ink/60 transition hover:border-green hover:text-green"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8z"/></svg>
+        </a>
+      )}
+      {u.email && (
+        <a
+          href={`mailto:${u.email}?subject=${encodeURIComponent("AEWA Membership")}`}
+          title={`Email ${u.email}`}
+          className="round-full flex h-7 w-7 items-center justify-center border border-ink/15 text-ink/60 transition hover:border-saffron hover:text-saffron"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16v16H4V4zm0 2l8 6 8-6"/></svg>
+        </a>
+      )}
+    </div>
+  );
+}
+
 // The full field list shown when a row/card is expanded — shared by both the
 // desktop table and the mobile card list so they never drift apart.
 function MemberDetail({ u, otherPayments }) {
@@ -158,6 +196,7 @@ function MemberDetail({ u, otherPayments }) {
         <Detail label="Referral Source" value={u.referralSource} />
         <Detail label="Role" value={ROLE_LABEL[u.role] || u.role} />
         <Detail label="Registered At" value={fmtDateTime(u.joinedAt || u.createdAt)} />
+        <Detail label="Membership Valid Until" value={<ExpiryBadge validUntil={u.validUntil} />} />
         <Detail label="Transaction ID" value={u.paymentTransactionId} />
         <Detail label="Amount Paid" value={u.paymentAmount ? "₹" + Number(u.paymentAmount).toLocaleString("en-IN") : "—"} />
         <Detail label="Receipt Sr. No." value={u.payments?.[0]?.srNo} />
@@ -409,8 +448,12 @@ export default function AdminUsersListPage() {
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <Badge>{u.status}</Badge>
                   <span className="text-xs font-semibold text-ink/70">Cat. {u.userType}</span>
+                  <ExpiryBadge validUntil={u.validUntil} />
                 </div>
               </button>
+              <div className="flex items-center justify-end gap-1.5 border-t border-ink/10 px-4 py-2">
+                <ContactButtons u={u} />
+              </div>
               {openId === u._id && (
                 <div className="border-t border-ink/10 bg-navy/[0.03] p-4">
                   <MemberDetail u={u} otherPayments={otherPayments[u._id]} />
@@ -436,13 +479,15 @@ export default function AdminUsersListPage() {
               <Th>Category</Th>
               <Th>Status</Th>
               <Th>Registered</Th>
+              <Th>Expiry</Th>
+              <Th>Contact</Th>
             </>
           }
         >
           {loading ? (
-            <EmptyRow colSpan={9}>Loading…</EmptyRow>
+            <EmptyRow colSpan={11}>Loading…</EmptyRow>
           ) : resp.users.length === 0 ? (
-            <EmptyRow colSpan={9}>No members found.</EmptyRow>
+            <EmptyRow colSpan={11}>No members found.</EmptyRow>
           ) : (
             resp.users.map((u, i) => (
               <Fragment key={u._id}>
@@ -461,10 +506,12 @@ export default function AdminUsersListPage() {
                     <Badge>{u.status}</Badge>
                   </Td>
                   <Td className="whitespace-nowrap text-xs text-ink/60">{fmtDateTime(u.joinedAt || u.createdAt)}</Td>
+                  <Td><ExpiryBadge validUntil={u.validUntil} /></Td>
+                  <Td><ContactButtons u={u} /></Td>
                 </tr>
                 {openId === u._id && (
                   <tr className="bg-navy/[0.03]">
-                    <td colSpan={9} className="px-4 py-5">
+                    <td colSpan={11} className="px-4 py-5">
                       <MemberDetail u={u} otherPayments={otherPayments[u._id]} />
                     </td>
                   </tr>

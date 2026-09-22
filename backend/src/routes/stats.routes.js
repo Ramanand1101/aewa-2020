@@ -3,6 +3,7 @@ const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds } = require("../lib/serialize");
+const { syncExpiredMemberships } = require("../lib/membership");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
@@ -24,6 +25,7 @@ router.get(
   requireRole("district_team", "division_team", "state_team", "super_admin"),
   attachDistrictScope,
   async (req, res) => {
+    await syncExpiredMemberships(prisma);
     const scope = req.scope;
     const userWhere = scope ? { postingDistrictId: { in: scope.districtIds } } : {};
     const districtWhere = scope ? { district: { in: scope.districtNames } } : {};

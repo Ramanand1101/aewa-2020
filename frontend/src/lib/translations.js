@@ -101,7 +101,7 @@ export const TRANSLATIONS = {
   "home.bePart.c1.title": { hi: "सदस्य बनें", en: "Become a Member" },
   "home.bePart.c1.desc": { hi: "अभी रजिस्टर करें और संस्था से जुड़ें।", en: "Register now and join the organization." },
   "home.bePart.c2.title": { hi: "व्यवस्था शुल्क जमा करें", en: "Pay Vyawastha Shulk" },
-  "home.bePart.c2.desc": { hi: "हर वर्ष नवम्बर में शुल्क जमा कर बीमा सक्रिय रखें (अवधि 7 दिसम्बर तक)।", en: "Pay the fee every November to keep your insurance active (valid up to 7 December)." },
+  "home.bePart.c2.desc": { hi: "हर वर्ष नवम्बर में शुल्क जमा कर बीमा सक्रिय रखें (अवधि 30 नवम्बर तक)।", en: "Pay the fee every November to keep your insurance active (valid up to 30 November)." },
   "home.bePart.c3.title": { hi: "जिला टीम से जुड़ें", en: "Join Your District Team" },
   "home.bePart.c3.desc": { hi: "अपनी जिला टीम से सम्पर्क करें और सहयोग करें।", en: "Contact your district team and help out." },
 
@@ -333,6 +333,11 @@ export const TRANSLATIONS = {
 
   "dash.profile.edit": { hi: "विवरण संपादित करें", en: "Edit Details" },
   "dash.profile.idCard": { hi: "View/Download ID Card", en: "View/Download ID Card" },
+  "dash.profile.validity": { hi: "सदस्यता वैधता", en: "Membership Validity" },
+  "dash.profile.validUntil": { hi: "मान्य है", en: "Valid until" },
+  "dash.profile.expiredOn": { hi: "आपकी सदस्यता {date} को समाप्त हो चुकी है।", en: "Your membership expired on {date}." },
+  "dash.profile.dayLeft": { hi: "दिन शेष", en: "day left" },
+  "dash.profile.daysLeft": { hi: "दिन शेष", en: "days left" },
   "dash.profile.downloadReceipt": { hi: "रसीद डाउनलोड करें", en: "Download Receipt" },
   "dash.profile.basic": { hi: "मूल विवरण", en: "Basic Details" },
   "dash.profile.address": { hi: "पता विवरण", en: "Address Details" },
@@ -438,6 +443,8 @@ export const TRANSLATIONS = {
   "dashboard.status": { hi: "स्थिति:", en: "Status:" },
   "dashboard.statusActive": { hi: "सक्रिय", en: "Active" },
   "dashboard.statusPending": { hi: "समीक्षाधीन", en: "Pending Review" },
+  "dashboard.renewal.lapsedBanner": { hi: "आपकी सदस्यता का नवीनीकरण नहीं हुआ है।", en: "Your membership renewal is due." },
+  "dashboard.renewal.renewNow": { hi: "अभी नवीनीकरण करें", en: "Renew Now" },
   "dashboard.membershipDetails": { hi: "सदस्यता विवरण", en: "Membership Details" },
   "dashboard.email": { hi: "ईमेल", en: "Email" },
   "dashboard.mobile": { hi: "मोबाइल", en: "Mobile" },
@@ -607,7 +614,7 @@ export const TRANSLATIONS = {
 
   // Vyawastha Shulk page
   "vyawastha.title": { hi: "Vyawastha Shulk (व्यवस्था शुल्क)", en: "Vyawastha Shulk" },
-  "vyawastha.intro": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है और सहयोग शुल्क कभी भी जमा किया जा सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है। हर वर्ष नवम्बर माह में नवीनीकरण आवश्यक है।", en: "An employee can join anytime and the support fee can be paid anytime, but the insurance cover is valid only up to 7 December each year. Renewal is required every year in November." },
+  "vyawastha.intro": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है और सहयोग शुल्क कभी भी जमा किया जा सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 30 नवम्बर तक ही मान्य रहती है। हर वर्ष नवम्बर माह में नवीनीकरण आवश्यक है।", en: "An employee can join anytime and the support fee can be paid anytime, but the insurance cover is valid only up to 30 November each year. Renewal is required every year in November." },
   "vyawastha.paymentDetails": { hi: "भुगतान विवरण", en: "Payment Details" },
   "vyawastha.accountHolder": { hi: "Account Holder Name", en: "Account Holder Name" },
   "vyawastha.accountNumber": { hi: "Account Number", en: "Account Number" },
@@ -620,13 +627,13 @@ export const TRANSLATIONS = {
   "vyawastha.qrUploadNote": { hi: "(Cloudinary से अपलोड करें)", en: "(upload via Cloudinary)" },
   "vyawastha.screenshotNote": { hi: "भुगतान के बाद स्क्रीनशॉट डैशबोर्ड में अपलोड करना अनिवार्य है — इसके बिना आपकी सदस्यता स्वीकृत (approve) नहीं होगी।", en: "After paying, you must upload the payment screenshot in your dashboard — your membership will not be approved without it." },
   "vyawastha.noteTitle": { hi: "नोट", en: "Note" },
-  "vyawastha.noteText": { hi: "जॉइनिंग व शुल्क किसी भी तिथि को हो, बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है (जॉइनिंग तिथि से एक वर्ष तक नहीं)। सभी सदस्यों को हर वर्ष नवम्बर माह में नवीनीकरण कराना होता है। समय पर नवीनीकरण न करने पर सहयोग योजनाओं का लाभ अस्थायी रूप से रोका जा सकता है। किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "Whichever date you join or pay, the insurance cover is valid only up to 7 December each year (not one year from the joining date). Every member renews in November each year. If not renewed on time, the benefits of sahyog schemes may be temporarily suspended. For any issue, contact your district team." },
+  "vyawastha.noteText": { hi: "जॉइनिंग व शुल्क किसी भी तिथि को हो, बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 30 नवम्बर तक ही मान्य रहती है (जॉइनिंग तिथि से एक वर्ष तक नहीं)। सभी सदस्यों को हर वर्ष नवम्बर माह में नवीनीकरण कराना होता है। समय पर नवीनीकरण न करने पर सहयोग योजनाओं का लाभ अस्थायी रूप से रोका जा सकता है। किसी भी समस्या के लिए अपनी जिला टीम से सम्पर्क करें।", en: "Whichever date you join or pay, the insurance cover is valid only up to 30 November each year (not one year from the joining date). Every member renews in November each year. If not renewed on time, the benefits of sahyog schemes may be temporarily suspended. For any issue, contact your district team." },
 
   // Niyamawali page
   "niyamawali.title": { hi: "Niyamawali (नियमावली)", en: "Niyamawali (Rules)" },
   "niyamawali.intro": { hi: "AEWA से जुड़ने वाले सभी सदस्यों के लिए निम्नलिखित नियम व शर्तें लागू होती हैं।", en: "The following rules and conditions apply to all members joining AEWA." },
   "niyamawali.r1": { hi: "सदस्यता पूर्णतः स्वैच्छिक है और कोई भी एग्रीकल्चर कर्मचारी निर्धारित संवर्ग के अनुसार पंजीकरण करा सकता है।", en: "Membership is entirely voluntary, and any agriculture employee can register according to the designated category." },
-  "niyamawali.r2": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 7 दिसम्बर तक ही मान्य रहती है। समय पर और पूरे वर्ष (365 दिन) की सुविधा पाने के लिए नवम्बर माह में व्यवस्था शुल्क जमा करके जॉइन करें, जिससे आपका बीमा पूरे वर्ष चले।", en: "An employee can join at any time, but the insurance cover is valid only up to 7 December each year. To get the benefit on time and for the full year (365 days), pay the vyawastha shulk and join in November so that your insurance runs for the whole year." },
+  "niyamawali.r2": { hi: "कोई भी कर्मचारी किसी भी समय जॉइन कर सकता है, परन्तु बीमा (इंश्योरेंस) की अवधि प्रत्येक वर्ष 30 नवम्बर तक ही मान्य रहती है। समय पर और पूरे वर्ष (365 दिन) की सुविधा पाने के लिए नवम्बर माह में व्यवस्था शुल्क जमा करके जॉइन करें, जिससे आपका बीमा पूरे वर्ष चले।", en: "An employee can join at any time, but the insurance cover is valid only up to 30 November each year. To get the benefit on time and for the full year (365 days), pay the vyawastha shulk and join in November so that your insurance runs for the whole year." },
   "niyamawali.r3": { hi: "आकस्मिक मृत्यु की स्थिति में, सूचना प्राप्त होने के बाद मंडल टीम सत्यापन कर प्रदेश टीम को रिपोर्ट भेजेगी।", en: "In case of sudden death, the division team will verify and send a report to the state team upon receiving notice." },
   "niyamawali.r4": { hi: "सहयोग राशि सीधे दिवंगत सदस्य के नामित (nominee) आश्रित के बैंक खाते में भेजी जाएगी।", en: "The support amount will be sent directly to the bank account of the deceased member's nominated dependent." },
   "niyamawali.r5": { hi: "कन्यादान योजना का लाभ केवल सक्रिय (Active) सदस्यों की बेटियों को मिलेगा, बशर्ते सदस्यता अवधि कम से कम 2 वर्ष पूर्ण हो।", en: "The Kanyadan scheme benefit is available only to daughters of active members, provided the membership period is at least 2 years." },

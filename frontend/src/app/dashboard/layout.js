@@ -94,8 +94,17 @@ export default function DashboardLayout({ children }) {
 
   // Gate: only an admin-approved (active) member — or a team/admin account —
   // may see the dashboard. Everyone else gets a status screen.
+  //
+  // Exception: a member whose renewal lapsed also lands in status="pending"
+  // (see backend's syncExpiredMemberships), but they've been active before
+  // and just need to pay the renewal fee — not wait for admin approval like
+  // a brand-new signup. Distinguish the two without a schema change: a
+  // fresh signup's validUntil is always a future cycle date (set at
+  // registration), while a lapsed member's validUntil is necessarily in the
+  // past (that's the only reason the sweep would have moved them).
   const isTeam = ["district_team", "division_team", "state_team", "super_admin"].includes(user.role);
-  if (!isTeam && user.status !== "active") {
+  const isLapsed = user.status === "pending" && user.validUntil && new Date(user.validUntil) < new Date();
+  if (!isTeam && user.status !== "active" && !isLapsed) {
     const suspended = user.status === "suspended" || user.status === "rejected";
     return (
       <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-cream px-6 text-center">
@@ -251,7 +260,20 @@ export default function DashboardLayout({ children }) {
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+          <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
+            {isLapsed && (
+              <div className="round-lg mb-5 flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 px-4 py-3">
+                <p className="font-hi text-sm font-semibold text-red-700">
+                  {t("dashboard.renewal.lapsedBanner")}
+                  {user.validUntil && ` (${new Date(user.validUntil).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })})`}
+                </p>
+                <Link href="/dashboard/vyawastha/add" className="round-full bg-red-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-red-700">
+                  {t("dashboard.renewal.renewNow")}
+                </Link>
+              </div>
+            )}
+            {children}
+          </main>
         </div>
 
         {/* Mobile drawer */}

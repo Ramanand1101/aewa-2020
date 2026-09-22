@@ -2,6 +2,7 @@ const express = require("express");
 const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
+const { nextExpiryDate } = require("../lib/membership");
 
 const router = express.Router();
 const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admin"];
@@ -68,6 +69,18 @@ router.post("/", requireAuth, async (req, res) => {
     // safe to touch since it's not one of the shared payment* columns.
     if (purpose === "donation") {
       await prisma.user.update({ where: { id: req.user.id }, data: { lastContributionAt: new Date() } });
+    }
+
+    // A vyawastha payment is the renewal — push cover to the next 30 Nov
+    // cycle and lift a member back out of "pending" if that's why they were
+    // there (a lapsed renewal, not an unapproved-signup pending — the
+    // dashboard only lets a member reach this submit flow at all if they
+    // were previously active, see dashboard/layout.js's gate).
+    if (purpose === "vyawastha") {
+      await prisma.user.update({
+        where: { id: req.user.id },
+        data: { validUntil: nextExpiryDate(), status: "active" }
+      });
     }
 
     res.json({ payment: withMongoIds(payment) });
