@@ -110,9 +110,8 @@ model District {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  blocks    Block[]
-  users     User[]
-  officials Official[]
+  blocks Block[]
+  users  User[]
 
   @@unique([name, state])
   @@map("districts")
@@ -508,32 +507,4 @@ model Campaign {
 
   @@index([status, createdAt])
   @@map("campaigns")
-}
-
-// A member-facing directory of office bearers (President, Secretary, etc.)
-// so members can find and contact whoever covers their area — separate from
-// the admin panel's User accounts (division_team/state_team/…), since not
-// every office bearer needs (or should have) panel login access.
-// state/division are plain strings (mirroring District's own state/division
-// columns) so a state- or division-level office bearer can be listed
-// without needing a specific district; districtId is only set for a
-// district-level entry.
-model Official {
-  id          String    @id @default(cuid())
-  name        String
-  designation String
-  photoUrl    String?
-  publicId    String?
-  phone       String?
-  whatsapp    String?
-  email       String?
-  state       String
-  division    String?
-  districtId  String?
-  district    District? @relation(fields: [districtId], references: [id])
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  @@index([state, division, districtId])
-  @@map("officials")
 }
