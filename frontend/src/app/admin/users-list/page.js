@@ -223,6 +223,7 @@ export default function AdminUsersListPage() {
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
   const [exporting, setExporting] = useState(false);
+  const [exportGroup, setExportGroup] = useState("ABC");
   // Registration's own payment still reads straight off u.payment* (now
   // permanently isolated from donation/vyawastha — see Payment model comment
   // in schema.prisma). Every other payment purpose lives in its own Payment
@@ -307,20 +308,25 @@ export default function AdminUsersListPage() {
       }
 
       const today = new Date().toISOString().slice(0, 10);
-      const abc = all.filter((u) => ["A", "B", "C"].includes(u.userType));
-      // Category D's GPA sheet layout is different from A/B/C's and hasn't
-      // been specified yet — its rows fall back to the general member export
-      // until that format is confirmed.
-      const d = all.filter((u) => u.userType === "D");
-
-      if (abc.length > 0) {
-        downloadCsvLines(`aewa-gpa-ABC-${today}.csv`, GPA_ABC_HEAD, abc.map((u, i) => gpaAbcRow(u, i + 1)));
-      }
-      if (d.length > 0) {
+      // A/B/C and D use different GPA sheet layouts at this company — the
+      // dropdown next to this button picks exactly one to download, never
+      // both at once.
+      if (exportGroup === "D") {
+        const d = all.filter((u) => u.userType === "D");
+        if (d.length === 0) {
+          alert("No Category D members match the current filters.");
+          return;
+        }
+        // Category D's GPA sheet layout hasn't been specified yet — falls
+        // back to the general member export until that format is confirmed.
         downloadCsv(`aewa-members-D-${today}.csv`, d.map(csvRow));
-      }
-      if (abc.length === 0 && d.length === 0) {
-        downloadCsv(`aewa-members-${today}.csv`, []);
+      } else {
+        const abc = all.filter((u) => ["A", "B", "C"].includes(u.userType));
+        if (abc.length === 0) {
+          alert("No Category A/B/C members match the current filters.");
+          return;
+        }
+        downloadCsvLines(`aewa-gpa-ABC-${today}.csv`, GPA_ABC_HEAD, abc.map((u, i) => gpaAbcRow(u, i + 1)));
       }
     } catch (e) {
       alert(e.message || "Export failed");
@@ -337,9 +343,19 @@ export default function AdminUsersListPage() {
         title="Users List"
         subtitle={`${resp.total.toLocaleString("en-IN")} registered member${resp.total === 1 ? "" : "s"} — click a row for full details.`}
       >
-        <button onClick={exportCsv} disabled={exporting || resp.total === 0} className={btn("ghost")}>
-          {exporting ? "Exporting…" : "Download CSV"}
-        </button>
+        <div className="flex items-center gap-2">
+          <select
+            value={exportGroup}
+            onChange={(e) => setExportGroup(e.target.value)}
+            className="rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm text-ink focus:border-saffron focus:outline-none"
+          >
+            <option value="ABC">Category A, B, C</option>
+            <option value="D">Category D</option>
+          </select>
+          <button onClick={exportCsv} disabled={exporting || resp.total === 0} className={btn("ghost")}>
+            {exporting ? "Exporting…" : "Download CSV"}
+          </button>
+        </div>
       </PageHeading>
 
       <Toolbar>
