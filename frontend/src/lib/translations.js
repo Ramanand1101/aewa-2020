@@ -286,6 +286,7 @@ export const TRANSLATIONS = {
     en: "Please upload the payment screenshot and enter the transaction ID."
   },
   "register.referralSource": { hi: "आपको हमारे बारे में कैसे पता चला? *", en: "Where did you get to know about us? *" },
+  "register.referralSourcePlaceholder": { hi: "बताने वाले का नाम और मोबाइल नंबर लिखें", en: "Enter the referrer's name and mobile number" },
   "register.termsAccept": { hi: "मैं सभी नियम व शर्तें स्वीकार करता/करती हूँ *", en: "I accept all Terms & Conditions *" },
   "register.submit": { hi: "रजिस्टर करें", en: "Register" },
   "register.submitting": { hi: "प्रोसेस हो रहा है...", en: "Processing..." },

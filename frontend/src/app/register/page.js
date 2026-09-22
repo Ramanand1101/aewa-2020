@@ -465,7 +465,13 @@ export default function RegisterPage() {
 
         <div>
           <label className="label">{t("register.referralSource")}</label>
-          <input required className="input" value={form.referralSource} onChange={(e) => set("referralSource", e.target.value)} />
+          <input
+            required
+            className="input"
+            placeholder={t("register.referralSourcePlaceholder")}
+            value={form.referralSource}
+            onChange={(e) => set("referralSource", e.target.value)}
+          />
         </div>
 
         <label className="flex items-center gap-2 text-sm text-ink/70">
