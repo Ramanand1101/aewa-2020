@@ -61,8 +61,8 @@ function csvRow(u) {
   ].map(csvEsc);
 }
 
-function downloadCsv(filename, rows) {
-  const lines = [CSV_HEAD.join(","), ...rows.map((r) => r.join(","))];
+function downloadCsvLines(filename, headRow, rows) {
+  const lines = [headRow.map(csvEsc).join(","), ...rows.map((r) => r.map(csvEsc).join(","))];
   // BOM so Excel opens the UTF-8 (Hindi names/addresses) correctly; CRLF line ends.
   const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
@@ -72,6 +72,46 @@ function downloadCsv(filename, rows) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function downloadCsv(filename, rows) {
+  downloadCsvLines(filename, CSV_HEAD, rows);
+}
+
+const ddmmyyyy = (d) => {
+  if (!d) return "";
+  const dt = new Date(d);
+  if (Number.isNaN(dt.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()}`;
+};
+
+// The "GPA Sheet" (Group Personal Accident insurance) export format used to
+// submit member data to the insurer — Category A/B/C share one layout;
+// Category D's is still pending from the user and will get its own row
+// builder + header once specified.
+const GPA_ABC_HEAD = [
+  "Sr. No.", "Employee Name", "Designation", "Gender", "Sum Insured", "Grade",
+  "DOB DD/MM/YYYY", "Transaction No", "Date", "HQ where work", "Company Name",
+  "Reference Person", "Joining Fee"
+];
+
+function gpaAbcRow(u, srNo) {
+  return [
+    srNo,
+    u.name,
+    u.designation,
+    u.gender,
+    u.paymentAmount,
+    u.userType,
+    ddmmyyyy(u.dob),
+    u.paymentTransactionId,
+    ddmmyyyy(u.joinedAt || u.createdAt),
+    u.headQuarter,
+    u.companyName,
+    u.referralSource,
+    u.paymentAmount
+  ];
 }
 
 function Detail({ label, value }) {
@@ -266,7 +306,22 @@ export default function AdminUsersListPage() {
         p++;
       }
 
-      downloadCsv(`aewa-members-${new Date().toISOString().slice(0, 10)}.csv`, all.map(csvRow));
+      const today = new Date().toISOString().slice(0, 10);
+      const abc = all.filter((u) => ["A", "B", "C"].includes(u.userType));
+      // Category D's GPA sheet layout is different from A/B/C's and hasn't
+      // been specified yet — its rows fall back to the general member export
+      // until that format is confirmed.
+      const d = all.filter((u) => u.userType === "D");
+
+      if (abc.length > 0) {
+        downloadCsvLines(`aewa-gpa-ABC-${today}.csv`, GPA_ABC_HEAD, abc.map((u, i) => gpaAbcRow(u, i + 1)));
+      }
+      if (d.length > 0) {
+        downloadCsv(`aewa-members-D-${today}.csv`, d.map(csvRow));
+      }
+      if (abc.length === 0 && d.length === 0) {
+        downloadCsv(`aewa-members-${today}.csv`, []);
+      }
     } catch (e) {
       alert(e.message || "Export failed");
     } finally {
