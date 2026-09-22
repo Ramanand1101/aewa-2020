@@ -51,7 +51,6 @@ export default function RegisterPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [states, setStates] = useState([]);
   const [postingState, setPostingState] = useState("Uttar Pradesh");
-  const [divisions, setDivisions] = useState([]);
   const [division, setDivision] = useState("");
   const [districts, setDistricts] = useState([]);
   const [blocks, setBlocks] = useState([]);
@@ -115,13 +114,11 @@ export default function RegisterPage() {
     setForm((f) => ({ ...f, state: value, headQuarter: "", postingDistrict: "" }));
   }
 
-  function setDivisionValue(value) {
-    setDivision(value);
-    setForm((f) => ({ ...f, headQuarter: "", postingDistrict: "" }));
-  }
-
   function setHeadQuarter(districtId) {
     const d = districts.find((x) => x._id === districtId);
+    // Division isn't picked separately anymore — it's whatever division the
+    // chosen Head Quarter (district) actually belongs to.
+    setDivision(d?.division || "");
     setSubHeadquarterIsOther(false);
     setForm((f) => ({ ...f, postingDistrict: districtId, headQuarter: d?.name || "", subHeadquarter: "", postingBlock: "" }));
   }
@@ -138,28 +135,17 @@ export default function RegisterPage() {
   }, []);
 
   useEffect(() => {
+    // Head Quarter lists every district in the state directly — Division is
+    // derived from whichever one gets picked (see setHeadQuarter), not
+    // picked first to narrow this list.
     if (!postingState) {
-      setDivisions([]);
-      return;
-    }
-    apiFetch(`/api/locations/divisions?state=${encodeURIComponent(postingState)}`)
-      .then((d) => setDivisions(d.divisions || []))
-      .catch(() => setDivisions([]));
-  }, [postingState]);
-
-  useEffect(() => {
-    // Some states don't have division data seeded yet — for those, skip the
-    // division filter and just list every district in the state directly,
-    // rather than leaving the member stuck with no way to pick a district.
-    if (!postingState || (divisions.length > 0 && !division)) {
       setDistricts([]);
       return;
     }
-    const divisionParam = divisions.length > 0 ? `&division=${encodeURIComponent(division)}` : "";
-    apiFetch(`/api/locations/districts?state=${encodeURIComponent(postingState)}${divisionParam}`)
+    apiFetch(`/api/locations/districts?state=${encodeURIComponent(postingState)}`)
       .then((d) => setDistricts(d.districts || []))
       .catch(() => {});
-  }, [postingState, division, divisions]);
+  }, [postingState]);
 
   useEffect(() => {
     if (!form.postingDistrict) {
@@ -293,17 +279,6 @@ export default function RegisterPage() {
               />
             )}
           </div>
-          {!stateIsOther && divisions.length > 0 && (
-            <div>
-              <label className="label">{t("register.division")}</label>
-              <CustomSelect
-                options={divisions.map((d) => ({ value: d, label: d }))}
-                value={division}
-                onChange={setDivisionValue}
-                placeholder={t("register.selectPlaceholder")}
-              />
-            </div>
-          )}
           <div>
             <label className="label">{t("register.headQuarter")}</label>
             {stateIsOther ? (
@@ -323,6 +298,18 @@ export default function RegisterPage() {
               />
             )}
           </div>
+          {!stateIsOther && (
+            <div>
+              <label className="label">{t("register.division")}</label>
+              <input
+                readOnly
+                disabled
+                className="input cursor-not-allowed bg-ink/5 text-ink/60"
+                placeholder={t("register.divisionAutoFill")}
+                value={division}
+              />
+            </div>
+          )}
           <div>
             <label className="label">{t("register.companyName")}</label>
             <input required className="input" value={form.companyName} onChange={(e) => set("companyName", e.target.value)} />
