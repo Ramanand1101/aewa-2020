@@ -1,8 +1,6 @@
 import "./globals.css";
 import { Plus_Jakarta_Sans, Yantramanav, Mukta, Baloo_2 } from "next/font/google";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import BottomNav from "@/components/BottomNav";
+import SiteChrome from "@/components/SiteChrome";
 import PWARegister from "@/components/PWARegister";
 import { LanguageProvider } from "@/lib/LanguageContext";
 
@@ -67,10 +65,7 @@ export default function RootLayout({ children }) {
     <html lang="hi" className={`${onest.variable} ${notoSerifDev.variable} ${notoSansDev.variable} ${hero.variable}`}>
       <body className="flex min-h-screen flex-col pb-14 sm:pb-0">
         <LanguageProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <BottomNav />
+          <SiteChrome>{children}</SiteChrome>
           <PWARegister />
         </LanguageProvider>
       </body>
