@@ -11,7 +11,9 @@ export default function ContactPage() {
   const [status, setStatus] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [states, setStates] = useState([]);
-  const [divisions, setDivisions] = useState([]);
+  const [districts, setDistricts] = useState([]);
+  const [districtId, setDistrictId] = useState("");
+  const [division, setDivision] = useState("");
 
   useEffect(() => {
     apiFetch("/api/locations/states")
@@ -21,13 +23,30 @@ export default function ContactPage() {
 
   useEffect(() => {
     if (!form.state) {
-      setDivisions([]);
+      setDistricts([]);
       return;
     }
-    apiFetch(`/api/locations/divisions?state=${encodeURIComponent(form.state)}`)
-      .then((d) => setDivisions(d.divisions || []))
-      .catch(() => setDivisions([]));
+    let active = true;
+    apiFetch(`/api/locations/districts?state=${encodeURIComponent(form.state)}`)
+      .then((d) => {
+        if (active) setDistricts(d.districts || []);
+      })
+      .catch(() => {
+        if (active) setDistricts([]);
+      });
+    return () => {
+      active = false;
+    };
   }, [form.state]);
+
+  function setHeadQuarter(id) {
+    const d = districts.find((x) => x._id === id);
+    setDistrictId(id);
+    // Division isn't picked separately — it's whatever division the chosen
+    // Head Quarter (district) actually belongs to, same as the register page.
+    setDivision(d?.division || "");
+    setForm((f) => ({ ...f, district: d?.name || "" }));
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -36,6 +55,8 @@ export default function ContactPage() {
       await apiFetch("/api/contact", { method: "POST", body: JSON.stringify(form) });
       setStatus("success");
       setForm({ name: "", email: "", phone: "", state: "", district: "", message: "" });
+      setDistrictId("");
+      setDivision("");
     } catch (err) {
       setErrorMsg(err.message);
       setStatus("error");
@@ -82,17 +103,31 @@ export default function ContactPage() {
             <CustomSelect
               options={states.map((s) => ({ value: s, label: s }))}
               value={form.state}
-              onChange={(v) => setForm({ ...form, state: v, district: "" })}
+              onChange={(v) => {
+                setDistrictId("");
+                setDivision("");
+                setForm({ ...form, state: v, district: "" });
+              }}
               placeholder={t("register.selectPlaceholder")}
             />
           </div>
           <div>
             <label className="label">{t("contact.district")}</label>
             <CustomSelect
-              options={divisions.map((d) => ({ value: d, label: d }))}
-              value={form.district}
-              onChange={(v) => setForm({ ...form, district: v })}
+              options={districts.map((d) => ({ value: d._id, label: d.name }))}
+              value={districtId}
+              onChange={setHeadQuarter}
               placeholder={t("register.selectPlaceholder")}
+            />
+          </div>
+          <div>
+            <label className="label">{t("contact.division")}</label>
+            <input
+              readOnly
+              disabled
+              className="input cursor-not-allowed bg-ink/5 text-ink/60"
+              placeholder={t("register.divisionAutoFill")}
+              value={division}
             />
           </div>
           <div>
