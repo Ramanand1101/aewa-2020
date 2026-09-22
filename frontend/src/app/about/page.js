@@ -12,7 +12,8 @@ const ICONS = {
   people: "M16 11a3 3 0 100-6 3 3 0 000 6zm-8 0a3 3 0 100-6 3 3 0 000 6zm0 2c-3 0-6 1.5-6 3.5V19h8v-2.5c0-1 .3-2 .9-2.8A9 9 0 008 13zm8 0a9 9 0 00-1 .1c.6.8.9 1.8.9 2.8V19h7v-2.5c0-2-3-3.5-6.9-3.5z",
   card: "M3 6h18v12H3V6zm0 4h18M7 15h4",
   eye: "M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 3a4 4 0 110 8 4 4 0 010-8z",
-  heart: "M12 20s-7-4.4-9.5-8.4C1.5 9 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 3 3.5 5.6C17 15.6 12 20 12 20z"
+  heart: "M12 20s-7-4.4-9.5-8.4C1.5 9 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 3 3.5 5.6C17 15.6 12 20 12 20z",
+  leaf: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"
 };
 
 function Icon({ d, size = 18 }) {
@@ -100,6 +101,12 @@ const T = {
     hi: "AEWA एकता, देखभाल, सुरक्षा और आपसी सहयोग की संस्कृति बनाकर इन पेशेवरों और उनके परिवारों के साथ खड़े रहने के लिए प्रतिबद्ध है।"
   },
 
+  envTitle: { en: "Environmental Stewardship", hi: "पर्यावरण संरक्षण" },
+  envIntro: {
+    en: "Beyond employee welfare, AEWA is committed to sustainable agriculture and environmental responsibility — because a thriving agricultural ecosystem needs healthy soils, smart technology, and a greener planet.",
+    hi: "कर्मचारी कल्याण के अलावा, AEWA टिकाऊ कृषि और पर्यावरणीय ज़िम्मेदारी के प्रति भी प्रतिबद्ध है — क्योंकि एक समृद्ध कृषि तंत्र के लिए स्वस्थ मिट्टी, स्मार्ट तकनीक और एक हरित धरती ज़रूरी है।"
+  },
+
   home: { en: "Home", hi: "होम" },
   glimpses: { en: "Glimpses", hi: "झलकियाँ" },
   glimpsesTitle: { en: "Our Work in Pictures", hi: "काम की कुछ तस्वीरें" }
@@ -139,6 +146,30 @@ const SERVICES = [
     desc: {
       en: "AEWA believes that the contribution of agriculture-sector employees deserves recognition. We work to build a community where members feel valued, respected, and connected.",
       hi: "AEWA मानता है कि कृषि क्षेत्र के कर्मचारियों का योगदान सम्मान का हक़दार है। हम एक ऐसा समुदाय बनाते हैं जहाँ सदस्य ख़ुद को महत्वपूर्ण, सम्मानित और जुड़ा हुआ महसूस करें।"
+    }
+  }
+];
+
+const ENV_INITIATIVES = [
+  {
+    title: { en: "Sustainable Agriculture Practices", hi: "टिकाऊ कृषि पद्धतियाँ" },
+    desc: {
+      en: "Raising awareness among trade professionals and farmers to optimise input use, helping manage and maintain healthy soils.",
+      hi: "व्यापार से जुड़े पेशेवरों और किसानों में इनपुट के सही उपयोग को लेकर जागरूकता बढ़ाना, ताकि मिट्टी का स्वास्थ्य बेहतर ढंग से बनाए रखा जा सके।"
+    }
+  },
+  {
+    title: { en: "Adoption of Novel Technologies", hi: "नवीन तकनीकों को अपनाना" },
+    desc: {
+      en: "Promoting the adoption of technologies like Direct Seeded Rice (DSR), Green Manuring, and improved genetics for more efficient, sustainable farming.",
+      hi: "डायरेक्ट सीडेड राइस (DSR), हरी खाद (ग्रीन मैन्यूरिंग) और उन्नत जेनेटिक्स जैसी तकनीकों को अपनाने को बढ़ावा देना, ताकि खेती अधिक कुशल और टिकाऊ बन सके।"
+    }
+  },
+  {
+    title: { en: "Tree Plantation Drives", hi: "वृक्षारोपण अभियान" },
+    desc: {
+      en: "Organising tree plantation drives to promote a greener environment and give back to the ecosystem that sustains agriculture.",
+      hi: "एक हरित पर्यावरण को बढ़ावा देने और कृषि को सहारा देने वाले पारिस्थितिकी तंत्र को कुछ लौटाने के लिए वृक्षारोपण अभियान आयोजित करना।"
     }
   }
 ];
@@ -346,6 +377,21 @@ export default function AboutPage() {
         <h3 className="font-serif mt-10 text-xl font-bold text-ink">{L(T.tomorrowTitle)}</h3>
         <P>{L(T.tomorrowP1)}</P>
         <P>{L(T.tomorrowP2)}</P>
+      </SectionBlock>
+
+      <SectionBlock id="environment" icon={ICONS.leaf} eyebrow={L(T.aboutEyebrow)} title={L(T.envTitle)} tone="green">
+        <P light>{L(T.envIntro)}</P>
+        <div className="mt-5 grid gap-5 sm:grid-cols-3">
+          {ENV_INITIATIVES.map((s) => (
+            <div key={s.title.en} className="border border-ink/10 bg-white p-6 shadow-sm">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center bg-rust/10 text-saffron">
+                <Icon d={ICONS.leaf} />
+              </div>
+              <h3 className="font-bold text-ink">{L(s.title)}</h3>
+              <p className="mt-2 text-sm text-ink/65">{L(s.desc)}</p>
+            </div>
+          ))}
+        </div>
       </SectionBlock>
 
       {/* Glimpses — admin-managed photos (category "about") */}
