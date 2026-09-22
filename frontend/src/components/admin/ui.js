@@ -64,26 +64,90 @@ export function Badge({ children, tone }) {
   );
 }
 
-export function StatCard({ label, value, tone = "navy", hint }) {
-  const toneCls =
-    { green: "text-green", saffron: "text-saffron", red: "text-red-600", sky: "text-sky", navy: "text-ink" }[
-      tone
-    ] || "text-ink";
+const STAT_TONES = {
+  green: { text: "text-green", chip: "bg-green/10 text-green", accent: "bg-green" },
+  saffron: { text: "text-saffron", chip: "bg-saffron/10 text-saffron", accent: "bg-saffron" },
+  red: { text: "text-red-600", chip: "bg-red-50 text-red-600", accent: "bg-red-500" },
+  sky: { text: "text-sky", chip: "bg-sky/10 text-sky", accent: "bg-sky" },
+  navy: { text: "text-ink", chip: "bg-navy/5 text-ink", accent: "bg-navy" }
+};
+
+export function StatCard({ label, value, tone = "navy", hint, icon }) {
+  const c = STAT_TONES[tone] || STAT_TONES.navy;
   return (
-    <div className="rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{label}</p>
-      <p className={`mt-2 text-3xl font-extrabold ${toneCls}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink/45">{hint}</p>}
+    <div className="group relative overflow-hidden rounded-xl border border-ink/10 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+      <span className={`absolute inset-y-0 left-0 w-1 ${c.accent}`} aria-hidden />
+      <div className="flex items-start justify-between gap-3 pl-2">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{label}</p>
+          <p className={`mt-2 text-3xl font-extrabold ${c.text}`}>{value}</p>
+          {hint && <p className="mt-1 text-xs text-ink/45">{hint}</p>}
+        </div>
+        {icon && (
+          <span className={`round-full flex h-10 w-10 shrink-0 items-center justify-center ${c.chip}`} aria-hidden>
+            {icon}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
 
+// Small stroke icons for StatCard — kept local so admin pages don't need an
+// icon library just for this handful of dashboard glyphs.
+export const StatIcon = {
+  users: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  clock: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </svg>
+  ),
+  alert: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+      <path d="M12 9v4M12 17h.01" />
+    </svg>
+  ),
+  heart: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" />
+    </svg>
+  ),
+  check: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+      <path d="M22 4 12 14.01l-3-3" />
+    </svg>
+  ),
+  rupee: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 3h12M6 8h12M6 13l7 8M6 13h4.5a4.5 4.5 0 0 0 0-9" />
+    </svg>
+  ),
+  message: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  )
+};
+
 export function Th({ children, className = "" }) {
-  return <th className={`whitespace-nowrap px-4 py-3 text-left font-semibold ${className}`}>{children}</th>;
+  return (
+    <th className={`whitespace-nowrap px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wide ${className}`}>
+      {children}
+    </th>
+  );
 }
 
 export function Td({ children, className = "" }) {
-  return <td className={`px-4 py-3 align-middle ${className}`}>{children}</td>;
+  return <td className={`px-4 py-3.5 align-middle ${className}`}>{children}</td>;
 }
 
 export function TableShell({ head, children }) {
@@ -93,7 +157,7 @@ export function TableShell({ head, children }) {
         <thead className="bg-navy text-white">
           <tr>{head}</tr>
         </thead>
-        <tbody className="divide-y divide-ink/10">{children}</tbody>
+        <tbody className="divide-y divide-ink/10 [&>tr]:transition [&>tr:hover]:bg-navy/[0.03]">{children}</tbody>
       </table>
     </div>
   );
@@ -112,21 +176,21 @@ export function EmptyRow({ colSpan, children = "Nothing here yet." }) {
 export function Pager({ page, pages, onPage }) {
   if (!pages || pages <= 1) return null;
   return (
-    <div className="mt-4 flex items-center justify-center gap-3 text-sm">
+    <div className="mt-5 flex items-center justify-center gap-3 text-sm">
       <button
         onClick={() => onPage(page - 1)}
         disabled={page <= 1}
-        className="rounded-md border border-ink/20 px-3 py-1.5 font-semibold text-ink disabled:opacity-40"
+        className="round-full border border-ink/15 px-4 py-1.5 font-semibold text-ink transition hover:border-saffron hover:text-saffron disabled:pointer-events-none disabled:opacity-35"
       >
         ← Prev
       </button>
-      <span className="text-ink/60">
-        Page {page} of {pages}
+      <span className="round-full bg-navy/5 px-3 py-1 font-semibold text-ink/70">
+        {page} / {pages}
       </span>
       <button
         onClick={() => onPage(page + 1)}
         disabled={page >= pages}
-        className="rounded-md border border-ink/20 px-3 py-1.5 font-semibold text-ink disabled:opacity-40"
+        className="round-full border border-ink/15 px-4 py-1.5 font-semibold text-ink transition hover:border-saffron hover:text-saffron disabled:pointer-events-none disabled:opacity-35"
       >
         Next →
       </button>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
-import { Badge, StatCard, fmtDate, fmtDateTime, fmtINR, PageHeading } from "@/components/admin/ui";
+import { Badge, StatCard, StatIcon, fmtDate, fmtDateTime, fmtINR, PageHeading } from "@/components/admin/ui";
 
 export default function AdminOverviewPage() {
   const [data, setData] = useState(null);
@@ -34,14 +34,14 @@ export default function AdminOverviewPage() {
       />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active members" value={data.members.active} tone="green" />
-        <StatCard label="Pending review" value={data.members.pending} tone="saffron" hint="Awaiting approval" />
-        <StatCard label="Suspended" value={data.members.suspended} tone="red" />
-        <StatCard label="Total members" value={data.members.total} />
-        <StatCard label="Sahyog ongoing" value={data.sahyog.ongoing} tone="saffron" />
-        <StatCard label="Sahyog completed" value={data.sahyog.completed} tone="green" />
-        <StatCard label="Total disbursed" value={fmtINR(data.sahyog.totalAmount)} tone="navy" />
-        <StatCard label="New messages" value={data.messages.new} tone="sky" hint={`${data.messages.total} total`} />
+        <StatCard label="Active members" value={data.members.active} tone="green" icon={StatIcon.users} />
+        <StatCard label="Pending review" value={data.members.pending} tone="saffron" hint="Awaiting approval" icon={StatIcon.clock} />
+        <StatCard label="Suspended" value={data.members.suspended} tone="red" icon={StatIcon.alert} />
+        <StatCard label="Total members" value={data.members.total} icon={StatIcon.users} />
+        <StatCard label="Sahyog ongoing" value={data.sahyog.ongoing} tone="saffron" icon={StatIcon.heart} />
+        <StatCard label="Sahyog completed" value={data.sahyog.completed} tone="green" icon={StatIcon.check} />
+        <StatCard label="Total disbursed" value={fmtINR(data.sahyog.totalAmount)} tone="navy" icon={StatIcon.rupee} />
+        <StatCard label="New messages" value={data.messages.new} tone="sky" hint={`${data.messages.total} total`} icon={StatIcon.message} />
       </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
