@@ -25,9 +25,9 @@ function csvCell(v) {
 }
 
 function downloadDonationsCsv(campaign) {
-  const rows = [["Donor Name", "Membership ID", "Phone", "District", "Amount (₹)", "Transaction ID", "Date"]];
+  const rows = [["Membership ID", "Name", "HeadQuarter", "Company", "Post", "Mobile Number", "Amount", "Transaction ID", "Date"]];
   for (const d of campaign.donations || []) {
-    rows.push([d.donorName, d.membershipId, d.phone, d.district, d.amount, d.transactionId, fmtDate(d.date)]);
+    rows.push([d.membershipId, d.donorName, d.headQuarter, d.companyName, d.designation, d.phone, d.amount, d.transactionId, fmtDate(d.date)]);
   }
   const csv = rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
   const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });

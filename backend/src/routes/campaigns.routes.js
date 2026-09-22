@@ -66,6 +66,9 @@ router.get(
                 name: true,
                 membershipId: true,
                 phone: true,
+                headQuarter: true,
+                companyName: true,
+                designation: true,
                 postingDistrictId: true,
                 postingDistrict: { select: { name: true } }
               }
@@ -95,6 +98,9 @@ router.get(
           donorName: p.user?.name || "Unknown",
           membershipId: p.user?.membershipId || "",
           phone: p.user?.phone || "",
+          headQuarter: p.user?.headQuarter || "",
+          companyName: p.user?.companyName || "",
+          designation: p.user?.designation || "",
           district: p.user?.postingDistrict?.name || "Unknown",
           amount: p.amount || 0,
           transactionId: p.transactionId || "",
