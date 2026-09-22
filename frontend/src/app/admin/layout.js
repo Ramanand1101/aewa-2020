@@ -51,6 +51,13 @@ const HOME_EDIT_ITEM = {
   icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"
 };
 
+const OFFICIALS_ITEM = {
+  href: "/admin/officials",
+  labelKey: "admin.nav.officials",
+  superOnly: true,
+  icon: "M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.7-8 6v1a1 1 0 001 1h14a1 1 0 001-1v-1c0-3.3-3.6-6-8-6z"
+};
+
 const ROLE_LABEL = { member: "Member", district_team: "District Team", division_team: "Division Team", state_team: "State Team", super_admin: "Super Admin" };
 
 export default function AdminLayout({ children }) {
@@ -103,14 +110,14 @@ export default function AdminLayout({ children }) {
   const nav = useMemo(() => {
     if (!state.user) return [];
     const items = NAV_ITEMS.filter((i) => i.always || isSuper || perms.has(i.perm));
-    if (isSuper) items.push(HOME_EDIT_ITEM, ACCESS_ITEM);
+    if (isSuper) items.push(HOME_EDIT_ITEM, OFFICIALS_ITEM, ACCESS_ITEM);
     return items;
   }, [state.user, isSuper, perms]);
 
   // Bounce an admin who direct-links to a page they can't access.
   useEffect(() => {
     if (state.loading || !state.user || isSuper) return;
-    const item = [...NAV_ITEMS, HOME_EDIT_ITEM, ACCESS_ITEM].find((i) =>
+    const item = [...NAV_ITEMS, HOME_EDIT_ITEM, OFFICIALS_ITEM, ACCESS_ITEM].find((i) =>
       i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(i.href + "/")
     );
     if (item && !item.always && (item.superOnly || !perms.has(item.perm))) {
