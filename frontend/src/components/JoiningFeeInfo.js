@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
+import { POST_DESIGNATIONS } from "@/lib/postDesignations";
 
 const CAT_LABEL = {
   A: { en: "Category A", hi: "श्रेणी A" },
@@ -103,38 +104,43 @@ export default function JoiningFeeInfo({
           </h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {["A", "B", "C", "D"].map((k) => (
-              <div key={k} className="flex items-center justify-between gap-3 border border-ink/10 bg-white p-3">
-                <div>
-                  <p className="text-sm font-semibold text-ink">{L(CAT_LABEL[k])}</p>
-                  <p className="text-xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[k])}</p>
+              <div key={k} className="border border-ink/10 bg-white p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{L(CAT_LABEL[k])}</p>
+                    <p className="text-xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[k])}</p>
+                    {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
+                      <a
+                        href={upiLink({
+                          upiId: cfg.upiId,
+                          payeeName: cfg.upiPayeeName || cfg.accountHolder,
+                          amount: cfg.joiningFees?.[k],
+                          note: "Joining fee " + k
+                        })}
+                        className="mt-1 inline-block bg-green px-3 py-1 text-xs font-bold text-white"
+                      >
+                        {lang === "hi" ? "भुगतान करें" : "Pay"}
+                      </a>
+                    )}
+                  </div>
                   {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
-                    <a
-                      href={upiLink({
-                        upiId: cfg.upiId,
-                        payeeName: cfg.upiPayeeName || cfg.accountHolder,
-                        amount: cfg.joiningFees?.[k],
-                        note: "Joining fee " + k
-                      })}
-                      className="mt-1 inline-block bg-green px-3 py-1 text-xs font-bold text-white"
-                    >
-                      {lang === "hi" ? "भुगतान करें" : "Pay"}
-                    </a>
+                    <div className="bg-white p-1">
+                      <QRCodeSVG
+                        value={upiLink({
+                          upiId: cfg.upiId,
+                          payeeName: cfg.upiPayeeName || cfg.accountHolder,
+                          amount: cfg.joiningFees?.[k],
+                          note: "Joining fee " + k
+                        })}
+                        size={92}
+                        level="M"
+                      />
+                    </div>
                   )}
                 </div>
-                {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
-                  <div className="bg-white p-1">
-                    <QRCodeSVG
-                      value={upiLink({
-                        upiId: cfg.upiId,
-                        payeeName: cfg.upiPayeeName || cfg.accountHolder,
-                        amount: cfg.joiningFees?.[k],
-                        note: "Joining fee " + k
-                      })}
-                      size={92}
-                      level="M"
-                    />
-                  </div>
-                )}
+                <p className="mt-3 border-t border-ink/10 pt-2 text-xs leading-relaxed text-ink/55">
+                  {POST_DESIGNATIONS[k].join(" / ")}
+                </p>
               </div>
             ))}
           </div>

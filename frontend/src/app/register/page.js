@@ -10,6 +10,7 @@ import CustomSelect from "@/components/CustomSelect";
 import CategorySelect from "@/components/CategorySelect";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
+import { POST_DESIGNATIONS } from "@/lib/postDesignations";
 
 const EMPTY_FORM = {
   name: "",
@@ -63,26 +64,10 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   const POST_GROUPS = [
-    {
-      type: "A",
-      label: t("register.postCategoryA"),
-      posts: ["DRM", "ARM", "DSM", "RSM", "RM", "BM", "ZM", "ZSM", "AGM", "GM", "VP", "CO", "State Head", "PD Incharge", "Zone Incharge (East/West/Central)", "etc. & equivalent posts"]
-    },
-    {
-      type: "B",
-      label: t("register.postCategoryB"),
-      posts: ["ASM", "AM", "AASM", "TM", "TSM", "TBL", "TL", "BE", "BMD", "etc. & equivalent posts"]
-    },
-    {
-      type: "C",
-      label: t("register.postCategoryC"),
-      posts: ["ST", "SR", "SO", "SSO", "TE", "TSR", "SE", "SSE", "DO", "MO", "MDO (Confirm Emp)", "Accountant", "etc. & equivalent posts"]
-    },
-    {
-      type: "D",
-      label: t("register.postCategoryD"),
-      posts: ["FA", "FDA", "FO", "MDR", "SCO", "CDO", "SDA", "NFA", "MDO (Non Confirm Emp)", "etc. & equivalent posts"]
-    }
+    { type: "A", label: t("register.postCategoryA"), posts: POST_DESIGNATIONS.A },
+    { type: "B", label: t("register.postCategoryB"), posts: POST_DESIGNATIONS.B },
+    { type: "C", label: t("register.postCategoryC"), posts: POST_DESIGNATIONS.C },
+    { type: "D", label: t("register.postCategoryD"), posts: POST_DESIGNATIONS.D }
   ];
 
   function selectCategory(type) {
