@@ -160,51 +160,51 @@ export default function OfficialsPage() {
               <p className="text-sm text-ink/55">
                 {officials.length} {officials.length === 1 ? t("officials.resultSingular") : t("officials.resultPlural")}
               </p>
-              <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {officials.map((o) => (
-                  <div key={o._id} className="round-xl flex flex-col items-center border border-ink/10 bg-white p-5 text-center shadow-sm">
+                  <div key={o._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
                     {o.photoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(o.photoUrl)} alt="" className="h-28 w-28 shrink-0 rounded-full object-cover" />
+                      <img src={assetUrl(o.photoUrl)} alt="" className="h-48 w-full object-cover" />
                     ) : (
-                      <div className="round-full flex h-28 w-28 shrink-0 items-center justify-center bg-navy/10 text-3xl font-bold text-ink/40">
+                      <div className="flex h-48 w-full items-center justify-center bg-navy/10 text-5xl font-bold text-ink/40">
                         {o.name.charAt(0).toUpperCase()}
                       </div>
                     )}
-                    <div className="mt-3 min-w-0">
+                    <div className="p-5">
                       <p className="truncate font-bold text-ink">{o.name}</p>
                       <p className="truncate text-sm text-saffron">{o.designation}</p>
                       <p className="truncate text-xs text-ink/45">
                         {[o.district?.name, o.division, o.state].filter(Boolean).join(" · ")}
                       </p>
-                    </div>
-                    <div className="mt-4 flex flex-wrap justify-center gap-2">
-                      {o.phone && (
-                        <a
-                          href={`tel:${o.phone}`}
-                          className="round-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-saffron hover:text-saffron"
-                        >
-                          📞 {t("officials.call")}
-                        </a>
-                      )}
-                      {(o.whatsapp || o.phone) && (
-                        <a
-                          href={`https://wa.me/${(o.whatsapp || o.phone).replace(/\D/g, "")}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="round-full border border-green/40 bg-green/5 px-3 py-1.5 text-xs font-semibold text-green transition hover:bg-green/10"
-                        >
-                          {t("officials.whatsapp")}
-                        </a>
-                      )}
-                      {o.email && (
-                        <a
-                          href={`mailto:${o.email}`}
-                          className="round-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-saffron hover:text-saffron"
-                        >
-                          ✉️ {t("officials.email")}
-                        </a>
-                      )}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {o.phone && (
+                          <a
+                            href={`tel:${o.phone}`}
+                            className="round-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-saffron hover:text-saffron"
+                          >
+                            📞 {t("officials.call")}
+                          </a>
+                        )}
+                        {(o.whatsapp || o.phone) && (
+                          <a
+                            href={`https://wa.me/${(o.whatsapp || o.phone).replace(/\D/g, "")}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="round-full border border-green/40 bg-green/5 px-3 py-1.5 text-xs font-semibold text-green transition hover:bg-green/10"
+                          >
+                            {t("officials.whatsapp")}
+                          </a>
+                        )}
+                        {o.email && (
+                          <a
+                            href={`mailto:${o.email}`}
+                            className="round-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-saffron hover:text-saffron"
+                          >
+                            ✉️ {t("officials.email")}
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
