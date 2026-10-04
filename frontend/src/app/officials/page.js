@@ -160,15 +160,15 @@ export default function OfficialsPage() {
               <p className="text-sm text-ink/55">
                 {officials.length} {officials.length === 1 ? t("officials.resultSingular") : t("officials.resultPlural")}
               </p>
-              <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
                 {officials.map((o) => (
                   <div key={o._id} className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                       {o.photoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={assetUrl(o.photoUrl)} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" />
+                        <img src={assetUrl(o.photoUrl)} alt="" className="h-28 w-28 shrink-0 rounded-full object-cover" />
                       ) : (
-                        <div className="round-full flex h-16 w-16 shrink-0 items-center justify-center bg-navy/10 text-lg font-bold text-ink/40">
+                        <div className="round-full flex h-28 w-28 shrink-0 items-center justify-center bg-navy/10 text-3xl font-bold text-ink/40">
                           {o.name.charAt(0).toUpperCase()}
                         </div>
                       )}
