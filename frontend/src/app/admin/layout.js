@@ -129,7 +129,7 @@ export default function AdminLayout({ children }) {
   if (state.loading) {
     return (
       <div className="fixed inset-0 z-[60] flex items-center justify-center bg-cream">
-        <LeafLoader label="Loading admin panel…" iconClassName="h-12 w-12" />
+        <LeafLoader label="Loading admin panel…" iconClassName="h-40 w-40" />
       </div>
     );
   }
