@@ -41,6 +41,10 @@ export default function MessagesPage() {
   }, [page, filters]);
 
   useEffect(() => {
+    // Show the loader the instant a filter/page changes, not just once the
+    // (possibly debounced) fetch actually starts — otherwise the previous
+    // filter's stale rows stay on screen for up to 300ms with no loader.
+    setLoading(true);
     const id = setTimeout(load, filters.q ? 300 : 0);
     return () => clearTimeout(id);
   }, [load, filters.q]);
