@@ -57,7 +57,11 @@ export default function CustomSelect({
   const reposition = () => {
     if (!triggerRef.current) return;
     const r = triggerRef.current.getBoundingClientRect();
-    setCoords({ top: r.bottom + 4, left: r.left, width: r.width });
+    // A compact trigger (e.g. an inline table-cell select) can be far
+    // narrower than its own option labels need — floor the panel at a
+    // sensible width instead of cramming the search box/options into
+    // however wide the trigger happens to be.
+    setCoords({ top: r.bottom + 4, left: r.left, width: Math.max(r.width, 200) });
   };
 
   useLayoutEffect(() => {
