@@ -10,7 +10,6 @@ import LanguageToggle from "@/components/LanguageToggle";
 const LINK_KEYS = [
   { href: "/", key: "nav.home" },
   { href: "/about", key: "nav.about" },
-  { href: "/kanyadan", key: "nav.kanyadan" },
   { href: "/vyawastha-shulk", key: "nav.vyawastha" },
   { href: "/sahyog", key: "nav.sahyog" },
   { href: "/officials", key: "nav.officials" },
