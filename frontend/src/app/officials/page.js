@@ -99,7 +99,7 @@ export default function OfficialsPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
         {/* Filters — left sidebar on desktop, stacked above results on mobile */}
-        <aside className="round-xl border border-ink/10 bg-white p-5 shadow-sm lg:sticky lg:top-20 lg:self-start">
+        <aside className="round-xl border border-ink/10 bg-white p-5 shadow-sm lg:sticky lg:top-[140px] lg:self-start">
           <div className="flex items-center justify-between">
             <p className="font-bold text-ink">{t("officials.filters")}</p>
             {activeFilterCount > 0 && (
