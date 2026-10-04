@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { apiFetch, assetUrl } from "@/lib/api";
 import CustomSelect from "@/components/CustomSelect";
+import LeafLoader from "@/components/LeafLoader";
 
 export default function OfficialsPage() {
   const { t } = useLanguage();
@@ -152,7 +153,7 @@ export default function OfficialsPage() {
         {/* Results */}
         <div>
           {loading ? (
-            <p className="text-sm text-ink/50">…</p>
+            <LeafLoader />
           ) : officials.length === 0 ? (
             <p className="text-sm text-ink/50">{t("officials.empty")}</p>
           ) : (
