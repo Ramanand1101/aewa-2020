@@ -161,7 +161,7 @@ export default function OfficialsPage() {
               <p className="text-sm text-ink/55">
                 {officials.length} {officials.length === 1 ? t("officials.resultSingular") : t("officials.resultPlural")}
               </p>
-              <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
                 {officials.map((o) => (
                   <div key={o._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
                     {o.photoUrl ? (
