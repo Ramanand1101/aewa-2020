@@ -85,7 +85,7 @@ export default function DashboardLayout({ children }) {
   if (loading || !user)
     return (
       <div className="fixed inset-0 z-[60] flex items-center justify-center bg-cream">
-        <LeafLoader label={t("dashboard.loading")} iconClassName="h-40 w-40" />
+        <LeafLoader label={t("dashboard.loading")} iconClassName="h-60 w-60" />
       </div>
     );
 

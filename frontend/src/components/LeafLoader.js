@@ -8,7 +8,7 @@
 import { Lottie } from "lottie-react";
 import loadingAnimation from "@/assets/loading.json";
 
-export default function LeafLoader({ label, className = "", iconClassName = "h-28 w-28" }) {
+export default function LeafLoader({ label, className = "", iconClassName = "h-44 w-44" }) {
   return (
     <div className={`flex flex-col items-center justify-center gap-1 py-10 ${className}`}>
       <Lottie src={loadingAnimation} autoplay loop className={iconClassName} />
