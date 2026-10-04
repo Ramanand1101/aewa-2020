@@ -174,7 +174,10 @@ export default function AdminOfficialsPage() {
     });
     setFile(null);
     setPreview(o.photoUrl ? assetUrl(o.photoUrl) : null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // The admin shell scrolls its own <main> (marked data-admin-scroll), not
+    // the window or the root layout's <main> — window.scrollTo is a no-op
+    // here since the outer shell is `fixed inset-0 overflow-hidden`.
+    document.querySelector("[data-admin-scroll]")?.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function cancelEdit() {

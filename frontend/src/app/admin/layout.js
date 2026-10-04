@@ -252,7 +252,10 @@ export default function AdminLayout({ children }) {
             </div>
           </header>
 
-          <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+          {/* data-admin-scroll: the root layout also renders a <main>, so
+              pages that need to scroll this container to top (e.g. jumping
+              to an edit form) can't rely on a bare `main` selector. */}
+          <main data-admin-scroll className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">{children}</main>
         </div>
 
         {/* Mobile drawer — always mounted so the open/close transition can
