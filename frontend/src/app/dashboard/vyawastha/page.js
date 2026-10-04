@@ -6,6 +6,7 @@ import { apiFetch, assetUrl } from "@/lib/api";
 import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
 import { openDonationReceipt } from "@/lib/receipt";
+import LeafLoader from "@/components/LeafLoader";
 
 const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 const fmtDate = (d) =>
@@ -27,7 +28,7 @@ export default function DashVyawasthaListPage() {
       .finally(() => setLoaded(true));
   }, [user]);
 
-  if (!user || !loaded) return null;
+  if (!user || !loaded) return <LeafLoader />;
 
   return (
     <div>

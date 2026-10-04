@@ -5,6 +5,7 @@ import { apiFetch, assetUrl } from "@/lib/api";
 import { openDonationReceipt } from "@/lib/receipt";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
 import { useAdminUser } from "../layout";
+import LeafLoader from "@/components/LeafLoader";
 import {
   PageHeading,
   TableShell,
@@ -424,7 +425,7 @@ export default function AdminUsersListPage() {
           pattern elsewhere in admin. */}
       <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
+          <LeafLoader />
         ) : resp.users.length === 0 ? (
           <p className="py-8 text-center text-sm text-ink/50">No members found.</p>
         ) : (
@@ -485,7 +486,7 @@ export default function AdminUsersListPage() {
           }
         >
           {loading ? (
-            <EmptyRow colSpan={11}>Loading…</EmptyRow>
+            <EmptyRow colSpan={11}><LeafLoader /></EmptyRow>
           ) : resp.users.length === 0 ? (
             <EmptyRow colSpan={11}>No members found.</EmptyRow>
           ) : (

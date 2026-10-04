@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import { PageHeading, btn } from "@/components/admin/ui";
 import CustomSelect from "@/components/CustomSelect";
+import LeafLoader from "@/components/LeafLoader";
 
 const FEATURES = [
   { key: "members", label: "Members" },
@@ -45,7 +46,7 @@ export default function AccessControlPage() {
   if (admin?.role !== "super_admin") {
     return <p className="text-sm font-semibold text-red-600">Only a Super Admin can manage access.</p>;
   }
-  if (!admins) return <p className="text-ink/55">Loading team…</p>;
+  if (!admins) return <LeafLoader label="Loading team…" />;
 
   function toggle(id, key) {
     setDraft((d) => {

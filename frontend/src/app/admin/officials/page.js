@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn } from "@/components/admin/ui";
 import CustomSelect from "@/components/CustomSelect";
+import LeafLoader from "@/components/LeafLoader";
 
 const BLANK = { name: "", designation: "", phone: "", whatsapp: "", email: "", state: "", division: "", districtId: "" };
 
@@ -443,7 +444,7 @@ export default function AdminOfficialsPage() {
 
       <div className="mt-6 space-y-3">
         {loading ? (
-          <p className="text-ink/55">Loading…</p>
+          <LeafLoader />
         ) : officials.length === 0 ? (
           <p className="text-ink/45">No officials yet.</p>
         ) : (

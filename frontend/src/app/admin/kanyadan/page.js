@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
+import LeafLoader from "@/components/LeafLoader";
 import {
   Badge,
   TableShell,
@@ -75,7 +76,7 @@ export default function KanyadanPage() {
       {/* Mobile: cards */}
       <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
+          <LeafLoader />
         ) : entries.length === 0 ? (
           <p className="py-8 text-center text-sm text-ink/50">No applications.</p>
         ) : (
@@ -167,7 +168,7 @@ export default function KanyadanPage() {
           }
         >
           {loading ? (
-            <EmptyRow colSpan={7}>Loading…</EmptyRow>
+            <EmptyRow colSpan={7}><LeafLoader /></EmptyRow>
           ) : entries.length === 0 ? (
             <EmptyRow colSpan={7}>No applications.</EmptyRow>
           ) : (

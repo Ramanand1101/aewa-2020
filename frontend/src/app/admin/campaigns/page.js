@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { Badge, PageHeading, btn } from "@/components/admin/ui";
 import { useAdminUser } from "../layout";
+import LeafLoader from "@/components/LeafLoader";
 
 const BLANK = { title: "", description: "", targetAmount: "" };
 
@@ -199,7 +200,7 @@ export default function AdminCampaignsPage() {
 
       <div className="mt-6 space-y-3">
         {loading ? (
-          <p className="text-ink/55">Loading…</p>
+          <LeafLoader />
         ) : campaigns.length === 0 ? (
           <p className="text-ink/45">No campaigns yet.</p>
         ) : (

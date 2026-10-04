@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
 
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -187,7 +188,7 @@ function SlideManager({ section, title, hint, aspect }) {
       </form>
 
       {loading ? (
-        <p className="mt-6 text-ink/55">Loading…</p>
+        <LeafLoader />
       ) : slides.length === 0 ? (
         <p className="mt-6 text-ink/45">No images yet — the section falls back to its default image.</p>
       ) : (
@@ -322,7 +323,7 @@ function HomeTextEditor({ fields, saveLabel = "Save Text" }) {
     </label>
   );
 
-  if (loading) return <p className="text-ink/55">Loading…</p>;
+  if (loading) return <LeafLoader />;
 
   return (
     <form onSubmit={save} className="space-y-4">

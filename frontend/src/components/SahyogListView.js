@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
+import LeafLoader from "@/components/LeafLoader";
 
 const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
@@ -75,7 +76,7 @@ export default function SahyogListView({ showIntro = true }) {
         </span>
       </div>
 
-      {loading && <p className="mt-8 text-ink/50">{t("sahyogList.loading")}</p>}
+      {loading && <LeafLoader label={t("sahyogList.loading")} />}
 
       <div className="mt-8 space-y-10 sm:mt-10 sm:space-y-12">
         {byReason.map((g) => {

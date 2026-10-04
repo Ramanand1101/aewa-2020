@@ -19,6 +19,7 @@ import {
   fmtDate,
   btn
 } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
 
 const STATUS_OPTS = ["pending", "active", "suspended"];
 const TYPE_OPTS = ["A", "B", "C", "D"];
@@ -35,7 +36,7 @@ const DIVISION_NEW = "__new__";
 
 export default function MembersPage() {
   return (
-    <Suspense fallback={<p className="text-ink/55">Loading…</p>}>
+    <Suspense fallback={<LeafLoader />}>
       <MembersInner />
     </Suspense>
   );
@@ -197,7 +198,7 @@ function MembersInner() {
       {/* Mobile: cards */}
       <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
+          <LeafLoader />
         ) : resp.users.length === 0 ? (
           <p className="py-8 text-center text-sm text-ink/50">No members found.</p>
         ) : (
@@ -311,7 +312,7 @@ function MembersInner() {
           }
         >
           {loading ? (
-            <EmptyRow colSpan={9}>Loading…</EmptyRow>
+            <EmptyRow colSpan={9}><LeafLoader /></EmptyRow>
           ) : resp.users.length === 0 ? (
             <EmptyRow colSpan={9}>No members found.</EmptyRow>
           ) : (

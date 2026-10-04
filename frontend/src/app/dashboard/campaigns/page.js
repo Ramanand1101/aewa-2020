@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { apiFetch, assetUrl } from "@/lib/api";
+import LeafLoader from "@/components/LeafLoader";
 
 export default function DashboardCampaignsPage() {
   const { t } = useLanguage();
@@ -22,7 +23,7 @@ export default function DashboardCampaignsPage() {
       <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("campaigns.dashTitle")}</h1>
 
       {loading ? (
-        <p className="mt-5 text-sm text-ink/50">…</p>
+        <LeafLoader />
       ) : campaigns.length === 0 ? (
         <p className="mt-5 text-sm text-ink/50">{t("campaigns.dashEmpty")}</p>
       ) : (

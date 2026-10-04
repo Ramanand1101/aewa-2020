@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
+import LeafLoader from "@/components/LeafLoader";
 import {
   Badge,
   TableShell,
@@ -374,7 +375,7 @@ export default function SahyogPage() {
           Amount/Date/Status/Actions, which is easy to miss on a phone. */}
       <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
+          <LeafLoader />
         ) : cases.length === 0 ? (
           <p className="py-8 text-center text-sm text-ink/50">No sahyog cases.</p>
         ) : (
@@ -445,7 +446,7 @@ export default function SahyogPage() {
           }
         >
           {loading ? (
-            <EmptyRow colSpan={8}>Loading…</EmptyRow>
+            <EmptyRow colSpan={8}><LeafLoader /></EmptyRow>
           ) : cases.length === 0 ? (
             <EmptyRow colSpan={8}>No sahyog cases.</EmptyRow>
           ) : (

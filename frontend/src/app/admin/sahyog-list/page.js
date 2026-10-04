@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import { PageHeading, Badge, Toolbar, SelectField, TableShell, Th, Td, EmptyRow, fmtDate, fmtINR } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
 
 const LIST_TYPES = [
   { value: "death", label: "Deceased Person (दिवंगत व्यक्ति सहयोग सूची)" },
@@ -74,7 +75,7 @@ export default function AdminSahyogListPage() {
         {/* Mobile: cards */}
         <div className="space-y-3 sm:hidden">
           {loading ? (
-            <p className="py-8 text-center text-sm text-ink/50">{t("sahyogList.loading")}</p>
+            <LeafLoader label={t("sahyogList.loading")} />
           ) : data.cases.length === 0 ? (
             <p className="py-8 text-center text-sm text-ink/50">{t("sahyogList.none")}</p>
           ) : (
@@ -138,7 +139,7 @@ export default function AdminSahyogListPage() {
             }
           >
             {loading ? (
-              <EmptyRow colSpan={9}>{t("sahyogList.loading")}</EmptyRow>
+              <EmptyRow colSpan={9}><LeafLoader label={t("sahyogList.loading")} /></EmptyRow>
             ) : data.cases.length === 0 ? (
               <EmptyRow colSpan={9}>{t("sahyogList.none")}</EmptyRow>
             ) : (

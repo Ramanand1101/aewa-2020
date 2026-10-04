@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn, fmtINR } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
 
 const CATS = [
   { k: "A", label: "Category A — ₹2099 (RSM, RM, DRM, ARM, BM, ZM, ZSM, AGM, GM, VP, CO, State Head, PD Incharge, Zone Incharge, etc)" },
@@ -32,7 +33,7 @@ export default function AdminPaymentsPage() {
       .catch(() => setCfg(null));
   }, []);
 
-  if (!cfg) return <p className="text-ink/55">Loading payment settings…</p>;
+  if (!cfg) return <LeafLoader label="Loading payment settings…" />;
 
   const setFee = (k, v) => setCfg({ ...cfg, joiningFees: { ...cfg.joiningFees, [k]: v } });
   const setVyawasthaFee = (k, v) => setCfg({ ...cfg, vyawasthaFees: { ...cfg.vyawasthaFees, [k]: v } });

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageHeading, btn } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
 
 const KIND_LABEL = {
   gift_marriage: "Gift — Daughter/Sister Marriage",
@@ -338,7 +339,7 @@ export default function AdminRegistersPage() {
         subtitle="Year-wise registers (Gift/Marriage, Accident, Insurance…) shown on the public Sahyog List page. Paste rows straight from Excel."
       />
       <RegisterEditor onSaved={(r) => setRegisters((l) => [...(l || []), r])} onDeleted={() => {}} />
-      {registers === null && <p className="text-ink/55">Loading…</p>}
+      {registers === null && <LeafLoader />}
       {registers?.map((r) => (
         <RegisterEditor
           key={r._id}

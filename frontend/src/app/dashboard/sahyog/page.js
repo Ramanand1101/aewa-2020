@@ -6,6 +6,7 @@ import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import { openDonationReceipt } from "@/lib/receipt";
 import { useMember } from "../layout";
+import LeafLoader from "@/components/LeafLoader";
 
 const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 const fmtDate = (d) =>
@@ -36,7 +37,7 @@ export default function DashSahyogPage() {
       .finally(() => setLoaded(true));
   }, [user]);
 
-  if (!user || !loaded) return null;
+  if (!user || !loaded) return <LeafLoader />;
 
   const hasPayment = Boolean(payment);
   const donatedOn = fmtDate(payment?.createdAt);

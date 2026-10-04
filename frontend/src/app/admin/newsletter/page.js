@@ -14,6 +14,7 @@ import {
   fmtDate,
   btn
 } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
 
 export default function NewsletterPage() {
   const [q, setQ] = useState("");
@@ -76,7 +77,7 @@ export default function NewsletterPage() {
       {/* Mobile: cards */}
       <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
+          <LeafLoader />
         ) : resp.subscribers.length === 0 ? (
           <p className="py-8 text-center text-sm text-ink/50">No subscribers.</p>
         ) : (
@@ -112,7 +113,7 @@ export default function NewsletterPage() {
           }
         >
           {loading ? (
-            <EmptyRow colSpan={4}>Loading…</EmptyRow>
+            <EmptyRow colSpan={4}><LeafLoader /></EmptyRow>
           ) : resp.subscribers.length === 0 ? (
             <EmptyRow colSpan={4}>No subscribers.</EmptyRow>
           ) : (

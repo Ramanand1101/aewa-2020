@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { Badge, StatCard, StatIcon, fmtDate, fmtDateTime, fmtINR, PageHeading } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
 
 export default function AdminOverviewPage() {
   const [data, setData] = useState(null);
@@ -16,7 +17,7 @@ export default function AdminOverviewPage() {
   }, []);
 
   if (error) return <p className="text-sm font-semibold text-red-600">{error}</p>;
-  if (!data) return <p className="text-ink/55">Loading overview…</p>;
+  if (!data) return <LeafLoader label="Loading overview…" />;
 
   const scopeLabel = data.scope
     ? data.scope.division

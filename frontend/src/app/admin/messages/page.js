@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
+import LeafLoader from "@/components/LeafLoader";
 import {
   Badge,
   TableShell,
@@ -86,7 +87,7 @@ export default function MessagesPage() {
       {/* Mobile: cards */}
       <div className="mt-4 space-y-3 sm:hidden">
         {loading ? (
-          <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
+          <LeafLoader />
         ) : resp.messages.length === 0 ? (
           <p className="py-8 text-center text-sm text-ink/50">No messages.</p>
         ) : (
@@ -141,7 +142,7 @@ export default function MessagesPage() {
           }
         >
           {loading ? (
-            <EmptyRow colSpan={5}>Loading…</EmptyRow>
+            <EmptyRow colSpan={5}><LeafLoader /></EmptyRow>
           ) : resp.messages.length === 0 ? (
             <EmptyRow colSpan={5}>No messages.</EmptyRow>
           ) : (

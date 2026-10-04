@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { Badge, PageHeading, Toolbar, SelectField, btn } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
 
 const CATEGORIES = [
   { value: "news_cutting", label: "News cutting" },
@@ -211,7 +212,7 @@ export default function AdminGalleryPage() {
       </Toolbar>
 
       {loading ? (
-        <p className="mt-6 text-ink/55">Loading…</p>
+        <LeafLoader />
       ) : items.length === 0 ? (
         <p className="mt-6 text-ink/45">No gallery items yet.</p>
       ) : (

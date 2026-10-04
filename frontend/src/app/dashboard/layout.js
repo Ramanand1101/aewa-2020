@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, getToken, clearSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
+import LeafLoader from "@/components/LeafLoader";
 
 const MemberContext = createContext(null);
 export const useMember = () => useContext(MemberContext);
@@ -83,12 +84,8 @@ export default function DashboardLayout({ children }) {
 
   if (loading || !user)
     return (
-      <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-cream">
-        <span
-          className="round-full h-9 w-9 animate-spin border-[3px] border-ink/20 border-t-navy"
-          aria-hidden
-        />
-        <p className="text-sm font-semibold text-ink/60">{t("dashboard.loading")}</p>
+      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-cream">
+        <LeafLoader label={t("dashboard.loading")} iconClassName="h-12 w-12" />
       </div>
     );
 

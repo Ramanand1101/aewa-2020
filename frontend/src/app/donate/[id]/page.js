@@ -7,6 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { apiFetch, assetUrl, getToken } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
+import LeafLoader from "@/components/LeafLoader";
 
 const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
@@ -85,7 +86,7 @@ export default function DonateCampaignPage() {
   }
 
   if (!campaign) {
-    return <div className="mx-auto max-w-lg px-4 py-16 text-center text-ink/50">…</div>;
+    return <LeafLoader />;
   }
 
   if (campaign.status !== "active") {

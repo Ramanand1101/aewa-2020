@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import { TableShell, Th, Td, EmptyRow, PageHeading, SelectField, btn } from "@/components/admin/ui";
 import CustomSelect from "@/components/CustomSelect";
+import LeafLoader from "@/components/LeafLoader";
 
 const DIVISION_NEW = "__new__";
 
@@ -129,7 +130,7 @@ export default function LocationsPage() {
         {/* Mobile: cards */}
         <div className="space-y-3 sm:hidden">
           {loading ? (
-            <p className="py-8 text-center text-sm text-ink/50">Loading…</p>
+            <LeafLoader />
           ) : visibleDistricts.length === 0 ? (
             <p className="py-8 text-center text-sm text-ink/50">No districts.</p>
           ) : (
@@ -167,7 +168,7 @@ export default function LocationsPage() {
             }
           >
             {loading ? (
-              <EmptyRow colSpan={3}>Loading…</EmptyRow>
+              <EmptyRow colSpan={3}><LeafLoader /></EmptyRow>
             ) : visibleDistricts.length === 0 ? (
               <EmptyRow colSpan={3}>No districts.</EmptyRow>
             ) : (
