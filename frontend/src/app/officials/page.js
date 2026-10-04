@@ -171,13 +171,13 @@ export default function OfficialsPage() {
                         {o.name.charAt(0).toUpperCase()}
                       </div>
                     )}
-                    <div className="p-5">
+                    <div className="p-5 text-center">
                       <p className="truncate font-bold text-ink">{o.name}</p>
                       <p className="truncate text-sm text-saffron">{o.designation}</p>
                       <p className="truncate text-xs text-ink/45">
                         {[o.district?.name, o.division, o.state].filter(Boolean).join(" · ")}
                       </p>
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-4 flex flex-wrap justify-center gap-2">
                         {o.phone && (
                           <a
                             href={`tel:${o.phone}`}
