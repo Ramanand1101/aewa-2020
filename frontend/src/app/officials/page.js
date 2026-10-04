@@ -165,9 +165,9 @@ export default function OfficialsPage() {
                   <div key={o._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
                     {o.photoUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(o.photoUrl)} alt="" className="h-48 w-full bg-navy/5 object-contain" />
+                      <img src={assetUrl(o.photoUrl)} alt="" className="aspect-[4/5] w-full object-cover" />
                     ) : (
-                      <div className="flex h-48 w-full items-center justify-center bg-navy/10 text-5xl font-bold text-ink/40">
+                      <div className="flex aspect-[4/5] w-full items-center justify-center bg-navy/10 text-5xl font-bold text-ink/40">
                         {o.name.charAt(0).toUpperCase()}
                       </div>
                     )}
