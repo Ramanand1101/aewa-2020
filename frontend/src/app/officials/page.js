@@ -160,27 +160,25 @@ export default function OfficialsPage() {
               <p className="text-sm text-ink/55">
                 {officials.length} {officials.length === 1 ? t("officials.resultSingular") : t("officials.resultPlural")}
               </p>
-              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+              <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {officials.map((o) => (
-                  <div key={o._id} className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
-                    <div className="flex items-center gap-4">
-                      {o.photoUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={assetUrl(o.photoUrl)} alt="" className="h-28 w-28 shrink-0 rounded-full object-cover" />
-                      ) : (
-                        <div className="round-full flex h-28 w-28 shrink-0 items-center justify-center bg-navy/10 text-3xl font-bold text-ink/40">
-                          {o.name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <p className="truncate font-bold text-ink">{o.name}</p>
-                        <p className="truncate text-sm text-saffron">{o.designation}</p>
-                        <p className="truncate text-xs text-ink/45">
-                          {[o.district?.name, o.division, o.state].filter(Boolean).join(" · ")}
-                        </p>
+                  <div key={o._id} className="round-xl flex flex-col items-center border border-ink/10 bg-white p-5 text-center shadow-sm">
+                    {o.photoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={assetUrl(o.photoUrl)} alt="" className="h-28 w-28 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <div className="round-full flex h-28 w-28 shrink-0 items-center justify-center bg-navy/10 text-3xl font-bold text-ink/40">
+                        {o.name.charAt(0).toUpperCase()}
                       </div>
+                    )}
+                    <div className="mt-3 min-w-0">
+                      <p className="truncate font-bold text-ink">{o.name}</p>
+                      <p className="truncate text-sm text-saffron">{o.designation}</p>
+                      <p className="truncate text-xs text-ink/45">
+                        {[o.district?.name, o.division, o.state].filter(Boolean).join(" · ")}
+                      </p>
                     </div>
-                    <div className="mt-4 flex flex-wrap gap-2">
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
                       {o.phone && (
                         <a
                           href={`tel:${o.phone}`}
