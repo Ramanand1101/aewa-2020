@@ -16,6 +16,71 @@ function fileToDataUrl(file) {
   });
 }
 
+// CSV import/export — same shape used elsewhere in admin (e.g. Sahyog).
+// Photos can't travel in a CSV; those stay a per-official edit after import.
+const CSV_COLS = ["name", "designation", "phone", "whatsapp", "email", "state", "division", "district"];
+const CSV_HEAD = ["Name", "Designation", "Phone", "WhatsApp", "Email", "State", "Division", "District"];
+
+const csvEsc = (v) => {
+  const s = String(v ?? "");
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+
+// Split one CSV line into fields, honouring quotes and escaped quotes ("").
+function csvSplit(line) {
+  const out = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { out.push(cur); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map((c) => c.trim());
+}
+
+function parseCsvRows(text) {
+  const HEAD = /^name$/i;
+  return text
+    .replace(/^﻿/, "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .filter((l, i) => !(i === 0 && HEAD.test(csvSplit(l)[0] || "")))
+    .map((line) => {
+      const cells = csvSplit(line);
+      const o = {};
+      CSV_COLS.forEach((c, i) => { o[c] = (cells[i] || "").trim(); });
+      return o;
+    });
+}
+
+function downloadCsv(filename, lines) {
+  // BOM so Excel opens the UTF-8 (Hindi names) correctly; CRLF line ends.
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function downloadTemplate() {
+  const example = [
+    "Ram Kumar", "District President", "9876543210", "", "ram@example.com",
+    "Uttar Pradesh", "Ayodhya", "Ayodhya"
+  ];
+  downloadCsv("aewa-officials-template.csv", [CSV_HEAD.join(","), example.map(csvEsc).join(",")]);
+}
+
 export default function AdminOfficialsPage() {
   const [officials, setOfficials] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,6 +94,11 @@ export default function AdminOfficialsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+
+  const [showImport, setShowImport] = useState(false);
+  const [importRows, setImportRows] = useState([]);
+  const [importing, setImporting] = useState(false);
+  const [importMsg, setImportMsg] = useState(null); // { created, errors }
 
   const load = useCallback(() => {
     setLoading(true);
@@ -140,6 +210,36 @@ export default function AdminOfficialsPage() {
     }
   }
 
+  function handleImportFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportMsg(null);
+    const reader = new FileReader();
+    reader.onload = () => setImportRows(parseCsvRows(String(reader.result || "")));
+    reader.readAsText(file);
+    e.target.value = "";
+  }
+
+  async function submitImport() {
+    setImporting(true);
+    setImportMsg(null);
+    try {
+      const res = await apiFetch("/api/officials/bulk", {
+        method: "POST",
+        body: JSON.stringify({ rows: importRows })
+      });
+      setImportMsg({ created: res.created, errors: res.errors || [] });
+      if (res.created > 0) {
+        setImportRows([]);
+        load();
+      }
+    } catch (err) {
+      setImportMsg({ created: 0, errors: [{ row: "-", error: err.message || "Import failed" }] });
+    } finally {
+      setImporting(false);
+    }
+  }
+
   async function remove(id) {
     if (!window.confirm("Delete this official?")) return;
     setBusyId(id);
@@ -158,7 +258,81 @@ export default function AdminOfficialsPage() {
       <PageHeading
         title="Officials"
         subtitle="Office bearers shown on the public /officials page, filterable by state / division / district."
-      />
+      >
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={downloadTemplate} className={btn("ghost")}>
+            ⬇ Download CSV Template
+          </button>
+          <button onClick={() => setShowImport((s) => !s)} className={btn("ghost")}>
+            {showImport ? "Close" : "⬆ Import CSV"}
+          </button>
+        </div>
+      </PageHeading>
+
+      {showImport && (
+        <div className="mt-5 rounded-xl border border-ink/10 bg-white p-5 shadow-sm">
+          <p className="text-sm text-ink/60">
+            Download the template above, fill it in Excel (one row per official), then upload it here — rows are
+            previewed below before anything is saved. <code className="bg-navy/5 px-1">Division</code> and{" "}
+            <code className="bg-navy/5 px-1">District</code> are optional; photos can&apos;t be imported via CSV —
+            add those per official afterward using Edit.
+          </p>
+          <label className="mt-3 inline-block cursor-pointer text-sm font-semibold text-saffron underline">
+            Choose CSV file
+            <input type="file" accept=".csv,text/csv,text/plain" className="hidden" onChange={handleImportFile} />
+          </label>
+
+          {importRows.length > 0 && (
+            <>
+              <div className="mt-4 overflow-x-auto rounded-lg border border-ink/10">
+                <table className="w-full min-w-[900px] border-collapse text-left text-xs">
+                  <thead className="bg-navy/5 text-ink/60">
+                    <tr>
+                      <th className="px-2 py-2 font-semibold">#</th>
+                      {CSV_HEAD.map((h) => (
+                        <th key={h} className="px-2 py-2 font-semibold">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {importRows.map((r, i) => (
+                      <tr key={i} className={`border-t border-ink/10 ${i % 2 ? "bg-ink/[0.02]" : ""}`}>
+                        <td className="px-2 py-1.5 text-ink/40">{i + 1}</td>
+                        {CSV_COLS.map((c) => (
+                          <td key={c} className="whitespace-nowrap px-2 py-1.5">{r[c] || "—"}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="mt-4 flex items-center gap-3">
+                <button onClick={submitImport} disabled={importing} className={btn("success")}>
+                  {importing ? "Importing…" : `Import ${importRows.length} official${importRows.length === 1 ? "" : "s"}`}
+                </button>
+                <button type="button" onClick={() => setImportRows([])} className={btn("ghost")}>
+                  Clear
+                </button>
+              </div>
+            </>
+          )}
+
+          {importMsg && (
+            <div className="mt-4 text-sm">
+              <p className="font-semibold text-green">{importMsg.created} official(s) imported.</p>
+              {importMsg.errors.length > 0 && (
+                <ul className="mt-1.5 list-inside list-disc text-red-600">
+                  {importMsg.errors.map((e, i) => (
+                    <li key={i}>
+                      Row {e.row}{e.name ? ` (${e.name})` : ""}: {e.error}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       <form onSubmit={submit} className="mt-6 grid gap-4 rounded-xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-2">
         <label className="text-sm">

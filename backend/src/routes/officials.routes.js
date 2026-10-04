@@ -58,6 +58,59 @@ router.post("/", ...adminOnly, async (req, res) => {
   }
 });
 
+// Bulk import from a CSV — same fields/rules as the single-record POST
+// above, just looped. District is matched by name (within the given state,
+// and division if supplied) since a CSV can only carry names, not ids.
+// Best-effort: a bad row is skipped and reported rather than failing the
+// whole batch. Photos can't travel in a CSV — those stay a per-official
+// edit after import.
+router.post("/bulk", ...adminOnly, async (req, res) => {
+  const rows = Array.isArray(req.body?.rows) ? req.body.rows : [];
+  if (!rows.length) return res.status(400).json({ error: "No rows to import." });
+
+  const created = [];
+  const errors = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = { ...rows[i] };
+    try {
+      if (!row.name || !String(row.name).trim()) throw new Error("Name is required.");
+      if (!row.designation || !String(row.designation).trim()) throw new Error("Designation is required.");
+      if (!row.state || !String(row.state).trim()) throw new Error("State is required.");
+
+      const state = String(row.state).trim();
+      const division = row.division ? String(row.division).trim() : null;
+
+      let districtId = null;
+      if (row.district && String(row.district).trim()) {
+        const where = { state, name: String(row.district).trim() };
+        if (division) where.division = division;
+        const district = await prisma.district.findFirst({ where });
+        if (!district) throw new Error(`District "${row.district}" not found in ${state}${division ? `/${division}` : ""}.`);
+        districtId = district.id;
+      }
+
+      const official = await prisma.official.create({
+        data: {
+          name: String(row.name).trim(),
+          designation: String(row.designation).trim(),
+          phone: row.phone ? String(row.phone).trim() : null,
+          whatsapp: row.whatsapp ? String(row.whatsapp).trim() : null,
+          email: row.email ? String(row.email).trim() : null,
+          state,
+          division,
+          districtId
+        }
+      });
+      created.push(withMongoIds(official));
+    } catch (err) {
+      errors.push({ row: i + 1, name: row.name || "", error: err.message });
+    }
+  }
+
+  res.status(created.length ? 201 : 400).json({ created: created.length, errors, officials: created });
+});
+
 router.patch("/:id", ...adminOnly, async (req, res) => {
   const data = {};
   const { name, designation, phone, whatsapp, email, state, division, districtId, fileDataUrl } = req.body || {};
