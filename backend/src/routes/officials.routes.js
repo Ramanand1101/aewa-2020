@@ -10,12 +10,24 @@ const adminOnly = [requireAuth, requireRole("super_admin")];
 const DISTRICT_SELECT = { select: { id: true, name: true } };
 
 // Public: anyone (no login) can browse office bearers, optionally narrowed
-// by state / division / district — shown on the site's /officials page.
+// by state / division — shown on the site's /officials page. Scoping is
+// hierarchical, not a plain AND of independent filters: picking a state
+// without a division shows only that state's own office bearers (division
+// and district both unset), not every division/district-level official in
+// the state — otherwise "just the state head" view is impossible to reach
+// since a division official would always show alongside them. Picking a
+// division shows everyone tagged with it, district-specific or not (there's
+// no separate district filter on the public page).
 router.get("/", async (req, res) => {
   const { state, division, district } = req.query;
   const where = {};
   if (state) where.state = state;
-  if (division) where.division = division;
+  if (division) {
+    where.division = division;
+  } else if (state) {
+    where.division = null;
+    where.districtId = null;
+  }
   if (district) where.districtId = district;
 
   const officials = await prisma.official.findMany({

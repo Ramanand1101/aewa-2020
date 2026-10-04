@@ -12,10 +12,8 @@ export default function OfficialsPage() {
   const [loading, setLoading] = useState(true);
   const [states, setStates] = useState([]);
   const [divisions, setDivisions] = useState([]);
-  const [districts, setDistricts] = useState([]);
   const [state, setState] = useState("");
   const [division, setDivision] = useState("");
-  const [district, setDistrict] = useState("");
 
   useEffect(() => {
     apiFetch("/api/locations/states")
@@ -43,33 +41,11 @@ export default function OfficialsPage() {
   }, [state]);
 
   useEffect(() => {
-    if (!state) {
-      setDistricts([]);
-      setDistrict("");
-      return;
-    }
-    let active = true;
-    const params = new URLSearchParams({ state });
-    if (division) params.set("division", division);
-    apiFetch(`/api/locations/districts?${params}`)
-      .then((d) => {
-        if (active) setDistricts(d.districts || []);
-      })
-      .catch(() => {
-        if (active) setDistricts([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [state, division]);
-
-  useEffect(() => {
     let active = true;
     setLoading(true);
     const params = new URLSearchParams();
     if (state) params.set("state", state);
     if (division) params.set("division", division);
-    if (district) params.set("district", district);
     apiFetch(`/api/officials?${params}`)
       .then((d) => {
         if (active) setOfficials(d.officials || []);
@@ -83,14 +59,13 @@ export default function OfficialsPage() {
     return () => {
       active = false;
     };
-  }, [state, division, district]);
+  }, [state, division]);
 
-  const activeFilterCount = [state, division, district].filter(Boolean).length;
+  const activeFilterCount = [state, division].filter(Boolean).length;
 
   function clearFilters() {
     setState("");
     setDivision("");
-    setDistrict("");
   }
 
   return (
@@ -119,7 +94,6 @@ export default function OfficialsPage() {
                 onChange={(v) => {
                   setState(v);
                   setDivision("");
-                  setDistrict("");
                 }}
                 placeholder="All"
               />
@@ -129,20 +103,7 @@ export default function OfficialsPage() {
               <CustomSelect
                 options={divisions.map((d) => ({ value: d, label: d }))}
                 value={division}
-                onChange={(v) => {
-                  setDivision(v);
-                  setDistrict("");
-                }}
-                placeholder="All"
-                disabled={!state}
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-ink/70">{t("officials.filterDistrict")}</span>
-              <CustomSelect
-                options={districts.map((d) => ({ value: d._id, label: d.name }))}
-                value={district}
-                onChange={setDistrict}
+                onChange={setDivision}
                 placeholder="All"
                 disabled={!state}
               />
