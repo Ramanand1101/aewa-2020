@@ -183,12 +183,12 @@ const PRINCIPLES = [
 
 // One flowing page, no jump-nav — each block gets an icon + eyebrow label so
 // a reader can still tell sections apart while scrolling straight through.
-// Alternates two brand tones (green / gold) instead of plain white/cream.
+// Alternates a brand-green section with a plain white one.
 function SectionBlock({ id, icon, eyebrow, title, tone, children }) {
   const green = tone === "green";
-  const bg = green ? "bg-saffron" : "bg-gold";
+  const bg = green ? "bg-saffron" : "bg-white";
   const eyebrowCls = green ? "text-white" : "text-ink";
-  const iconWrap = green ? "bg-white/15 text-white" : "bg-white/40 text-ink";
+  const iconWrap = green ? "bg-white/15 text-white" : "bg-saffron/10 text-saffron";
   const headingCls = green ? "text-white" : "text-ink";
   return (
     <section id={id} className={bg}>
@@ -345,7 +345,7 @@ export default function AboutPage() {
         <P>{L(T.approachIntro)}</P>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           {PRINCIPLES.map((p, i) => (
-            <div key={p.title.en} className="bg-white p-5 shadow-sm">
+            <div key={p.title.en} className="border border-ink/10 bg-white p-5 shadow-sm">
               <div className="flex items-center gap-2">
                 <span className="flex h-7 w-7 items-center justify-center bg-rust text-xs font-bold text-ink">
                   {i + 1}
