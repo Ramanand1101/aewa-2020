@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { apiFetch, setSession } from "@/lib/api";
-import { useLanguage } from "@/lib/LanguageContext";
+import { getTranslation } from "@/lib/translations";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
 import TypeaheadInput from "@/components/TypeaheadInput";
@@ -50,7 +50,11 @@ const EMPTY_FORM = {
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  // This page always renders in English regardless of the site-wide
+  // language toggle — t() here is pinned to "en" rather than coming from
+  // useLanguage(), so switching the navbar's language elsewhere doesn't
+  // flip this form's own labels.
+  const t = (key) => getTranslation(key, "en");
   const [form, setForm] = useState(EMPTY_FORM);
   const [states, setStates] = useState([]);
   const [postingState, setPostingState] = useState("Uttar Pradesh");
