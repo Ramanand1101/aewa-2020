@@ -65,3 +65,12 @@ export const DESIGNATION_FULL_FORMS = {
 export const DESIGNATION_SUGGESTIONS = Object.values(DESIGNATION_FULL_FORMS).flatMap((group) =>
   Object.entries(group).map(([short, full]) => (short === full ? short : `${short} - ${full}`))
 );
+
+// "Short - Full" suggestion string -> its category (A/B/C/D), so picking a
+// designation can auto-set the membership category instead of making the
+// member pick it separately right after.
+export const DESIGNATION_TO_CATEGORY = Object.fromEntries(
+  Object.entries(DESIGNATION_FULL_FORMS).flatMap(([category, group]) =>
+    Object.entries(group).map(([short, full]) => [short === full ? short : `${short} - ${full}`, category])
+  )
+);

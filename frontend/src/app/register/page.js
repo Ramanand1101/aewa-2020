@@ -12,7 +12,7 @@ import CategorySelect from "@/components/CategorySelect";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
 import { POST_DESIGNATIONS } from "@/lib/postDesignations";
-import { DESIGNATION_SUGGESTIONS } from "@/lib/designationFullForms";
+import { DESIGNATION_SUGGESTIONS, DESIGNATION_TO_CATEGORY } from "@/lib/designationFullForms";
 
 const EMPTY_FORM = {
   name: "",
@@ -83,6 +83,14 @@ export default function RegisterPage() {
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  // Picking (or typing an exact match of) a known designation auto-fills
+  // its membership category — the member no longer has to separately
+  // figure out which of A/B/C/D their own post falls under.
+  function setDesignation(value) {
+    const category = DESIGNATION_TO_CATEGORY[value];
+    setForm((f) => ({ ...f, designation: value, ...(category ? { userType: category } : {}) }));
   }
 
   const OTHER = "__other__";
@@ -271,7 +279,7 @@ export default function RegisterPage() {
             <TypeaheadInput
               options={DESIGNATION_SUGGESTIONS}
               value={form.designation}
-              onChange={(v) => set("designation", v)}
+              onChange={setDesignation}
             />
           </div>
           <div>
