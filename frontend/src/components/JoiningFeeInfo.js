@@ -78,9 +78,14 @@ export default function JoiningFeeInfo({
   userType,
   showAll = false,
   paymentProvided = false,
-  screenshotUploaded = false
+  screenshotUploaded = false,
+  // Pins this instance to one language regardless of the site-wide toggle
+  // (the Register page renders entirely in English) — omit to follow
+  // useLanguage() as normal (the Vyawastha Shulk fee page).
+  langOverride
 }) {
-  const { lang } = useLanguage();
+  const { lang: ctxLang } = useLanguage();
+  const lang = langOverride || ctxLang;
   const [cfg, setCfg] = useState(null);
 
   useEffect(() => {

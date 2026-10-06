@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
+import { getTranslation } from "@/lib/translations";
 
 function alnum(s) {
   return (s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -174,9 +175,14 @@ export default function PaymentProofUpload({
   onDuplicateChange,
   onAmountTooLowChange,
   paidAmount,
-  onPaidAmountChange
+  onPaidAmountChange,
+  // Pins this instance to one language regardless of the site-wide toggle
+  // (the Register page renders entirely in English) — omit to follow
+  // useLanguage() as normal (donate page, dashboard payment flows).
+  langOverride
 }) {
-  const { t } = useLanguage();
+  const { t: tCtx } = useLanguage();
+  const t = langOverride ? (key) => getTranslation(key, langOverride) : tCtx;
   const [cfg, setCfg] = useState(null);
   const [preview, setPreview] = useState(null);
   const [uploadStatus, setUploadStatus] = useState(null); // uploading | uploaded | error

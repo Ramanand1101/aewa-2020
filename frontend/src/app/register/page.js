@@ -8,10 +8,8 @@ import { getTranslation } from "@/lib/translations";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
 import TypeaheadInput from "@/components/TypeaheadInput";
-import CategorySelect from "@/components/CategorySelect";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
-import { POST_DESIGNATIONS } from "@/lib/postDesignations";
 import { DESIGNATION_SUGGESTIONS, DESIGNATION_TO_CATEGORY } from "@/lib/designationFullForms";
 
 const EMPTY_FORM = {
@@ -68,17 +66,6 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
-
-  const POST_GROUPS = [
-    { type: "A", label: t("register.postCategoryA"), posts: POST_DESIGNATIONS.A },
-    { type: "B", label: t("register.postCategoryB"), posts: POST_DESIGNATIONS.B },
-    { type: "C", label: t("register.postCategoryC"), posts: POST_DESIGNATIONS.C },
-    { type: "D", label: t("register.postCategoryD"), posts: POST_DESIGNATIONS.D }
-  ];
-
-  function selectCategory(type) {
-    setForm((f) => ({ ...f, userType: type }));
-  }
 
   const GENDERS = [
     { value: "Male", label: t("register.genderMale") },
@@ -317,15 +304,6 @@ export default function RegisterPage() {
               />
             </div>
           )}
-          <div className="sm:col-span-2">
-            <label className="label">{t("register.selectType")}</label>
-            <CategorySelect
-              groups={POST_GROUPS}
-              value={form.userType}
-              onSelect={selectCategory}
-              placeholder={t("register.selectPlaceholder")}
-            />
-          </div>
           {form.userType === "D" && (
             <div className="sm:col-span-2">
               <label className="label">{t("register.subHeadquarter")}</label>
@@ -373,6 +351,7 @@ export default function RegisterPage() {
           {form.userType && (
             <div className="sm:col-span-2">
               <JoiningFeeInfo
+                langOverride="en"
                 userType={form.userType}
                 screenshotUploaded={Boolean(form.paymentScreenshotUrl)}
                 paymentProvided={Boolean(form.paymentScreenshotUrl && form.paymentTransactionId)}
@@ -382,6 +361,7 @@ export default function RegisterPage() {
           {form.userType && (
             <div className="sm:col-span-2">
               <PaymentProofUpload
+                langOverride="en"
                 userType={form.userType}
                 transactionId={form.paymentTransactionId}
                 onTransactionIdChange={(v) => set("paymentTransactionId", v)}
