@@ -233,10 +233,6 @@ export default function RegisterPage() {
             <input required pattern="\d{10}" maxLength={10} className="input" value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} />
           </div>
           <div>
-            <label className="label">{t("register.designation")}</label>
-            <input required className="input" value={form.designation} onChange={(e) => set("designation", e.target.value)} />
-          </div>
-          <div>
             <label className="label">{t("register.companyState")}</label>
             {stateIsOther ? (
               <div className="space-y-1">
@@ -263,6 +259,14 @@ export default function RegisterPage() {
                 placeholder={t("register.selectPlaceholder")}
               />
             )}
+          </div>
+          <div>
+            <label className="label">{t("register.companyName")}</label>
+            <input required className="input" value={form.companyName} onChange={(e) => set("companyName", e.target.value)} />
+          </div>
+          <div>
+            <label className="label">{t("register.designation")}</label>
+            <input required className="input" value={form.designation} onChange={(e) => set("designation", e.target.value)} />
           </div>
           <div>
             <label className="label">{t("register.headQuarter")}</label>
@@ -295,10 +299,6 @@ export default function RegisterPage() {
               />
             </div>
           )}
-          <div>
-            <label className="label">{t("register.companyName")}</label>
-            <input required className="input" value={form.companyName} onChange={(e) => set("companyName", e.target.value)} />
-          </div>
           <div className="sm:col-span-2">
             <label className="label">{t("register.selectType")}</label>
             <CategorySelect
