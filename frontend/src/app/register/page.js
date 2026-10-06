@@ -11,6 +11,7 @@ import CategorySelect from "@/components/CategorySelect";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
 import { POST_DESIGNATIONS } from "@/lib/postDesignations";
+import { DESIGNATION_SUGGESTIONS } from "@/lib/designationFullForms";
 
 const EMPTY_FORM = {
   name: "",
@@ -266,7 +267,18 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="label">{t("register.designation")}</label>
-            <input required className="input" value={form.designation} onChange={(e) => set("designation", e.target.value)} />
+            <input
+              required
+              list="designation-suggestions"
+              className="input"
+              value={form.designation}
+              onChange={(e) => set("designation", e.target.value)}
+            />
+            <datalist id="designation-suggestions">
+              {DESIGNATION_SUGGESTIONS.map((d) => (
+                <option key={d} value={d} />
+              ))}
+            </datalist>
           </div>
           <div>
             <label className="label">{t("register.headQuarter")}</label>
