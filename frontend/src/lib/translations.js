@@ -207,6 +207,7 @@ export const TRANSLATIONS = {
   "register.designation": { hi: "पदनाम *", en: "Designation *" },
   "register.division": { hi: "मंडल *", en: "Division *" },
   "register.divisionAutoFill": { hi: "हेड क्वार्टर चुनने पर अपने आप भर जाएगा", en: "Fills in automatically once you pick Head Quarter" },
+  "register.categoryAutoFill": { hi: "पदनाम चुनने पर अपने आप भर जाएगा", en: "Fills in automatically once you pick Designation" },
   "register.headQuarter": { hi: "हेड क्वार्टर *", en: "Head Quarter *" },
   "register.subHeadquarter": { hi: "उप-मुख्यालय/तहसील *", en: "Sub-Headquarter/Tehsil *" },
   "register.subHeadquarterPlaceholder": { hi: "उप-मुख्यालय / तहसील का नाम लिखें", en: "Type Sub-Headquarter / Tehsil name" },

@@ -304,6 +304,16 @@ export default function RegisterPage() {
               />
             </div>
           )}
+          <div>
+            <label className="label">{t("register.selectType")}</label>
+            <input
+              readOnly
+              disabled
+              className="input cursor-not-allowed bg-ink/5 text-ink/60"
+              placeholder={t("register.categoryAutoFill")}
+              value={form.userType ? t(`register.postCategory${form.userType}`) : ""}
+            />
+          </div>
           {form.userType === "D" && (
             <div className="sm:col-span-2">
               <label className="label">{t("register.subHeadquarter")}</label>
