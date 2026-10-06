@@ -7,6 +7,7 @@ import { apiFetch, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
+import TypeaheadInput from "@/components/TypeaheadInput";
 import CategorySelect from "@/components/CategorySelect";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
@@ -267,11 +268,10 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="label">{t("register.designation")}</label>
-            <CustomSelect
-              options={DESIGNATION_SUGGESTIONS.map((d) => ({ value: d, label: d }))}
+            <TypeaheadInput
+              options={DESIGNATION_SUGGESTIONS}
               value={form.designation}
               onChange={(v) => set("designation", v)}
-              placeholder={t("register.selectPlaceholder")}
             />
           </div>
           <div>
