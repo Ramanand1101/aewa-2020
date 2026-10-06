@@ -267,18 +267,12 @@ export default function RegisterPage() {
           </div>
           <div>
             <label className="label">{t("register.designation")}</label>
-            <input
-              required
-              list="designation-suggestions"
-              className="input"
+            <CustomSelect
+              options={DESIGNATION_SUGGESTIONS.map((d) => ({ value: d, label: d }))}
               value={form.designation}
-              onChange={(e) => set("designation", e.target.value)}
+              onChange={(v) => set("designation", v)}
+              placeholder={t("register.selectPlaceholder")}
             />
-            <datalist id="designation-suggestions">
-              {DESIGNATION_SUGGESTIONS.map((d) => (
-                <option key={d} value={d} />
-              ))}
-            </datalist>
           </div>
           <div>
             <label className="label">{t("register.headQuarter")}</label>
