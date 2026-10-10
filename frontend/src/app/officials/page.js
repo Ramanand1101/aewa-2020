@@ -51,7 +51,7 @@ export default function OfficialsPage() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ directory: "1" });
     if (state) params.set("state", state);
     if (division) params.set("division", division);
     apiFetch(`/api/officials?${params}`)
