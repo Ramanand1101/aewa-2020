@@ -124,7 +124,9 @@ export default function OfficialsPage() {
           {loading ? (
             <LeafLoader />
           ) : officials.length === 0 ? (
-            <p className="text-sm text-ink/50">{t("officials.empty")}</p>
+            <div className="round-xl border border-ink/10 bg-white p-8 text-center shadow-sm">
+              <p className="text-sm text-ink/50">{state ? t("officials.empty") : t("officials.selectState")}</p>
+            </div>
           ) : (
             <>
               <p className="text-sm text-ink/55">

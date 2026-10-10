@@ -499,6 +499,7 @@ export const TRANSLATIONS = {
   "officials.filterDivision": { hi: "मंडल", en: "Division" },
   "officials.filterDistrict": { hi: "जिला", en: "District" },
   "officials.empty": { hi: "इस क्षेत्र में अभी कोई पदाधिकारी सूचीबद्ध नहीं है।", en: "No officials listed for this area yet." },
+  "officials.selectState": { hi: "अपने राज्य अध्यक्ष को देखने के लिए ऊपर राज्य चुनें।", en: "Select a state above to see your State President." },
   "officials.call": { hi: "कॉल करें", en: "Call" },
   "officials.whatsapp": { hi: "व्हाट्सएप", en: "WhatsApp" },
   "officials.email": { hi: "ईमेल", en: "Email" },
