@@ -48,19 +48,16 @@ router.get("/", async (req, res) => {
   if (district) where.districtId = district;
 
   // `directory=1` is sent only by the public /officials page's state/
-  // division search. Only the State President category is genuinely
-  // state-scoped (one per state) — everything else, including an official
-  // with no category assigned yet, stays out of this grid entirely until
-  // an admin sorts it into a category from the Arrange board. Admin callers
-  // (the Officials management table, the Arrange board) never send this
-  // flag, so they keep seeing every official regardless of category.
-  // With no state picked yet there is nothing state-scoped to show, so the
-  // grid starts empty instead of leaking every state's President at once.
-  if (directory) {
-    if (!state) {
-      return res.json({ officials: [] });
-    }
-    where.category = { name: "State President" };
+  // division search. The leadership categories (Board of Patrons,
+  // Organization Officials, Committee Members) are pinned to state:
+  // "All India" and so never match a real state filter here — they have
+  // their own carousel display instead. With no state picked yet there
+  // is nothing state-scoped to show, so the grid starts empty rather
+  // than leaking every state's data at once. Admin callers (the
+  // Officials management table, the Arrange board) never send this
+  // flag, so they keep seeing every official regardless of filter.
+  if (directory && !state) {
+    return res.json({ officials: [] });
   }
 
   const officials = await prisma.official.findMany({

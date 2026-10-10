@@ -182,7 +182,7 @@ export default function OfficialsPage() {
             </>
           )}
 
-          {categories.length > 0 && (
+          {!state && categories.length > 0 && (
             <div className="mt-12">
               <LeadershipCarousel categories={categories} />
             </div>
