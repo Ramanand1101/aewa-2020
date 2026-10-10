@@ -31,15 +31,17 @@ router.get("/", async (req, res) => {
   if (district) where.districtId = district;
 
   // `directory=1` is sent only by the public /officials page's state/
-  // division search — Board of Patrons and Organization Officials aren't
-  // tied to a location (their state is just whatever the bulk import left
-  // it as), so they're shown only via their own carousel row up top, not
-  // mixed into this location-based search. Unassigned officials and
-  // anyone under "State President" / "Members" still show as normal.
-  // Admin callers (the Officials management table, the Arrange board) never
-  // send this flag, so they keep seeing every official regardless.
+  // division search. Board of Patrons, Organization Officials and
+  // Committee Members aren't tied to a location (their state is just
+  // whatever the bulk import left it as) — they're shown only via their
+  // own carousel row up top, never mixed into this location-based search.
+  // State President is the one leadership category that genuinely is
+  // state-scoped (one per state), so it stays filterable here same as any
+  // unassigned official. Admin callers (the Officials management table,
+  // the Arrange board) never send this flag, so they keep seeing every
+  // official regardless of category.
   if (directory) {
-    where.OR = [{ categoryId: null }, { category: { name: { in: ["State President", "Members"] } } }];
+    where.OR = [{ categoryId: null }, { category: { name: "State President" } }];
   }
 
   const officials = await prisma.official.findMany({
