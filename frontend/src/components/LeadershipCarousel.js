@@ -86,7 +86,7 @@ function CategoryRow({ category }) {
           <div
             key={o._id}
             data-card
-            className="round-xl w-[45%] shrink-0 snap-start overflow-hidden border border-ink/10 bg-white shadow-sm sm:w-[31%] lg:w-[23%]"
+            className="round-xl w-[calc((100%-1rem)/2)] shrink-0 snap-start overflow-hidden border border-ink/10 bg-white shadow-sm sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]"
           >
             {o.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
