@@ -81,13 +81,7 @@ export default function OfficialsPage() {
       <h1 className="text-3xl font-bold text-ink">{t("officials.title")}</h1>
       <p className="font-hi mt-3 text-ink/70">{t("officials.subtitle")}</p>
 
-      {categories.length > 0 && (
-        <div className="mt-8">
-          <LeadershipCarousel categories={categories} />
-        </div>
-      )}
-
-      <div className="mt-10 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
         {/* Filters — left sidebar on desktop, stacked above results on mobile */}
         <aside className="round-xl border border-ink/10 bg-white p-5 shadow-sm lg:sticky lg:top-[140px] lg:self-start">
           <div className="flex items-center justify-between">
@@ -189,6 +183,12 @@ export default function OfficialsPage() {
           )}
         </div>
       </div>
+
+      {categories.length > 0 && (
+        <div className="mt-12">
+          <LeadershipCarousel categories={categories} />
+        </div>
+      )}
     </div>
   );
 }

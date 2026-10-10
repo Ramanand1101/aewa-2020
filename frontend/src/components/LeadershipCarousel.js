@@ -1,31 +1,47 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { assetUrl } from "@/lib/api";
 
-// One category's officials as an auto-sliding horizontal row — 2 cards
-// visible on a phone, more as the viewport widens, via basis percentages
-// rather than a fixed item count in JS. Auto-advances by one card width
-// every few seconds and loops back to the start at the end; still a plain
-// scrollable row so a visitor can drag/swipe through it manually too.
+// One category's officials as a horizontal row — 2 cards visible on a
+// phone, more as the viewport widens, via basis percentages rather than a
+// fixed item count in JS. No auto-advance (every row animating on its own
+// timer made the whole page feel like it was constantly moving) — it only
+// slides on a manual swipe/drag, or the left/right arrow buttons.
 function CategoryRow({ category }) {
   const scrollerRef = useRef(null);
 
-  useEffect(() => {
+  function slide(dir) {
     const el = scrollerRef.current;
     if (!el) return;
-    const id = setInterval(() => {
-      const card = el.querySelector("[data-card]");
-      const step = card ? card.getBoundingClientRect().width + 16 : el.clientWidth;
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-      el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step, behavior: "smooth" });
-    }, 3200);
-    return () => clearInterval(id);
-  }, []);
+    const card = el.querySelector("[data-card]");
+    const step = card ? card.getBoundingClientRect().width + 16 : el.clientWidth;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  }
 
   return (
     <div>
-      <h2 className="text-xl font-bold text-ink">{category.name}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-xl font-bold text-ink">{category.name}</h2>
+        <div className="flex shrink-0 gap-2">
+          <button
+            type="button"
+            onClick={() => slide(-1)}
+            aria-label="Previous"
+            className="round-full flex h-8 w-8 items-center justify-center border border-ink/15 text-ink/60 transition hover:border-saffron hover:text-saffron"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            onClick={() => slide(1)}
+            aria-label="Next"
+            className="round-full flex h-8 w-8 items-center justify-center border border-ink/15 text-ink/60 transition hover:border-saffron hover:text-saffron"
+          >
+            ›
+          </button>
+        </div>
+      </div>
       <div
         ref={scrollerRef}
         className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2"
