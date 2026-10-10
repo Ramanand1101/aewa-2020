@@ -120,15 +120,11 @@ export default function OfficialsPage() {
         </aside>
 
         {/* Results */}
-        <div>
+        <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
           {loading ? (
             <LeafLoader />
           ) : officials.length === 0 ? (
-            state && (
-              <div className="round-xl border border-ink/10 bg-white p-8 text-center shadow-sm">
-                <p className="text-sm text-ink/50">{t("officials.empty")}</p>
-              </div>
-            )
+            state && <p className="py-6 text-center text-sm text-ink/50">{t("officials.empty")}</p>
           ) : (
             <>
               <p className="text-sm text-ink/55">
