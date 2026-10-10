@@ -81,7 +81,7 @@ export default function OfficialsPage() {
       <h1 className="text-3xl font-bold text-ink">{t("officials.title")}</h1>
       <p className="font-hi mt-3 text-ink/70">{t("officials.subtitle")}</p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
+      <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
         {/* Filters — left sidebar on desktop, stacked above results on mobile */}
         <aside className="round-xl border border-ink/10 bg-white p-5 shadow-sm lg:sticky lg:top-[140px] lg:self-start">
           <div className="flex items-center justify-between">
@@ -120,7 +120,7 @@ export default function OfficialsPage() {
         </aside>
 
         {/* Results */}
-        <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
+        <div className="round-xl min-w-0 border border-ink/10 bg-white p-5 shadow-sm">
           {loading ? (
             <LeafLoader />
           ) : officials.length === 0 ? (

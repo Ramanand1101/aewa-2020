@@ -56,7 +56,7 @@ function CategoryRow({ category }) {
   }, []);
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className="min-w-0">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{category.name}</h2>
         <div className="flex shrink-0 gap-2">
@@ -112,7 +112,7 @@ export default function LeadershipCarousel({ categories }) {
   if (withMembers.length === 0) return null;
 
   return (
-    <div className="space-y-10">
+    <div className="min-w-0 space-y-10">
       {withMembers.map((c) => (
         <CategoryRow key={c._id} category={c} />
       ))}
