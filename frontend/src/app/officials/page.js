@@ -5,6 +5,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { apiFetch, assetUrl } from "@/lib/api";
 import CustomSelect from "@/components/CustomSelect";
 import LeafLoader from "@/components/LeafLoader";
+import LeadershipCarousel from "@/components/LeadershipCarousel";
 
 export default function OfficialsPage() {
   const { t } = useLanguage();
@@ -14,6 +15,13 @@ export default function OfficialsPage() {
   const [divisions, setDivisions] = useState([]);
   const [state, setState] = useState("");
   const [division, setDivision] = useState("");
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    apiFetch("/api/official-categories")
+      .then((d) => setCategories(d.categories || []))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     apiFetch("/api/locations/states")
@@ -73,7 +81,13 @@ export default function OfficialsPage() {
       <h1 className="text-3xl font-bold text-ink">{t("officials.title")}</h1>
       <p className="font-hi mt-3 text-ink/70">{t("officials.subtitle")}</p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
+      {categories.length > 0 && (
+        <div className="mt-8">
+          <LeadershipCarousel categories={categories} />
+        </div>
+      )}
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
         {/* Filters — left sidebar on desktop, stacked above results on mobile */}
         <aside className="round-xl border border-ink/10 bg-white p-5 shadow-sm lg:sticky lg:top-[140px] lg:self-start">
           <div className="flex items-center justify-between">

@@ -123,9 +123,24 @@ router.post("/bulk", ...adminOnly, async (req, res) => {
   res.status(created.length ? 201 : 400).json({ created: created.length, errors, officials: created });
 });
 
+// Bulk reorder / re-category in one shot — body: { categoryId: string|null,
+// order: [officialId, ...] } in the new display order. Used both for
+// dragging within a category (categoryId unchanged) and dragging an
+// official into a different category (or into the "unassigned" pool,
+// categoryId: null) from the admin Arrange screen.
+router.patch("/reorder/category", ...adminOnly, async (req, res) => {
+  const { categoryId } = req.body || {};
+  const order = Array.isArray(req.body?.order) ? req.body.order : [];
+  if (!order.length) return res.status(400).json({ error: "order[] is required." });
+  await prisma.$transaction(
+    order.map((id, i) => prisma.official.update({ where: { id }, data: { categoryId: categoryId || null, order: i } }))
+  );
+  res.json({ message: "Reordered" });
+});
+
 router.patch("/:id", ...adminOnly, async (req, res) => {
   const data = {};
-  const { name, designation, phone, whatsapp, email, state, division, districtId, fileDataUrl } = req.body || {};
+  const { name, designation, phone, whatsapp, email, state, division, districtId, categoryId, fileDataUrl } = req.body || {};
   if (name !== undefined) data.name = String(name).trim();
   if (designation !== undefined) data.designation = String(designation).trim();
   if (phone !== undefined) data.phone = phone || null;
@@ -134,6 +149,7 @@ router.patch("/:id", ...adminOnly, async (req, res) => {
   if (state !== undefined) data.state = String(state).trim();
   if (division !== undefined) data.division = division || null;
   if (districtId !== undefined) data.districtId = districtId || null;
+  if (categoryId !== undefined) data.categoryId = categoryId || null;
 
   try {
     if (fileDataUrl) {

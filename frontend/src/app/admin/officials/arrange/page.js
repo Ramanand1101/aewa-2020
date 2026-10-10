@@ -1,0 +1,273 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { apiFetch, assetUrl } from "@/lib/api";
+import { PageHeading, btn } from "@/components/admin/ui";
+import LeafLoader from "@/components/LeafLoader";
+
+const UNASSIGNED = "__unassigned__";
+
+/**
+ * Drag-and-drop board for the public Officials page's leadership rows:
+ * reorder categories (drag a category's header), reorder officials within
+ * a category, or drag an official into a different category / the
+ * "Unassigned" pool. Plain HTML5 drag-and-drop (draggable + onDragOver/
+ * onDrop) — no extra dependency for a single admin screen.
+ */
+export default function ArrangeOfficialsPage() {
+  const [categories, setCategories] = useState([]); // [{id,name,order,officials:[...]}]
+  const [unassigned, setUnassigned] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const dragOfficial = useRef(null); // { officialId, fromCategoryId }
+  const dragCategoryId = useRef(null);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    Promise.all([apiFetch("/api/official-categories"), apiFetch("/api/officials")])
+      .then(([catRes, allRes]) => {
+        const cats = catRes.categories || [];
+        const assignedIds = new Set(cats.flatMap((c) => c.officials.map((o) => o._id)));
+        setCategories(cats);
+        setUnassigned((allRes.officials || []).filter((o) => !assignedIds.has(o._id)));
+      })
+      .catch(() => {
+        setCategories([]);
+        setUnassigned([]);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(load, [load]);
+
+  async function addCategory(e) {
+    e.preventDefault();
+    const name = newCategoryName.trim();
+    if (!name) return;
+    setBusy(true);
+    setError("");
+    try {
+      await apiFetch("/api/official-categories", { method: "POST", body: JSON.stringify({ name }) });
+      setNewCategoryName("");
+      load();
+    } catch (err) {
+      setError(err.message || "Could not add category");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function renameCategory(id, name) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    try {
+      await apiFetch(`/api/official-categories/${id}`, { method: "PATCH", body: JSON.stringify({ name: trimmed }) });
+      load();
+    } catch (err) {
+      alert(err.message || "Rename failed");
+    }
+  }
+
+  async function deleteCategory(id, name) {
+    if (!window.confirm(`Delete "${name}"? Officials in it become unassigned, not deleted.`)) return;
+    try {
+      await apiFetch(`/api/official-categories/${id}`, { method: "DELETE" });
+      load();
+    } catch (err) {
+      alert(err.message || "Delete failed");
+    }
+  }
+
+  async function saveCategoryOrder(newCats) {
+    setCategories(newCats);
+    try {
+      await apiFetch("/api/official-categories/reorder/all", {
+        method: "PATCH",
+        body: JSON.stringify({ order: newCats.map((c) => c.id) })
+      });
+    } catch (err) {
+      alert(err.message || "Reorder failed");
+      load();
+    }
+  }
+
+  async function saveOfficialOrder(categoryId, officials) {
+    try {
+      await apiFetch("/api/officials/reorder/category", {
+        method: "PATCH",
+        body: JSON.stringify({ categoryId: categoryId === UNASSIGNED ? null : categoryId, order: officials.map((o) => o._id) })
+      });
+    } catch (err) {
+      alert(err.message || "Reorder failed");
+      load();
+    }
+  }
+
+  // ---- category drag (reorder the columns themselves) ----
+  function onCategoryDragStart(id) {
+    dragCategoryId.current = id;
+  }
+  function onCategoryDrop(targetId) {
+    const fromId = dragCategoryId.current;
+    dragCategoryId.current = null;
+    if (!fromId || fromId === targetId) return;
+    const next = [...categories];
+    const fromIdx = next.findIndex((c) => c.id === fromId);
+    const toIdx = next.findIndex((c) => c.id === targetId);
+    if (fromIdx < 0 || toIdx < 0) return;
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    saveCategoryOrder(next);
+  }
+
+  // ---- official drag (reorder within a column, or move across columns) ----
+  function listFor(categoryId) {
+    if (categoryId === UNASSIGNED) return unassigned;
+    return categories.find((c) => c.id === categoryId)?.officials || [];
+  }
+  function setListFor(categoryId, list) {
+    if (categoryId === UNASSIGNED) {
+      setUnassigned(list);
+      return;
+    }
+    setCategories((cats) => cats.map((c) => (c.id === categoryId ? { ...c, officials: list } : c)));
+  }
+
+  function onOfficialDragStart(officialId, fromCategoryId) {
+    dragOfficial.current = { officialId, fromCategoryId };
+  }
+
+  function onOfficialDrop(toCategoryId, dropIndex) {
+    const drag = dragOfficial.current;
+    dragOfficial.current = null;
+    if (!drag) return;
+    const { officialId, fromCategoryId } = drag;
+
+    const fromList = listFor(fromCategoryId);
+    const official = fromList.find((o) => o._id === officialId);
+    if (!official) return;
+
+    const fromList2 = fromList.filter((o) => o._id !== officialId);
+    const toListOriginal = fromCategoryId === toCategoryId ? fromList2 : listFor(toCategoryId);
+    const toList = [...toListOriginal];
+    const insertAt = dropIndex === null || dropIndex > toList.length ? toList.length : dropIndex;
+    toList.splice(insertAt, 0, official);
+
+    setListFor(fromCategoryId, fromList2);
+    setListFor(toCategoryId, toList);
+
+    saveOfficialOrder(toCategoryId, toList);
+    if (fromCategoryId !== toCategoryId) saveOfficialOrder(fromCategoryId, fromList2);
+  }
+
+  if (loading) return <LeafLoader />;
+
+  const columns = [...categories, { id: UNASSIGNED, name: "Unassigned", officials: unassigned }];
+
+  return (
+    <div>
+      <PageHeading
+        title="Arrange Officials"
+        subtitle="Drag a category header to reorder categories. Drag an official to reorder within a row or move it to a different category."
+      >
+        <Link href="/admin/officials" className={btn("ghost")}>
+          ← Back to Officials
+        </Link>
+      </PageHeading>
+
+      <form onSubmit={addCategory} className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-ink/10 bg-white p-4 shadow-sm">
+        <label className="text-sm">
+          <span className="mb-1 block font-medium text-ink/70">New category name</span>
+          <input
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            placeholder="e.g. Advisory Board"
+            className="w-64 rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+          />
+        </label>
+        <button type="submit" disabled={busy} className={btn("success")}>
+          + Add category
+        </button>
+        {error && <span className="text-sm font-semibold text-red-600">{error}</span>}
+      </form>
+
+      <div className="mt-6 flex gap-5 overflow-x-auto pb-4">
+        {columns.map((col) => (
+          <div
+            key={col.id}
+            className="round-xl w-72 shrink-0 border border-ink/10 bg-white shadow-sm"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={() => onOfficialDrop(col.id, listFor(col.id).length)}
+          >
+            <div
+              draggable={col.id !== UNASSIGNED}
+              onDragStart={() => col.id !== UNASSIGNED && onCategoryDragStart(col.id)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.stopPropagation();
+                if (col.id !== UNASSIGNED) onCategoryDrop(col.id);
+              }}
+              className={`flex items-center justify-between gap-2 border-b border-ink/10 bg-navy/[0.03] px-3 py-2.5 ${
+                col.id !== UNASSIGNED ? "cursor-grab active:cursor-grabbing" : ""
+              }`}
+            >
+              {col.id !== UNASSIGNED ? (
+                <input
+                  defaultValue={col.name}
+                  onBlur={(e) => e.target.value !== col.name && renameCategory(col.id, e.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-sm font-bold text-ink focus:outline-none"
+                />
+              ) : (
+                <span className="text-sm font-bold text-ink/50">{col.name}</span>
+              )}
+              <span className="shrink-0 text-xs text-ink/40">{listFor(col.id).length}</span>
+              {col.id !== UNASSIGNED && (
+                <button
+                  type="button"
+                  onClick={() => deleteCategory(col.id, col.name)}
+                  className="shrink-0 text-xs font-semibold text-red-600 hover:underline"
+                >
+                  Delete
+                </button>
+              )}
+            </div>
+
+            <div className="min-h-[80px] space-y-2 p-3">
+              {listFor(col.id).length === 0 && <p className="py-4 text-center text-xs text-ink/40">Drop officials here</p>}
+              {listFor(col.id).map((o, i) => (
+                <div
+                  key={o._id}
+                  draggable
+                  onDragStart={() => onOfficialDragStart(o._id, col.id)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.stopPropagation();
+                    onOfficialDrop(col.id, i);
+                  }}
+                  className="flex cursor-grab items-center gap-2.5 rounded-lg border border-ink/10 bg-cream/60 p-2 active:cursor-grabbing"
+                >
+                  {o.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={assetUrl(o.photoUrl)} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy/10 text-xs font-bold text-ink/40">
+                      {o.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-ink">{o.name}</p>
+                    <p className="truncate text-xs text-ink/50">{o.designation}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

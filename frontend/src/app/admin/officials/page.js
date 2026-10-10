@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn } from "@/components/admin/ui";
 import CustomSelect from "@/components/CustomSelect";
@@ -264,6 +265,9 @@ export default function AdminOfficialsPage() {
         subtitle="Office bearers shown on the public /officials page, filterable by state / division / district."
       >
         <div className="flex flex-wrap gap-2">
+          <Link href="/admin/officials/arrange" className={btn("primary")}>
+            ⇅ Arrange Categories
+          </Link>
           <button type="button" onClick={downloadTemplate} className={btn("ghost")}>
             ⬇ Download CSV Template
           </button>

@@ -531,9 +531,35 @@ model Official {
   division    String?
   districtId  String?
   district    District? @relation(fields: [districtId], references: [id])
+  // Which leadership tier this official is shown under on the public
+  // /officials page (Board of Patrons, Organization Officials, ...) — null
+  // until an admin assigns one via the Arrange screen, so bulk-imported
+  // officials don't have to be sorted immediately. `order` is the position
+  // within that category (lower first), set by the admin's drag-reorder.
+  categoryId  String?
+  category    OfficialCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  order       Int       @default(0)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   @@index([state, division, districtId])
+  @@index([categoryId, order])
   @@map("officials")
+}
+
+// A leadership tier shown as its own sliding row on the public /officials
+// page — "Board of Patrons", "Organization Officials", "Members", "State
+// President" to start, but super_admin can add/rename/delete/reorder these
+// freely from the admin Arrange screen (nothing here is hardcoded).
+model OfficialCategory {
+  id        String     @id @default(cuid())
+  name      String
+  order     Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  officials Official[]
+
+  @@index([order])
+  @@map("official_categories")
 }

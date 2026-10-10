@@ -25,6 +25,7 @@ const registersRoutes = require("./src/routes/registers.routes");
 const bankSmsRoutes = require("./src/routes/bankSms.routes");
 const campaignsRoutes = require("./src/routes/campaigns.routes");
 const officialsRoutes = require("./src/routes/officials.routes");
+const officialCategoriesRoutes = require("./src/routes/officialCategories.routes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -88,6 +89,7 @@ app.use("/api/sahyog-registers", registersRoutes);
 app.use("/api/bank-sms", bankSmsRoutes);
 app.use("/api/campaigns", campaignsRoutes);
 app.use("/api/officials", officialsRoutes);
+app.use("/api/official-categories", officialCategoriesRoutes);
 
 app.use((req, res) => res.status(404).json({ error: "Route not found" }));
 
