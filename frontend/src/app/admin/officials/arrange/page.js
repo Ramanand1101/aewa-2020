@@ -22,6 +22,9 @@ export default function ArrangeOfficialsPage() {
   const [newCategoryName, setNewCategoryName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [addOpenFor, setAddOpenFor] = useState(null); // categoryId (or UNASSIGNED) currently showing its add-official form
+  const [addName, setAddName] = useState("");
+  const [addDesignation, setAddDesignation] = useState("");
 
   const dragOfficial = useRef(null); // { officialId, fromCategoryId }
   const dragCategoryId = useRef(null);
@@ -92,6 +95,43 @@ export default function ArrangeOfficialsPage() {
     } catch (err) {
       alert(err.message || "Reorder failed");
       load();
+    }
+  }
+
+  async function addOfficial(e, columnId) {
+    e.preventDefault();
+    const name = addName.trim();
+    const designation = addDesignation.trim();
+    if (!name || !designation) return;
+    setBusy(true);
+    try {
+      await apiFetch("/api/officials", {
+        method: "POST",
+        body: JSON.stringify({
+          name,
+          designation,
+          state: "Uttar Pradesh",
+          categoryId: columnId === UNASSIGNED ? undefined : columnId
+        })
+      });
+      setAddName("");
+      setAddDesignation("");
+      setAddOpenFor(null);
+      load();
+    } catch (err) {
+      alert(err.message || "Could not add official");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteOfficial(id, name) {
+    if (!window.confirm(`Delete ${name}? This removes them completely, not just from this category.`)) return;
+    try {
+      await apiFetch(`/api/officials/${id}`, { method: "DELETE" });
+      load();
+    } catch (err) {
+      alert(err.message || "Delete failed");
     }
   }
 
@@ -258,12 +298,62 @@ export default function ArrangeOfficialsPage() {
                       {o.name.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink">{o.name}</p>
                     <p className="truncate text-xs text-ink/50">{o.designation}</p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteOfficial(o._id, o.name)}
+                    title="Delete"
+                    className="shrink-0 px-1 text-sm font-bold text-ink/30 hover:text-red-600"
+                  >
+                    ×
+                  </button>
                 </div>
               ))}
+
+              {addOpenFor === col.id ? (
+                <form onSubmit={(e) => addOfficial(e, col.id)} className="space-y-1.5 rounded-lg border border-dashed border-ink/20 p-2">
+                  <input
+                    autoFocus
+                    value={addName}
+                    onChange={(e) => setAddName(e.target.value)}
+                    placeholder="Name"
+                    className="w-full rounded-md border border-ink/20 px-2 py-1 text-sm focus:border-saffron focus:outline-none"
+                  />
+                  <input
+                    value={addDesignation}
+                    onChange={(e) => setAddDesignation(e.target.value)}
+                    placeholder="Designation"
+                    className="w-full rounded-md border border-ink/20 px-2 py-1 text-sm focus:border-saffron focus:outline-none"
+                  />
+                  <div className="flex gap-2">
+                    <button type="submit" disabled={busy} className={btn("success") + " !px-2.5 !py-1 text-xs"}>
+                      Add
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddOpenFor(null);
+                        setAddName("");
+                        setAddDesignation("");
+                      }}
+                      className={btn("ghost") + " !px-2.5 !py-1 text-xs"}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAddOpenFor(col.id)}
+                  className="w-full rounded-lg border border-dashed border-ink/20 py-1.5 text-xs font-semibold text-ink/50 hover:border-saffron hover:text-saffron"
+                >
+                  + Add official
+                </button>
+              )}
             </div>
           </div>
         ))}

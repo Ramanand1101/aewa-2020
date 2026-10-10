@@ -52,13 +52,19 @@ router.get("/", async (req, res) => {
 
 router.post("/", ...adminOnly, async (req, res) => {
   try {
-    const { name, designation, phone, whatsapp, email, state, division, districtId, fileDataUrl } = req.body || {};
+    const { name, designation, phone, whatsapp, email, state, division, districtId, categoryId, fileDataUrl } = req.body || {};
     if (!String(name || "").trim() || !String(designation || "").trim() || !String(state || "").trim()) {
       return res.status(400).json({ error: "Name, designation and state are required." });
     }
 
     let stored = { url: null, publicId: undefined };
     if (fileDataUrl) stored = await saveImage(fileDataUrl, "officials");
+
+    let order = 0;
+    if (categoryId) {
+      const max = await prisma.official.aggregate({ where: { categoryId }, _max: { order: true } });
+      order = (max._max.order ?? -1) + 1;
+    }
 
     const official = await prisma.official.create({
       data: {
@@ -70,10 +76,12 @@ router.post("/", ...adminOnly, async (req, res) => {
         state: state.trim(),
         division: division || null,
         districtId: districtId || null,
+        categoryId: categoryId || null,
+        order,
         photoUrl: stored.url,
         publicId: stored.publicId || null
       },
-      include: { district: DISTRICT_SELECT }
+      include: { district: DISTRICT_SELECT, category: { select: { name: true } } }
     });
     res.status(201).json({ official: withMongoIds(official) });
   } catch (err) {
