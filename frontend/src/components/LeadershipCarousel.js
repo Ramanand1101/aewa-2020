@@ -38,7 +38,7 @@ function CategoryRow({ category }) {
               const card = el.querySelector("[data-card]");
               const step = card ? card.getBoundingClientRect().width + 16 : el.clientWidth;
               const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-              el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step, behavior: "smooth" });
+              el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step, behavior: "instant" });
             }, 3200);
           }
         } else if (intervalId) {
