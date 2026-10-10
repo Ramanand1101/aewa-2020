@@ -1,15 +1,19 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { assetUrl } from "@/lib/api";
 
 // One category's officials as a horizontal row — 2 cards visible on a
 // phone, more as the viewport widens, via basis percentages rather than a
-// fixed item count in JS. No auto-advance (every row animating on its own
-// timer made the whole page feel like it was constantly moving) — it only
-// slides on a manual swipe/drag, or the left/right arrow buttons.
+// fixed item count in JS. Auto-advances, but only once this row has
+// actually scrolled into view (an IntersectionObserver gates the timer) —
+// every row animating from page load, whether visible or not, made the
+// whole page feel like it never stopped moving. Pauses again once scrolled
+// back out of view, and a visitor can still swipe/drag or use the
+// left/right arrows any time regardless of the timer.
 function CategoryRow({ category }) {
   const scrollerRef = useRef(null);
+  const rootRef = useRef(null);
 
   function slide(dir) {
     const el = scrollerRef.current;
@@ -19,8 +23,40 @@ function CategoryRow({ category }) {
     el.scrollBy({ left: dir * step, behavior: "smooth" });
   }
 
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let intervalId = null;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!intervalId) {
+            intervalId = setInterval(() => {
+              const el = scrollerRef.current;
+              if (!el) return;
+              const card = el.querySelector("[data-card]");
+              const step = card ? card.getBoundingClientRect().width + 16 : el.clientWidth;
+              const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+              el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step, behavior: "smooth" });
+            }, 3200);
+          }
+        } else if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+      },
+      { threshold: 0.4 }
+    );
+    observer.observe(root);
+    return () => {
+      observer.disconnect();
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, []);
+
   return (
-    <div>
+    <div ref={rootRef}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{category.name}</h2>
         <div className="flex shrink-0 gap-2">
