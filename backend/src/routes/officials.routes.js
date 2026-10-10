@@ -8,6 +8,23 @@ const router = express.Router();
 const adminOnly = [requireAuth, requireRole("super_admin")];
 
 const DISTRICT_SELECT = { select: { id: true, name: true } };
+const ALL_INDIA = "All India";
+
+// Officials tagged with a leadership category don't get their location
+// typed in independently — it's derived from the category itself. "State
+// President" is the one category that's genuinely tied to a single state
+// (so it keeps a real, required state, just no division/district); every
+// other category — the 3 seeded ones and any an admin adds later — is a
+// national-level role with no location at all, state pinned to "All
+// India". `categoryId` falsy (official has no category) leaves location
+// untouched/caller-supplied, same as before this existed.
+async function resolveLocationForCategory(categoryId) {
+  if (!categoryId) return null;
+  const category = await prisma.officialCategory.findUnique({ where: { id: categoryId } });
+  if (!category) return null;
+  if (category.name === "State President") return { division: null, districtId: null };
+  return { state: ALL_INDIA, division: null, districtId: null };
+}
 
 // Public: anyone (no login) can browse office bearers, optionally narrowed
 // by state / division — shown on the site's /officials page. Scoping is
@@ -51,9 +68,21 @@ router.get("/", async (req, res) => {
 
 router.post("/", ...adminOnly, async (req, res) => {
   try {
-    const { name, designation, phone, whatsapp, email, state, division, districtId, categoryId, fileDataUrl } = req.body || {};
-    if (!String(name || "").trim() || !String(designation || "").trim() || !String(state || "").trim()) {
-      return res.status(400).json({ error: "Name, designation and state are required." });
+    const { name, designation, phone, whatsapp, email, categoryId, fileDataUrl } = req.body || {};
+    let { state, division, districtId } = req.body || {};
+    if (!String(name || "").trim() || !String(designation || "").trim()) {
+      return res.status(400).json({ error: "Name and designation are required." });
+    }
+
+    const override = await resolveLocationForCategory(categoryId);
+    if (override) {
+      if (override.state !== undefined) state = override.state;
+      division = override.division;
+      districtId = override.districtId;
+    }
+
+    if (!String(state || "").trim()) {
+      return res.status(400).json({ error: "State is required." });
     }
 
     let stored = { url: null, publicId: undefined };
@@ -151,24 +180,43 @@ router.patch("/reorder/category", ...adminOnly, async (req, res) => {
   const { categoryId } = req.body || {};
   const order = Array.isArray(req.body?.order) ? req.body.order : [];
   if (!order.length) return res.status(400).json({ error: "order[] is required." });
+
+  // Everyone in this batch is landing in the same target category, so the
+  // location override (if any) is the same for all of them — a drag/select
+  // move doesn't carry a typed-in state, so State President keeps whatever
+  // state each official already had, it just loses any division/district.
+  const override = categoryId ? await resolveLocationForCategory(categoryId) : null;
+
   await prisma.$transaction(
-    order.map((id, i) => prisma.official.update({ where: { id }, data: { categoryId: categoryId || null, order: i } }))
+    order.map((id, i) =>
+      prisma.official.update({ where: { id }, data: { categoryId: categoryId || null, order: i, ...(override || {}) } })
+    )
   );
   res.json({ message: "Reordered" });
 });
 
 router.patch("/:id", ...adminOnly, async (req, res) => {
   const data = {};
-  const { name, designation, phone, whatsapp, email, state, division, districtId, categoryId, fileDataUrl } = req.body || {};
+  const { name, designation, phone, whatsapp, email, categoryId, fileDataUrl } = req.body || {};
+  let { state, division, districtId } = req.body || {};
   if (name !== undefined) data.name = String(name).trim();
   if (designation !== undefined) data.designation = String(designation).trim();
   if (phone !== undefined) data.phone = phone || null;
   if (whatsapp !== undefined) data.whatsapp = whatsapp || null;
   if (email !== undefined) data.email = email || null;
+
+  if (categoryId !== undefined) {
+    data.categoryId = categoryId || null;
+    const override = await resolveLocationForCategory(categoryId);
+    if (override) {
+      if (override.state !== undefined) state = override.state;
+      division = override.division;
+      districtId = override.districtId;
+    }
+  }
   if (state !== undefined) data.state = String(state).trim();
   if (division !== undefined) data.division = division || null;
   if (districtId !== undefined) data.districtId = districtId || null;
-  if (categoryId !== undefined) data.categoryId = categoryId || null;
 
   try {
     if (fileDataUrl) {

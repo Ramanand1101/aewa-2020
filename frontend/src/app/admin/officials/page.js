@@ -7,7 +7,7 @@ import { PageHeading, btn } from "@/components/admin/ui";
 import CustomSelect from "@/components/CustomSelect";
 import LeafLoader from "@/components/LeafLoader";
 
-const BLANK = { name: "", designation: "", phone: "", whatsapp: "", email: "", state: "", division: "", districtId: "" };
+const BLANK = { name: "", designation: "", phone: "", whatsapp: "", email: "", state: "", division: "", districtId: "", categoryId: "" };
 
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -89,6 +89,7 @@ export default function AdminOfficialsPage() {
   const [states, setStates] = useState([]);
   const [divisions, setDivisions] = useState([]);
   const [districts, setDistricts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(BLANK);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -115,6 +116,12 @@ export default function AdminOfficialsPage() {
   useEffect(() => {
     apiFetch("/api/locations/states")
       .then((d) => setStates(d.states || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    apiFetch("/api/official-categories")
+      .then((d) => setCategories(d.categories || []))
       .catch(() => {});
   }, []);
 
@@ -172,7 +179,8 @@ export default function AdminOfficialsPage() {
       email: o.email || "",
       state: o.state || "",
       division: o.division || "",
-      districtId: o.district?._id || ""
+      districtId: o.district?._id || "",
+      categoryId: o.categoryId || ""
     });
     setFile(null);
     setPreview(o.photoUrl ? assetUrl(o.photoUrl) : null);
@@ -190,10 +198,19 @@ export default function AdminOfficialsPage() {
     setError("");
   }
 
+  // A category-tagged official doesn't get a typed-in location — "State
+  // President" still picks a state (just no division/district), every
+  // other category is a national role with no location fields shown at
+  // all (the backend pins it to "All India" automatically).
+  const selectedCategory = categories.find((c) => c.id === form.categoryId);
+  const isStatePresident = selectedCategory?.name === "State President";
+  const isNoLocationCategory = Boolean(form.categoryId) && !isStatePresident;
+
   async function submit(e) {
     e.preventDefault();
-    if (!form.name.trim() || !form.designation.trim() || !form.state) {
-      setError("Name, designation and state are required.");
+    const stateRequired = !isNoLocationCategory;
+    if (!form.name.trim() || !form.designation.trim() || (stateRequired && !form.state)) {
+      setError(stateRequired ? "Name, designation and state are required." : "Name and designation are required.");
       return;
     }
     setSaving(true);
@@ -389,35 +406,58 @@ export default function AdminOfficialsPage() {
           />
         </label>
 
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink/70">State *</span>
-          <CustomSelect
-            options={states.map((s) => ({ value: s, label: s }))}
-            value={form.state}
-            onChange={(v) => setForm({ ...form, state: v, division: "", districtId: "" })}
-            placeholder="-- Select --"
-          />
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink/70">Division (optional)</span>
-          <CustomSelect
-            options={divisions.map((d) => ({ value: d, label: d }))}
-            value={form.division}
-            onChange={(v) => setForm({ ...form, division: v, districtId: "" })}
-            placeholder="Whole state"
-            disabled={!form.state}
-          />
-        </label>
         <label className="text-sm sm:col-span-2">
-          <span className="mb-1 block font-medium text-ink/70">District (optional)</span>
+          <span className="mb-1 block font-medium text-ink/70">Category (optional)</span>
           <CustomSelect
-            options={districts.map((d) => ({ value: d._id, label: d.name }))}
-            value={form.districtId}
-            onChange={(v) => setForm({ ...form, districtId: v })}
-            placeholder="Whole division/state"
-            disabled={!form.state}
+            options={categories.map((c) => ({ value: c.id, label: c.name }))}
+            value={form.categoryId}
+            onChange={(v) => setForm({ ...form, categoryId: v, state: "", division: "", districtId: "" })}
+            placeholder="None — a regular location-based official"
           />
+          {form.categoryId && (
+            <p className="mt-1 text-xs text-ink/45">
+              {isStatePresident
+                ? "State President picks a state, but no division/district."
+                : "National-level — no state/division/district; shown only in this category's row."}
+            </p>
+          )}
         </label>
+
+        {!isNoLocationCategory && (
+          <label className="text-sm">
+            <span className="mb-1 block font-medium text-ink/70">State *</span>
+            <CustomSelect
+              options={states.map((s) => ({ value: s, label: s }))}
+              value={form.state}
+              onChange={(v) => setForm({ ...form, state: v, division: "", districtId: "" })}
+              placeholder="-- Select --"
+            />
+          </label>
+        )}
+        {!isNoLocationCategory && !isStatePresident && (
+          <>
+            <label className="text-sm">
+              <span className="mb-1 block font-medium text-ink/70">Division (optional)</span>
+              <CustomSelect
+                options={divisions.map((d) => ({ value: d, label: d }))}
+                value={form.division}
+                onChange={(v) => setForm({ ...form, division: v, districtId: "" })}
+                placeholder="Whole state"
+                disabled={!form.state}
+              />
+            </label>
+            <label className="text-sm sm:col-span-2">
+              <span className="mb-1 block font-medium text-ink/70">District (optional)</span>
+              <CustomSelect
+                options={districts.map((d) => ({ value: d._id, label: d.name }))}
+                value={form.districtId}
+                onChange={(v) => setForm({ ...form, districtId: v })}
+                placeholder="Whole division/state"
+                disabled={!form.state}
+              />
+            </label>
+          </>
+        )}
 
         <label className="text-sm sm:col-span-2">
           <span className="mb-1 block font-medium text-ink/70">Photo</span>
