@@ -54,7 +54,12 @@ router.get("/", async (req, res) => {
   // an admin sorts it into a category from the Arrange board. Admin callers
   // (the Officials management table, the Arrange board) never send this
   // flag, so they keep seeing every official regardless of category.
+  // With no state picked yet there is nothing state-scoped to show, so the
+  // grid starts empty instead of leaking every state's President at once.
   if (directory) {
+    if (!state) {
+      return res.json({ officials: [] });
+    }
     where.category = { name: "State President" };
   }
 
