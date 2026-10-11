@@ -1,19 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { assetUrl } from "@/lib/api";
+import { useLanguage } from "@/lib/LanguageContext";
 
 // One category's officials as a horizontal row — 2 cards visible on a
 // phone, more as the viewport widens, via basis percentages rather than a
-// fixed item count in JS. Auto-advances, but only once this row has
-// actually scrolled into view (an IntersectionObserver gates the timer) —
-// every row animating from page load, whether visible or not, made the
-// whole page feel like it never stopped moving. Pauses again once scrolled
-// back out of view, and a visitor can still swipe/drag or use the
-// left/right arrows any time regardless of the timer.
+// fixed item count in JS. Manual left/right arrows only — no auto-advance.
 function CategoryRow({ category }) {
+  const { t } = useLanguage();
   const scrollerRef = useRef(null);
-  const rootRef = useRef(null);
 
   function slide(dir) {
     const el = scrollerRef.current;
@@ -23,40 +19,8 @@ function CategoryRow({ category }) {
     el.scrollBy({ left: dir * step, behavior: "smooth" });
   }
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    let intervalId = null;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          if (!intervalId) {
-            intervalId = setInterval(() => {
-              const el = scrollerRef.current;
-              if (!el) return;
-              const card = el.querySelector("[data-card]");
-              const step = card ? card.getBoundingClientRect().width + 16 : el.clientWidth;
-              const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-              el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step, behavior: "instant" });
-            }, 3200);
-          }
-        } else if (intervalId) {
-          clearInterval(intervalId);
-          intervalId = null;
-        }
-      },
-      { threshold: 0.4 }
-    );
-    observer.observe(root);
-    return () => {
-      observer.disconnect();
-      if (intervalId) clearInterval(intervalId);
-    };
-  }, []);
-
   return (
-    <div ref={rootRef} className="min-w-0">
+    <div className="min-w-0">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{category.name}</h2>
         <div className="flex shrink-0 gap-2">
@@ -99,6 +63,26 @@ function CategoryRow({ category }) {
             <div className="p-3 text-center">
               <p className="truncate text-sm font-bold text-ink">{o.name}</p>
               <p className="truncate text-xs text-saffron">{o.designation}</p>
+              <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                {o.phone && (
+                  <a
+                    href={`tel:${o.phone}`}
+                    className="round-full border border-ink/15 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-saffron hover:text-saffron"
+                  >
+                    📞 {t("officials.call")}
+                  </a>
+                )}
+                {(o.whatsapp || o.phone) && (
+                  <a
+                    href={`https://wa.me/${(o.whatsapp || o.phone).replace(/\D/g, "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="round-full border border-green/40 bg-green/5 px-2.5 py-1 text-[11px] font-semibold text-green transition hover:bg-green/10"
+                  >
+                    {t("officials.whatsapp")}
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         ))}
