@@ -98,6 +98,8 @@ export default function AdminOfficialsPage() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
 
+  const [search, setSearch] = useState("");
+
   const [showImport, setShowImport] = useState(false);
   const [importRows, setImportRows] = useState([]);
   const [importing, setImporting] = useState(false);
@@ -261,6 +263,15 @@ export default function AdminOfficialsPage() {
       setImporting(false);
     }
   }
+
+  const q = search.trim().toLowerCase();
+  const filteredOfficials = q
+    ? officials.filter((o) =>
+        [o.name, o.designation, o.state, o.division, o.district?.name, o.phone, o.email]
+          .filter(Boolean)
+          .some((f) => f.toLowerCase().includes(q))
+      )
+    : officials;
 
   async function remove(id) {
     if (!window.confirm("Delete this official?")) return;
@@ -486,13 +497,24 @@ export default function AdminOfficialsPage() {
         </div>
       </form>
 
-      <div className="mt-6 space-y-3">
+      <label className="mt-6 block text-sm">
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name, designation, state…"
+          className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
+        />
+      </label>
+
+      <div className="mt-4 space-y-3">
         {loading ? (
           <LeafLoader />
         ) : officials.length === 0 ? (
           <p className="text-ink/45">No officials yet.</p>
+        ) : filteredOfficials.length === 0 ? (
+          <p className="text-ink/45">No officials match &quot;{search}&quot;.</p>
         ) : (
-          officials.map((o) => (
+          filteredOfficials.map((o) => (
             <div key={o._id} className="round-xl flex flex-col gap-4 border border-ink/10 bg-white p-4 shadow-sm sm:flex-row sm:items-center">
               {o.photoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
