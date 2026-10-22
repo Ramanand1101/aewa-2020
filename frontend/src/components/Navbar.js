@@ -46,7 +46,10 @@ export default function Navbar() {
   const homeHref = ["district_team", "division_team", "state_team", "super_admin"].includes(user?.role) ? "/admin" : "/dashboard";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/[0.08] bg-cream/95 shadow-[0_1px_20px_-8px_rgba(18,36,25,0.15)]">
+    <header
+      className="sticky top-0 z-50 border-b border-ink/[0.08] bg-cream/95 shadow-[0_1px_20px_-8px_rgba(18,36,25,0.15)]"
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
+    >
       {/* Row 1 — branding + utilities */}
       <div className="border-b border-ink/[0.06]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
