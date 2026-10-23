@@ -142,9 +142,9 @@ export default function OfficialsPage() {
                       </div>
                     )}
                     <div className="p-5 text-center">
-                      <p className="truncate font-bold text-ink">{o.name}</p>
-                      <p className="truncate text-sm text-saffron">{o.designation}</p>
-                      <p className="truncate text-xs text-ink/45">
+                      <p className="font-bold text-ink">{o.name}</p>
+                      <p className="text-sm text-saffron">{o.designation}</p>
+                      <p className="text-xs text-ink/45">
                         {[o.district?.name, o.division, o.state].filter(Boolean).join(" · ")}
                       </p>
                       <div className="mt-4 flex flex-wrap justify-center gap-2">

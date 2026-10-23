@@ -61,8 +61,8 @@ function CategoryRow({ category }) {
               </div>
             )}
             <div className="p-3 text-center">
-              <p className="truncate text-sm font-bold text-ink">{o.name}</p>
-              <p className="truncate text-xs text-saffron">{o.designation}</p>
+              <p className="text-sm font-bold text-ink">{o.name}</p>
+              <p className="text-xs text-saffron">{o.designation}</p>
               <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                 {o.phone && (
                   <a
