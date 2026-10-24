@@ -5,6 +5,7 @@ const prisma = require("../prisma");
 const { requireAuth } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
+const { isTxnTaken, normalizeTokens } = require("../lib/txnDuplicate");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
@@ -52,7 +53,7 @@ router.post("/register", async (req, res) => {
       userType, dob, gender, bloodGroup, nomineeName, nomineeRelation, nomineeMobile,
       designation, headQuarter, subHeadquarter, companyName, state, address, pincode,
       postingDistrict, postingBlock, referralSource, termsAccepted,
-      paymentScreenshotUrl, paymentTransactionId, paymentAmount, paymentOcrVerified
+      paymentScreenshotUrl, paymentTransactionId, paymentTransactionIdCandidates, paymentAmount, paymentOcrVerified
     } = req.body;
 
     const requiredFields = {
@@ -104,18 +105,13 @@ router.post("/register", async (req, res) => {
     }
 
     const txn = String(paymentTransactionId || "").trim();
-    if (txn) {
-      // A transaction ID already spent on someone's registration (User) or on
-      // a donation/vyawastha payment (Payment) can't be reused for this one.
-      const [txnUsedOnUser, txnUsedOnPayment] = await Promise.all([
-        prisma.user.findFirst({ where: { paymentTransactionId: { equals: txn, mode: "insensitive" } } }),
-        prisma.payment.findFirst({ where: { transactionId: { equals: txn, mode: "insensitive" } } })
-      ]);
-      if (txnUsedOnUser || txnUsedOnPayment) {
-        return res
-          .status(409)
-          .json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
-      }
+    // A transaction ID — or any other number OCR spotted on the same
+    // screenshot — already spent on someone's registration (User) or on a
+    // donation/vyawastha/campaign payment (Payment) can't be reused here.
+    if (txn && (await isTxnTaken(txn, paymentTransactionIdCandidates))) {
+      return res
+        .status(409)
+        .json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
@@ -159,6 +155,7 @@ router.post("/register", async (req, res) => {
         termsAccepted: true,
         paymentScreenshotUrl,
         paymentTransactionId,
+        paymentTransactionIdCandidates: normalizeTokens(txn, paymentTransactionIdCandidates),
         paymentAmount: paymentAmount ? Number(paymentAmount) : null,
         paymentOcrVerified: Boolean(paymentOcrVerified),
         membershipId,
@@ -265,11 +262,7 @@ router.post("/change-password", requireAuth, async (req, res) => {
 router.get("/txn-available", async (req, res) => {
   const txn = String(req.query.txnId || "").trim();
   if (!txn) return res.json({ available: true });
-  const [usedOnUser, usedOnPayment] = await Promise.all([
-    prisma.user.findFirst({ where: { paymentTransactionId: { equals: txn, mode: "insensitive" } }, select: { id: true } }),
-    prisma.payment.findFirst({ where: { transactionId: { equals: txn, mode: "insensitive" } }, select: { id: true } })
-  ]);
-  res.json({ available: !usedOnUser && !usedOnPayment });
+  res.json({ available: !(await isTxnTaken(txn)) });
 });
 
 module.exports = router;

@@ -4,6 +4,7 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
 const { sendDonationReceiptEmail } = require("../lib/mailer");
+const { isTxnTaken, normalizeTokens } = require("../lib/txnDuplicate");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -16,24 +17,12 @@ const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admi
 // never created by a live request.
 const SUBMITTABLE_PURPOSES = ["donation", "vyawastha", "campaign"];
 
-// A transaction ID must be usable only once, whether it was already spent on
-// registration (User.paymentTransactionId) or on an earlier donation/vyawastha
-// payment (a Payment row) — same rule registration's own duplicate check uses.
-async function isTxnTaken(txn) {
-  if (!txn) return false;
-  const [onUser, onPayment] = await Promise.all([
-    prisma.user.findFirst({ where: { paymentTransactionId: { equals: txn, mode: "insensitive" } }, select: { id: true } }),
-    prisma.payment.findFirst({ where: { transactionId: { equals: txn, mode: "insensitive" } }, select: { id: true } })
-  ]);
-  return Boolean(onUser || onPayment);
-}
-
 // Self: submit a donation/vyawastha payment. Creates its OWN row — never
 // touches User.payment* (that's the whole point; see Payment model comment
 // in schema.prisma for why).
 router.post("/", requireAuth, async (req, res) => {
   try {
-    const { purpose, screenshotUrl, transactionId, amount, ocrVerified, campaignId } = req.body || {};
+    const { purpose, screenshotUrl, transactionId, transactionIdCandidates, amount, ocrVerified, campaignId } = req.body || {};
     if (!SUBMITTABLE_PURPOSES.includes(purpose)) {
       return res.status(400).json({ error: `purpose must be one of: ${SUBMITTABLE_PURPOSES.join(", ")}` });
     }
@@ -51,7 +40,7 @@ router.post("/", requireAuth, async (req, res) => {
     }
 
     const txn = String(transactionId).trim();
-    if (await isTxnTaken(txn)) {
+    if (await isTxnTaken(txn, transactionIdCandidates)) {
       return res.status(409).json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
     }
 
@@ -61,6 +50,7 @@ router.post("/", requireAuth, async (req, res) => {
         purpose,
         screenshotUrl,
         transactionId: txn,
+        transactionIdCandidates: normalizeTokens(txn, transactionIdCandidates),
         amount: amount !== undefined && amount !== null && amount !== "" ? Number(amount) : null,
         ocrVerified: Boolean(ocrVerified),
         bankVerified: false,
@@ -100,7 +90,8 @@ router.post("/", requireAuth, async (req, res) => {
 // sends email.
 router.post("/guest", async (req, res) => {
   try {
-    const { campaignId, screenshotUrl, transactionId, amount, ocrVerified, guestName, guestPhone, guestEmail } = req.body || {};
+    const { campaignId, screenshotUrl, transactionId, transactionIdCandidates, amount, ocrVerified, guestName, guestPhone, guestEmail } =
+      req.body || {};
     if (!campaignId) return res.status(400).json({ error: "campaignId is required for a campaign donation." });
     const campaign = await prisma.campaign.findUnique({ where: { id: campaignId } });
     if (!campaign || campaign.status !== "active") {
@@ -121,7 +112,7 @@ router.post("/guest", async (req, res) => {
     }
 
     const txn = String(transactionId).trim();
-    if (await isTxnTaken(txn)) {
+    if (await isTxnTaken(txn, transactionIdCandidates)) {
       return res.status(409).json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
     }
 
@@ -131,6 +122,7 @@ router.post("/guest", async (req, res) => {
         campaignId: campaign.id,
         screenshotUrl,
         transactionId: txn,
+        transactionIdCandidates: normalizeTokens(txn, transactionIdCandidates),
         amount: amount !== undefined && amount !== null && amount !== "" ? Number(amount) : null,
         ocrVerified: Boolean(ocrVerified),
         bankVerified: false,

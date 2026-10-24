@@ -40,6 +40,7 @@ const EMPTY_FORM = {
   termsAccepted: false,
   paymentScreenshotUrl: "",
   paymentTransactionId: "",
+  paymentTransactionIdCandidates: [],
   paymentAmount: "",
   paymentOcrVerified: false,
   paymentTxnDuplicate: false,
@@ -375,6 +376,7 @@ export default function RegisterPage() {
                 userType={form.userType}
                 transactionId={form.paymentTransactionId}
                 onTransactionIdChange={(v) => set("paymentTransactionId", v)}
+                onIdCandidatesChange={(v) => set("paymentTransactionIdCandidates", v)}
                 onScreenshotUploaded={(url) => set("paymentScreenshotUrl", url)}
                 onOcrVerifiedChange={(v) => set("paymentOcrVerified", v)}
                 onDuplicateChange={(v) => set("paymentTxnDuplicate", v)}

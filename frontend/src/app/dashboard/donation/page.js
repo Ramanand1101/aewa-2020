@@ -10,6 +10,7 @@ export default function DonationUploadPage() {
   const { user, setUser } = useMember();
   const { t } = useLanguage();
   const [txn, setTxn] = useState("");
+  const [txnCandidates, setTxnCandidates] = useState([]);
   const [amount, setAmount] = useState("");
   const [shotUrl, setShotUrl] = useState("");
   const [ocrVerified, setOcrVerified] = useState(false);
@@ -46,6 +47,7 @@ export default function DonationUploadPage() {
           purpose: "donation",
           screenshotUrl: shotUrl,
           transactionId: txn.trim(),
+          transactionIdCandidates: txnCandidates,
           amount: amount ? Number(amount) : undefined,
           ocrVerified
         })
@@ -54,6 +56,7 @@ export default function DonationUploadPage() {
       setUser(me.user);
       setDone(true);
       setTxn("");
+      setTxnCandidates([]);
       setAmount("");
       setShotUrl("");
       setOcrVerified(false);
@@ -74,6 +77,7 @@ export default function DonationUploadPage() {
           userType={user.userType}
           transactionId={txn}
           onTransactionIdChange={setTxn}
+          onIdCandidatesChange={setTxnCandidates}
           paidAmount={amount}
           onPaidAmountChange={setAmount}
           onScreenshotUploaded={setShotUrl}

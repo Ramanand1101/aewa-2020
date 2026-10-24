@@ -192,6 +192,11 @@ export default function PaymentProofUpload({
   onOcrVerifiedChange,
   onDuplicateChange,
   onAmountTooLowChange,
+  // Every ID-shaped number OCR found on the screenshot (not just the one
+  // confirmed into the field above) — the caller sends this along with the
+  // submission so the backend can block a later resubmission that types in
+  // a different one of these same numbers to dodge the duplicate check.
+  onIdCandidatesChange,
   paidAmount,
   onPaidAmountChange,
   // Pins this instance to one language regardless of the site-wide toggle
@@ -262,6 +267,11 @@ export default function PaymentProofUpload({
   useEffect(() => {
     setBankVerify({ status: "idle" });
   }, [transactionId, paidAmount]);
+
+  useEffect(() => {
+    onIdCandidatesChange?.(idCandidates);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idCandidates]);
 
   async function verifyWithBank() {
     const txn = (transactionId || "").trim();

@@ -55,6 +55,7 @@ export default function AddVyawasthaPage() {
 
   const [date, setDate] = useState(today());
   const [txn, setTxn] = useState("");
+  const [txnCandidates, setTxnCandidates] = useState([]);
   const [screenshotUrl, setScreenshotUrl] = useState("");
   const [amount, setAmount] = useState("");
   const [ocrVerified, setOcrVerified] = useState(false);
@@ -105,6 +106,7 @@ export default function AddVyawasthaPage() {
           purpose: "vyawastha",
           screenshotUrl,
           transactionId: txn.trim(),
+          transactionIdCandidates: txnCandidates,
           amount: Number(amount),
           ocrVerified
         })
@@ -163,6 +165,7 @@ export default function AddVyawasthaPage() {
                 expectedAmount={expectedAmount}
                 transactionId={txn}
                 onTransactionIdChange={setTxn}
+                onIdCandidatesChange={setTxnCandidates}
                 onScreenshotUploaded={setScreenshotUrl}
                 onOcrVerifiedChange={setOcrVerified}
                 onDuplicateChange={setDup}

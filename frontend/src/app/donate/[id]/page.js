@@ -31,6 +31,7 @@ export default function DonateCampaignPage() {
   const [guestPhone, setGuestPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [imageOpen, setImageOpen] = useState(false);
+  const [txnCandidates, setTxnCandidates] = useState([]);
 
   useEffect(() => {
     setLoggedIn(Boolean(getToken()));
@@ -71,6 +72,7 @@ export default function DonateCampaignPage() {
             campaignId: id,
             screenshotUrl,
             transactionId: txn.trim(),
+            transactionIdCandidates: txnCandidates,
             amount: Number(amount),
             ocrVerified
           })
@@ -82,6 +84,7 @@ export default function DonateCampaignPage() {
             campaignId: id,
             screenshotUrl,
             transactionId: txn.trim(),
+            transactionIdCandidates: txnCandidates,
             amount: Number(amount),
             ocrVerified,
             guestName: guestName.trim(),
@@ -279,6 +282,7 @@ export default function DonateCampaignPage() {
               <PaymentProofUpload
                 transactionId={txn}
                 onTransactionIdChange={setTxn}
+                onIdCandidatesChange={setTxnCandidates}
                 onScreenshotUploaded={setScreenshotUrl}
                 onOcrVerifiedChange={setOcrVerified}
                 onDuplicateChange={setDup}

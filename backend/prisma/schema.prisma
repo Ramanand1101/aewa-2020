@@ -181,6 +181,12 @@ model User {
   // why donation/vyawastha payments must never write these columns again.
   paymentScreenshotUrl String?
   paymentTransactionId String?
+  // Every other number the client's OCR spotted on the same screenshot
+  // (UTR, sender's phone, etc.) alongside the one chosen as
+  // paymentTransactionId — kept so a later submission can't reuse one of
+  // these as ITS transaction ID to dodge the duplicate-payment check. See
+  // lib/txnDuplicate.js.
+  paymentTransactionIdCandidates String[] @default([])
   paymentAmount        Float?
   paymentOcrVerified   Boolean @default(false)
   // Server-side confirmation from an actual bank credit SMS (via BankSms) —
@@ -468,6 +474,10 @@ model Payment {
   purpose       PaymentPurpose
   screenshotUrl String?
   transactionId String?
+  // Every other number the client's OCR spotted on the same screenshot
+  // alongside transactionId — see User.paymentTransactionIdCandidates and
+  // lib/txnDuplicate.js for why.
+  transactionIdCandidates String[] @default([])
   amount        Float?
   ocrVerified   Boolean        @default(false)
   bankVerified  Boolean        @default(false)
