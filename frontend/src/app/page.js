@@ -246,7 +246,7 @@ export default function HomePage() {
                   <div key={c._id} className="round-2xl flex max-w-sm flex-col overflow-hidden bg-white shadow-card">
                     {c.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(c.imageUrl)} alt="" className="h-40 w-full object-cover" />
+                      <img src={assetUrl(c.imageUrl)} alt="" className="h-40 w-full bg-mist object-contain" />
                     )}
                     <div className="flex flex-1 flex-col p-5">
                       <h3 className="font-serif text-lg font-bold text-ink">{c.title}</h3>
