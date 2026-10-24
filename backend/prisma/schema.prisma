@@ -580,3 +580,23 @@ model OfficialCategory {
   @@index([order])
   @@map("official_categories")
 }
+
+// A job-title option the Register page's Designation field can suggest —
+// picking one auto-fills the membership category (A/B/C/D), and the same
+// row also powers the "which posts are in category X" list on the
+// Vyawastha fee / JoiningFeeInfo card. One shared, admin-editable table
+// instead of two hardcoded JS files that used to have to be kept in sync
+// by hand.
+model Designation {
+  id        String   @id @default(cuid())
+  category  UserType
+  shortForm String
+  fullForm  String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([category, shortForm])
+  @@index([category, order])
+  @@map("designations")
+}

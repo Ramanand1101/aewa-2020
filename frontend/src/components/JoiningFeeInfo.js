@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
-import { POST_DESIGNATIONS } from "@/lib/postDesignations";
 
 const CAT_LABEL = {
   A: { en: "Category A", hi: "श्रेणी A" },
@@ -87,12 +86,26 @@ export default function JoiningFeeInfo({
   const { lang: ctxLang } = useLanguage();
   const lang = langOverride || ctxLang;
   const [cfg, setCfg] = useState(null);
+  const [designationsByCategory, setDesignationsByCategory] = useState({});
 
   useEffect(() => {
     apiFetch("/api/payment-config")
       .then((d) => setCfg(d.config))
       .catch(() => setCfg(null));
   }, []);
+
+  useEffect(() => {
+    if (!showAll) return;
+    apiFetch("/api/designations")
+      .then((d) => {
+        const grouped = {};
+        for (const des of d.designations || []) {
+          (grouped[des.category] ||= []).push(des.shortForm);
+        }
+        setDesignationsByCategory(grouped);
+      })
+      .catch(() => {});
+  }, [showAll]);
 
   if (!cfg) return null;
   if (!showAll && !userType) return null;
@@ -144,7 +157,7 @@ export default function JoiningFeeInfo({
                   )}
                 </div>
                 <p className="mt-3 border-t border-ink/10 pt-2 text-xs leading-relaxed text-ink/55">
-                  {POST_DESIGNATIONS[k].join(" / ")}
+                  {(designationsByCategory[k] || []).join(" / ")}
                 </p>
               </div>
             ))}

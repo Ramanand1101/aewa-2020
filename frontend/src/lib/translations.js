@@ -491,6 +491,7 @@ export const TRANSLATIONS = {
   "admin.nav.campaigns": { hi: "अभियान", en: "Campaigns" },
   "admin.nav.homeEdit": { hi: "होम संपादित करें", en: "Home Edit" },
   "admin.nav.officials": { hi: "पदाधिकारी", en: "Officials" },
+  "admin.nav.designations": { hi: "पदनाम", en: "Designations" },
   "officials.title": { hi: "पदाधिकारी", en: "Officials" },
   "officials.subtitle": { hi: "अपने क्षेत्र के पदाधिकारियों से सीधे सम्पर्क करें।", en: "Find and contact the office bearers in your area." },
   "officials.filters": { hi: "फ़िल्टर", en: "Filters" },

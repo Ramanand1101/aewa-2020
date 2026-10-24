@@ -10,7 +10,6 @@ import CustomSelect from "@/components/CustomSelect";
 import TypeaheadInput from "@/components/TypeaheadInput";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
-import { DESIGNATION_SUGGESTIONS, DESIGNATION_TO_CATEGORY } from "@/lib/designationFullForms";
 
 const EMPTY_FORM = {
   name: "",
@@ -55,6 +54,7 @@ export default function RegisterPage() {
   // flip this form's own labels.
   const t = (key) => getTranslation(key, "en");
   const [form, setForm] = useState(EMPTY_FORM);
+  const [designations, setDesignations] = useState([]);
   const [states, setStates] = useState([]);
   const [postingState, setPostingState] = useState("Uttar Pradesh");
   const [division, setDivision] = useState("");
@@ -81,7 +81,7 @@ export default function RegisterPage() {
   // its membership category — the member no longer has to separately
   // figure out which of A/B/C/D their own post falls under.
   function setDesignation(value) {
-    const category = DESIGNATION_TO_CATEGORY[value];
+    const category = designationToCategory[value];
     setForm((f) => ({ ...f, designation: value, ...(category ? { userType: category } : {}) }));
   }
 
@@ -120,6 +120,20 @@ export default function RegisterPage() {
       .then((d) => setStates(d.states || []))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    apiFetch("/api/designations")
+      .then((d) => setDesignations(d.designations || []))
+      .catch(() => setDesignations([]));
+  }, []);
+
+  // "Short - Full" suggestion string per designation (admin-managed, see
+  // /admin/designations) -> its category, so picking one auto-sets the
+  // membership category instead of making the applicant pick it separately.
+  const designationSuggestions = designations.map((d) => (d.shortForm === d.fullForm ? d.shortForm : `${d.shortForm} - ${d.fullForm}`));
+  const designationToCategory = Object.fromEntries(
+    designations.map((d) => [d.shortForm === d.fullForm ? d.shortForm : `${d.shortForm} - ${d.fullForm}`, d.category])
+  );
 
   useEffect(() => {
     // Head Quarter lists every district in the state directly — Division is
@@ -269,7 +283,7 @@ export default function RegisterPage() {
           <div>
             <label className="label">{t("register.designation")}</label>
             <TypeaheadInput
-              options={DESIGNATION_SUGGESTIONS}
+              options={designationSuggestions}
               value={form.designation}
               onChange={setDesignation}
             />
