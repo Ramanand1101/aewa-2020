@@ -3,7 +3,7 @@ const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
-const { sendDonationReceiptEmail } = require("../lib/mailer");
+const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 const { isTxnTaken, normalizeTokens } = require("../lib/txnDuplicate");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -16,6 +16,29 @@ const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admi
 // only exists from the one-time backfill (scripts/backfillPayments.js) and is
 // never created by a live request.
 const SUBMITTABLE_PURPOSES = ["donation", "vyawastha", "campaign"];
+
+function purposeLabel(purpose, campaign) {
+  if (purpose === "campaign") return `Campaign: ${campaign.title}`;
+  if (purpose === "vyawastha") return "Vyawastha Shulk Renewal";
+  return "Donation";
+}
+
+// A submission whose client-side OCR check didn't confirm the screenshot is
+// worth a human glance — not blocked (the member may just have a slightly
+// unclear screenshot), just flagged.
+function flagOcrMismatch({ ocrVerified, who, label, amount, transactionId }) {
+  if (ocrVerified) return;
+  sendAdminAlertEmail({
+    subject: "Payment screenshot didn't auto-verify",
+    intro: "A payment was submitted whose screenshot OCR check did not confirm the amount/transaction ID — worth a manual look.",
+    rows: [
+      ["From", who],
+      ["For", label],
+      ["Amount", amount != null ? `₹${Number(amount).toLocaleString("en-IN")}` : "—"],
+      ["Transaction ID", transactionId || "—"]
+    ]
+  }).catch((err) => console.error("[Payments] OCR-mismatch alert failed:", err));
+}
 
 // Self: submit a donation/vyawastha payment. Creates its OWN row — never
 // touches User.payment* (that's the whole point; see Payment model comment
@@ -76,25 +99,25 @@ router.post("/", requireAuth, async (req, res) => {
       });
     }
 
-    // A member donating to a campaign gets the same emailed receipt a guest
-    // donor does — everyone who put in for this cause should get proof of
-    // it in their inbox, not just whoever didn't have an account.
-    if (purpose === "campaign") {
-      prisma.user
-        .findUnique({ where: { id: req.user.id }, select: { name: true, email: true } })
-        .then((donor) => {
-          if (!donor?.email) return;
-          return sendDonationReceiptEmail({
-            to: donor.email,
-            name: donor.name,
-            amount: payment.amount,
-            campaignTitle: campaign.title,
-            transactionId: txn,
-            srNo: payment.srNo
-          });
-        })
-        .catch((err) => console.error("[Payments] member receipt email failed:", err));
-    }
+    // Every self-service payment — donation, vyawastha renewal, or a member's
+    // own campaign donation — gets the same emailed, PDF-attached receipt a
+    // guest donor gets on the campaign flow below.
+    const label = purposeLabel(purpose, campaign);
+    prisma.user
+      .findUnique({ where: { id: req.user.id }, select: { name: true, email: true } })
+      .then((donor) => {
+        if (!donor?.email) return;
+        flagOcrMismatch({ ocrVerified: Boolean(ocrVerified), who: `${donor.name} (${donor.email})`, label, amount: payment.amount, transactionId: txn });
+        return sendReceiptEmail({
+          to: donor.email,
+          name: donor.name,
+          amount: payment.amount,
+          label,
+          transactionId: txn,
+          srNo: payment.srNo
+        });
+      })
+      .catch((err) => console.error("[Payments] receipt email failed:", err));
 
     res.json({ payment: withMongoIds(payment) });
   } catch (err) {
@@ -151,11 +174,13 @@ router.post("/guest", async (req, res) => {
       }
     });
 
-    sendDonationReceiptEmail({
+    const label = purposeLabel("campaign", campaign);
+    flagOcrMismatch({ ocrVerified: Boolean(ocrVerified), who: `${name} (${email}, guest)`, label, amount: payment.amount, transactionId: txn });
+    sendReceiptEmail({
       to: email,
       name,
       amount: payment.amount,
-      campaignTitle: campaign.title,
+      label,
       transactionId: txn,
       srNo: payment.srNo
     }).catch((err) => console.error("[Payments] guest receipt email failed:", err));

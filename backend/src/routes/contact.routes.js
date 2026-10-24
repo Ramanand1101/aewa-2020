@@ -2,6 +2,7 @@ const express = require("express");
 const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { withMongoIds, ci } = require("../lib/serialize");
+const { sendAdminAlertEmail } = require("../lib/mailer");
 
 const router = express.Router();
 
@@ -16,6 +17,20 @@ router.post("/", async (req, res) => {
     const data = {};
     for (const k of ALLOWED_CREATE) if (req.body[k] !== undefined) data[k] = req.body[k];
     await prisma.contactMessage.create({ data });
+
+    sendAdminAlertEmail({
+      subject: "New contact message",
+      intro: "Someone submitted the Contact Us form.",
+      rows: [
+        ["Name", data.name],
+        ["Phone", data.phone],
+        ["Email", data.email || "—"],
+        ["State", data.state || "—"],
+        ["District", data.district || "—"],
+        ["Message", data.message]
+      ]
+    }).catch((err) => console.error("[Contact] alert email failed:", err));
+
     res.json({ message: "धन्यवाद! हमारी टीम जल्द ही संपर्क करेगी." });
   } catch (err) {
     console.error(err);

@@ -4,6 +4,7 @@ const { attachUser, requireAuth, requireRole, PERMISSION_KEYS } = require("../mi
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds, ci, mapUserWrite } = require("../lib/serialize");
 const { syncExpiredMemberships } = require("../lib/membership");
+const { sendWelcomeEmail } = require("../lib/mailer");
 
 const router = express.Router();
 
@@ -231,8 +232,20 @@ router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, r
     }
   }
 
+  // Only an admin-triggered approval (pending -> active) is a "welcome"
+  // moment worth emailing — fetch the prior status first so a renewal (an
+  // already-active member paying vyawastha, handled over in
+  // payments.routes.js) or any other field edit doesn't re-fire it.
+  const wasPending =
+    body.status === "active" ? (await prisma.user.findUnique({ where: { id: req.params.id }, select: { status: true } }))?.status === "pending" : false;
+
   try {
     const user = await prisma.user.update({ where: { id: req.params.id }, data: body });
+    if (wasPending && user.email) {
+      sendWelcomeEmail({ to: user.email, name: user.name, membershipId: user.membershipId }).catch((err) =>
+        console.error("[Users] welcome email failed:", err)
+      );
+    }
     res.json({ user: withMongoIds(stripHash(user)) });
   } catch (err) {
     if (err.code === "P2025") return res.status(404).json({ error: "Not found" });

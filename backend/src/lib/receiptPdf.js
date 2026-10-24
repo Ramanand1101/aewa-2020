@@ -11,7 +11,7 @@ const PDFDocument = require("pdfkit");
 const FONT_PATH = path.join(__dirname, "..", "..", "assets", "fonts", "NotoSansDevanagari.ttf");
 const FONT_NAME = "NotoSansDevanagari";
 
-function buildReceiptPdfBuffer({ srNo, name, amount, campaignTitle, transactionId, date }) {
+function buildReceiptPdfBuffer({ srNo, name, amount, label, transactionId, date }) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A4", margin: 56 });
     const chunks = [];
@@ -32,20 +32,20 @@ function buildReceiptPdfBuffer({ srNo, name, amount, campaignTitle, transactionI
       .lineWidth(1.5)
       .stroke();
     doc.moveDown(1.2);
-    doc.fontSize(16).fillColor("#20392b").text("Donation Receipt", { align: "center" });
+    doc.fontSize(16).fillColor("#20392b").text("Payment Receipt", { align: "center" });
     doc.moveDown(1.8);
 
     const rows = [
-      ["Receipt No.", `#${srNo}`],
+      ["Receipt No.", srNo ? `#${srNo}` : "—"],
       ["Date", date],
-      ["Donor Name", name],
-      ["Campaign", campaignTitle],
+      ["Name", name],
+      ["For", label],
       ["Amount", `₹${Number(amount || 0).toLocaleString("en-IN")}`],
-      ["Transaction ID", transactionId]
+      ["Transaction ID", transactionId || "—"]
     ];
     doc.fontSize(11);
-    for (const [label, value] of rows) {
-      doc.fillColor("#777").text(`${label}:`, { continued: true });
+    for (const [rowLabel, value] of rows) {
+      doc.fillColor("#777").text(`${rowLabel}:`, { continued: true });
       doc.fillColor("#20392b").text(` ${value}`);
       doc.moveDown(0.6);
     }
@@ -54,7 +54,7 @@ function buildReceiptPdfBuffer({ srNo, name, amount, campaignTitle, transactionI
     doc
       .fontSize(9)
       .fillColor("#999")
-      .text("This is a system-generated receipt for your donation. Thank you for your support.", { align: "center" });
+      .text("This is a system-generated receipt for your payment. Thank you for your support.", { align: "center" });
 
     doc.end();
   });

@@ -6,6 +6,7 @@ const { requireAuth } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
 const { isTxnTaken, normalizeTokens } = require("../lib/txnDuplicate");
+const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
@@ -169,8 +170,9 @@ router.post("/register", async (req, res) => {
     // single-row read every existing view already relies on; this Payment row
     // is just so registration shows up consistently alongside donation/
     // vyawastha payments in a member's full history (GET /api/payments/user/:id).
+    let registrationPayment = null;
     try {
-      await prisma.payment.create({
+      registrationPayment = await prisma.payment.create({
         data: {
           userId: user.id,
           purpose: "registration",
@@ -184,6 +186,43 @@ router.post("/register", async (req, res) => {
       // Never block a successful registration over this secondary record.
       console.error("[Register] Payment row creation failed:", paymentErr.message);
     }
+
+    if (user.email) {
+      sendReceiptEmail({
+        to: user.email,
+        name: user.name,
+        amount: paymentAmount ? Number(paymentAmount) : null,
+        label: `Registration — Category ${userType}`,
+        transactionId: txn,
+        srNo: registrationPayment?.srNo
+      }).catch((err) => console.error("[Register] receipt email failed:", err));
+    }
+    if (!paymentOcrVerified) {
+      sendAdminAlertEmail({
+        subject: "Payment screenshot didn't auto-verify",
+        intro: "A new registration's screenshot OCR check did not confirm the amount/transaction ID — worth a manual look.",
+        rows: [
+          ["Name", user.name],
+          ["Membership ID", membershipId],
+          ["For", `Registration — Category ${userType}`],
+          ["Amount", paymentAmount ? `₹${Number(paymentAmount).toLocaleString("en-IN")}` : "—"],
+          ["Transaction ID", txn || "—"]
+        ]
+      }).catch((err) => console.error("[Register] OCR-mismatch alert failed:", err));
+    }
+    sendAdminAlertEmail({
+      subject: "New registration",
+      intro: "A new member has registered and is awaiting approval.",
+      rows: [
+        ["Name", user.name],
+        ["Membership ID", membershipId],
+        ["Category", userType],
+        ["Phone", phone],
+        ["Email", email],
+        ["State", state],
+        ["Head Quarter / District", headQuarter]
+      ]
+    }).catch((err) => console.error("[Register] new-registration alert failed:", err));
 
     const token = signToken({ id: user.id, role: user.role });
 

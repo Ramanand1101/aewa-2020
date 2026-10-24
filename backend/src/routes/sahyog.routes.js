@@ -3,6 +3,7 @@ const prisma = require("../prisma");
 const { attachUser, requireAuth, requireRole, requirePermission } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds } = require("../lib/serialize");
+const { sendStatusUpdateEmail } = require("../lib/mailer");
 
 const router = express.Router();
 const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admin"];
@@ -125,12 +126,9 @@ router.patch(
   requirePermission("sahyog"),
   attachDistrictScope,
   async (req, res) => {
+    const before = await prisma.sahyog.findUnique({ where: { id: req.params.id }, select: { district: true, status: true, membershipId: true } });
     if (req.scope) {
-      const existing = await prisma.sahyog.findUnique({
-        where: { id: req.params.id },
-        select: { district: true }
-      });
-      if (!existing || !req.scope.districtNames.includes(existing.district)) {
+      if (!before || !req.scope.districtNames.includes(before.district)) {
         return res.status(403).json({ error: "यह मामला आपके क्षेत्र का नहीं है (This case is outside your area)." });
       }
     }
@@ -144,6 +142,23 @@ router.patch(
 
     try {
       const record = await prisma.sahyog.update({ where: { id: req.params.id }, data: body });
+
+      if (body.status && before && body.status !== before.status && record.membershipId) {
+        prisma.user
+          .findUnique({ where: { membershipId: record.membershipId }, select: { name: true, email: true } })
+          .then((applicant) => {
+            if (!applicant?.email) return;
+            return sendStatusUpdateEmail({
+              to: applicant.email,
+              name: applicant.name,
+              schemeLabel: "Sahyog",
+              status: record.status,
+              remarks: record.remarks
+            });
+          })
+          .catch((err) => console.error("[Sahyog] status email failed:", err));
+      }
+
       res.json({ record: withMongoIds(record) });
     } catch (err) {
       if (err.code === "P2025") return res.status(404).json({ error: "Not found" });

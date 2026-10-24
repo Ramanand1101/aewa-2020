@@ -3,6 +3,7 @@ const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { extractUtr, extractAmount, isCreditSms, normalizeUtr } = require("../lib/bankSms");
+const { sendPaymentVerifiedEmail } = require("../lib/mailer");
 
 const router = express.Router();
 
@@ -53,11 +54,11 @@ router.post("/webhook", async (req, res) => {
     const [userCandidates, paymentCandidates] = await Promise.all([
       prisma.user.findMany({
         where: { paymentTransactionId: { not: null }, paymentBankVerified: false },
-        select: { id: true, paymentTransactionId: true, paymentAmount: true }
+        select: { id: true, paymentTransactionId: true, paymentAmount: true, name: true, email: true, userType: true }
       }),
       prisma.payment.findMany({
         where: { transactionId: { not: null }, bankVerified: false },
-        select: { id: true, userId: true, transactionId: true, amount: true }
+        select: { id: true, userId: true, transactionId: true, amount: true, purpose: true, guestName: true, guestEmail: true, campaignId: true }
       })
     ]);
 
@@ -68,6 +69,15 @@ router.post("/webhook", async (req, res) => {
       await prisma.user.update({ where: { id: userHit.id }, data: { paymentBankVerified: true } });
       await prisma.bankSms.update({ where: { id: record.id }, data: { status: "matched", matchedUserId: userHit.id } });
       matched = true;
+      if (userHit.email) {
+        sendPaymentVerifiedEmail({
+          to: userHit.email,
+          name: userHit.name,
+          amount: userHit.paymentAmount,
+          label: `Registration — Category ${userHit.userType}`,
+          transactionId: userHit.paymentTransactionId
+        }).catch((err) => console.error("[BankSms] verified email failed:", err));
+      }
     } else {
       const paymentHit = paymentCandidates.find(
         (p) => normalizeUtr(p.transactionId) === utrNorm && Number(p.amount) === Number(amount)
@@ -76,6 +86,24 @@ router.post("/webhook", async (req, res) => {
         await prisma.payment.update({ where: { id: paymentHit.id }, data: { bankVerified: true } });
         await prisma.bankSms.update({ where: { id: record.id }, data: { status: "matched", matchedUserId: paymentHit.userId } });
         matched = true;
+
+        let to = paymentHit.guestEmail;
+        let name = paymentHit.guestName;
+        if (!to && paymentHit.userId) {
+          const donor = await prisma.user.findUnique({ where: { id: paymentHit.userId }, select: { name: true, email: true } });
+          to = donor?.email;
+          name = donor?.name;
+        }
+        if (to) {
+          let label = paymentHit.purpose === "vyawastha" ? "Vyawastha Shulk Renewal" : paymentHit.purpose === "donation" ? "Donation" : "Campaign donation";
+          if (paymentHit.purpose === "campaign" && paymentHit.campaignId) {
+            const campaign = await prisma.campaign.findUnique({ where: { id: paymentHit.campaignId }, select: { title: true } });
+            if (campaign) label = `Campaign: ${campaign.title}`;
+          }
+          sendPaymentVerifiedEmail({ to, name, amount: paymentHit.amount, label, transactionId: paymentHit.transactionId }).catch((err) =>
+            console.error("[BankSms] verified email failed:", err)
+          );
+        }
       }
     }
   }
