@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
  *
  * `options`: string[]
  */
-export default function TypeaheadInput({ options, value, onChange, placeholder, className = "", disabled = false }) {
+export default function TypeaheadInput({ options, value, onChange, placeholder, className = "", disabled = false, otherLabel }) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState(null);
   const inputRef = useRef(null);
@@ -72,7 +72,7 @@ export default function TypeaheadInput({ options, value, onChange, placeholder, 
       />
 
       {open &&
-        filtered.length > 0 &&
+        (filtered.length > 0 || otherLabel) &&
         coords &&
         createPortal(
           <div
@@ -93,6 +93,19 @@ export default function TypeaheadInput({ options, value, onChange, placeholder, 
                 {o}
               </button>
             ))}
+            {otherLabel && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChange("");
+                  setOpen(true);
+                  inputRef.current?.focus();
+                }}
+                className="flex w-full items-center gap-2 border-t border-ink/10 px-3 py-2 text-left text-sm font-semibold text-saffron hover:bg-saffron/10"
+              >
+                {otherLabel}
+              </button>
+            )}
           </div>,
           document.body
         )}

@@ -105,6 +105,7 @@ export default function OfficialsPage() {
                   setDivision("");
                 }}
                 placeholder={t("officials.filterStateOther")}
+                otherLabel={t("officials.other")}
               />
             </label>
             <label className="block text-sm">

@@ -466,6 +466,7 @@ export default function AdminOfficialsPage() {
               value={form.state}
               onChange={(v) => setForm({ ...form, state: v, division: "", districtId: "" })}
               placeholder="Type or pick a state…"
+              otherLabel="Other — type a new state"
             />
             <p className="mt-1 text-xs text-ink/45">Not listed? Just type the new state name.</p>
           </label>
@@ -480,6 +481,7 @@ export default function AdminOfficialsPage() {
                 onChange={(v) => setForm({ ...form, division: v, districtId: "" })}
                 placeholder={form.state ? "Type or pick a division…" : "Pick a state first"}
                 disabled={!form.state}
+                otherLabel={form.state ? "Other — type a new division" : undefined}
               />
             </label>
             <label className="text-sm sm:col-span-2">
