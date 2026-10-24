@@ -30,6 +30,7 @@ export default function DonateCampaignPage() {
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
+  const [imageOpen, setImageOpen] = useState(false);
 
   useEffect(() => {
     setLoggedIn(Boolean(getToken()));
@@ -154,9 +155,37 @@ export default function DonateCampaignPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       {campaign.imageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={assetUrl(campaign.imageUrl)} alt="" className="mb-6 h-56 w-full rounded-xl object-cover sm:h-72" />
+        <button
+          type="button"
+          onClick={() => setImageOpen(true)}
+          className="mb-6 block w-full cursor-zoom-in"
+          aria-label={t("donate.viewFullImage")}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={assetUrl(campaign.imageUrl)} alt="" className="h-56 w-full rounded-xl object-cover sm:h-72" />
+        </button>
       )}
+
+      {imageOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/80 p-4"
+          onClick={() => setImageOpen(false)}
+        >
+          <div className="max-h-[90vh] max-w-4xl overflow-auto rounded-xl bg-white p-3" onClick={(e) => e.stopPropagation()}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={assetUrl(campaign.imageUrl)} alt="" className="mx-auto max-h-[80vh] w-auto rounded-lg" />
+            <div className="flex justify-end pt-3">
+              <button
+                onClick={() => setImageOpen(false)}
+                className="rounded-md border border-ink/20 px-3 py-1 text-sm font-semibold text-ink"
+              >
+                {t("donate.closeImage")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">{campaign.title}</h1>
       <p className="mt-3 whitespace-pre-line text-ink/70">{campaign.description}</p>
 

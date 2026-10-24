@@ -885,7 +885,9 @@ export const TRANSLATIONS = {
   "donate.successHintGuest": {
     hi: "आपका दान सफलतापूर्वक दर्ज हो गया है। रसीद आपके ईमेल पर भेज दी गई है।",
     en: "Your donation has been recorded successfully. A receipt has been sent to your email."
-  }
+  },
+  "donate.viewFullImage": { hi: "पूरी तस्वीर देखें", en: "View full image" },
+  "donate.closeImage": { hi: "बंद करें", en: "Close" }
 };
 
 export function getTranslation(key, lang) {
