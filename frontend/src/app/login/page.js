@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -42,7 +43,23 @@ export default function LoginPage() {
         </div>
         <div>
           <label className="label">{t("login.password")}</label>
-          <input required type="password" className="input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <div className="relative">
+            <input
+              required
+              type={showPassword ? "text" : "password"}
+              className="input pr-12"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink/50 hover:text-ink"
+              tabIndex={-1}
+            >
+              {showPassword ? t("login.hidePassword") : t("login.showPassword")}
+            </button>
+          </div>
         </div>
 
         {error && <p className="text-sm font-semibold text-red-600">{error}</p>}

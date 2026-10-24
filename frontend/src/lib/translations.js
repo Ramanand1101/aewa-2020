@@ -165,6 +165,8 @@ export const TRANSLATIONS = {
   "login.subtitle": { hi: "अपने सदस्य खाते में लॉगिन करें।", en: "Log in to your member account." },
   "login.identifier": { hi: "ईमेल या मोबाइल नंबर", en: "Email or Mobile Number" },
   "login.password": { hi: "पासवर्ड", en: "Password" },
+  "login.showPassword": { hi: "दिखाएँ", en: "Show" },
+  "login.hidePassword": { hi: "छुपाएँ", en: "Hide" },
   "login.submit": { hi: "Login", en: "Login" },
   "login.submitting": { hi: "लॉगिन हो रहा है...", en: "Logging in..." },
   "login.noAccount": { hi: "खाता नहीं है?", en: "Don't have an account?" },
