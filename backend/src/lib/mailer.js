@@ -1,4 +1,5 @@
 const nodemailer = require("nodemailer");
+const { buildReceiptPdfBuffer } = require("./receiptPdf");
 
 // Gmail SMTP via an App Password (GMAIL_USER/GMAIL_APP_PASSWORD in .env) —
 // not a regular account password; generate one at
@@ -29,10 +30,19 @@ async function sendDonationReceiptEmail({ to, name, amount, campaignTitle, trans
     console.warn("[Mailer] GMAIL_USER/GMAIL_APP_PASSWORD not configured — skipping receipt email to", to);
     return;
   }
+  const pdfBuffer = await buildReceiptPdfBuffer({
+    srNo,
+    name,
+    amount,
+    campaignTitle,
+    transactionId,
+    date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+  });
   await t.sendMail({
     from: `"AEWA" <${process.env.GMAIL_USER}>`,
     to,
     subject: `दान रसीद / Donation Receipt — ${campaignTitle}`,
+    attachments: [{ filename: `AEWA-Receipt-${srNo}.pdf`, content: pdfBuffer, contentType: "application/pdf" }],
     html: `
       <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#20392b">
         <h2 style="margin:0 0 8px">धन्यवाद, ${escapeHtml(name)}!</h2>
@@ -43,6 +53,7 @@ async function sendDonationReceiptEmail({ to, name, amount, campaignTitle, trans
           <tr><td style="padding:6px 0;color:#777">Amount</td><td style="padding:6px 0;font-weight:bold;text-align:right">${fmtINR(amount)}</td></tr>
           <tr><td style="padding:6px 0;color:#777">Transaction ID</td><td style="padding:6px 0;font-weight:bold;text-align:right">${escapeHtml(transactionId)}</td></tr>
         </table>
+        <p style="margin-top:16px;color:#666;font-size:13px">A PDF copy of this receipt is attached.</p>
         <p style="margin-top:24px;color:#999;font-size:12px">Agriculture Employee Association (AEWA)</p>
       </div>
     `
