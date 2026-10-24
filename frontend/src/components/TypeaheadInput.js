@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
  *
  * `options`: string[]
  */
-export default function TypeaheadInput({ options, value, onChange, placeholder, className = "" }) {
+export default function TypeaheadInput({ options, value, onChange, placeholder, className = "", disabled = false }) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState(null);
   const inputRef = useRef(null);
@@ -59,9 +59,10 @@ export default function TypeaheadInput({ options, value, onChange, placeholder, 
     <div className="relative">
       <input
         ref={inputRef}
-        className={`input ${className}`}
+        className={`input ${className} ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
         value={value}
         placeholder={placeholder}
+        disabled={disabled}
         onChange={(e) => {
           onChange(e.target.value);
           setOpen(true);

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { apiFetch, assetUrl } from "@/lib/api";
 import CustomSelect from "@/components/CustomSelect";
+import TypeaheadInput from "@/components/TypeaheadInput";
 import LeafLoader from "@/components/LeafLoader";
 import LeadershipCarousel from "@/components/LeadershipCarousel";
 
@@ -96,14 +97,14 @@ export default function OfficialsPage() {
           <div className="mt-4 space-y-4">
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-ink/70">{t("officials.filterState")}</span>
-              <CustomSelect
-                options={states.map((s) => ({ value: s, label: s }))}
+              <TypeaheadInput
+                options={states}
                 value={state}
                 onChange={(v) => {
                   setState(v);
                   setDivision("");
                 }}
-                placeholder="All"
+                placeholder={t("officials.filterStateOther")}
               />
             </label>
             <label className="block text-sm">

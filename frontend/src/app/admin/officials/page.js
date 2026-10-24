@@ -5,6 +5,7 @@ import Link from "next/link";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn } from "@/components/admin/ui";
 import CustomSelect from "@/components/CustomSelect";
+import TypeaheadInput from "@/components/TypeaheadInput";
 import LeafLoader from "@/components/LeafLoader";
 
 const BLANK = { name: "", designation: "", phone: "", whatsapp: "", email: "", state: "", division: "", districtId: "", categoryId: "" };
@@ -97,6 +98,9 @@ export default function AdminOfficialsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [newDistrictName, setNewDistrictName] = useState("");
+  const [addingDistrict, setAddingDistrict] = useState(false);
+  const [districtError, setDistrictError] = useState("");
 
   const [search, setSearch] = useState("");
 
@@ -273,6 +277,26 @@ export default function AdminOfficialsPage() {
       )
     : officials;
 
+  async function addDistrict() {
+    const name = newDistrictName.trim();
+    if (!name) return;
+    setAddingDistrict(true);
+    setDistrictError("");
+    try {
+      const res = await apiFetch("/api/locations/districts", {
+        method: "POST",
+        body: JSON.stringify({ name, state: form.state, division: form.division || undefined })
+      });
+      setDistricts((prev) => [...prev, res.district].sort((a, b) => a.name.localeCompare(b.name)));
+      setForm((f) => ({ ...f, districtId: res.district._id }));
+      setNewDistrictName("");
+    } catch (err) {
+      setDistrictError(err.message || "Could not add district");
+    } finally {
+      setAddingDistrict(false);
+    }
+  }
+
   async function remove(id) {
     if (!window.confirm("Delete this official?")) return;
     setBusyId(id);
@@ -437,23 +461,24 @@ export default function AdminOfficialsPage() {
         {!isNoLocationCategory && (
           <label className="text-sm">
             <span className="mb-1 block font-medium text-ink/70">State *</span>
-            <CustomSelect
-              options={states.map((s) => ({ value: s, label: s }))}
+            <TypeaheadInput
+              options={states}
               value={form.state}
               onChange={(v) => setForm({ ...form, state: v, division: "", districtId: "" })}
-              placeholder="-- Select --"
+              placeholder="Type or pick a state…"
             />
+            <p className="mt-1 text-xs text-ink/45">Not listed? Just type the new state name.</p>
           </label>
         )}
         {!isNoLocationCategory && !isStatePresident && (
           <>
             <label className="text-sm">
               <span className="mb-1 block font-medium text-ink/70">Division (optional)</span>
-              <CustomSelect
-                options={divisions.map((d) => ({ value: d, label: d }))}
+              <TypeaheadInput
+                options={divisions}
                 value={form.division}
                 onChange={(v) => setForm({ ...form, division: v, districtId: "" })}
-                placeholder="Whole state"
+                placeholder={form.state ? "Type or pick a division…" : "Pick a state first"}
                 disabled={!form.state}
               />
             </label>
@@ -466,6 +491,25 @@ export default function AdminOfficialsPage() {
                 placeholder="Whole division/state"
                 disabled={!form.state}
               />
+              {form.state && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <input
+                    value={newDistrictName}
+                    onChange={(e) => setNewDistrictName(e.target.value)}
+                    placeholder="New district name…"
+                    className="input flex-1"
+                  />
+                  <button
+                    type="button"
+                    onClick={addDistrict}
+                    disabled={addingDistrict || !newDistrictName.trim()}
+                    className={btn("ghost") + " !px-3 !py-1.5 text-xs"}
+                  >
+                    {addingDistrict ? "Adding…" : "+ Add district"}
+                  </button>
+                </div>
+              )}
+              {districtError && <p className="mt-1 text-xs font-semibold text-red-600">{districtError}</p>}
             </label>
           </>
         )}

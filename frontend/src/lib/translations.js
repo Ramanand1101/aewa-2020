@@ -496,6 +496,7 @@ export const TRANSLATIONS = {
   "officials.resultSingular": { hi: "पदाधिकारी मिला", en: "official found" },
   "officials.resultPlural": { hi: "पदाधिकारी मिले", en: "officials found" },
   "officials.filterState": { hi: "राज्य", en: "State" },
+  "officials.filterStateOther": { hi: "राज्य चुनें या टाइप करें…", en: "Pick a state or type your own…" },
   "officials.filterDivision": { hi: "मंडल", en: "Division" },
   "officials.filterDistrict": { hi: "जिला", en: "District" },
   "officials.empty": { hi: "इस क्षेत्र में अभी कोई पदाधिकारी सूचीबद्ध नहीं है।", en: "No officials listed for this area yet." },
