@@ -1,4 +1,5 @@
-// Districts of the states bordering Uttar Pradesh. Sourced from the
+// Districts of the states bordering Uttar Pradesh, plus a couple of other
+// states AEWA has members in (e.g. West Bengal). Sourced from the
 // districts.nic.in-derived open dataset (github.com/sab99r/Indian-States-And-Districts).
 // District-level reorganisations happen occasionally (e.g. Chhattisgarh 2022,
 // Rajasthan 2023) — spot-check against a current source before relying on this
@@ -58,5 +59,14 @@ module.exports = {
     "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa", "Samastipur", "Saran",
     "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali",
     "West Champaran"
+  ],
+  // Not a UP neighbour, but AEWA has members there too — added on request,
+  // same idempotent-upsert data path as the actual neighbouring states above.
+  "West Bengal": [
+    "Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur",
+    "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong",
+    "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas",
+    "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman",
+    "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"
   ]
 };
