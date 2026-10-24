@@ -94,6 +94,15 @@ const STATE_DIVISIONS = {
     Kolhan: ["East Singhbhum", "Seraikela-Kharsawan", "West Singhbhum"],
     "South Chotanagpur": ["Ranchi", "Khunti", "Gumla", "Simdega", "Lohardaga"],
     "Santhal Pargana": ["Dumka", "Deoghar", "Godda", "Sahibganj", "Pakur", "Jamtara"]
+  },
+
+  // Standard 5-division structure.
+  "West Bengal": {
+    Presidency: ["Kolkata", "Howrah", "Hooghly", "North 24 Parganas", "South 24 Parganas", "Nadia", "Murshidabad"],
+    Burdwan: ["Paschim Bardhaman", "Purba Bardhaman", "Birbhum", "Bankura", "Purulia"],
+    Jalpaiguri: ["Jalpaiguri", "Darjeeling", "Kalimpong", "Alipurduar", "Cooch Behar"],
+    Malda: ["Malda", "Uttar Dinajpur", "Dakshin Dinajpur"],
+    Medinipur: ["Purba Medinipur", "Paschim Medinipur", "Jhargram"]
   }
 };
 
