@@ -76,6 +76,26 @@ router.post("/", requireAuth, async (req, res) => {
       });
     }
 
+    // A member donating to a campaign gets the same emailed receipt a guest
+    // donor does — everyone who put in for this cause should get proof of
+    // it in their inbox, not just whoever didn't have an account.
+    if (purpose === "campaign") {
+      prisma.user
+        .findUnique({ where: { id: req.user.id }, select: { name: true, email: true } })
+        .then((donor) => {
+          if (!donor?.email) return;
+          return sendDonationReceiptEmail({
+            to: donor.email,
+            name: donor.name,
+            amount: payment.amount,
+            campaignTitle: campaign.title,
+            transactionId: txn,
+            srNo: payment.srNo
+          });
+        })
+        .catch((err) => console.error("[Payments] member receipt email failed:", err));
+    }
+
     res.json({ payment: withMongoIds(payment) });
   } catch (err) {
     console.error("[Payments] create failed:", err);
@@ -85,9 +105,8 @@ router.post("/", requireAuth, async (req, res) => {
 
 // Public: a non-member donates to a campaign. No User row to attach to, so
 // name/phone/email are captured on the Payment row itself (guestName/Phone/
-// Email) and a receipt is emailed immediately on submit — a member's receipt
-// instead lives in their dashboard, so this is the only payment path that
-// sends email.
+// Email) and a receipt is emailed immediately on submit, same as a logged-in
+// member's campaign donation above.
 router.post("/guest", async (req, res) => {
   try {
     const { campaignId, screenshotUrl, transactionId, transactionIdCandidates, amount, ocrVerified, guestName, guestPhone, guestEmail } =
