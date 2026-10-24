@@ -162,7 +162,11 @@ export default function DonateCampaignPage() {
           aria-label={t("donate.viewFullImage")}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={assetUrl(campaign.imageUrl)} alt="" className="h-56 w-full rounded-xl object-cover sm:h-72" />
+          <img
+            src={assetUrl(campaign.imageUrl)}
+            alt=""
+            className="h-56 w-full rounded-xl bg-mist object-contain sm:h-72"
+          />
         </button>
       )}
 
