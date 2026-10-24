@@ -61,6 +61,8 @@ router.get(
             amount: true,
             transactionId: true,
             createdAt: true,
+            guestName: true,
+            guestPhone: true,
             user: {
               select: {
                 name: true,
@@ -95,13 +97,13 @@ router.get(
       const donations = scoped
         .map((p) => ({
           id: p.id,
-          donorName: p.user?.name || "Unknown",
+          donorName: p.user?.name || p.guestName || "Unknown",
           membershipId: p.user?.membershipId || "",
-          phone: p.user?.phone || "",
+          phone: p.user?.phone || p.guestPhone || "",
           headQuarter: p.user?.headQuarter || "",
           companyName: p.user?.companyName || "",
           designation: p.user?.designation || "",
-          district: p.user?.postingDistrict?.name || "Unknown",
+          district: p.user?.postingDistrict?.name || (p.guestName ? "Guest" : "Unknown"),
           amount: p.amount || 0,
           transactionId: p.transactionId || "",
           date: p.createdAt

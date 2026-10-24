@@ -870,7 +870,22 @@ export const TRANSLATIONS = {
     hi: "किसी भी राशि से इस अभियान में योगदान दें।",
     en: "Contribute any amount toward this campaign."
   },
-  "donate.needAll": { hi: "कृपया राशि, स्क्रीनशॉट और ट्रांज़ेक्शन आईडी भरें।", en: "Please fill in the amount, screenshot, and transaction ID." }
+  "donate.needAll": { hi: "कृपया राशि, स्क्रीनशॉट और ट्रांज़ेक्शन आईडी भरें।", en: "Please fill in the amount, screenshot, and transaction ID." },
+  "donate.guestHint": {
+    hi: "सदस्य नहीं हैं? कोई बात नहीं — नीचे अपना विवरण भरें और दान करें।",
+    en: "Not a member? No problem — fill in your details below and donate."
+  },
+  "donate.guestName": { hi: "पूरा नाम *", en: "Full name *" },
+  "donate.guestPhone": { hi: "फ़ोन नंबर *", en: "Phone number *" },
+  "donate.guestEmail": { hi: "ईमेल पता * (रसीद यहाँ भेजी जाएगी)", en: "Email address * (receipt will be sent here)" },
+  "donate.guestNeedAll": {
+    hi: "कृपया अपना नाम, फ़ोन नंबर और ईमेल पता भरें।",
+    en: "Please fill in your name, phone number, and email address."
+  },
+  "donate.successHintGuest": {
+    hi: "आपका दान सफलतापूर्वक दर्ज हो गया है। रसीद आपके ईमेल पर भेज दी गई है।",
+    en: "Your donation has been recorded successfully. A receipt has been sent to your email."
+  }
 };
 
 export function getTranslation(key, lang) {

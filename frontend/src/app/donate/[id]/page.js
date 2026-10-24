@@ -27,6 +27,9 @@ export default function DonateCampaignPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
+  const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
 
   useEffect(() => {
     setLoggedIn(Boolean(getToken()));
@@ -52,20 +55,40 @@ export default function DonateCampaignPage() {
       setErr(t("donate.needAll"));
       return;
     }
+    if (!loggedIn && (!guestName.trim() || !guestPhone.trim() || !guestEmail.trim())) {
+      setErr(t("donate.guestNeedAll"));
+      return;
+    }
     setBusy(true);
     setErr("");
     try {
-      await apiFetch("/api/payments", {
-        method: "POST",
-        body: JSON.stringify({
-          purpose: "campaign",
-          campaignId: id,
-          screenshotUrl,
-          transactionId: txn.trim(),
-          amount: Number(amount),
-          ocrVerified
-        })
-      });
+      if (loggedIn) {
+        await apiFetch("/api/payments", {
+          method: "POST",
+          body: JSON.stringify({
+            purpose: "campaign",
+            campaignId: id,
+            screenshotUrl,
+            transactionId: txn.trim(),
+            amount: Number(amount),
+            ocrVerified
+          })
+        });
+      } else {
+        await apiFetch("/api/payments/guest", {
+          method: "POST",
+          body: JSON.stringify({
+            campaignId: id,
+            screenshotUrl,
+            transactionId: txn.trim(),
+            amount: Number(amount),
+            ocrVerified,
+            guestName: guestName.trim(),
+            guestPhone: guestPhone.trim(),
+            guestEmail: guestEmail.trim()
+          })
+        });
+      }
       setDone(true);
     } catch (e2) {
       setErr(e2.message || "Failed");
@@ -114,10 +137,16 @@ export default function DonateCampaignPage() {
           </svg>
         </div>
         <p className="mt-4 text-xl font-bold text-ink">{t("donate.successTitle")}</p>
-        <p className="mt-2 text-ink/60">{t("donate.successHint")}</p>
-        <Link href="/dashboard" className="btn-primary mt-6 inline-block px-6 py-2.5">
-          {t("donate.viewDashboard")}
-        </Link>
+        <p className="mt-2 text-ink/60">{loggedIn ? t("donate.successHint") : t("donate.successHintGuest")}</p>
+        {loggedIn ? (
+          <Link href="/dashboard" className="btn-primary mt-6 inline-block px-6 py-2.5">
+            {t("donate.viewDashboard")}
+          </Link>
+        ) : (
+          <Link href="/" className="btn-primary mt-6 inline-block px-6 py-2.5">
+            {t("donate.backHome")}
+          </Link>
+        )}
       </div>
     );
   }
@@ -151,40 +180,8 @@ export default function DonateCampaignPage() {
         )}
       </div>
 
-      {loggedIn === false ? (
-        <div className="mt-8 round-xl border border-ink/10 bg-white p-6 text-center shadow-sm">
-          <p className="font-bold text-ink">{t("donate.loginRequiredTitle")}</p>
-          <p className="mt-1 text-sm text-ink/60">{t("donate.loginRequiredHint")}</p>
-          <div className="mt-4 flex justify-center gap-3">
-            <Link href="/login" className="btn-primary px-5 py-2 text-sm">
-              {t("donate.login")}
-            </Link>
-            <Link href="/register" className="btn-outline px-5 py-2 text-sm">
-              {t("donate.register")}
-            </Link>
-          </div>
-        </div>
-      ) : loggedIn ? (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-start">
-          <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-6">
-            <h2 className="font-bold text-ink">{t("donate.formTitle")}</h2>
-            <form onSubmit={submit} className="mt-4 space-y-4">
-              <PaymentProofUpload
-                transactionId={txn}
-                onTransactionIdChange={setTxn}
-                onScreenshotUploaded={setScreenshotUrl}
-                onOcrVerifiedChange={setOcrVerified}
-                onDuplicateChange={setDup}
-                paidAmount={amount}
-                onPaidAmountChange={setAmount}
-              />
-              {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
-              <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
-                {busy ? t("donate.sending") : t("donate.submit")}
-              </button>
-            </form>
-          </div>
-
+      {loggedIn !== null && (
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.25fr] lg:items-start">
           <div className="round-xl border border-ink/10 bg-white p-5 text-center shadow-sm sm:p-6">
             <h2 className="font-bold text-ink">{t("donate.scanPay")}</h2>
             <p className="mt-1 text-xs text-ink/50">{t("donate.scanPayHint")}</p>
@@ -206,8 +203,63 @@ export default function DonateCampaignPage() {
               </div>
             )}
           </div>
+
+          <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="font-bold text-ink">{t("donate.formTitle")}</h2>
+            {loggedIn === false && (
+              <p className="font-hi mt-1 text-xs text-ink/60">
+                {t("donate.guestHint")}{" "}
+                <Link href="/login" className="font-semibold text-saffron underline">
+                  {t("donate.login")}
+                </Link>
+              </p>
+            )}
+            <form onSubmit={submit} className="mt-4 space-y-4">
+              {loggedIn === false && (
+                <>
+                  <div>
+                    <label className="label">{t("donate.guestName")}</label>
+                    <input required className="input" value={guestName} onChange={(e) => setGuestName(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="label">{t("donate.guestPhone")}</label>
+                    <input
+                      required
+                      type="tel"
+                      className="input"
+                      value={guestPhone}
+                      onChange={(e) => setGuestPhone(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="label">{t("donate.guestEmail")}</label>
+                    <input
+                      required
+                      type="email"
+                      className="input"
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                    />
+                  </div>
+                </>
+              )}
+              <PaymentProofUpload
+                transactionId={txn}
+                onTransactionIdChange={setTxn}
+                onScreenshotUploaded={setScreenshotUrl}
+                onOcrVerifiedChange={setOcrVerified}
+                onDuplicateChange={setDup}
+                paidAmount={amount}
+                onPaidAmountChange={setAmount}
+              />
+              {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
+              <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
+                {busy ? t("donate.sending") : t("donate.submit")}
+              </button>
+            </form>
+          </div>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

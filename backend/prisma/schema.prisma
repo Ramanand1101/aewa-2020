@@ -461,8 +461,10 @@ model Payment {
   // from the last one issued. Backed by a real Postgres sequence (payments
   // never lose a number just because a transaction rolled back elsewhere).
   srNo          Int            @unique @default(autoincrement())
-  userId        String
-  user          User           @relation(fields: [userId], references: [id])
+  // Null for a guest campaign donation (see guestName/guestPhone/guestEmail
+  // below) — every other purpose still always carries a userId.
+  userId        String?
+  user          User?          @relation(fields: [userId], references: [id])
   purpose       PaymentPurpose
   screenshotUrl String?
   transactionId String?
@@ -475,6 +477,11 @@ model Payment {
   // Only set when purpose = campaign — which cause this donation went toward.
   campaignId    String?
   campaign      Campaign?      @relation(fields: [campaignId], references: [id])
+  // Set only on a guest (non-member) campaign donation, in place of userId —
+  // this is the only path where a Payment isn't tied to a User row.
+  guestName     String?
+  guestPhone    String?
+  guestEmail    String?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 

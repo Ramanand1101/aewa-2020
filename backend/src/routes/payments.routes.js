@@ -3,6 +3,9 @@ const prisma = require("../prisma");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
+const { sendDonationReceiptEmail } = require("../lib/mailer");
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const router = express.Router();
 const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admin"];
@@ -86,6 +89,69 @@ router.post("/", requireAuth, async (req, res) => {
     res.json({ payment: withMongoIds(payment) });
   } catch (err) {
     console.error("[Payments] create failed:", err);
+    res.status(500).json({ error: "सर्वर त्रुटि, कृपया पुनः प्रयास करें." });
+  }
+});
+
+// Public: a non-member donates to a campaign. No User row to attach to, so
+// name/phone/email are captured on the Payment row itself (guestName/Phone/
+// Email) and a receipt is emailed immediately on submit — a member's receipt
+// instead lives in their dashboard, so this is the only payment path that
+// sends email.
+router.post("/guest", async (req, res) => {
+  try {
+    const { campaignId, screenshotUrl, transactionId, amount, ocrVerified, guestName, guestPhone, guestEmail } = req.body || {};
+    if (!campaignId) return res.status(400).json({ error: "campaignId is required for a campaign donation." });
+    const campaign = await prisma.campaign.findUnique({ where: { id: campaignId } });
+    if (!campaign || campaign.status !== "active") {
+      return res.status(400).json({ error: "This campaign is no longer accepting donations." });
+    }
+
+    const name = String(guestName || "").trim();
+    const phone = String(guestPhone || "").trim();
+    const email = String(guestEmail || "").trim();
+    if (!name || !phone || !email) {
+      return res.status(400).json({ error: "कृपया नाम, फ़ोन नंबर और ईमेल भरें (Please fill in your name, phone number and email)." });
+    }
+    if (!EMAIL_RE.test(email)) {
+      return res.status(400).json({ error: "कृपया एक मान्य ईमेल पता दर्ज करें (Please enter a valid email address)." });
+    }
+    if (!screenshotUrl || !String(transactionId || "").trim()) {
+      return res.status(400).json({ error: "Payment screenshot and transaction ID are required." });
+    }
+
+    const txn = String(transactionId).trim();
+    if (await isTxnTaken(txn)) {
+      return res.status(409).json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
+    }
+
+    const payment = await prisma.payment.create({
+      data: {
+        purpose: "campaign",
+        campaignId: campaign.id,
+        screenshotUrl,
+        transactionId: txn,
+        amount: amount !== undefined && amount !== null && amount !== "" ? Number(amount) : null,
+        ocrVerified: Boolean(ocrVerified),
+        bankVerified: false,
+        guestName: name,
+        guestPhone: phone,
+        guestEmail: email
+      }
+    });
+
+    sendDonationReceiptEmail({
+      to: email,
+      name,
+      amount: payment.amount,
+      campaignTitle: campaign.title,
+      transactionId: txn,
+      srNo: payment.srNo
+    }).catch((err) => console.error("[Payments] guest receipt email failed:", err));
+
+    res.json({ payment: withMongoIds(payment) });
+  } catch (err) {
+    console.error("[Payments] guest create failed:", err);
     res.status(500).json({ error: "सर्वर त्रुटि, कृपया पुनः प्रयास करें." });
   }
 });
