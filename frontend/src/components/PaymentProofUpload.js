@@ -43,22 +43,40 @@ function extractTransactionIdCandidates(text) {
 // after a currency symbol or an "Amount"/"Paid" label (works across GPay/
 // PhonePe/Paytm/BHIM wording). Ignores amounts that are implausibly large
 // (e.g. a phone number or UTR digit run the currency regex mis-grabbed).
+// A captured number token can mix "," and "." as group separators — Tesseract
+// routinely misreads the comma in a thousands amount like "2,099" as a
+// period, which would otherwise look like a 3-digit decimal tail and get
+// silently dropped. Only treat a trailing group as paise (decimal) when it's
+// exactly 2 digits long and there's more than one group; anything else
+// (3-digit groups, Indian 2-digit lakh/crore groups followed by a further
+// group, or no separator at all) is kept as part of the integer rupee amount.
+function normalizeAmountToken(raw) {
+  const groups = String(raw)
+    .split(/[.,]/)
+    .filter((g) => g.length > 0);
+  if (groups.length === 0) return NaN;
+  const last = groups[groups.length - 1];
+  const isDecimalTail = groups.length > 1 && last.length === 2;
+  const intGroups = isDecimalTail ? groups.slice(0, -1) : groups;
+  return parseInt(intGroups.join(""), 10);
+}
+
 function extractAmountCandidates(text) {
   const found = [];
   const seen = new Set();
   const add = (raw) => {
-    const num = parseInt(String(raw).replace(/[^\d]/g, ""), 10);
+    const num = normalizeAmountToken(raw);
     if (num > 0 && num < 1000000 && !seen.has(num)) {
       seen.add(num);
       found.push(num);
     }
   };
 
-  const currencyPattern = /(?:₹|Rs\.?|INR)\s*([\d,]+(?:\.\d{1,2})?)/gi;
+  const currencyPattern = /(?:₹|Rs\.?|INR)\s*(\d[\d,.]*)/gi;
   let m;
   while ((m = currencyPattern.exec(text))) add(m[1]);
 
-  const labelPattern = /(?:Amount(?:\s*Paid)?|Paid|Total)[:\s]*₹?\s*([\d,]+(?:\.\d{1,2})?)/gi;
+  const labelPattern = /(?:Amount(?:\s*Paid)?|Paid|Total)[:\s]*₹?\s*(\d[\d,.]*)/gi;
   while ((m = labelPattern.exec(text))) add(m[1]);
 
   // Phone-camera OCR very often mangles the ₹ glyph into noise or drops it
@@ -67,7 +85,7 @@ function extractAmountCandidates(text) {
   // receipt phrasing (works across GPay/PhonePe/Paytm) for the first digit
   // run after the keyword, symbol or not.
   const contextPattern =
-    /(?:Paid\s*to|Debited\s*from|Credited\s*to|You\s*paid|You\s*received|Sent\s*to|Received\s*from)\b[\s\S]{0,40}?([\d,]+(?:\.\d{1,2})?)(?=\s|$)/gi;
+    /(?:Paid\s*to|Debited\s*from|Credited\s*to|You\s*paid|You\s*received|Sent\s*to|Received\s*from)\b[\s\S]{0,40}?(\d[\d,.]*)(?=\s|$)/gi;
   while ((m = contextPattern.exec(text))) add(m[1]);
 
   // Last resort: every UPI app (GPay, PhonePe, Paytm, BHIM) leads with the
@@ -78,7 +96,7 @@ function extractAmountCandidates(text) {
   // number with a bit of symbol noise around it.
   if (found.length === 0) {
     const firstLine = (text.split(/\r?\n/).find((l) => l.trim()) || "").trim();
-    const solo = firstLine.match(/^[^\d]{0,3}([\d,]{1,7}(?:\.\d{1,2})?)[^\d]{0,3}$/);
+    const solo = firstLine.match(/^[^\d]{0,3}(\d[\d,.]{0,8})[^\d]{0,3}$/);
     if (solo) add(solo[1]);
   }
 
