@@ -62,8 +62,8 @@ function AwarenessCard({ post }) {
   const hasMore = blocks.length > visibleBlocks.length;
 
   return (
-    <article className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
-      <div className="border-b border-ink/[0.06] bg-gradient-to-r from-saffron/10 to-transparent px-5 py-4 sm:px-6">
+    <article>
+      <div className="border-b border-ink/10 pb-4">
         <h3 className="font-serif text-xl font-bold leading-snug text-ink sm:text-2xl">{title}</h3>
         {(post.author || authorTitle) && (
           <p className="font-hi mt-1.5 text-xs font-semibold uppercase tracking-wide text-saffron">
@@ -71,7 +71,7 @@ function AwarenessCard({ post }) {
           </p>
         )}
       </div>
-      <div className="font-hi px-5 py-5 sm:px-6">
+      <div className="font-hi pt-5">
         {visibleBlocks.map((b, i) => (
           <Block key={i} block={b} />
         ))}
@@ -117,7 +117,7 @@ export default function AwarenessSection() {
           <p className="font-hi mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink/65">{t("home2.awareness.subheading")}</p>
         </div>
 
-        <div className={`mx-auto mt-10 grid gap-6 ${posts.length === 1 ? "max-w-3xl" : "max-w-5xl lg:grid-cols-2"}`}>
+        <div className="mt-10 space-y-12">
           {posts.map((p) => (
             <AwarenessCard key={p._id} post={p} />
           ))}
