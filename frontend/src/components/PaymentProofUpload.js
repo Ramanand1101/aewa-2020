@@ -66,6 +66,9 @@ function normalizeAmountToken(raw) {
 // never newlines, so two numbers on separate lines are never glued together.
 const AMOUNT_TOKEN = String.raw`\d+(?: ?[,.] ?\d+| \d{3}(?![\d,.]))*`;
 
+// What a mangled ₹ glyph most often comes out as in Tesseract's output.
+const RUPEE_NOISE = "[2%zZ<€]";
+
 // The category fee written with any (or no) separator/space between its
 // digits and no other digit touching either end — e.g. 2099 matches "2,099",
 // "2, 099", "2.099" and "2 099", but not the "2099" buried inside a UTR.
@@ -76,7 +79,10 @@ function containsAmount(text, amount) {
   // An optional 2-digit paise tail ("2,099.00") still counts as the fee.
   // `(?:^|[^\d,.])` rather than a lookbehind: iOS Safari before 16.4 throws
   // on lookbehind regexes, and this runs on every render.
-  return new RegExp(`(?:^|[^\\d,.])${body}(?:[.,]\\d{2})?(?![\\d]|[,.]\\d)`).test(text);
+  // Tesseract very often reads the ₹ glyph as a "2" (or "%", "z", "<")
+  // stuck to the amount — "₹2,099" comes out as "22,099" — so one such
+  // character is allowed between the boundary and the digits.
+  return new RegExp(`(?:^|[^\\d,.])${RUPEE_NOISE}?${body}(?:[.,]\\d{2})?(?![\\d]|[,.]\\d)`).test(text);
 }
 
 function extractAmountCandidates(text, expectedAmount) {
@@ -98,7 +104,7 @@ function extractAmountCandidates(text, expectedAmount) {
   // it, however OCR spaced or punctuated the digits.
   if (expectedAmount && containsAmount(text, expectedAmount)) add(String(expectedAmount));
 
-  const currencyPattern = new RegExp(`(?:₹|Rs\\.?|INR) ?(${AMOUNT_TOKEN})`, "gi");
+  const currencyPattern = new RegExp(`(?:₹|Rs\\.?|INR|[%€]) ?(${AMOUNT_TOKEN})`, "gi");
   let m;
   while ((m = currencyPattern.exec(text))) add(m[1]);
 
@@ -122,10 +128,19 @@ function extractAmountCandidates(text, expectedAmount) {
   // matched (common; Tesseract's default English model reads ₹ poorly even
   // on a clean screenshot), take the first line if it's essentially just a
   // number with a bit of symbol noise around it.
+  // Not always literally the first line — a status bar, "Payment
+  // successful" banner or app name can come before it — so look through the
+  // first few non-empty lines.
   if (found.length === 0) {
-    const firstLine = (text.split(/\r?\n/).find((l) => l.trim()) || "").trim();
-    const solo = firstLine.match(/^[^\d]{0,3}(\d[\d,. ]{0,9})[^\d]{0,3}$/);
-    if (solo) add(solo[1]);
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 8);
+    for (const line of lines) {
+      const solo = line.match(/^[^\d]{0,3}(\d[\d,. ]{0,9})[^\d]{0,3}$/);
+      // a clock like "10:42" or a bare year isn't an amount
+      if (solo && !/\d:\d/.test(line)) {
+        add(solo[1]);
+        if (found.length) break;
+      }
+    }
   }
 
   return found;
@@ -190,9 +205,26 @@ function preprocessForOcr(dataUrl) {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const d = imgData.data;
+        let sum = 0;
+        let lo = 255;
+        let hi = 0;
         for (let i = 0; i < d.length; i += 4) {
           const gray = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
-          d[i] = d[i + 1] = d[i + 2] = gray;
+          d[i] = gray;
+          sum += gray;
+          if (gray < lo) lo = gray;
+          if (gray > hi) hi = gray;
+        }
+        // Tesseract wants dark text on a light page: a dark-mode receipt
+        // (light text on black, common in GPay/PhonePe) reads badly unless
+        // inverted. Also stretch the contrast so grey-on-grey text (the
+        // faded amount/ID lines some apps use) gets full black/white range.
+        const invert = sum / (d.length / 4) < 128;
+        const range = Math.max(1, hi - lo);
+        for (let i = 0; i < d.length; i += 4) {
+          let v = ((d[i] - lo) * 255) / range;
+          if (invert) v = 255 - v;
+          d[i] = d[i + 1] = d[i + 2] = v;
         }
         ctx.putImageData(imgData, 0, 0);
         resolve(canvas.toDataURL("image/png"));
@@ -450,7 +482,7 @@ export default function PaymentProofUpload({
               inputMode="numeric"
               pattern="\d*"
               placeholder="0"
-              className={`input ${amountLocked ? "cursor-not-allowed bg-ink/5 pl-9 text-ink/70" : ""} ${
+              className={`input ${amountLocked ? "cursor-not-allowed !bg-ink/5 !pl-10 text-ink/70" : ""} ${
                 amountTooLow ? "border-red-500" : amountMismatch ? "border-rust" : ""
               }`}
               value={paidAmount ?? ""}
