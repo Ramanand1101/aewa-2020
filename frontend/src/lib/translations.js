@@ -849,7 +849,7 @@ export const TRANSLATIONS = {
   "profilePhoto.error": { hi: "अपलोड असफल, पुनः प्रयास करें।", en: "Upload failed, please try again." },
 
   // Donation campaigns (admin-created causes shown on home page + dashboard)
-  "campaigns.homeTitle": { hi: "सक्रिय दान अभियान", en: "Active Campaigns" },
+  "campaigns.homeTitle": { hi: "सक्रिय सहयोग एवं सहभागिता", en: "Active Support & Participation" },
   "campaigns.homeSubtitle": {
     hi: "इन अभियानों में योगदान देकर ज़रूरतमंद सदस्यों की मदद करें।",
     en: "Support members in need by contributing to these active drives."
@@ -857,7 +857,7 @@ export const TRANSLATIONS = {
   "campaigns.donateNow": { hi: "अभी दान करें", en: "Donate Now" },
   "campaigns.raised": { hi: "अब तक जुटाया गया", en: "Raised so far" },
   "campaigns.goal": { hi: "लक्ष्य", en: "Goal" },
-  "campaigns.dashTitle": { hi: "सक्रिय दान अभियान", en: "Active Campaigns" },
+  "campaigns.dashTitle": { hi: "सक्रिय सहयोग एवं सहभागिता", en: "Active Support & Participation" },
   "campaigns.dashEmpty": { hi: "अभी कोई सक्रिय अभियान नहीं है।", en: "No active campaigns right now." },
   "donate.notFound": { hi: "यह अभियान नहीं मिला।", en: "This campaign could not be found." },
   "donate.closed": { hi: "यह अभियान अभी दान के लिए बंद है।", en: "This campaign is currently closed to donations." },
