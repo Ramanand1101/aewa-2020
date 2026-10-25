@@ -656,6 +656,7 @@ export const TRANSLATIONS = {
   "sahyogList.title": { hi: "Sahyog List", en: "Sahyog List" },
   "sahyogList.subtitle": { hi: "पारदर्शिता के लिए संस्था द्वारा दी गई सभी सहायता का विवरण यहां उपलब्ध है।", en: "For transparency, details of all assistance given by the organization are available here." },
   "sahyogList.totalDisbursed": { hi: "अब तक कुल वितरित सहयोग राशि", en: "Total sahyog amount disbursed so far" },
+  "sahyogList.totalCases": { hi: "अब तक कुल सहयोग मामले", en: "Total sahyog cases so far" },
   "sahyogList.loading": { hi: "लोड हो रहा है...", en: "Loading..." },
   "sahyogList.none": { hi: "अभी कोई सहयोग रिकॉर्ड उपलब्ध नहीं है।", en: "No sahyog records are available yet." },
   "sahyogList.district": { hi: "जिला:", en: "District:" },
