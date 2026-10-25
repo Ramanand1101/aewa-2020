@@ -67,22 +67,22 @@ function normalizeAmountToken(raw) {
 const AMOUNT_TOKEN = String.raw`\d+(?: ?[,.] ?\d+| \d{3}(?![\d,.]))*`;
 
 // What a mangled ₹ glyph most often comes out as in Tesseract's output.
-const RUPEE_NOISE = "[2%zZ<€]";
+const RUPEE_NOISE = "[127%zZ<€FX]";
 
 // The category fee written with any (or no) separator/space between its
 // digits and no other digit touching either end — e.g. 2099 matches "2,099",
 // "2, 099", "2.099" and "2 099", but not the "2099" buried inside a UTR.
-function containsAmount(text, amount) {
+function containsAmount(text, amount, allowRupeeNoise = true) {
   const digits = String(amount || "").replace(/\D/g, "");
   if (!digits) return false;
   const body = digits.split("").join("[ ,.]{0,2}");
   // An optional 2-digit paise tail ("2,099.00") still counts as the fee.
   // `(?:^|[^\d,.])` rather than a lookbehind: iOS Safari before 16.4 throws
   // on lookbehind regexes, and this runs on every render.
-  // Tesseract very often reads the ₹ glyph as a "2" (or "%", "z", "<")
-  // stuck to the amount — "₹2,099" comes out as "22,099" — so one such
+  // Tesseract very often reads the ₹ glyph as a "2" or "1" (or "%", "z",
+  // "F"…) stuck to the amount — "₹2,099" comes out as "22,099" — so one such
   // character is allowed between the boundary and the digits.
-  return new RegExp(`(?:^|[^\\d,.])${RUPEE_NOISE}?${body}(?:[.,]\\d{2})?(?![\\d]|[,.]\\d)`).test(text);
+  return new RegExp(`(?:^|[^\\d,.])${allowRupeeNoise ? `${RUPEE_NOISE}?` : ""}${body}(?:[.,]\\d{2})?(?![\\d]|[,.]\\d)`).test(text);
 }
 
 function extractAmountCandidates(text, expectedAmount) {
@@ -144,6 +144,43 @@ function extractAmountCandidates(text, expectedAmount) {
   }
 
   return found;
+}
+
+// Every UPI app shows the paid amount as the biggest text on the receipt,
+// so the tallest OCR line that is essentially just a number (with a bit of
+// ₹/symbol noise) is the amount — a much stronger signal than regexes over
+// the flattened text when the ₹ glyph gets mangled or the wording differs.
+function tallestAmountLine(blocks) {
+  let best = null;
+  for (const block of blocks || []) {
+    for (const para of block.paragraphs || []) {
+      for (const line of para.lines || []) {
+        const txt = (line.text || "").trim();
+        if (/\d:\d/.test(txt)) continue; // a clock, not an amount
+        const solo = txt.match(/^[^\d]{0,4}(\d[\d,. ]{0,10})[^\d]{0,4}$/);
+        if (!solo) continue;
+        const num = normalizeAmountToken(solo[1]);
+        if (!(num >= 10 && num < 1000000)) continue;
+        const h = line.bbox.y1 - line.bbox.y0;
+        if (!best || h > best.h) best = { h, num, raw: solo[1] };
+      }
+    }
+  }
+  return best;
+}
+
+// The big amount line with a mangled ₹ read as a leading digit ("12,099")
+// — if the receipt also shows the amount without that digit elsewhere (the
+// "Debited from … 2,099" row most apps have), that one is the real amount.
+function bigAmount(blocks, text) {
+  const best = tallestAmountLine(blocks);
+  if (!best) return null;
+  const digits = best.raw.replace(/\D/g, "");
+  if (digits.length > 2) {
+    const stripped = Number(digits.slice(1));
+    if (stripped >= 10 && containsAmount(text, stripped, false)) return stripped;
+  }
+  return best.num;
 }
 
 function fileToDataUrl(file) {
@@ -388,25 +425,39 @@ export default function PaymentProofUpload({
       setUploadStatus("uploaded");
 
       setOcrStatus("reading");
-      const [{ recognize }, ocrSource] = await Promise.all([
+      const [{ createWorker }, ocrSource] = await Promise.all([
         import("tesseract.js"),
         preprocessForOcr(fileDataUrl)
       ]);
-      const { data } = await recognize(ocrSource, "eng");
+      // A worker (not the one-shot recognize()) so the line layout comes
+      // back too — tallestAmountLine() needs each line's height.
+      const worker = await createWorker("eng");
+      let data;
+      try {
+        ({ data } = await worker.recognize(ocrSource, {}, { text: true, blocks: true }));
+      } finally {
+        worker.terminate();
+      }
       const text = data.text || "";
       setOcrText(text);
       setOcrStatus("done");
       const candidates = extractTransactionIdCandidates(text);
       setIdCandidates(candidates);
-      setShowIdPopup(candidates.length > 0);
+      // Fill the ID straight in — the first candidate is the one sitting
+      // after a "Transaction ID"/"UTR" label when there is one. The payer can
+      // still pick a different one via "View ID detected".
+      if (candidates.length > 0) onTransactionIdChange(candidates[0]);
 
       const amounts = extractAmountCandidates(text, expectedAmount);
+      const big = bigAmount(data.blocks, text);
+      if (big != null && !amounts.includes(big)) amounts.push(big);
       setAmountCandidates(amounts);
       if (amounts.length > 0) {
         // Prefer a candidate matching this category's expected fee (most
-        // likely the real one, not a stray number on the screenshot);
-        // otherwise take the first amount found near a currency symbol.
-        const best = amounts.find((a) => a === Number(expectedAmount)) ?? amounts[0];
+        // likely the real one, not a stray number on the screenshot); then
+        // the biggest number on the receipt; then the first amount found
+        // near a currency symbol.
+        const best = amounts.find((a) => a === Number(expectedAmount)) ?? big ?? amounts[0];
         setAutoFilledAmount(best);
         // Lock to whatever the screenshot shows — this is the anti-tamper
         // gate. A member can still unlock to fix a genuine OCR misread, but
