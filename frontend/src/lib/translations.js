@@ -4,6 +4,7 @@ export const TRANSLATIONS = {
   // Navbar
   "nav.orgName": { hi: "AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)", en: "AGRICULTURE EMPLOYEE ASSOCIATION (AEWA)" },
   "nav.orgNameHi": { hi: "पंजी. सं. FAI/01041/2020-2021", en: "Reg. No. FAI/01041/2020-2021" },
+  "nav.tagline": { hi: "\"संकट के साथी\"... हमसफ़र भी 🤷‍♂️", en: "\"संकट के साथी\"... हमसफ़र भी 🤷‍♂️" },
   "nav.home": { hi: "HOME", en: "HOME" },
   "nav.about": { hi: "ABOUT US", en: "ABOUT US" },
   "nav.users": { hi: "USER'S LIST", en: "USER'S LIST" },
