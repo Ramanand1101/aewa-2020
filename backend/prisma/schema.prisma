@@ -265,18 +265,25 @@ model ContactMessage {
 
 // Awareness / safety notices shown on the home page — e.g. "road safety for
 // field sales staff" — written by a patron/official and kept short of a full
-// blog (title + one body field, no rich text). Admin-managed so posting a
-// new one doesn't need a code deploy.
+// blog (title + one body field per language, no rich text — the body is
+// plain text using a few light conventions the frontend formatter parses
+// into real typography: an emoji-led line is a sub-heading, "1. "/"- " lines
+// become list items, a line wrapped in “quotes” becomes a pull-quote). Follows
+// the site's existing Hindi/English toggle, same as HomeContent/
+// SahyogRegister. Admin-managed so posting a new one doesn't need a deploy.
 model AwarenessPost {
-  id          String   @id @default(cuid())
-  title       String
-  body        String
-  author      String?
-  authorTitle String?
-  active      Boolean  @default(true)
-  order       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String   @id @default(cuid())
+  titleHi       String
+  titleEn       String
+  bodyHi        String
+  bodyEn        String
+  author        String?
+  authorTitleHi String?
+  authorTitleEn String?
+  active        Boolean  @default(true)
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([active, order])
   @@map("awareness_posts")

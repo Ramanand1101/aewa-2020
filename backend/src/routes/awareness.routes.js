@@ -20,17 +20,24 @@ router.get("/admin/all", ...adminOnly, async (_req, res) => {
 });
 
 router.post("/", ...adminOnly, async (req, res) => {
-  const title = String(req.body?.title || "").trim();
-  const body = String(req.body?.body || "").trim();
-  if (!title || !body) return res.status(400).json({ error: "Title and body are required." });
+  const titleHi = String(req.body?.titleHi || "").trim();
+  const titleEn = String(req.body?.titleEn || "").trim();
+  const bodyHi = String(req.body?.bodyHi || "").trim();
+  const bodyEn = String(req.body?.bodyEn || "").trim();
+  if (!titleHi || !titleEn || !bodyHi || !bodyEn) {
+    return res.status(400).json({ error: "Title and body are required in both Hindi and English." });
+  }
 
   const max = await prisma.awarenessPost.aggregate({ _max: { order: true } });
   const post = await prisma.awarenessPost.create({
     data: {
-      title,
-      body,
+      titleHi,
+      titleEn,
+      bodyHi,
+      bodyEn,
       author: req.body.author ? String(req.body.author).trim() : null,
-      authorTitle: req.body.authorTitle ? String(req.body.authorTitle).trim() : null,
+      authorTitleHi: req.body.authorTitleHi ? String(req.body.authorTitleHi).trim() : null,
+      authorTitleEn: req.body.authorTitleEn ? String(req.body.authorTitleEn).trim() : null,
       active: req.body.active !== undefined ? Boolean(req.body.active) : true,
       order: (max._max.order ?? -1) + 1
     }
@@ -40,10 +47,13 @@ router.post("/", ...adminOnly, async (req, res) => {
 
 router.patch("/:id", ...adminOnly, async (req, res) => {
   const data = {};
-  if (req.body.title !== undefined) data.title = String(req.body.title).trim();
-  if (req.body.body !== undefined) data.body = String(req.body.body).trim();
+  if (req.body.titleHi !== undefined) data.titleHi = String(req.body.titleHi).trim();
+  if (req.body.titleEn !== undefined) data.titleEn = String(req.body.titleEn).trim();
+  if (req.body.bodyHi !== undefined) data.bodyHi = String(req.body.bodyHi).trim();
+  if (req.body.bodyEn !== undefined) data.bodyEn = String(req.body.bodyEn).trim();
   if (req.body.author !== undefined) data.author = req.body.author ? String(req.body.author).trim() : null;
-  if (req.body.authorTitle !== undefined) data.authorTitle = req.body.authorTitle ? String(req.body.authorTitle).trim() : null;
+  if (req.body.authorTitleHi !== undefined) data.authorTitleHi = req.body.authorTitleHi ? String(req.body.authorTitleHi).trim() : null;
+  if (req.body.authorTitleEn !== undefined) data.authorTitleEn = req.body.authorTitleEn ? String(req.body.authorTitleEn).trim() : null;
   if (req.body.active !== undefined) data.active = Boolean(req.body.active);
 
   try {
