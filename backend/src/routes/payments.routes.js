@@ -4,7 +4,7 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
-const { isTxnTaken, normalizeTokens } = require("../lib/txnDuplicate");
+const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -63,8 +63,9 @@ router.post("/", requireAuth, async (req, res) => {
     }
 
     const txn = String(transactionId).trim();
-    if (await isTxnTaken(txn, transactionIdCandidates)) {
-      return res.status(409).json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
+    const existingUsage = await findTxnUsage(txn, transactionIdCandidates);
+    if (existingUsage) {
+      return res.status(409).json({ error: formatTxnUsageMessage(existingUsage) });
     }
 
     const payment = await prisma.payment.create({
@@ -154,8 +155,9 @@ router.post("/guest", async (req, res) => {
     }
 
     const txn = String(transactionId).trim();
-    if (await isTxnTaken(txn, transactionIdCandidates)) {
-      return res.status(409).json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
+    const existingUsage = await findTxnUsage(txn, transactionIdCandidates);
+    if (existingUsage) {
+      return res.status(409).json({ error: formatTxnUsageMessage(existingUsage) });
     }
 
     const payment = await prisma.payment.create({

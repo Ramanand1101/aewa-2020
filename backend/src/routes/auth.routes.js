@@ -5,7 +5,7 @@ const prisma = require("../prisma");
 const { requireAuth } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
-const { isTxnTaken, normalizeTokens } = require("../lib/txnDuplicate");
+const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 
 const router = express.Router();
@@ -109,10 +109,11 @@ router.post("/register", async (req, res) => {
     // A transaction ID — or any other number OCR spotted on the same
     // screenshot — already spent on someone's registration (User) or on a
     // donation/vyawastha/campaign payment (Payment) can't be reused here.
-    if (txn && (await isTxnTaken(txn, paymentTransactionIdCandidates))) {
-      return res
-        .status(409)
-        .json({ error: "यह ट्रांजेक्शन आईडी पहले से इस्तेमाल हो चुकी है (This transaction ID has already been used)." });
+    if (txn) {
+      const existingUsage = await findTxnUsage(txn, paymentTransactionIdCandidates);
+      if (existingUsage) {
+        return res.status(409).json({ error: formatTxnUsageMessage(existingUsage) });
+      }
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
@@ -301,7 +302,8 @@ router.post("/change-password", requireAuth, async (req, res) => {
 router.get("/txn-available", async (req, res) => {
   const txn = String(req.query.txnId || "").trim();
   if (!txn) return res.json({ available: true });
-  res.json({ available: !(await isTxnTaken(txn)) });
+  const usage = await findTxnUsage(txn);
+  res.json({ available: !usage, reason: usage ? formatTxnUsageMessage(usage) : undefined });
 });
 
 module.exports = router;

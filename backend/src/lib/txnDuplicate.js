@@ -18,24 +18,74 @@ function normalizeTokens(txn, candidates) {
   return Array.from(new Set(all));
 }
 
-async function isTxnTaken(txn, candidates = []) {
+const PURPOSE_LABEL_HI = {
+  registration: "रजिस्ट्रेशन",
+  donation: "दान",
+  vyawastha: "व्यवस्था शुल्क",
+  campaign: "अभियान दान",
+  legacy: "पुराने भुगतान"
+};
+const PURPOSE_LABEL_EN = {
+  registration: "a registration",
+  donation: "a donation",
+  vyawastha: "a Vyawastha Shulk payment",
+  campaign: "a campaign donation",
+  legacy: "an earlier payment"
+};
+
+// Where this transaction ID (or one of its candidates) is already on file —
+// no personal info (name/email/phone), just purpose + when, since this is
+// reachable from public, unauthenticated endpoints (txn-available, guest
+// donation). Returns null if it's free to use.
+async function findTxnUsage(txn, candidates = []) {
   const tokens = normalizeTokens(txn, candidates);
-  if (tokens.length === 0) return false;
+  if (tokens.length === 0) return null;
+
   const [onUser, onPayment] = await Promise.all([
     prisma.user.findFirst({
       where: {
         OR: [{ paymentTransactionId: { in: tokens, mode: "insensitive" } }, { paymentTransactionIdCandidates: { hasSome: tokens } }]
       },
-      select: { id: true }
+      select: { createdAt: true }
     }),
     prisma.payment.findFirst({
       where: {
         OR: [{ transactionId: { in: tokens, mode: "insensitive" } }, { transactionIdCandidates: { hasSome: tokens } }]
       },
-      select: { id: true }
+      select: { purpose: true, createdAt: true, campaign: { select: { title: true } } },
+      orderBy: { createdAt: "asc" }
     })
   ]);
-  return Boolean(onUser || onPayment);
+
+  // A registration's own secondary Payment row (purpose: "registration")
+  // can legitimately exist alongside the matching User row — prefer
+  // whichever is earlier so the date shown is the original use, not a
+  // same-moment duplicate of it.
+  if (onUser && (!onPayment || onUser.createdAt <= onPayment.createdAt)) {
+    return { purpose: "registration", createdAt: onUser.createdAt, campaignTitle: null };
+  }
+  if (onPayment) {
+    return { purpose: onPayment.purpose, createdAt: onPayment.createdAt, campaignTitle: onPayment.campaign?.title || null };
+  }
+  return null;
 }
 
-module.exports = { isTxnTaken, normalizeTokens };
+function formatTxnUsageMessage(usage) {
+  if (!usage) return null;
+  const dateHi = usage.createdAt ? new Date(usage.createdAt).toLocaleDateString("hi-IN", { day: "2-digit", month: "short", year: "numeric" }) : null;
+  const dateEn = usage.createdAt ? new Date(usage.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : null;
+  const hi = usage.campaignTitle
+    ? `अभियान "${usage.campaignTitle}" के दान`
+    : PURPOSE_LABEL_HI[usage.purpose] || PURPOSE_LABEL_HI.legacy;
+  const en = usage.campaignTitle ? `a donation to the "${usage.campaignTitle}" campaign` : PURPOSE_LABEL_EN[usage.purpose] || PURPOSE_LABEL_EN.legacy;
+  return (
+    `यह ट्रांजेक्शन आईडी पहले ही ${hi}${dateHi ? ` (${dateHi})` : ""} के लिए इस्तेमाल हो चुकी है। ` +
+    `(This transaction ID was already used for ${en}${dateEn ? ` on ${dateEn}` : ""}.)`
+  );
+}
+
+async function isTxnTaken(txn, candidates = []) {
+  return Boolean(await findTxnUsage(txn, candidates));
+}
+
+module.exports = { isTxnTaken, findTxnUsage, formatTxnUsageMessage, normalizeTokens };

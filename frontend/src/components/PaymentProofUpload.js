@@ -217,6 +217,7 @@ export default function PaymentProofUpload({
   const [amountLocked, setAmountLocked] = useState(false);
   const [showIdPopup, setShowIdPopup] = useState(false);
   const [txnCheck, setTxnCheck] = useState("idle"); // idle | checking | available | taken
+  const [txnTakenReason, setTxnTakenReason] = useState("");
   const [bankVerify, setBankVerify] = useState({ status: "idle" }); // idle | checking | verified | not_found | mismatch | error
 
   useEffect(() => {
@@ -239,6 +240,7 @@ export default function PaymentProofUpload({
         .then((d) => {
           const taken = !d.available;
           setTxnCheck(taken ? "taken" : "available");
+          setTxnTakenReason(taken ? d.reason || "" : "");
           onDuplicateChange?.(taken);
         })
         .catch(() => {
@@ -385,7 +387,7 @@ export default function PaymentProofUpload({
         />
         {txnCheck === "checking" && <p className="mt-1 text-xs text-ink/50">{t("register.txnChecking")}</p>}
         {txnCheck === "taken" && (
-          <p className="mt-1 text-xs font-semibold text-red-600">{t("register.txnDuplicate")}</p>
+          <p className="mt-1 text-xs font-semibold text-red-600">{txnTakenReason || t("register.txnDuplicate")}</p>
         )}
         {txnCheck === "available" && (
           <p className="mt-1 text-xs font-semibold text-green">{t("register.txnAvailable")}</p>
