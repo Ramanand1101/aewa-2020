@@ -22,7 +22,9 @@ const HERO_FEATURE_ICONS = {
   // people — a stronger community
   people: <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.3c2.5.4 4.5 2.4 4.5 5.7" /></>,
   // leaf — agricultural community
-  leaf: <path d="M5 19c8 0 14-6 14-14 0 0-11-2-14 5C2 15 5 19 5 19zM5 19c2-4 5-7 9-9" />
+  leaf: <path d="M5 19c8 0 14-6 14-14 0 0-11-2-14 5C2 15 5 19 5 19zM5 19c2-4 5-7 9-9" />,
+  // handshake — rights & dignity
+  handshake: <><path d="M11 17l2 2a1 1 0 0 0 3-3" /><path d="M14 14l2.5 2.5a1 1 0 0 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="M21 3l1 11h-2" /><path d="M3 3L2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /></>
 };
 
 function HeroFeatureCard({ icon, color, title, desc }) {
@@ -187,8 +189,8 @@ export default function HomePage() {
 
           <div className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <HeroFeatureCard icon={HERO_FEATURE_ICONS.shield} color="bg-saffron" title={t("home2.hero.f1Title")} desc={t("home2.hero.f1Desc")} />
-            <HeroFeatureCard icon={HERO_FEATURE_ICONS.heart} color="bg-gold" title={t("home2.hero.f2Title")} desc={t("home2.hero.f2Desc")} />
-            <HeroFeatureCard icon={HERO_FEATURE_ICONS.people} color="bg-saffron" title={t("home2.hero.f3Title")} desc={t("home2.hero.f3Desc")} />
+            <HeroFeatureCard icon={HERO_FEATURE_ICONS.people} color="bg-gold" title={t("home2.hero.f2Title")} desc={t("home2.hero.f2Desc")} />
+            <HeroFeatureCard icon={HERO_FEATURE_ICONS.handshake} color="bg-saffron" title={t("home2.hero.f3Title")} desc={t("home2.hero.f3Desc")} />
 
             <div className="round-xl flex items-center gap-3 bg-ink p-5 text-left text-white shadow-card">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center round-full bg-white/15">

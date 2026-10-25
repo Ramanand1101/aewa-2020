@@ -712,10 +712,10 @@ export const TRANSLATIONS = {
   "home.intro.eyebrow": { hi: "हमारी पहल", en: "Our Initiative" },
 
   // Home v2 — hero
-  "home2.hero.heading1": { hi: "मिलकर बनाएं", en: "Building Better" },
-  "home2.hero.heading2": { hi: "बेहतर कल", en: "Tomorrows" },
-  "home2.hero.heading3": { hi: "हर सदस्य के लिए", en: "for Every Member" },
-  "home2.hero.text": { hi: "आकस्मिक मृत्यु, गंभीर बीमारी और बेटियों की शादी में सदस्यों को आर्थिक सुरक्षा देने वाला एक पंजीकृत, पारदर्शी सहयोग नेटवर्क।", en: "A registered, transparent mutual-support network providing members financial security for sudden death, serious illness, and daughters' weddings." },
+  "home2.hero.heading1": { hi: "एकता,", en: "Unity," },
+  "home2.hero.heading2": { hi: "सुरक्षा", en: "Security" },
+  "home2.hero.heading3": { hi: "और सम्मान", en: "and Dignity" },
+  "home2.hero.text": { hi: "कृषि क्षेत्र में कार्यरत कर्मचारियों के हितों का संरक्षण, संवर्धन एवं सशक्तिकरण।", en: "Protecting, promoting, and empowering the interests of employees working in the agriculture sector." },
   "home2.hero.cta1": { hi: "हमारी पहल", en: "Our Initiatives" },
   "home2.hero.cta2": { hi: "रजिस्टर करें", en: "Register" },
   "home2.hero.supportersLabel": { hi: "सदस्यों का समुदाय", en: "Supporters" },
@@ -723,12 +723,12 @@ export const TRANSLATIONS = {
   "home2.hero.badgeTitle": { hi: "साथ मिलकर मज़बूत", en: "Stronger Together" },
   "home2.hero.badgeSub": { hi: "एक बेहतर कृषि भविष्य के लिए", en: "For a brighter agricultural tomorrow" },
 
-  "home2.hero.f1Title": { hi: "आर्थिक सुरक्षा", en: "Financial Security" },
-  "home2.hero.f1Desc": { hi: "ज़रूरत के समय साथ", en: "Support when it matters most" },
-  "home2.hero.f2Title": { hi: "कठिन समय में देखभाल", en: "Care in Difficult Times" },
-  "home2.hero.f2Desc": { hi: "बीमारी और पारिवारिक ज़रूरतों में", en: "For illness and family needs" },
-  "home2.hero.f3Title": { hi: "एक मज़बूत समुदाय", en: "A Stronger Community" },
-  "home2.hero.f3Desc": { hi: "एक बेहतर कल के लिए एकजुट", en: "United for a brighter tomorrow" },
+  "home2.hero.f1Title": { hi: "सदस्यों की आर्थिक सुरक्षा", en: "Financial Security for Members" },
+  "home2.hero.f1Desc": { hi: "कठिन परिस्थितियों में सदस्यों और उनके परिवारों को सहयोग देने का प्रयास।", en: "Standing by members and their families in difficult times." },
+  "home2.hero.f2Title": { hi: "एकता एवं पारस्परिक सहयोग", en: "Unity & Mutual Support" },
+  "home2.hero.f2Desc": { hi: "सभी सदस्यों के बीच आपसी सहयोग और संगठनात्मक मजबूती।", en: "Mutual cooperation and organisational strength among all members." },
+  "home2.hero.f3Title": { hi: "अधिकार एवं सम्मान", en: "Rights & Dignity" },
+  "home2.hero.f3Desc": { hi: "कृषि कर्मचारियों के हितों, गरिमा और अधिकारों के लिए सामूहिक प्रयास।", en: "Collective effort for the interests, dignity, and rights of agriculture employees." },
 
   "home2.hero.installTitle": { hi: "AEWA ऐप इंस्टॉल करें", en: "Install the AEWA App" },
   "home2.hero.installText": { hi: "हमेशा जुड़े रहें, जानकारी पाएँ और सहयोग पाएँ।", en: "Stay connected, informed, and supported — always." },
