@@ -9,7 +9,7 @@ import LatestUpdates from "@/components/LatestUpdates";
 import Gallery from "@/components/Gallery";
 import AwarenessSection from "@/components/AwarenessSection";
 import BrushEdge from "@/components/BrushEdge";
-import IndiaMap from "@/components/IndiaMap";
+import IndiaMap, { stateIdsFromNames } from "@/components/IndiaMap";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
@@ -59,11 +59,14 @@ function HeroStat({ icon, value, label }) {
   );
 }
 
+const NETWORK_BASE_STATES = ["up", "br", "mp", "rj", "hr", "pb", "ut", "ct", "jh"];
+
 export default function HomePage() {
   const { t, lang } = useLanguage();
   const [homeContent, setHomeContent] = useState(null);
   const [memberCount, setMemberCount] = useState(null);
   const [campaigns, setCampaigns] = useState([]);
+  const [dbStates, setDbStates] = useState([]);
 
   useEffect(() => {
     apiFetch("/api/home-content")
@@ -75,7 +78,15 @@ export default function HomePage() {
     apiFetch("/api/campaigns")
       .then((d) => setCampaigns(d.campaigns || []))
       .catch(() => {});
+    apiFetch("/api/locations/states")
+      .then((d) => setDbStates(d.states || []))
+      .catch(() => {});
   }, []);
+
+  // Every state that has districts in the DB lights up on the map, so adding a
+  // new state's districts in admin is all it takes. The original 9 stay as a
+  // floor (Punjab has a team but no District rows yet).
+  const networkStates = [...new Set([...NETWORK_BASE_STATES, ...stateIdsFromNames(dbStates)])];
 
   async function installApp() {
     const e = typeof window !== "undefined" && window.__aewaInstallPrompt;
@@ -410,7 +421,7 @@ export default function HomePage() {
           <div className="lg:w-[42%] lg:shrink-0">
             <span className="eyebrow text-saffron">{t("home2.network.eyebrow")}</span>
             <h2 className="font-serif mt-3 text-3xl font-extrabold uppercase leading-tight text-ink sm:text-4xl">
-              {t("home2.network.heading")}
+              {t("home2.network.heading").replace("{n}", networkStates.length)}
             </h2>
             <p className="font-hi mt-4 leading-relaxed text-ink/75">{t("home2.network.text")}</p>
             <p className="font-hi mt-5 flex items-start gap-2.5 text-sm font-semibold text-ink/70">
@@ -419,7 +430,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="mx-auto w-full max-w-md flex-1 lg:mx-0 lg:max-w-2xl">
-            <IndiaMap present={["up", "br", "mp", "rj", "hr", "pb", "ut", "ct", "jh"]} />
+            <IndiaMap present={networkStates} />
           </div>
         </div>
       </section>

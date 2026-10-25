@@ -786,7 +786,7 @@ export const TRANSLATIONS = {
 
   // Home v2 — network band (replaces fabricated partner logos)
   "home2.network.eyebrow": { hi: "हमारा नेटवर्क", en: "OUR NETWORK" },
-  "home2.network.heading": { hi: "9 राज्यों में ज़मीनी उपस्थिति — और लगातार विस्तार", en: "A Ground Presence Across 9 States — And Expanding" },
+  "home2.network.heading": { hi: "{n} राज्यों में ज़मीनी उपस्थिति — और लगातार विस्तार", en: "A Ground Presence Across {n} States — And Expanding" },
   "home2.network.text": { hi: "प्रदेश टीम → जिला टीम → सदस्य — हर स्तर पर जवाबदेही सुनिश्चित करने वाली संरचना, अब उत्तर और मध्य भारत के कई राज्यों में।", en: "State Team → District Team → Member — a structure ensuring accountability at every level, now across several states of North and Central India." },
   "home2.network.mapNote": { hi: "नक्शे में हरे रंग वाले राज्यों में AEWA की टीमें सक्रिय हैं।", en: "States shown in green have active AEWA teams on the ground." },
 
