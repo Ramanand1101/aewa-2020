@@ -27,6 +27,7 @@ const campaignsRoutes = require("./src/routes/campaigns.routes");
 const officialsRoutes = require("./src/routes/officials.routes");
 const officialCategoriesRoutes = require("./src/routes/officialCategories.routes");
 const designationsRoutes = require("./src/routes/designations.routes");
+const awarenessRoutes = require("./src/routes/awareness.routes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -92,6 +93,7 @@ app.use("/api/campaigns", campaignsRoutes);
 app.use("/api/officials", officialsRoutes);
 app.use("/api/official-categories", officialCategoriesRoutes);
 app.use("/api/designations", designationsRoutes);
+app.use("/api/awareness", awarenessRoutes);
 
 app.use((req, res) => res.status(404).json({ error: "Route not found" }));
 

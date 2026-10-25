@@ -263,6 +263,25 @@ model ContactMessage {
   @@map("contact_messages")
 }
 
+// Awareness / safety notices shown on the home page — e.g. "road safety for
+// field sales staff" — written by a patron/official and kept short of a full
+// blog (title + one body field, no rich text). Admin-managed so posting a
+// new one doesn't need a code deploy.
+model AwarenessPost {
+  id          String   @id @default(cuid())
+  title       String
+  body        String
+  author      String?
+  authorTitle String?
+  active      Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, order])
+  @@map("awareness_posts")
+}
+
 model Newsletter {
   id        String   @id @default(cuid())
   name      String?

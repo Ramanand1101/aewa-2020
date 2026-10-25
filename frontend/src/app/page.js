@@ -7,6 +7,7 @@ import HeroCampaignCard from "@/components/HeroCampaignCard";
 import SectionImageSlider from "@/components/SectionImageSlider";
 import LatestUpdates from "@/components/LatestUpdates";
 import Gallery from "@/components/Gallery";
+import AwarenessSection from "@/components/AwarenessSection";
 import BrushEdge from "@/components/BrushEdge";
 import IndiaMap from "@/components/IndiaMap";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -383,6 +384,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Awareness / safety notices — admin-managed via /admin/awareness,
+          renders only when there's at least one active post */}
+      <AwarenessSection />
 
       {/* Gallery / news coverage — renders only when items exist */}
       <Gallery />
