@@ -22,4 +22,21 @@ async function syncExpiredMemberships(prisma) {
   });
 }
 
-module.exports = { nextExpiryDate, syncExpiredMemberships };
+// Who may submit a vyawastha renewal: an approved member — currently active,
+// or "pending" only because their cover ran out (validUntil in the past).
+// A brand-new signup is also "pending" but with a future validUntil, and
+// must wait for admin approval instead; suspended accounts can't renew.
+function isRenewalEligible(user, now = new Date()) {
+  if (!user) return false;
+  if (user.status === "active") return true;
+  return user.status === "pending" && Boolean(user.validUntil) && user.validUntil < now;
+}
+
+// The configured annual vyawastha fee for a category (0 if none is set).
+async function vyawasthaFeeFor(userType) {
+  const { getPaymentConfig } = require("./singletons");
+  const cfg = await getPaymentConfig();
+  return Number(cfg?.vyawasthaFees?.[userType]) || 0;
+}
+
+module.exports = { nextExpiryDate, syncExpiredMemberships, isRenewalEligible, vyawasthaFeeFor };

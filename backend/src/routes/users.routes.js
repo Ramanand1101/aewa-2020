@@ -1,9 +1,9 @@
 const express = require("express");
 const prisma = require("../prisma");
-const { attachUser, requireAuth, requireRole, PERMISSION_KEYS } = require("../middleware/auth");
+const { attachUser, requireAuth, requireRole, requireAnyPermission, PERMISSION_KEYS } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds, ci, mapUserWrite } = require("../lib/serialize");
-const { syncExpiredMemberships } = require("../lib/membership");
+const { syncExpiredMemberships, nextExpiryDate } = require("../lib/membership");
 const { sendWelcomeEmail } = require("../lib/mailer");
 
 const router = express.Router();
@@ -27,6 +27,48 @@ const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admi
 // Control — give them working day-to-day access out of the box; a super
 // admin can still fine-tune (or take away) permissions there afterwards.
 const DEFAULT_TEAM_PERMISSIONS = ["members", "users-list", "sahyog", "sahyog-list", "kanyadan", "campaigns"];
+
+const ROLES = ["member", "district_team", "division_team", "state_team", "super_admin"];
+const MEMBER_STATUSES = ["pending", "active", "suspended"];
+
+// What PATCH /:id may write, per actor. Everything else — permissions
+// (their own endpoint), membershipId, validUntil, payment proof, contribution
+// dates, timestamps — is never writable through it.
+const PROFILE_FIELDS = [
+  "name", "fatherOrHusbandName", "email", "phone", "designation", "companyName", "headQuarter", "subHeadquarter",
+  "address", "pincode", "nomineeName", "nomineeRelation", "nomineeMobile", "gender", "bloodGroup", "dob", "profilePhotoUrl"
+];
+// A member's own posting location only decides which district team looks
+// after them, so they may update it. For a team admin the same columns ARE
+// their jurisdiction (see districtScope.js) — only super_admin moves those.
+const LOCATION_FIELDS = ["state", "postingDistrict", "postingBlock"];
+
+function editableUserFields({ actorRole, isSelf }) {
+  if (actorRole === "super_admin") return [...PROFILE_FIELDS, ...LOCATION_FIELDS, "status", "role", "division", "userType"];
+  if (isSelf) return actorRole === "member" ? [...PROFILE_FIELDS, ...LOCATION_FIELDS] : PROFILE_FIELDS;
+  return ["status"]; // team admin approving/suspending a member in their scope
+}
+
+// Is `value` just the field's current value sent back unchanged?
+function sameAsCurrent(user, key, value) {
+  const current = key === "postingDistrict" ? user.postingDistrictId : key === "postingBlock" ? user.postingBlockId : user[key];
+  const norm = (v) => {
+    if (v === null || v === undefined) return "";
+    if (v instanceof Date) return v.toISOString();
+    if (Array.isArray(v)) return JSON.stringify([...v].map(String).sort());
+    return String(v);
+  };
+  if (current instanceof Date && value) {
+    const d = new Date(value);
+    if (!Number.isNaN(d.getTime())) return d.toISOString() === current.toISOString();
+  }
+  return norm(current) === norm(value);
+}
+
+// Reading member records (lists, full profiles) is for admins granted the
+// Members or Users List area — the same two sidebar entries that show them.
+const MEMBER_READ_PERMISSIONS = ["members", "users-list"];
+const canManageMembers = requireAnyPermission(...MEMBER_READ_PERMISSIONS);
 
 const stripHash = (u) => {
   if (u) delete u.passwordHash;
@@ -70,7 +112,7 @@ router.get("/", async (req, res) => {
 });
 
 // Admin-only: full member list across every status, filterable + paginated.
-router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), canManageMembers, attachDistrictScope, async (req, res) => {
   await syncExpiredMemberships(prisma);
   const { status, userType, district, division, role, q, dateFrom, dateTo, page = 1, limit = 20 } = req.query;
   const pageNum = parseInt(page, 10) || 1;
@@ -142,7 +184,7 @@ router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), attachDistric
 
 // Admin-only: members awaiting approval (includes members whose renewal
 // lapsed and were auto-moved to pending — see syncExpiredMemberships).
-router.get("/admin/pending", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+router.get("/admin/pending", requireAuth, requireRole(...ADMIN_ROLES), canManageMembers, attachDistrictScope, async (req, res) => {
   await syncExpiredMemberships(prisma);
   const where = { status: "pending" };
   if (req.scope) where.postingDistrictId = { in: req.scope.districtIds };
@@ -158,7 +200,7 @@ router.get("/admin/pending", requireAuth, requireRole(...ADMIN_ROLES), attachDis
   res.json({ users: withMongoIds(users) });
 });
 
-router.get("/admin/summary", requireAuth, requireRole(...ADMIN_ROLES), attachDistrictScope, async (req, res) => {
+router.get("/admin/summary", requireAuth, requireRole(...ADMIN_ROLES), canManageMembers, attachDistrictScope, async (req, res) => {
   await syncExpiredMemberships(prisma);
   const base = req.scope ? { postingDistrictId: { in: req.scope.districtIds } } : {};
   const [activeCount, pendingCount] = await Promise.all([
@@ -188,6 +230,12 @@ router.get("/:id", attachUser, attachDistrictScope, async (req, res) => {
   const isSelf = req.user.id === req.params.id;
   const isAdmin = ADMIN_ROLES.includes(req.user.role);
   if (!isSelf && !isAdmin) return res.status(403).json({ error: "Forbidden" });
+  if (!isSelf && req.user.role !== "super_admin") {
+    const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { permissions: true } });
+    if (!MEMBER_READ_PERMISSIONS.some((k) => (me?.permissions || []).includes(k))) {
+      return res.status(403).json({ error: "You don't have permission to manage this section." });
+    }
+  }
 
   const user = await prisma.user.findUnique({ where: { id: req.params.id }, include: DISTRICT_INCLUDE });
   if (!user) return res.status(404).json({ error: "Not found" });
@@ -198,36 +246,51 @@ router.get("/:id", attachUser, attachDistrictScope, async (req, res) => {
   res.json({ user: withMongoIds(stripHash(user)) });
 });
 
-router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, res) => {
+router.patch("/:id", requireAuth, attachDistrictScope, async (req, res) => {
+  // Role/permissions come from the DB, not the (up to 30-day-old) token, so a
+  // demoted admin can't keep using a stale role to write other members.
+  const actor = await prisma.user.findUnique({ where: { id: req.user.id }, select: { role: true, permissions: true } });
+  if (!actor) return res.status(401).json({ error: "Unauthorized" });
   const isSelf = req.user.id === req.params.id;
-  const isAdmin = ADMIN_ROLES.includes(req.user.role);
+  const isAdmin = ADMIN_ROLES.includes(actor.role);
   if (!isSelf && !isAdmin) return res.status(403).json({ error: "Unauthorized" });
 
-  if (isAdmin && !isSelf && req.scope) {
-    const target = await prisma.user.findUnique({
-      where: { id: req.params.id },
-      select: { postingDistrictId: true }
-    });
-    if (!target || !req.scope.districtIds.includes(String(target.postingDistrictId))) {
+  const target = await prisma.user.findUnique({ where: { id: req.params.id } });
+  if (!target) return res.status(404).json({ error: "Not found" });
+
+  if (isAdmin && !isSelf && actor.role !== "super_admin") {
+    if (!req.scope || !req.scope.districtIds.includes(String(target.postingDistrictId))) {
       return res.status(403).json({ error: "यह सदस्य आपके क्षेत्र का नहीं है (This member is outside your area)." });
+    }
+    // A team admin manages members, not other admins' accounts.
+    if (target.role !== "member") {
+      return res.status(403).json({ error: "केवल सुपर एडमिन ही टीम खातों को बदल सकते हैं (Only a super admin can change team accounts)." });
+    }
+    if (!(actor.permissions || []).includes("members")) {
+      return res.status(403).json({ error: "You don't have permission to manage this section." });
     }
   }
 
-  const body = mapUserWrite(req.body);
-  if (isSelf && !isAdmin) {
-    delete body.role;
-    delete body.status;
-    delete body.userType;
-    delete body.division;
+  const allowed = editableUserFields({ actorRole: actor.role, isSelf });
+  const incoming = req.body || {};
+  // Anything outside the allow-list is refused rather than silently dropped
+  // — unless it's just the current value echoed back (the profile form
+  // sends state/postingDistrict unchanged for team admins too).
+  const forbidden = Object.keys(incoming).filter((k) => !allowed.includes(k) && !sameAsCurrent(target, k, incoming[k]));
+  if (forbidden.length) {
+    return res.status(403).json({ error: `These fields can't be changed here: ${forbidden.join(", ")}`, fields: forbidden });
   }
-  if (req.user.role !== "super_admin") {
-    if (body.role) delete body.role;
-    if ("division" in body) delete body.division;
+
+  const body = mapUserWrite(Object.fromEntries(Object.entries(incoming).filter(([k]) => allowed.includes(k))));
+  if (body.status !== undefined && !MEMBER_STATUSES.includes(body.status)) {
+    return res.status(400).json({ error: "Invalid status." });
+  }
+  if (body.role !== undefined && !ROLES.includes(body.role)) {
+    return res.status(400).json({ error: "Invalid role." });
   }
 
   if (body.role && ["division_team", "state_team"].includes(body.role)) {
-    const target = await prisma.user.findUnique({ where: { id: req.params.id }, select: { role: true, permissions: true } });
-    if (target && target.role !== body.role && (!target.permissions || target.permissions.length === 0)) {
+    if (target.role !== body.role && (!target.permissions || target.permissions.length === 0)) {
       body.permissions = DEFAULT_TEAM_PERMISSIONS;
     }
   }
@@ -236,8 +299,14 @@ router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, r
   // moment worth emailing — fetch the prior status first so a renewal (an
   // already-active member paying vyawastha, handled over in
   // payments.routes.js) or any other field edit doesn't re-fire it.
-  const wasPending =
-    body.status === "active" ? (await prisma.user.findUnique({ where: { id: req.params.id }, select: { status: true } }))?.status === "pending" : false;
+  const wasPending = body.status === "active" && target.status === "pending";
+
+  // Approving a lapsed member is how an admin accepts their renewal — start
+  // the next cover cycle, or the expiry sweep would put them straight back
+  // to pending. A brand-new signup's validUntil is already in the future.
+  if (wasPending && (!target.validUntil || target.validUntil < new Date())) {
+    body.validUntil = nextExpiryDate();
+  }
 
   try {
     const user = await prisma.user.update({ where: { id: req.params.id }, data: body });
@@ -255,10 +324,19 @@ router.patch("/:id", attachUser, requireAuth, attachDistrictScope, async (req, r
 
 // super_admin only: hard-delete a member record.
 router.delete("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
-  // A member's Payment rows (registration/donation/vyawastha) reference them
-  // by userId with no cascade — delete those first or this fails with a
-  // foreign-key violation for any member who has ever made a payment.
-  await prisma.payment.deleteMany({ where: { userId: req.params.id } });
+  // Payment rows are the financial record (receipt Sr. Nos., amounts,
+  // transaction IDs) — they're never deleted along with a member. A member
+  // with any payment on file can't be hard-deleted (Payment.userId has no
+  // cascade, so the delete would fail anyway); suspend them instead, which
+  // keeps the history and blocks their access.
+  const payments = await prisma.payment.count({ where: { userId: req.params.id } });
+  if (payments > 0) {
+    return res.status(409).json({
+      error:
+        "इस सदस्य के भुगतान रिकॉर्ड हैं, इसलिए इन्हें हटाया नहीं जा सकता — कृपया निलंबित (Suspend) करें। " +
+        "(This member has payment records and can't be deleted — suspend them instead.)"
+    });
+  }
   await prisma.user.deleteMany({ where: { id: req.params.id } });
   res.json({ message: "Member deleted" });
 });

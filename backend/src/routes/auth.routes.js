@@ -5,6 +5,7 @@ const prisma = require("../prisma");
 const { requireAuth } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
+const { nextMembershipId, isMembershipIdConflict } = require("../lib/membershipId");
 const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 
@@ -117,55 +118,59 @@ router.post("/register", async (req, res) => {
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const countInType = await prisma.user.count({ where: { userType } });
-    // Numbering per category starts at 1000 (not 1) — countInType + 1 is the
-    // usual "next sequence number"; +999 shifts that base up to 1000 while
-    // staying monotonic (no two registrations can ever land on the same
-    // number, unlike clamping to a fixed 1000 floor would).
-    const MEMBERSHIP_SEQ_BASE = 999;
-    // 4 digits, not 6 — the id card/list format is meant to read as a short
-    // 4-digit member number (e.g. AEWA-B-0002), which caps each category at
-    // 9999 members. A 5th digit just prints alongside once a category passes
-    // that (10000+), it doesn't silently truncate or collide.
-    const membershipId = `AEWA-${userType}-${String(countInType + 1 + MEMBERSHIP_SEQ_BASE).padStart(4, "0")}`;
-
-    const user = await prisma.user.create({
-      data: {
-        name,
-        fatherOrHusbandName,
-        pan: pan.toUpperCase(),
-        email,
-        phone,
-        passwordHash,
-        userType,
-        dob: new Date(dob),
-        gender,
-        bloodGroup,
-        nomineeName,
-        nomineeRelation,
-        nomineeMobile,
-        designation,
-        headQuarter,
-        subHeadquarter: subHeadquarter ? String(subHeadquarter).trim() : null,
-        companyName,
-        state,
-        address,
-        pincode,
-        postingDistrictId: postingDistrict || null,
-        postingBlockId: postingBlock || null,
-        referralSource,
-        termsAccepted: true,
-        paymentScreenshotUrl,
-        paymentTransactionId,
-        paymentTransactionIdCandidates: normalizeTokens(txn, paymentTransactionIdCandidates),
-        paymentAmount: paymentAmount ? Number(paymentAmount) : null,
-        paymentOcrVerified: Boolean(paymentOcrVerified),
-        membershipId,
-        status: "pending",
-        validUntil: nextExpiryDate()
-      },
-      include: LOCATION_INCLUDE
-    });
+    // Retried only when another registration took the same membership ID in
+    // the meantime; any other unique clash (email/phone/PAN) is a real 409.
+    let user;
+    let membershipId;
+    for (let attempt = 1; ; attempt++) {
+      membershipId = await nextMembershipId(prisma, userType);
+      try {
+        user = await prisma.user.create({
+          data: {
+            name,
+            fatherOrHusbandName,
+            pan: pan.toUpperCase(),
+            email,
+            phone,
+            passwordHash,
+            userType,
+            dob: new Date(dob),
+            gender,
+            bloodGroup,
+            nomineeName,
+            nomineeRelation,
+            nomineeMobile,
+            designation,
+            headQuarter,
+            subHeadquarter: subHeadquarter ? String(subHeadquarter).trim() : null,
+            companyName,
+            state,
+            address,
+            pincode,
+            postingDistrictId: postingDistrict || null,
+            postingBlockId: postingBlock || null,
+            referralSource,
+            termsAccepted: true,
+            paymentScreenshotUrl,
+            paymentTransactionId,
+            paymentTransactionIdCandidates: normalizeTokens(txn, paymentTransactionIdCandidates),
+            paymentAmount: paymentAmount ? Number(paymentAmount) : null,
+            paymentOcrVerified: Boolean(paymentOcrVerified),
+            membershipId,
+            status: "pending",
+            validUntil: nextExpiryDate()
+          },
+          include: LOCATION_INCLUDE
+        });
+        break;
+      } catch (err) {
+        if (isMembershipIdConflict(err) && attempt < 5) continue;
+        if (err?.code === "P2002") {
+          return res.status(409).json({ error: "इस ईमेल/मोबाइल/पैन नंबर से पहले से एक खाता मौजूद है." });
+        }
+        throw err;
+      }
+    }
 
     // Registration's own payment record — User.payment* above stays the fast,
     // single-row read every existing view already relies on; this Payment row

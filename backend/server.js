@@ -4,9 +4,10 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
-const rateLimit = require("express-rate-limit");
 
 const connectDB = require("./src/config/db");
+const { createOriginCheck } = require("./src/config/cors");
+const { createLimiters, trustProxySetting } = require("./src/middleware/rateLimits");
 const authRoutes = require("./src/routes/auth.routes");
 const usersRoutes = require("./src/routes/users.routes");
 const sahyogRoutes = require("./src/routes/sahyog.routes");
@@ -32,23 +33,12 @@ const awarenessRoutes = require("./src/routes/awareness.routes");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:3001")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
+// Client IPs (rate limits, logs) come from Nginx's X-Forwarded-For only —
+// see trustProxySetting for what is trusted.
+app.set("trust proxy", trustProxySetting());
 
-// In dev, accept any localhost / 127.0.0.1 port (Next picks 3000/3001/... freely).
-const localhostOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-// Any Vercel deployment (production alias + rotating preview URLs).
-const vercelOrigin = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i;
-
-function isAllowedOrigin(origin) {
-  if (!origin) return true; // curl / Postman / server-to-server
-  if (allowedOrigins.includes(origin)) return true;
-  if (localhostOrigin.test(origin)) return true;
-  if (vercelOrigin.test(origin)) return true;
-  return false;
-}
+// See src/config/cors.js for which origins are accepted.
+const isAllowedOrigin = createOriginCheck();
 
 app.use(helmet());
 app.use(morgan("dev"));
@@ -64,9 +54,19 @@ app.use(
   })
 );
 
-// Basic rate limiting on auth endpoints to slow down brute-force attempts.
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 50 });
-app.use("/api/auth", authLimiter);
+// Per-client-IP limits on the abuse-prone endpoints (brute force, signup
+// spam, fake payment claims, email relay via contact/guest donation). The
+// bank-SMS webhook is left alone — it's authenticated by its shared secret.
+const limits = createLimiters();
+app.use("/api/auth", limits.auth);
+app.post("/api/auth/login", limits.login);
+app.post("/api/auth/register", limits.register);
+app.get("/api/auth/txn-available", limits.txnCheck);
+app.post("/api/payments", limits.paymentSubmit);
+app.post("/api/payments/guest", limits.paymentSubmit);
+app.post("/api/bank-sms/verify", limits.bankVerify);
+app.post("/api/contact", limits.contact);
+app.post("/api/newsletter", limits.newsletter);
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 

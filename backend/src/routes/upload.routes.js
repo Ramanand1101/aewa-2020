@@ -17,7 +17,7 @@ router.post("/", requireAuth, async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: err.message || "Upload failed" });
+    res.status(err.status || 500).json({ error: err.message || "Upload failed" });
   }
 });
 
@@ -32,7 +32,7 @@ router.post("/payment-screenshot", paymentScreenshotLimiter, async (req, res) =>
     res.json(result);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: err.message || "Upload failed" });
+    res.status(err.status || 500).json({ error: err.message || "Upload failed" });
   }
 });
 
