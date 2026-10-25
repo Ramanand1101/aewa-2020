@@ -9,10 +9,6 @@ function alnum(s) {
   return (s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
-function digitsOnly(s) {
-  return (s || "").replace(/\D/g, "");
-}
-
 // Look for a UPI transaction/reference ID in the raw OCR text: prefer values
 // sitting right after a recognisable label (works across GPay/PhonePe/Paytm/
 // BHIM wording), then fall back to any bare 9-16 digit run — UPI ref numbers/
@@ -52,6 +48,7 @@ function extractTransactionIdCandidates(text) {
 // group, or no separator at all) is kept as part of the integer rupee amount.
 function normalizeAmountToken(raw) {
   const groups = String(raw)
+    .replace(/\s+/g, "")
     .split(/[.,]/)
     .filter((g) => g.length > 0);
   if (groups.length === 0) return NaN;
@@ -61,22 +58,51 @@ function normalizeAmountToken(raw) {
   return parseInt(intGroups.join(""), 10);
 }
 
-function extractAmountCandidates(text) {
+// One amount token. Tesseract often puts a stray space around the thousands
+// separator ("2, 099", "2 ,099") or reads the comma as a plain space
+// ("2 099"); a bare `\d[\d,.]*` stops at that space and turns ₹2,099 into ₹2.
+// So a separator may carry a space on either side, and a lone space is
+// accepted as a separator only before an exact 3-digit group. Spaces only,
+// never newlines, so two numbers on separate lines are never glued together.
+const AMOUNT_TOKEN = String.raw`\d+(?: ?[,.] ?\d+| \d{3}(?![\d,.]))*`;
+
+// The category fee written with any (or no) separator/space between its
+// digits and no other digit touching either end — e.g. 2099 matches "2,099",
+// "2, 099", "2.099" and "2 099", but not the "2099" buried inside a UTR.
+function containsAmount(text, amount) {
+  const digits = String(amount || "").replace(/\D/g, "");
+  if (!digits) return false;
+  const body = digits.split("").join("[ ,.]{0,2}");
+  // An optional 2-digit paise tail ("2,099.00") still counts as the fee.
+  // `(?:^|[^\d,.])` rather than a lookbehind: iOS Safari before 16.4 throws
+  // on lookbehind regexes, and this runs on every render.
+  return new RegExp(`(?:^|[^\\d,.])${body}(?:[.,]\\d{2})?(?![\\d]|[,.]\\d)`).test(text);
+}
+
+function extractAmountCandidates(text, expectedAmount) {
   const found = [];
   const seen = new Set();
+  // Single digits are skipped: no real fee or donation here is under ₹10,
+  // and a lone digit is almost always a fragment of a split amount (the "2"
+  // of "2,099") — auto-filling and locking it is worse than leaving the
+  // field for the payer to type.
   const add = (raw) => {
     const num = normalizeAmountToken(raw);
-    if (num > 0 && num < 1000000 && !seen.has(num)) {
+    if (num >= 10 && num < 1000000 && !seen.has(num)) {
       seen.add(num);
       found.push(num);
     }
   };
 
-  const currencyPattern = /(?:₹|Rs\.?|INR)\s*(\d[\d,.]*)/gi;
+  // Checked first so the category fee always wins when the screenshot shows
+  // it, however OCR spaced or punctuated the digits.
+  if (expectedAmount && containsAmount(text, expectedAmount)) add(String(expectedAmount));
+
+  const currencyPattern = new RegExp(`(?:₹|Rs\\.?|INR) ?(${AMOUNT_TOKEN})`, "gi");
   let m;
   while ((m = currencyPattern.exec(text))) add(m[1]);
 
-  const labelPattern = /(?:Amount(?:\s*Paid)?|Paid|Total)[:\s]*₹?\s*(\d[\d,.]*)/gi;
+  const labelPattern = new RegExp(`(?:Amount(?:\\s*Paid)?|Paid|Total)[: ]*₹? ?(${AMOUNT_TOKEN})`, "gi");
   while ((m = labelPattern.exec(text))) add(m[1]);
 
   // Phone-camera OCR very often mangles the ₹ glyph into noise or drops it
@@ -84,8 +110,10 @@ function extractAmountCandidates(text) {
   // "Paid to Sunil Kumar Paan Shop ₹20". Fall back to scanning near common
   // receipt phrasing (works across GPay/PhonePe/Paytm) for the first digit
   // run after the keyword, symbol or not.
-  const contextPattern =
-    /(?:Paid\s*to|Debited\s*from|Credited\s*to|You\s*paid|You\s*received|Sent\s*to|Received\s*from)\b[\s\S]{0,40}?(\d[\d,.]*)(?=\s|$)/gi;
+  const contextPattern = new RegExp(
+    `(?:Paid\\s*to|Debited\\s*from|Credited\\s*to|You\\s*paid|You\\s*received|Sent\\s*to|Received\\s*from)\\b[\\s\\S]{0,40}?(${AMOUNT_TOKEN})(?=\\s|$)`,
+    "gi"
+  );
   while ((m = contextPattern.exec(text))) add(m[1]);
 
   // Last resort: every UPI app (GPay, PhonePe, Paytm, BHIM) leads with the
@@ -96,7 +124,7 @@ function extractAmountCandidates(text) {
   // number with a bit of symbol noise around it.
   if (found.length === 0) {
     const firstLine = (text.split(/\r?\n/).find((l) => l.trim()) || "").trim();
-    const solo = firstLine.match(/^[^\d]{0,3}(\d[\d,.]{0,8})[^\d]{0,3}$/);
+    const solo = firstLine.match(/^[^\d]{0,3}(\d[\d,. ]{0,9})[^\d]{0,3}$/);
     if (solo) add(solo[1]);
   }
 
@@ -293,7 +321,7 @@ export default function PaymentProofUpload({
   }
 
   const idMatch = Boolean(transactionId) && Boolean(ocrText) && fuzzyIncludes(alnum(ocrText), alnum(transactionId));
-  const amountMatch = Boolean(expectedAmount) && Boolean(ocrText) && digitsOnly(ocrText).includes(String(expectedAmount));
+  const amountMatch = Boolean(expectedAmount) && Boolean(ocrText) && containsAmount(ocrText, expectedAmount);
   const ocrVerified = ocrStatus === "done" && idMatch && amountMatch;
 
   useEffect(() => {
@@ -340,7 +368,7 @@ export default function PaymentProofUpload({
       setIdCandidates(candidates);
       setShowIdPopup(candidates.length > 0);
 
-      const amounts = extractAmountCandidates(text);
+      const amounts = extractAmountCandidates(text, expectedAmount);
       setAmountCandidates(amounts);
       if (amounts.length > 0) {
         // Prefer a candidate matching this category's expected fee (most
