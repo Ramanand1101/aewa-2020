@@ -169,11 +169,44 @@ Use **test accounts created for this purpose**. Don't use real members' accounts
 
 ---
 
-## 9. Still open after this deployment
+---
+
+## 9. Additions from the third round (SEC-06/07/11/16/19)
+
+These ship together with everything above. Read these items before deploying.
+
+- [ ] **Everyone is logged out once.** Tokens now carry a password fingerprint (SEC-07), and tokens issued before this deploy don't have one, so every member and admin must log in again. Tell district teams in advance.
+- [ ] **New optional backend variable:** `JWT_EXPIRES_IN`, default `7d` (was 30 days). Leave it unset unless AEWA wants a different session length.
+- [ ] **New optional frontend build variable:** `CSP_REPORT_ONLY`. Leave it unset. Set it to `true` and redeploy **only** if a page breaks because of the new Content-Security-Policy, and report what broke.
+- [ ] **Dependencies changed on both sides:**
+  - Backend: `express` 4.22.3, `morgan` 1.12.1, `@supabase/supabase-js` 2.50.0, `proxy-addr` 2.0.8.
+  - Frontend: lockfile only.
+
+  Deploy with `npm ci` (backend: `npm ci --omit=dev`) so the lockfiles are used exactly.
+- [ ] **Registration and payments are stricter:**
+  - The amount must be at least the configured fee.
+  - The screenshot must have been uploaded through the site. Old cached form pages that send foreign URLs will get "please upload the screenshot again".
+
+  Confirm in Admin → Payments that the **joining fees and vyawasthaFees are set correctly before deploying**: a wrong or zero fee now directly decides what is accepted.
+- [ ] **Image optimizer disabled** (`/_next/image` returns 404). Nothing on the site uses it. All images are plain `<img>` tags.
+
+**Extra smoke tests:**
+
+- [ ] Response headers on the production site include `Content-Security-Policy`, `X-Frame-Options: DENY` and `X-Content-Type-Options: nosniff` (`curl -sI https://<frontend>/`).
+- [ ] DevTools console on `/`, `/register` and a dashboard page: no "Content Security Policy" errors.
+- [ ] Registration with a real screenshot: OCR still fills the amount and ID (the CSP allows the jsDelivr OCR files).
+- [ ] Change the password on a test account: the session continues; the same account in another browser is logged out on its next request.
+- [ ] Download a receipt PDF and the ID card from a test member's dashboard (jsPDF and its `dompurify` were updated).
+
+**Roll back if:**
+
+- [ ] OCR or any page fails because of CSP. First try `CSP_REPORT_ONLY=true` and redeploy the frontend; that keeps the other headers.
+- [ ] Logins fail for accounts **after** they log in fresh. One forced re-login is expected.
+
+## 10. Still open after this deployment
 
 These are not blockers for this deploy, but they are tracked:
 
 - Business decisions in `docs/aewa-business-decisions.md`: renewal cycle, approval rules, district changes, Kanyadan eligibility, payment rejection, and campaign totals.
-- Dependency upgrades (SEC-19), proposed in the audit but **not installed**.
-- Private payment-screenshot storage (SEC-18): needs Supabase configuration.
-- Frontend security headers (SEC-16).
+- Next.js major upgrade (SEC-19): the remaining frontend advisories need Next ≥15.5.28 or 16.
+- Private payment-screenshot storage (SEC-18): see `docs/aewa-sec18-private-screenshots-plan.md`.

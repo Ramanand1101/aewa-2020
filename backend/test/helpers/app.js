@@ -2,11 +2,14 @@
 // stand-in and a no-op mailer swapped in through the require cache — no
 // database, no SMTP, nothing leaves the process.
 const path = require("path");
-const jwt = require("jsonwebtoken");
 const { createFakePrisma } = require("./fakePrisma");
 
 process.env.JWT_SECRET = "test-only-secret";
 process.env.BANK_SMS_WEBHOOK_SECRET = "test-webhook-secret";
+// Only the URL — without a service key no Supabase client is created, but
+// uploaded-screenshot URLs can be validated against this project's format.
+process.env.SUPABASE_URL = "https://test-project.supabase.co";
+const SCREENSHOT_URL = "https://test-project.supabase.co/storage/v1/object/public/aewa/payment-screenshots/1700000000000-0123456789ab.jpg";
 
 const SRC = path.join(__dirname, "..", "..", "src");
 const db = createFakePrisma();
@@ -17,13 +20,17 @@ function stub(relPath, exports) {
 }
 
 stub("prisma.js", db);
-const noop = async () => {};
+// Every "sent" email is just recorded here for assertions.
+const sentMail = [];
+const record = (kind) => async (args) => {
+  sentMail.push({ kind, ...args });
+};
 stub("lib/mailer.js", {
-  sendReceiptEmail: noop,
-  sendAdminAlertEmail: noop,
-  sendWelcomeEmail: noop,
-  sendPaymentVerifiedEmail: noop,
-  sendStatusUpdateEmail: noop
+  sendReceiptEmail: record("receipt"),
+  sendAdminAlertEmail: record("adminAlert"),
+  sendWelcomeEmail: record("welcome"),
+  sendPaymentVerifiedEmail: record("paymentVerified"),
+  sendStatusUpdateEmail: record("statusUpdate")
 });
 
 const express = require("express");
@@ -52,8 +59,15 @@ async function stop() {
   await new Promise((resolve) => server.close(resolve));
 }
 
+// Signed exactly like a real login (incl. the password fingerprint). Pass a
+// `role` different from the stored one to simulate a stale token.
 function tokenFor(user) {
-  return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "1h" });
+  const { signToken } = require(path.join(SRC, "middleware/auth"));
+  const stored = db.user.rows.find((u) => u.id === user.id);
+  // Older code (before SEC-07's fingerprinted tokens) has no signToken —
+  // fall back so the suite can still be run against it to show what fails.
+  if (!signToken) return require("jsonwebtoken").sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "1h" });
+  return signToken({ ...user, passwordHash: stored ? stored.passwordHash : user.passwordHash });
 }
 
 async function call(method, url, { as, token, body, headers = {}, baseUrl = base } = {}) {
@@ -69,4 +83,4 @@ async function call(method, url, { as, token, body, headers = {}, baseUrl = base
   return { status: res.status, body: await res.json().catch(() => ({})) };
 }
 
-module.exports = { db, start, stop, call, tokenFor, SRC };
+module.exports = { db, start, stop, call, tokenFor, SRC, SCREENSHOT_URL, sentMail };

@@ -2,7 +2,7 @@
 // (docs/aewa-website-audit.md). All data is synthetic and in-memory.
 const { test, before, after, beforeEach, describe } = require("node:test");
 const assert = require("node:assert/strict");
-const { db, start, stop, call } = require("./helpers/app");
+const { db, start, stop, call, SCREENSHOT_URL } = require("./helpers/app");
 
 const DAY = 24 * 60 * 60 * 1000;
 const future = () => new Date(Date.now() + 200 * DAY);
@@ -158,7 +158,7 @@ describe("SEC-02 — members can only edit their personal/contact fields", () =>
 describe("SEC-03 — a renewal submission never activates by itself", () => {
   const renewal = (extra = {}) => ({
     purpose: "vyawastha",
-    screenshotUrl: "https://storage.example.test/proof.jpg",
+    screenshotUrl: SCREENSHOT_URL,
     transactionId: "123456789012",
     amount: 51,
     ocrVerified: true,

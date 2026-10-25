@@ -3,7 +3,8 @@ const prisma = require("../prisma");
 const { requireAuth, requireRole, requireAnyPermission } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds } = require("../lib/serialize");
-const { isRenewalEligible, vyawasthaFeeFor } = require("../lib/membership");
+const { isRenewalEligible, vyawasthaFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
+const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
 
@@ -17,11 +18,27 @@ const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admi
 // only exists from the one-time backfill (scripts/backfillPayments.js) and is
 // never created by a live request.
 const SUBMITTABLE_PURPOSES = ["donation", "vyawastha", "campaign"];
+// One immediate guest receipt per recipient address within this window.
+const GUEST_RECEIPT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 function purposeLabel(purpose, campaign) {
   if (purpose === "campaign") return `Campaign: ${campaign.title}`;
   if (purpose === "vyawastha") return "Vyawastha Shulk Renewal";
   return "Donation";
+}
+
+// Shared server-side checks on a submitted payment proof: the screenshot
+// must be one this API stored, and the amount a real, plausible number.
+// Returns an error message, or null when it's acceptable.
+function paymentProofError(screenshotUrl, amount) {
+  if (!isOwnPaymentScreenshotUrl(screenshotUrl)) {
+    return "कृपया भुगतान का स्क्रीनशॉट फिर से अपलोड करें। (Please upload the payment screenshot again.)";
+  }
+  const paid = Number(amount);
+  if (!Number.isFinite(paid) || paid <= 0 || paid > MAX_PAYMENT_AMOUNT) {
+    return "कृपया सही भुगतान राशि दर्ज करें। (Please enter a valid amount paid.)";
+  }
+  return null;
 }
 
 // A submission whose client-side OCR check didn't confirm the screenshot is
@@ -53,6 +70,8 @@ router.post("/", requireAuth, async (req, res) => {
     if (!screenshotUrl || !String(transactionId || "").trim()) {
       return res.status(400).json({ error: "Payment screenshot and transaction ID are required." });
     }
+    const proofError = paymentProofError(screenshotUrl, amount);
+    if (proofError) return res.status(400).json({ error: proofError });
 
     let campaign = null;
     if (purpose === "campaign") {
@@ -117,9 +136,9 @@ router.post("/", requireAuth, async (req, res) => {
         screenshotUrl,
         transactionId: txn,
         transactionIdCandidates: normalizeTokens(txn, transactionIdCandidates),
-        amount: amount !== undefined && amount !== null && amount !== "" ? Number(amount) : null,
+        amount: Number(amount),
         // Client-side OCR result — a hint for admins, never a verification.
-        ocrVerified: Boolean(ocrVerified),
+        ocrVerified: ocrVerified === true,
         bankVerified: false,
         notes,
         campaignId: campaign ? campaign.id : null
@@ -140,7 +159,7 @@ router.post("/", requireAuth, async (req, res) => {
       .findUnique({ where: { id: req.user.id }, select: { name: true, email: true } })
       .then((donor) => {
         if (!donor?.email) return;
-        flagOcrMismatch({ ocrVerified: Boolean(ocrVerified), who: `${donor.name} (${donor.email})`, label, amount: payment.amount, transactionId: txn });
+        flagOcrMismatch({ ocrVerified: ocrVerified === true, who: `${donor.name} (${donor.email})`, label, amount: payment.amount, transactionId: txn });
         return sendReceiptEmail({
           to: donor.email,
           name: donor.name,
@@ -188,6 +207,8 @@ router.post("/guest", async (req, res) => {
     if (!screenshotUrl || !String(transactionId || "").trim()) {
       return res.status(400).json({ error: "Payment screenshot and transaction ID are required." });
     }
+    const proofError = paymentProofError(screenshotUrl, amount);
+    if (proofError) return res.status(400).json({ error: proofError });
 
     const txn = String(transactionId).trim();
     const existingUsage = await findTxnUsage(txn, transactionIdCandidates);
@@ -202,8 +223,8 @@ router.post("/guest", async (req, res) => {
         screenshotUrl,
         transactionId: txn,
         transactionIdCandidates: normalizeTokens(txn, transactionIdCandidates),
-        amount: amount !== undefined && amount !== null && amount !== "" ? Number(amount) : null,
-        ocrVerified: Boolean(ocrVerified),
+        amount: Number(amount),
+        ocrVerified: ocrVerified === true,
         bankVerified: false,
         guestName: name,
         guestPhone: phone,
@@ -212,15 +233,29 @@ router.post("/guest", async (req, res) => {
     });
 
     const label = purposeLabel("campaign", campaign);
-    flagOcrMismatch({ ocrVerified: Boolean(ocrVerified), who: `${name} (${email}, guest)`, label, amount: payment.amount, transactionId: txn });
-    sendReceiptEmail({
-      to: email,
-      name,
-      amount: payment.amount,
-      label,
-      transactionId: txn,
-      srNo: payment.srNo
-    }).catch((err) => console.error("[Payments] guest receipt email failed:", err));
+    flagOcrMismatch({ ocrVerified: ocrVerified === true, who: `${name} (${email}, guest)`, label, amount: payment.amount, transactionId: txn });
+
+    // This endpoint is public, so the immediate receipt is what could turn
+    // AEWA's mailbox into a relay for arbitrary addresses. At most one per
+    // recipient per day; further donations are still recorded, and a bank-
+    // confirmed one still gets its "payment verified" email.
+    const recentToSameAddress = await prisma.payment.count({
+      where: {
+        id: { not: payment.id },
+        guestEmail: { equals: email, mode: "insensitive" },
+        createdAt: { gte: new Date(Date.now() - GUEST_RECEIPT_WINDOW_MS) }
+      }
+    });
+    if (recentToSameAddress === 0) {
+      sendReceiptEmail({
+        to: email,
+        name,
+        amount: payment.amount,
+        label,
+        transactionId: txn,
+        srNo: payment.srNo
+      }).catch((err) => console.error("[Payments] guest receipt email failed:", err));
+    }
 
     res.json({ payment: withMongoIds(payment) });
   } catch (err) {

@@ -1,11 +1,12 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const prisma = require("../prisma");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, signToken } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { nextExpiryDate } = require("../lib/membership");
 const { nextMembershipId, isMembershipIdConflict } = require("../lib/membershipId");
+const { joiningFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
+const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 
@@ -28,9 +29,6 @@ const LOCATION_INCLUDE = {
   }
 };
 
-function signToken(payload) {
-  return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "30d" });
-}
 
 function userResponse(user) {
   return withMongoIds({
@@ -99,6 +97,22 @@ router.post("/register", async (req, res) => {
       return res.status(400).json({ error: "पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते." });
     }
 
+    // Payment proof is checked here, not just in the browser: the screenshot
+    // must be one this API stored, and the amount at least the category's
+    // configured joining fee. The OCR flag is the payer's own device's
+    // opinion — kept as a hint for admins, never trusted as verification.
+    if (!isOwnPaymentScreenshotUrl(paymentScreenshotUrl)) {
+      return res.status(400).json({ error: "कृपया भुगतान का स्क्रीनशॉट फिर से अपलोड करें। (Please upload the payment screenshot again.)" });
+    }
+    const paid = Number(paymentAmount);
+    const joiningFee = await joiningFeeFor(userType);
+    if (!Number.isFinite(paid) || paid <= 0 || paid > MAX_PAYMENT_AMOUNT || paid < joiningFee) {
+      return res.status(400).json({
+        error: `भुगतान राशि निर्धारित शुल्क ₹${joiningFee} से कम या अमान्य है। (Amount paid is missing, invalid or below the joining fee of ₹${joiningFee}.)`
+      });
+    }
+    const ocrHint = paymentOcrVerified === true;
+
     const existing = await prisma.user.findFirst({
       where: { OR: [{ email }, { phone }, { pan: pan.toUpperCase() }] }
     });
@@ -154,8 +168,8 @@ router.post("/register", async (req, res) => {
             paymentScreenshotUrl,
             paymentTransactionId,
             paymentTransactionIdCandidates: normalizeTokens(txn, paymentTransactionIdCandidates),
-            paymentAmount: paymentAmount ? Number(paymentAmount) : null,
-            paymentOcrVerified: Boolean(paymentOcrVerified),
+            paymentAmount: paid,
+            paymentOcrVerified: ocrHint,
             membershipId,
             status: "pending",
             validUntil: nextExpiryDate()
@@ -184,8 +198,8 @@ router.post("/register", async (req, res) => {
           purpose: "registration",
           screenshotUrl: paymentScreenshotUrl,
           transactionId: txn || null,
-          amount: paymentAmount ? Number(paymentAmount) : null,
-          ocrVerified: Boolean(paymentOcrVerified)
+          amount: paid,
+          ocrVerified: ocrHint
         }
       });
     } catch (paymentErr) {
@@ -197,13 +211,13 @@ router.post("/register", async (req, res) => {
       sendReceiptEmail({
         to: user.email,
         name: user.name,
-        amount: paymentAmount ? Number(paymentAmount) : null,
+        amount: paid,
         label: `Registration — Category ${userType}`,
         transactionId: txn,
         srNo: registrationPayment?.srNo
       }).catch((err) => console.error("[Register] receipt email failed:", err));
     }
-    if (!paymentOcrVerified) {
+    if (!ocrHint) {
       sendAdminAlertEmail({
         subject: "Payment screenshot didn't auto-verify",
         intro: "A new registration's screenshot OCR check did not confirm the amount/transaction ID — worth a manual look.",
@@ -211,7 +225,7 @@ router.post("/register", async (req, res) => {
           ["Name", user.name],
           ["Membership ID", membershipId],
           ["For", `Registration — Category ${userType}`],
-          ["Amount", paymentAmount ? `₹${Number(paymentAmount).toLocaleString("en-IN")}` : "—"],
+          ["Amount", `₹${paid.toLocaleString("en-IN")}`],
           ["Transaction ID", txn || "—"]
         ]
       }).catch((err) => console.error("[Register] OCR-mismatch alert failed:", err));
@@ -230,7 +244,7 @@ router.post("/register", async (req, res) => {
       ]
     }).catch((err) => console.error("[Register] new-registration alert failed:", err));
 
-    const token = signToken({ id: user.id, role: user.role });
+    const token = signToken(user);
 
     res.json({ message: "रजिस्ट्रेशन सफल!", token, user: userResponse(user) });
   } catch (err) {
@@ -256,7 +270,7 @@ router.post("/login", async (req, res) => {
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) return res.status(401).json({ error: "पासवर्ड गलत है." });
 
-    const token = signToken({ id: user.id, role: user.role });
+    const token = signToken(user);
 
     res.json({ message: "लॉगिन सफल", token, user: userResponse(user) });
   } catch (err) {
@@ -296,11 +310,14 @@ router.post("/change-password", requireAuth, async (req, res) => {
   if (!user) return res.status(404).json({ error: "खाता नहीं मिला." });
   const ok = await bcrypt.compare(currentPassword, user.passwordHash);
   if (!ok) return res.status(401).json({ error: "वर्तमान पासवर्ड गलत है." });
-  await prisma.user.update({
+  // The new hash invalidates every token issued before now (see
+  // passwordFingerprint) — this session continues on the fresh token.
+  const updated = await prisma.user.update({
     where: { id: req.user.id },
-    data: { passwordHash: await bcrypt.hash(newPassword, 10) }
+    data: { passwordHash: await bcrypt.hash(newPassword, 10) },
+    select: { id: true, role: true, passwordHash: true }
   });
-  res.json({ message: "पासवर्ड बदल दिया गया।" });
+  res.json({ message: "पासवर्ड बदल दिया गया।", token: signToken(updated) });
 });
 
 // Public: has this payment transaction ID already been used for a registration?

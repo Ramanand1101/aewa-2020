@@ -5,7 +5,7 @@ const { test, before, after, beforeEach, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("path");
 const bcrypt = require("bcryptjs");
-const { db, start, stop, call, tokenFor, SRC } = require("./helpers/app");
+const { db, start, stop, call, tokenFor, SRC, SCREENSHOT_URL } = require("./helpers/app");
 
 const DAY = 24 * 60 * 60 * 1000;
 const future = () => new Date(Date.now() + 200 * DAY);
@@ -105,7 +105,7 @@ describe("BUG-01 — membership IDs never collide", () => {
       phone: `8${String(100000000 + n)}`, password: "secret12", confirmPassword: "secret12", userType: "A",
       dob: "1990-01-01", gender: "Male", bloodGroup: "O_POS", nomineeName: "N", nomineeRelation: "R", nomineeMobile: "7000000000",
       designation: "TM", headQuarter: "Lucknow", companyName: "C", state: "Uttar Pradesh", address: "A", pincode: "226001",
-      referralSource: "friend", termsAccepted: true, paymentScreenshotUrl: "https://storage.example.test/p.jpg",
+      referralSource: "friend", termsAccepted: true, paymentScreenshotUrl: SCREENSHOT_URL,
       paymentTransactionId: `T${Date.now()}${n}`, paymentAmount: 2099
     };
   };

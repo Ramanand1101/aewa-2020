@@ -98,6 +98,26 @@ All of this is **uncommitted and not deployed**. Deployment steps: `docs/aewa-de
 | `source-map-js` (frontend, transitive) | 1.2.1 | via `npm audit fix` | patch | Low |
 | `next` (frontend) | 14.2.35 (latest 14.x) | 16.x | **major** | High: App Router and React changes. Plan separately with a full regression pass. |
 
+### Remediation status — third round (updated 26 Oct 2026)
+
+Committed separately on `fix/aewa-security-audit`, after `b373004`. **Not pushed or deployed.**
+
+**Current verification:**
+
+- Backend `npm test`: **84 / 84 pass**, adding 18 in `test/hardening.test.js`. Against the `b373004` code, 15 of those 18 fail; the 3 that pass are positive-path checks.
+- Frontend `npm test`: **7 / 7 pass** (new `test/security-headers.test.js`).
+- `next build`: compiles. Lint: BLOCKED (no ESLint config).
+- **Real-browser CSP check:** headless Chrome over the DevTools protocol, against `next start`. 0 violations on 11 pages. A negative control with a strict policy *did* report violations, so the checker works. Tesseract OCR ran under the production CSP with 0 violations and read "2099" correctly.
+
+| Finding | Classification | What changed | Evidence |
+|---|---|---|---|
+| [SEC-06](#sec-06) | **Fixed** | Registration: amount must be ≥ the configured joining fee and ≤ ₹10,00,000; screenshot must be a URL from this API's own `payment-screenshots/` folder (`isOwnPaymentScreenshotUrl`); only a literal `true` counts as an OCR hint. Donations, renewals, and guest donations get the same screenshot and amount checks. Admin and member screens now label OCR as "payer's device, not a verification" and show "Verified" only for bank-confirmed payments. | hardening tests "SEC-06" |
+| [SEC-07](#sec-07) | **Fixed** | Tokens carry a fingerprint of the current password hash (`pv`), checked on every request. Changing the password, or an admin reset via script, revokes all older tokens, and `change-password` returns a fresh token that the dashboard stores. Lifetime is 7 days (`JWT_EXPIRES_IN` to override). **Tokens issued before this deploy have no `pv`, so every user must log in once after deploying.** | hardening tests "SEC-07" |
+| [SEC-11](#sec-11) | **Fixed** | Besides the rate limits, an immediate guest receipt goes to each address at most once per 24 h (case-insensitive). Donations are still recorded. | hardening tests "SEC-11" |
+| [SEC-16](#sec-16) | **Fixed** | `frontend/security-headers.js` via `next.config.js`: an **enforced** CSP (frame-ancestors `'none'`, object-src `'none'`, scripts only from self, inline, and jsDelivr for OCR), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`. `CSP_REPORT_ONLY=true` at build time is an escape hatch. `'unsafe-inline'` scripts remain, because static Next pages have no nonce. | frontend tests; browser CSP check |
+| [SEC-18](#sec-18) | **Plan written, not implemented** | `docs/aewa-sec18-private-screenshots-plan.md`. Needs a new private bucket (the current bucket also holds public website images), additive schema columns, a migration script, and approvals. | — |
+| [SEC-19](#sec-19) | **Backend fixed; frontend partially mitigated** | Backend: `express` 4.22.3, `morgan` 1.12.1, `@supabase/supabase-js` 2.50.0 (smallest fixing version), `proxy-addr` 2.0.8 → **`npm audit`: 0 vulnerabilities**. Frontend: `dompurify` 3.4.17 and `source-map-js` 1.2.2 via the non-forced `npm audit fix`. The Next image optimizer is **disabled** (`images.unoptimized`, no `remotePatterns`; `/_next/image` → 404), which removes the RCE and DoS advisories that are reachable through it. **Still open: `next` 14.2.35 (critical/high) and its bundled `postcss`**, fixable only by Next ≥15.5.28/16, a major upgrade. The remaining advisories mostly concern features this site doesn't use (Server Actions, middleware, rewrites, i18n Pages Router, custom servers, Windows hosting); RSC DoS and cache-poisoning advisories still apply. `postcss` only processes the site's own CSS at build time. | `npm audit` before/after; Supabase SDK URL-format check |
+
 ---
 
 ## 2. Project Overview
@@ -1048,21 +1068,21 @@ There is no backup or restore documentation.
 | [SEC-02](#sec-02) | Member self-PATCH mass assignment | Access control | **P0** | High | `users.routes.js:216-222` | Allow-list — **Fixed (uncommitted)** |
 | [SEC-04](#sec-04) | Anonymous read of all Kanyadan applications | Data exposure | **P0** | High | `kanyadan.routes.js:11-21` | Require auth; derive ID server-side — **Fixed (uncommitted)** |
 | [SEC-05](#sec-05) | Kanyadan create accepts status and amount | Mass assignment | P1 | High | `kanyadan.routes.js:23-33` | Allow-list; force `applied` — **Fixed (P0 round)** |
-| [SEC-06](#sec-06) | Client-trusted OCR flag and amount | Payment integrity | P1 | High | `auth.routes.js:161-162` | Server-side fee check — **Partially fixed** |
+| [SEC-06](#sec-06) | Client-trusted OCR flag and amount | Payment integrity | P1 | High | `auth.routes.js:161-162` | Server-side fee check — **Fixed (round 3)** |
 | [SEC-15](#sec-15) | Default admin credential in repo | Secrets | P1 | High (if unchanged) | `scripts/seed.js:42-45` | Verify rotation; env-driven seed |
 | [SEC-09](#sec-09) | Rate limits shared behind proxy; many endpoints unlimited | DoS / brute force | P1 | Medium | `server.js:68` | `trust proxy` + per-route limits — **Fixed in code — verify Nginx** |
 | [BUG-01](#bug-01) | Membership ID from count → collisions | Data integrity | P1 | High | `auth.routes.js:120-130` | Sequence or transaction — **Fixed (uncommitted)** |
 | [BUG-02](#bug-02) | November renewal expires same month | Business logic | P1 | High | `membership.js:6-10` | Fix cycle rule (confirm with org) — **Blocked on decision** |
 | [BUG-04](#bug-04) | Member delete erases payments | Data loss | P1 | High | `users.routes.js:257-263` | Soft delete — **Fixed — interim (refuse delete)** |
-| [SEC-19](#sec-19) | Critical and high dependency advisories | Dependencies | P1 | Medium | `npm audit` | Upgrade, test — **Proposal documented, not upgraded** |
-| [SEC-07](#sec-07) | JWT role not rechecked; 30-day tokens | Session | P2 | Medium | `auth.js:51-58` | Reload user / token version — **Partially fixed** |
+| [SEC-19](#sec-19) | Critical and high dependency advisories | Dependencies | P1 | Medium | `npm audit` | Upgrade, test — **Backend fixed; Next major upgrade pending** |
+| [SEC-07](#sec-07) | JWT role not rechecked; 30-day tokens | Session | P2 | Medium | `auth.js:51-58` | Reload user / token version — **Fixed (round 3)** |
 | [SEC-08](#sec-08) | CORS allows any `*.vercel.app` | CORS | P2 | Medium | live + `server.js:43` | Restrict origins — **Fixed (uncommitted)** |
-| [SEC-11](#sec-11) | Public email relay via guest donation and contact | Abuse | P2 | Medium | `payments.routes.js:134` | Limits, CAPTCHA — **Partially fixed** |
+| [SEC-11](#sec-11) | Public email relay via guest donation and contact | Abuse | P2 | Medium | `payments.routes.js:134` | Limits, CAPTCHA — **Fixed (round 3)** |
 | [SEC-12](#sec-12) | Unverified amounts in public totals | Integrity | P2 | Medium | `campaigns.routes.js:15-40` | Count verified only — **Blocked on decision** |
 | [SEC-13](#sec-13) | Payment history readable by any admin | Access control | P2 | Medium | `payments.routes.js:209` | Scope + permission — **Fixed (uncommitted)** |
 | [SEC-14](#sec-14) | Member admin routes skip permission check | Access control | P2 | Medium | `users.routes.js:73-254` | `requirePermission` — **Fixed (uncommitted)** |
-| [SEC-16](#sec-16) | No CSP / XFO / nosniff on frontend | Headers | P2 | Medium | live headers | Add `headers()` in Next config |
-| [SEC-18](#sec-18) | Weak upload validation; public payment proofs | Upload / privacy | P2 | Medium | `storage.js:16-21` | Magic bytes; private bucket — **Partially fixed** |
+| [SEC-16](#sec-16) | No CSP / XFO / nosniff on frontend | Headers | P2 | Medium | live headers | Add `headers()` in Next config — **Fixed (round 3)** |
+| [SEC-18](#sec-18) | Weak upload validation; public payment proofs | Upload / privacy | P2 | Medium | `storage.js:16-21` | Magic bytes; private bucket — **Plan written (docs/aewa-sec18-private-screenshots-plan.md)** |
 | [BUG-03](#bug-03) | Permission UI vs API mismatch | Functional | P2 | Medium | `admin/layout.js:31-38` | Align — **Fixed (uncommitted)** |
 | [BUG-05](#bug-05) | Bank match ignores candidates | Functional | P2 | Medium | `bankSms.routes.js:54-84` | Match candidates — **Fixed (uncommitted)** |
 | [BUG-08](#bug-08) | Registration validation gaps → 500 | Validation | P2 | Medium | `auth.routes.js:60-99` | Schema validation |

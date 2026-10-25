@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const prisma = require("../prisma");
 
@@ -14,10 +15,29 @@ function getTokenFromHeader(req) {
   return null;
 }
 
-// A token is valid for 30 days, but the role inside it is only a snapshot —
-// the account's current role is re-read on every request, so a demoted or
-// deleted account loses access straight away instead of when the token
-// expires. Returns null for a bad token or a user who no longer exists.
+// Token lifetime — JWT_EXPIRES_IN (e.g. "7d", "12h") overrides the default.
+const TOKEN_TTL = process.env.JWT_EXPIRES_IN || "7d";
+
+// A short, one-way fingerprint of the account's current password hash,
+// carried in every token as `pv`. Changing or resetting the password
+// changes the hash, so every token issued before that stops matching —
+// that's how old sessions are revoked without a token blacklist or a
+// schema change.
+function passwordFingerprint(passwordHash) {
+  return crypto.createHash("sha256").update(String(passwordHash || "")).digest("base64url").slice(0, 16);
+}
+
+function signToken(user) {
+  return jwt.sign({ id: user.id, role: user.role, pv: passwordFingerprint(user.passwordHash) }, process.env.JWT_SECRET, {
+    expiresIn: TOKEN_TTL
+  });
+}
+
+// The role inside a token is only a snapshot — the account's current role is
+// re-read on every request, so a demoted or deleted account loses access
+// straight away. Returns null for a bad/expired token, a user who no longer
+// exists, or a token from before the last password change (including tokens
+// issued before fingerprints existed, which carry no `pv` at all).
 async function userFromToken(token) {
   let payload;
   try {
@@ -25,8 +45,12 @@ async function userFromToken(token) {
   } catch {
     return null;
   }
-  const current = await prisma.user.findUnique({ where: { id: payload.id }, select: { id: true, role: true } });
-  return current ? { ...payload, role: current.role } : null;
+  const current = await prisma.user.findUnique({
+    where: { id: payload.id },
+    select: { id: true, role: true, passwordHash: true }
+  });
+  if (!current || payload.pv !== passwordFingerprint(current.passwordHash)) return null;
+  return { ...payload, role: current.role };
 }
 
 /** Attaches req.user if a valid token is present; does not reject otherwise. */
@@ -96,4 +120,13 @@ function requireAnyPermission(...keys) {
   };
 }
 
-module.exports = { attachUser, requireAuth, requireRole, requirePermission, requireAnyPermission, PERMISSION_KEYS };
+module.exports = {
+  attachUser,
+  requireAuth,
+  requireRole,
+  requirePermission,
+  requireAnyPermission,
+  signToken,
+  passwordFingerprint,
+  PERMISSION_KEYS
+};

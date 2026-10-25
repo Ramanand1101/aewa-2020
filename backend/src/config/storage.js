@@ -75,6 +75,16 @@ async function saveImage(fileSource, folder = "misc") {
   return { url: data.publicUrl, publicId: SB_PREFIX + path, width: undefined, height: undefined };
 }
 
+// Is `url` a payment screenshot this API itself stored (see the
+// /payment-screenshot upload route), rather than any URL a client typed in?
+// Without Supabase configured (local dev) there's nothing to compare to.
+function isOwnPaymentScreenshotUrl(url) {
+  if (!process.env.SUPABASE_URL) return true;
+  const base = `${process.env.SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/public/${SUPABASE_BUCKET}/payment-screenshots/`;
+  const s = String(url || "");
+  return s.startsWith(base) && /^\d+-[0-9a-f]{12}\.(jpg|png|webp|gif|avif)$/.test(s.slice(base.length));
+}
+
 async function deleteImage(publicId) {
   if (!publicId || !publicId.startsWith(SB_PREFIX) || !supabase) return;
   const path = publicId.slice(SB_PREFIX.length);
@@ -82,4 +92,4 @@ async function deleteImage(publicId) {
   if (error) console.error("Supabase asset delete failed:", error.message);
 }
 
-module.exports = { saveImage, deleteImage, sniffImageMime, SB_PREFIX, supabaseConfigured };
+module.exports = { saveImage, deleteImage, sniffImageMime, isOwnPaymentScreenshotUrl, SB_PREFIX, supabaseConfigured };

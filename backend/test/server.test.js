@@ -7,7 +7,6 @@ const assert = require("node:assert/strict");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const PORT = 40000 + Math.floor(Math.random() * 20000);
 
 // Installs the in-memory Prisma + no-op mailer stubs (its own app isn't started).
 require("./helpers/app");
@@ -19,11 +18,11 @@ function stub(file, exports) {
 stub("dotenv", { config: () => ({}) });
 stub(path.join(ROOT, "src/config/db.js"), async () => {});
 
-process.env.PORT = String(PORT);
+process.env.PORT = "0"; // let the OS pick a free port
 process.env.NODE_ENV = "production";
 process.env.CORS_ORIGINS = "https://frontend.example.org";
 
-const base = `http://127.0.0.1:${PORT}`;
+let base;
 
 // server.js doesn't export its server, so note it when it starts listening
 // to be able to shut it down after the tests.
@@ -37,13 +36,13 @@ http.Server.prototype.listen = function (...args) {
 before(async () => {
   require(path.join(ROOT, "server.js"));
   // server.js listens once its (stubbed) DB connect resolves.
-  for (let i = 0; i < 50; i++) {
-    try {
-      await fetch(`${base}/health`);
+  for (let i = 0; i < 100; i++) {
+    const port = servers[0]?.address()?.port;
+    if (port) {
+      base = `http://127.0.0.1:${port}`;
       return;
-    } catch {
-      await new Promise((r) => setTimeout(r, 20));
     }
+    await new Promise((r) => setTimeout(r, 20));
   }
   throw new Error("server did not start");
 });

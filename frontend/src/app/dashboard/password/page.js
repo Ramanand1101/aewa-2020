@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, getStoredUser, setSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
 export default function ChangePasswordPage() {
@@ -18,6 +18,9 @@ export default function ChangePasswordPage() {
     setMsg(null);
     try {
       const r = await apiFetch("/api/auth/change-password", { method: "POST", body: JSON.stringify(f) });
+      // Changing the password revokes every earlier token, this one included —
+      // keep this session going on the fresh token the server returns.
+      if (r.token) setSession(r.token, getStoredUser());
       setMsg(r.message || t("dash.pwd.done"));
       setF({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (e2) {
