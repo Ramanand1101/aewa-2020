@@ -760,7 +760,8 @@ export const TRANSLATIONS = {
   "home2.impact.heading": { hi: "आंकड़ों में हमारा प्रभाव", en: "Our Impact in Numbers" },
   "home2.impact.sub": { hi: "ग्रामीण भारत में जीवन बदलते हुए। आपका सहयोग किसी परिवार के सबसे मुश्किल वक़्त में सहारा बनता है।", en: "Transforming lives across rural India. Your support becomes a family's anchor in their hardest hour." },
   "home2.awareness.eyebrow": { hi: "सुरक्षा और कल्याण", en: "SAFETY & WELFARE" },
-  "home2.awareness.heading": { hi: "जागरूकता संदेश", en: "Awareness Messages" },
+  "home2.awareness.heading": { hi: "जागरूकता", en: "Awareness" },
+  "home2.awareness.heading2": { hi: "संदेश", en: "Messages" },
   "home2.awareness.subheading": {
     hi: "हमारे सदस्यों की सुरक्षा और भलाई के लिए महत्वपूर्ण संदेश और सुझाव।",
     en: "Important notices and guidance for the safety and wellbeing of our members."

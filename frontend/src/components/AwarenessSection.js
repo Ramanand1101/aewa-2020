@@ -107,11 +107,17 @@ export default function AwarenessSection() {
   return (
     <section className="w-full bg-mist">
       <div className="section-wide">
-        <span className="eyebrow text-saffron">{t("home2.awareness.eyebrow")}</span>
-        <h2 className="font-serif mt-3 text-3xl font-bold text-ink sm:text-4xl">{t("home2.awareness.heading")}</h2>
-        <p className="font-hi mt-3 max-w-2xl text-ink/70">{t("home2.awareness.subheading")}</p>
+        <div className="text-center">
+          <span className="round-full inline-flex items-center gap-2 bg-saffron/10 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.16em] text-saffron">
+            {t("home2.awareness.eyebrow")}
+          </span>
+          <h2 className="font-hero mt-5 text-4xl font-extrabold leading-[1.1] text-ink sm:text-5xl lg:text-6xl">
+            {t("home2.awareness.heading")} <span className="text-saffron">{t("home2.awareness.heading2")}</span>
+          </h2>
+          <p className="font-hi mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink/65">{t("home2.awareness.subheading")}</p>
+        </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className={`mx-auto mt-10 grid gap-6 ${posts.length === 1 ? "max-w-3xl" : "max-w-5xl lg:grid-cols-2"}`}>
           {posts.map((p) => (
             <AwarenessCard key={p._id} post={p} />
           ))}
