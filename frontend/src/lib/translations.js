@@ -720,7 +720,7 @@ export const TRANSLATIONS = {
   "home2.hero.cta2": { hi: "रजिस्टर करें", en: "Register" },
   "home2.hero.supportersLabel": { hi: "सदस्यों का समुदाय", en: "Supporters" },
   "home2.hero.supportersSub": { hi: "मिलकर बदलाव ला रहे हैं", en: "Making a Difference" },
-  "home2.hero.badgeTitle": { hi: "साथ मिलकर मज़बूत", en: "Stronger Together" },
+  "home2.hero.badgeTitle": { hi: "\"संकट के साथी\"... हमसफ़र भी", en: "\"संकट के साथी\"... हमसफ़र भी" },
   "home2.hero.badgeSub": { hi: "एक बेहतर कृषि भविष्य के लिए", en: "For a brighter agricultural tomorrow" },
 
   "home2.hero.f1Title": { hi: "सदस्यों की आर्थिक सुरक्षा", en: "Financial Security for Members" },
