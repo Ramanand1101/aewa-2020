@@ -71,7 +71,7 @@ export default function Navbar() {
                 {t("nav.orgName")}
               </div>
               <div className="truncate text-[10px] text-ink/50 sm:text-xs">{t("nav.orgNameHi")}</div>
-              <div className="font-hi hidden truncate text-[11px] font-semibold italic text-saffron sm:block">{t("nav.tagline")}</div>
+              <div className="font-hi truncate text-[9px] font-semibold italic text-saffron sm:text-[11px]">{t("nav.tagline")}</div>
             </div>
           </Link>
 
