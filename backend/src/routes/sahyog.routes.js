@@ -22,6 +22,11 @@ router.get("/", attachUser, attachDistrictScope, async (req, res) => {
     prisma.sahyog.aggregate({ _sum: { amountCollected: true } })
   ]);
 
+  // Sahyog amounts are for the admin panel only — the public site and
+  // members see who was helped, where and when, but not how much.
+  if (!req.user || !ADMIN_ROLES.includes(req.user.role)) {
+    return res.json({ cases: withMongoIds(cases.map(({ amountCollected, ...c }) => c)) });
+  }
   res.json({ cases: withMongoIds(cases), totalDisbursed: totalAgg._sum.amountCollected || 0 });
 });
 

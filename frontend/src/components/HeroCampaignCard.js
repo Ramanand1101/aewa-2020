@@ -7,13 +7,11 @@ import { useLanguage } from "@/lib/LanguageContext";
 
 export default function HeroCampaignCard() {
   const { t } = useLanguage();
-  const [totalDisbursed, setTotalDisbursed] = useState(null);
   const [latestCase, setLatestCase] = useState(null);
 
   useEffect(() => {
     apiFetch("/api/sahyog")
       .then((d) => {
-        setTotalDisbursed(d.totalDisbursed || 0);
         setLatestCase((d.cases || [])[0] || null);
       })
       .catch(() => {});
@@ -28,10 +26,6 @@ export default function HeroCampaignCard() {
           {t("heroCard.latestAlert")} #{latestCase.alertNumber} — {latestCase.memberName}
         </p>
       )}
-      <p className="relative mt-3 text-3xl font-extrabold tracking-tight text-ink">
-        ₹{totalDisbursed !== null ? totalDisbursed.toLocaleString("en-IN") : "…"}
-        <span className="ml-1.5 text-xs font-medium text-ink/50">{t("heroCard.totalDisbursed")}</span>
-      </p>
       <div className="relative mt-5">
         <Link href="/vyawastha-shulk" className="btn-primary px-6 py-2.5 text-sm">{t("heroCard.payShulk")}</Link>
       </div>

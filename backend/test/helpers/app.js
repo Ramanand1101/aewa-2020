@@ -45,6 +45,8 @@ app.use(express.json());
 app.use("/api/auth", require(path.join(SRC, "routes/auth.routes")));
 app.use("/api/users", require(path.join(SRC, "routes/users.routes")));
 app.use("/api/contact", require(path.join(SRC, "routes/contact.routes")));
+app.use("/api/sahyog", require(path.join(SRC, "routes/sahyog.routes")));
+app.use("/api/sahyog-registers", require(path.join(SRC, "routes/registers.routes")));
 app.use("/api/payments", require(path.join(SRC, "routes/payments.routes")));
 app.use("/api/kanyadan", require(path.join(SRC, "routes/kanyadan.routes")));
 app.use("/api/bank-sms", require(path.join(SRC, "routes/bankSms.routes")));

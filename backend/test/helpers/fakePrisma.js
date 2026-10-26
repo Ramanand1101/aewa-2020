@@ -80,6 +80,12 @@ function model(rows, defaults = () => ({}), unique = []) {
       hit.forEach((r) => Object.assign(r, data));
       return { count: hit.length };
     },
+    async aggregate({ where, _sum = {} } = {}) {
+      const list = rows.filter((r) => matches(r, where));
+      const sum = {};
+      for (const k of Object.keys(_sum)) sum[k] = list.reduce((n, r) => n + (Number(r[k]) || 0), 0);
+      return { _sum: sum };
+    },
     async deleteMany({ where }) {
       const keep = rows.filter((r) => !matches(r, where));
       const count = rows.length - keep.length;
@@ -103,7 +109,9 @@ function createFakePrisma() {
     bankSms: model([], () => ({ status: "unmatched" })),
     campaign: model([]),
     paymentConfig: model([]),
-    contactMessage: model([], () => ({ status: "new" }))
+    contactMessage: model([], () => ({ status: "new" })),
+    sahyog: model([], () => ({ status: "ongoing" })),
+    sahyogRegister: model([], () => ({ visible: true, order: 0 }))
   };
   db.paymentConfig.upsert = async ({ where, create }) => {
     const found = await db.paymentConfig.findUnique({ where });

@@ -8,7 +8,6 @@ export default function ImpactStats() {
   const { t } = useLanguage();
   const [members, setMembers] = useState(null);
   const [completedCases, setCompletedCases] = useState(null);
-  const [totalDisbursed, setTotalDisbursed] = useState(null);
 
   useEffect(() => {
     apiFetch("/api/stats")
@@ -16,7 +15,6 @@ export default function ImpactStats() {
       .catch(() => {});
     apiFetch("/api/sahyog")
       .then((d) => {
-        setTotalDisbursed(d.totalDisbursed || 0);
         setCompletedCases((d.cases || []).filter((c) => c.status === "completed").length);
       })
       .catch(() => {});
@@ -24,12 +22,11 @@ export default function ImpactStats() {
 
   const stats = [
     { label: t("home.impact.members"), value: members },
-    { label: t("home.impact.completedCases"), value: completedCases },
-    { label: t("home.impact.totalDisbursed"), value: totalDisbursed, prefix: "₹" }
+    { label: t("home.impact.completedCases"), value: completedCases }
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
       {stats.map((s) => (
         <div key={s.label} className="text-center sm:text-left">
           <div className="text-4xl font-extrabold leading-none text-ink sm:text-5xl">

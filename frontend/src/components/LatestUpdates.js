@@ -40,7 +40,6 @@ export default function LatestUpdates() {
                   </h3>
                   <p className="mt-1.5 text-xs text-ink/60">
                     {t("home.sahyog.districtLabel")} {c.district}
-                    {c.amountCollected > 0 && ` · ₹${c.amountCollected.toLocaleString("en-IN")}`}
                   </p>
                 </div>
               </div>

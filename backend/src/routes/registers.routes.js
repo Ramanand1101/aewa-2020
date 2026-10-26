@@ -58,7 +58,13 @@ router.get("/", async (req, res) => {
     where,
     orderBy: [{ order: "asc" }, { createdAt: "desc" }]
   });
-  res.json({ registers: withMongoIds(registers) });
+  // Public view: no amounts (per-row or the register's flat amount) — those
+  // stay on the admin endpoint below.
+  const publicRegisters = registers.map(({ flatAmount, rows, ...r }) => ({
+    ...r,
+    rows: (Array.isArray(rows) ? rows : []).map(({ amount, ...row }) => row)
+  }));
+  res.json({ registers: withMongoIds(publicRegisters) });
 });
 
 router.get("/admin/all", ...adminOnly, async (_req, res) => {
