@@ -257,7 +257,11 @@ export const TRANSLATIONS = {
     en: "Couldn't find an amount in the screenshot, please enter it above."
   },
   "register.ocrChecking": { hi: "स्क्रीनशॉट जांची जा रही है...", en: "Checking screenshot..." },
-  "register.ocrMatched": { hi: "✓ ट्रांजेक्शन आईडी और राशि स्क्रीनशॉट में मिल गई।", en: "✓ Transaction ID and amount matched in screenshot." },
+  "register.ocrMatched": { hi: "✓ ट्रांजेक्शन आईडी, राशि और प्राप्तकर्ता (AEWA) स्क्रीनशॉट में मिल गए।", en: "✓ Transaction ID, amount and payee (AEWA) matched in screenshot." },
+  "register.payeeMismatch": {
+    hi: "⚠️ इस स्क्रीनशॉट में भुगतान प्राप्तकर्ता \"{payee}\" नहीं दिख रहा। कृपया भुगतान केवल AEWA के खाते/UPI में करें और उसी भुगतान का स्क्रीनशॉट लगाएँ — अन्यथा पंजीकरण स्वीकृत नहीं होगा।",
+    en: "⚠️ This screenshot doesn't show the payment going to \"{payee}\". Pay only to AEWA's account/UPI and upload that payment's screenshot — otherwise the registration won't be approved."
+  },
   "register.ocrMismatch": {
     hi: "⚠ स्क्रीनशॉट में स्वतः मिलान नहीं हुआ — कोई बात नहीं, आगे बढ़ें, admin मैन्युअली जांच करेंगे।",
     en: "⚠ Couldn't auto-match the screenshot — that's fine, go ahead, an admin will verify it manually."

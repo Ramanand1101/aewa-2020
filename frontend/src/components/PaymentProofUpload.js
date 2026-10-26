@@ -226,6 +226,24 @@ function fuzzyIncludes(haystack, needle, maxDistRatio = 0.2) {
   return false;
 }
 
+// Was this payment made to AEWA at all? The screenshot must show AEWA's UPI
+// ID (e.g. agricu9984@barodampay) or the start of its payee name — apps cut
+// long names short ("AGRICULTURE EMPLOYEE..."), so the first two words are
+// enough. Without a payee configured there's nothing to compare against.
+function payeeMatches(ocrText, cfg) {
+  const upi = alnum(cfg?.upiId);
+  const name = alnum(
+    String(cfg?.upiPayeeName || cfg?.accountHolder || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .join(" ")
+  );
+  if (!upi && !name) return true;
+  const hay = alnum(ocrText);
+  return Boolean((upi && fuzzyIncludes(hay, upi)) || (name.length >= 8 && fuzzyIncludes(hay, name)));
+}
+
 // Upscale + grayscale the image before handing it to Tesseract — screenshots
 // straight off a phone are often small/low-contrast, and this measurably
 // improves digit recognition.
@@ -391,7 +409,9 @@ export default function PaymentProofUpload({
 
   const idMatch = Boolean(transactionId) && Boolean(ocrText) && fuzzyIncludes(alnum(ocrText), alnum(transactionId));
   const amountMatch = Boolean(expectedAmount) && Boolean(ocrText) && containsAmount(ocrText, expectedAmount);
-  const ocrVerified = ocrStatus === "done" && idMatch && amountMatch;
+  // Paid to someone else = not verified, however well the ID and amount match.
+  const payeeMatch = Boolean(ocrText) && payeeMatches(ocrText, cfg);
+  const ocrVerified = ocrStatus === "done" && idMatch && amountMatch && payeeMatch;
 
   useEffect(() => {
     onOcrVerifiedChange?.(ocrVerified);
@@ -603,6 +623,11 @@ export default function PaymentProofUpload({
       </div>
 
       {ocrStatus === "reading" && <p className="text-xs text-ink/50">{t("register.ocrChecking")}</p>}
+      {ocrStatus === "done" && !payeeMatch && (
+        <p className="round-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+          {t("register.payeeMismatch").replace("{payee}", cfg?.upiPayeeName || cfg?.upiId || "AEWA")}
+        </p>
+      )}
       {ocrStatus === "done" && ocrVerified && (
         <p className="text-xs font-semibold text-green">{t("register.ocrMatched")}</p>
       )}
