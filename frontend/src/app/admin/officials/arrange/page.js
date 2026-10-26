@@ -251,7 +251,7 @@ export default function ArrangeOfficialsPage() {
         {error && <span className="text-sm font-semibold text-red-600">{error}</span>}
       </form>
 
-      <div className="mt-6 flex gap-5 overflow-x-auto pb-4">
+      <div className="mt-6 flex items-start gap-5 overflow-x-auto pb-4">
         {columns.map((col) => (
           <div
             key={col.id}
