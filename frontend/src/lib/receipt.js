@@ -215,7 +215,7 @@ async function openReceiptPdf({ categoryLabel, rows, thanks, title, filename }) 
   );
   doc.setFontSize(7);
   doc.text(
-    "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001    |    Helpline: 9415488357    |    aeaup.2020@gmail.com",
+    `Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001    |    Helpline: 9415488357    |    ${ORG_EMAIL}`,
     mid,
     86,
     { align: "center" }
@@ -336,7 +336,7 @@ export async function openDonationReceipt(user, amount, date, srNo) {
   doc.setFont("times", "normal");
   doc.setFontSize(8.5);
   doc.text("Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001", mid, 137, { align: "center" });
-  doc.text("Helpline No.: 9415488357   |   Email : aeaup.2020@gmail.com", mid, 148, { align: "center" });
+  doc.text(`Helpline No.: 9415488357   |   Email : ${ORG_EMAIL}`, mid, 148, { align: "center" });
 
   // fill-in lines
   const dotted = (x1, x2, y) => {

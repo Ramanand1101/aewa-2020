@@ -307,28 +307,6 @@ export default function RegisterPage() {
               />
             )}
           </div>
-          {!stateIsOther && (
-            <div>
-              <label className="label">{t("register.division")}</label>
-              <input
-                readOnly
-                disabled
-                className="input cursor-not-allowed bg-ink/5 text-ink/60"
-                placeholder={t("register.divisionAutoFill")}
-                value={division}
-              />
-            </div>
-          )}
-          <div>
-            <label className="label">{t("register.selectType")}</label>
-            <input
-              readOnly
-              disabled
-              className="input cursor-not-allowed bg-ink/5 text-ink/60"
-              placeholder={t("register.categoryAutoFill")}
-              value={form.userType ? t(`register.postCategory${form.userType}`) : ""}
-            />
-          </div>
           {form.userType === "D" && (
             <div className="sm:col-span-2">
               <label className="label">{t("register.subHeadquarter")}</label>
@@ -373,6 +351,28 @@ export default function RegisterPage() {
               )}
             </div>
           )}
+          {!stateIsOther && (
+            <div>
+              <label className="label">{t("register.division")}</label>
+              <input
+                readOnly
+                disabled
+                className="input cursor-not-allowed bg-ink/5 text-ink/60"
+                placeholder={t("register.divisionAutoFill")}
+                value={division}
+              />
+            </div>
+          )}
+          <div>
+            <label className="label">{t("register.selectType")}</label>
+            <input
+              readOnly
+              disabled
+              className="input cursor-not-allowed bg-ink/5 text-ink/60"
+              placeholder={t("register.categoryAutoFill")}
+              value={form.userType ? t(`register.postCategory${form.userType}`) : ""}
+            />
+          </div>
           {form.userType && (
             <div className="sm:col-span-2">
               <JoiningFeeInfo
@@ -413,6 +413,7 @@ export default function RegisterPage() {
                 {showPassword ? t("register.hide") : t("register.show")}
               </button>
             </div>
+            <p className="mt-1 text-xs text-ink/50">{t("register.passwordHint")}</p>
           </div>
           <div>
             <label className="label">{t("register.confirmPassword")}</label>

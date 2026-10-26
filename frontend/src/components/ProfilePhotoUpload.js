@@ -4,7 +4,7 @@ import { useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
-export default function ProfilePhotoUpload({ userId, currentUrl }) {
+export default function ProfilePhotoUpload({ userId, currentUrl, onUploaded }) {
   const { t } = useLanguage();
   const [preview, setPreview] = useState(currentUrl);
   const [status, setStatus] = useState(null);
@@ -36,6 +36,11 @@ export default function ProfilePhotoUpload({ userId, currentUrl }) {
 
       setPreview(uploaded.url);
       setStatus("success");
+      // This component only owns its own preview — without this, anything
+      // reading the shared user object elsewhere on the page (e.g. the ID
+      // card PDF's photo) stays on the stale pre-upload value until a full
+      // page reload re-fetches /api/auth/me.
+      onUploaded?.(uploaded.url);
     } catch (err) {
       console.error(err);
       setStatus("error");

@@ -198,6 +198,7 @@ export const TRANSLATIONS = {
   "register.chooseFromList": { hi: "← सूची से चुनें", en: "← choose from list" },
   "register.dob": { hi: "जन्म तिथि *", en: "Date of Birth *" },
   "register.password": { hi: "पासवर्ड *", en: "Password *" },
+  "register.passwordHint": { hi: "कम से कम 6 अक्षर", en: "Minimum 6 characters" },
   "register.confirmPassword": { hi: "पासवर्ड की पुष्टि करें *", en: "Confirm Password *" },
   "register.show": { hi: "दिखाएँ", en: "Show" },
   "register.hide": { hi: "छुपाएँ", en: "Hide" },

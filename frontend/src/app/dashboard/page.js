@@ -67,7 +67,7 @@ function Section({ title, children }) {
 }
 
 export default function ViewProfilePage() {
-  const { user } = useMember();
+  const { user, setUser } = useMember();
   const { t } = useLanguage();
 
   return (
@@ -94,7 +94,11 @@ export default function ViewProfilePage() {
       <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
         <MembershipValidity user={user} t={t} />
         <div className="round-lg mb-6 flex flex-col items-center gap-4 bg-navy p-5 text-white sm:flex-row sm:items-center">
-          <ProfilePhotoUpload userId={user._id} currentUrl={user.profilePhotoUrl} />
+          <ProfilePhotoUpload
+            userId={user._id}
+            currentUrl={user.profilePhotoUrl}
+            onUploaded={(url) => setUser((u) => ({ ...u, profilePhotoUrl: url }))}
+          />
           <div className="text-center sm:text-left">
             <p className="font-hi text-lg font-bold">{user.name}</p>
             <p className="text-sm text-white/60">
