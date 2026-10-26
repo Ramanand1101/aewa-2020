@@ -94,12 +94,15 @@ Everyone involved should read sections 1–3 before starting. Work through the r
 
 ## 4. Backend deployment (VPS)
 
+**Shortcut:** `deploy/deploy-backend.sh` does steps 3–7 below and stops on anything unexpected (local edits on the server, a branch other than `main`, the API not coming back). Run it from your Mac: `ssh 72.61.225.218 'bash -s' < deploy/deploy-backend.sh`. It prints rollback commands at the end. Step 5's `CORS_ORIGINS` review is still yours: the script prints the value but doesn't change it.
+
+
 1. [ ] Commit the changes on a branch, review the diff, and merge to `main`. **Separate step; not done yet.**
 2. [ ] Local pre-flight on the merged commit:
    - `cd backend && npm ci && npm test` → expect **66 passing**.
    - `cd frontend && npm ci && npm run build` → expect "Compiled successfully".
 3. [ ] On the VPS, in the backend directory: `git fetch && git checkout <merged commit>`.
-4. [ ] `npm ci --omit=dev`. The `postinstall` step runs `prisma generate`, which is fine. **Do not** run `prisma db push`, because nothing in the schema changed.
+4. [ ] `npm ci` (**not** `--omit=dev`: the `postinstall` step runs `prisma generate`, and the `prisma` CLI is a dev dependency). **Do not** run `prisma db push`, because nothing in the schema changed.
 5. [ ] Update `.env` per §3: `NODE_ENV=production`, review `CORS_ORIGINS`, optional new variables.
 6. [ ] **Process manager:** confirm what runs the API (pm2, systemd, or other; it isn't recorded in the repository).
    - [ ] Run it as a **single process**, *not* pm2 cluster mode. Rate-limit counters are in memory per process, so N processes means N times the limits.
@@ -182,7 +185,7 @@ These ship together with everything above. Read these items before deploying.
   - Backend: `express` 4.22.3, `morgan` 1.12.1, `@supabase/supabase-js` 2.50.0, `proxy-addr` 2.0.8.
   - Frontend: lockfile only.
 
-  Deploy with `npm ci` (backend: `npm ci --omit=dev`) so the lockfiles are used exactly.
+  Deploy with `npm ci` on both sides so the lockfiles are used exactly (backend: plain `npm ci`, see §4 step 4).
 - [ ] **Registration and payments are stricter:**
   - The amount must be at least the configured fee.
   - The screenshot must have been uploaded through the site. Old cached form pages that send foreign URLs will get "please upload the screenshot again".
