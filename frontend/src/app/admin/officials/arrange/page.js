@@ -5,6 +5,7 @@ import Link from "next/link";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { PageHeading, btn } from "@/components/admin/ui";
 import LeafLoader from "@/components/LeafLoader";
+import DivisionOrder from "@/components/admin/DivisionOrder";
 
 const UNASSIGNED = "__unassigned__";
 
@@ -25,8 +26,6 @@ export default function ArrangeOfficialsPage() {
   const [addOpenFor, setAddOpenFor] = useState(null); // categoryId (or UNASSIGNED) currently showing its add-official form
   const [addName, setAddName] = useState("");
   const [addDesignation, setAddDesignation] = useState("");
-  const [editingId, setEditingId] = useState(null);
-  const [editForm, setEditForm] = useState(null); // { name, designation, phone, whatsapp, email }
 
   const dragOfficial = useRef(null); // { officialId, fromCategoryId }
   const dragCategoryId = useRef(null);
@@ -122,32 +121,6 @@ export default function ArrangeOfficialsPage() {
       load();
     } catch (err) {
       alert(err.message || "Could not add official");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function startEdit(o) {
-    setEditingId(o._id);
-    setEditForm({
-      name: o.name || "",
-      designation: o.designation || "",
-      phone: o.phone || "",
-      whatsapp: o.whatsapp || "",
-      email: o.email || ""
-    });
-  }
-
-  async function saveEdit(e, id) {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      await apiFetch(`/api/officials/${id}`, { method: "PATCH", body: JSON.stringify(editForm) });
-      setEditingId(null);
-      setEditForm(null);
-      load();
-    } catch (err) {
-      alert(err.message || "Could not save changes");
     } finally {
       setBusy(false);
     }
@@ -321,103 +294,49 @@ export default function ArrangeOfficialsPage() {
 
             <div className="min-h-[80px] space-y-2 p-3">
               {listFor(col.id).length === 0 && <p className="py-4 text-center text-xs text-ink/40">Drop officials here</p>}
-              {listFor(col.id).map((o, i) =>
-                editingId === o._id ? (
-                  <form
-                    key={o._id}
-                    onSubmit={(e) => saveEdit(e, o._id)}
-                    className="space-y-1.5 rounded-lg border border-saffron/40 bg-saffron/5 p-2"
-                  >
-                    <input
-                      autoFocus
-                      value={editForm.name}
-                      onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
-                      placeholder="Name"
-                      className="w-full rounded-md border border-ink/20 px-2 py-1 text-sm focus:border-saffron focus:outline-none"
-                    />
-                    <input
-                      value={editForm.designation}
-                      onChange={(e) => setEditForm((f) => ({ ...f, designation: e.target.value }))}
-                      placeholder="Designation"
-                      className="w-full rounded-md border border-ink/20 px-2 py-1 text-sm focus:border-saffron focus:outline-none"
-                    />
-                    <input
-                      value={editForm.phone}
-                      onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))}
-                      placeholder="Phone"
-                      className="w-full rounded-md border border-ink/20 px-2 py-1 text-sm focus:border-saffron focus:outline-none"
-                    />
-                    <input
-                      value={editForm.whatsapp}
-                      onChange={(e) => setEditForm((f) => ({ ...f, whatsapp: e.target.value }))}
-                      placeholder="WhatsApp (if different)"
-                      className="w-full rounded-md border border-ink/20 px-2 py-1 text-sm focus:border-saffron focus:outline-none"
-                    />
-                    <input
-                      value={editForm.email}
-                      onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))}
-                      placeholder="Email"
-                      className="w-full rounded-md border border-ink/20 px-2 py-1 text-sm focus:border-saffron focus:outline-none"
-                    />
-                    <div className="flex gap-2">
-                      <button type="submit" disabled={busy} className={btn("success") + " !px-2.5 !py-1 text-xs"}>
-                        Save
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingId(null);
-                          setEditForm(null);
-                        }}
-                        className={btn("ghost") + " !px-2.5 !py-1 text-xs"}
-                      >
-                        Cancel
-                      </button>
+              {listFor(col.id).map((o, i) => (
+                <div
+                  key={o._id}
+                  draggable
+                  onDragStart={() => onOfficialDragStart(o._id, col.id)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.stopPropagation();
+                    onOfficialDrop(col.id, i);
+                  }}
+                  className="flex cursor-grab items-center gap-2.5 rounded-lg border border-ink/10 bg-cream/60 p-2 active:cursor-grabbing"
+                >
+                  {o.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={assetUrl(o.photoUrl)} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy/10 text-xs font-bold text-ink/40">
+                      {o.name.charAt(0).toUpperCase()}
                     </div>
-                  </form>
-                ) : (
-                  <div
-                    key={o._id}
-                    draggable
-                    onDragStart={() => onOfficialDragStart(o._id, col.id)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.stopPropagation();
-                      onOfficialDrop(col.id, i);
-                    }}
-                    className="flex cursor-grab items-center gap-2.5 rounded-lg border border-ink/10 bg-cream/60 p-2 active:cursor-grabbing"
-                  >
-                    {o.photoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(o.photoUrl)} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
-                    ) : (
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy/10 text-xs font-bold text-ink/40">
-                        {o.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-ink">{o.name}</p>
-                      <p className="truncate text-xs text-ink/50">{o.designation}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => startEdit(o)}
-                      title="Edit"
-                      className="shrink-0 px-1 text-xs font-bold text-ink/30 hover:text-saffron"
-                    >
-                      ✎
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteOfficial(o._id, o.name)}
-                      title="Delete"
-                      className="shrink-0 px-1 text-sm font-bold text-ink/30 hover:text-red-600"
-                    >
-                      ×
-                    </button>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink">{o.name}</p>
+                    <p className="truncate text-xs text-ink/50">{o.designation}</p>
                   </div>
-                )
-              )}
+                  {/* Edit opens the full Officials form (photo, location, contacts). */}
+                  <Link
+                    href={`/admin/officials?edit=${encodeURIComponent(o._id)}`}
+                    title="Edit"
+                    aria-label={`Edit ${o.name}`}
+                    className="shrink-0 px-1 text-xs font-bold text-ink/30 hover:text-saffron"
+                  >
+                    ✎
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => deleteOfficial(o._id, o.name)}
+                    title="Delete"
+                    className="shrink-0 px-1 text-sm font-bold text-ink/30 hover:text-red-600"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
 
               <select
                 value=""
@@ -479,6 +398,8 @@ export default function ArrangeOfficialsPage() {
           </div>
         ))}
       </div>
+
+      <DivisionOrder />
     </div>
   );
 }

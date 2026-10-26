@@ -72,6 +72,66 @@ export default function OfficialsPage() {
 
   const activeFilterCount = [state, division].filter(Boolean).length;
 
+  // With a division picked, officials come back in the admin's arranged
+  // order (Arrange Officials → Division order); show them city by city in
+  // that order. Without a division it's the state's own office bearers —
+  // one group, no heading.
+  const cityGroups = [];
+  for (const o of officials) {
+    const key = division ? o.district?._id || "__division__" : "__all__";
+    let g = cityGroups.find((x) => x.key === key);
+    if (!g) cityGroups.push((g = { key, name: division ? o.district?.name || null : null, officials: [] }));
+    g.officials.push(o);
+  }
+
+  const renderCard = (o) => (
+    <div key={o._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
+      {o.photoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={assetUrl(o.photoUrl)} alt="" className="aspect-[4/5] w-full object-cover object-top" />
+      ) : (
+        <div className="flex aspect-[4/5] w-full items-center justify-center bg-navy/10 text-5xl font-bold text-ink/40">
+          {o.name.charAt(0).toUpperCase()}
+        </div>
+      )}
+      <div className="p-5 text-center">
+        <p className="font-bold text-ink">{o.name}</p>
+        <p className="text-sm text-saffron">{o.designation}</p>
+        <p className="text-xs text-ink/45">
+          {[o.district?.name, o.division, o.state].filter(Boolean).join(" · ")}
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {o.phone && (
+            <a
+              href={`tel:${o.phone}`}
+              className="round-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-saffron hover:text-saffron"
+            >
+              📞 {t("officials.call")}
+            </a>
+          )}
+          {(o.whatsapp || o.phone) && (
+            <a
+              href={`https://wa.me/${(o.whatsapp || o.phone).replace(/\D/g, "")}`}
+              target="_blank"
+              rel="noreferrer"
+              className="round-full border border-green/40 bg-green/5 px-3 py-1.5 text-xs font-semibold text-green transition hover:bg-green/10"
+            >
+              {t("officials.whatsapp")}
+            </a>
+          )}
+          {o.email && (
+            <a
+              href={`mailto:${o.email}`}
+              className="round-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-saffron hover:text-saffron"
+            >
+              ✉️ {t("officials.email")}
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   function clearFilters() {
     setState("");
     setDivision("");
@@ -132,55 +192,16 @@ export default function OfficialsPage() {
               <p className="text-sm text-ink/55">
                 {officials.length} {officials.length === 1 ? t("officials.resultSingular") : t("officials.resultPlural")}
               </p>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-                {officials.map((o) => (
-                  <div key={o._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
-                    {o.photoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(o.photoUrl)} alt="" className="aspect-[4/5] w-full object-cover object-top" />
-                    ) : (
-                      <div className="flex aspect-[4/5] w-full items-center justify-center bg-navy/10 text-5xl font-bold text-ink/40">
-                        {o.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div className="p-5 text-center">
-                      <p className="font-bold text-ink">{o.name}</p>
-                      <p className="text-sm text-saffron">{o.designation}</p>
-                      <p className="text-xs text-ink/45">
-                        {[o.district?.name, o.division, o.state].filter(Boolean).join(" · ")}
-                      </p>
-                      <div className="mt-4 flex flex-wrap justify-center gap-2">
-                        {o.phone && (
-                          <a
-                            href={`tel:${o.phone}`}
-                            className="round-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-saffron hover:text-saffron"
-                          >
-                            📞 {t("officials.call")}
-                          </a>
-                        )}
-                        {(o.whatsapp || o.phone) && (
-                          <a
-                            href={`https://wa.me/${(o.whatsapp || o.phone).replace(/\D/g, "")}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="round-full border border-green/40 bg-green/5 px-3 py-1.5 text-xs font-semibold text-green transition hover:bg-green/10"
-                          >
-                            {t("officials.whatsapp")}
-                          </a>
-                        )}
-                        {o.email && (
-                          <a
-                            href={`mailto:${o.email}`}
-                            className="round-full border border-ink/15 px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-saffron hover:text-saffron"
-                          >
-                            ✉️ {t("officials.email")}
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {cityGroups.map((g) => (
+                <div key={g.key} className="mt-4 first:mt-4">
+                  {cityGroups.length > 1 && (
+                    <h3 className="mb-3 mt-6 border-b border-ink/10 pb-1.5 text-sm font-bold text-ink/70">
+                      {g.name || t("officials.divisionLevel")}
+                    </h3>
+                  )}
+                  <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">{g.officials.map(renderCard)}</div>
+                </div>
+              ))}
             </>
           )}
 
