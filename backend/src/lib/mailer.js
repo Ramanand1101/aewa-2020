@@ -42,13 +42,80 @@ function kvTable(rows) {
     .join("")}</table>`;
 }
 
+function button(href, label, color) {
+  return `<a href="${escapeHtml(href)}" style="display:inline-block;margin:4px 6px 4px 0;padding:10px 18px;border-radius:8px;background:${color};color:#fff;text-decoration:none;font-weight:bold;font-size:14px">${escapeHtml(label)}</a>`;
+}
+
+// Shown inside a new member's registration receipt: nothing is active yet.
+const REGISTRATION_PENDING_NOTE = `
+  <div style="margin-top:18px;padding:12px 14px;border-radius:8px;background:#fdf6ec;border:1px solid #f0d9b5;color:#5a4a2a;font-size:14px">
+    <b>स्वीकृति लंबित / Approval pending</b><br>
+    आपका पंजीकरण प्राप्त हो गया है। टीम द्वारा भुगतान की जाँच और स्वीकृति के बाद आपकी सदस्यता सक्रिय होगी — इसकी सूचना आपको ईमेल से मिलेगी।<br>
+    Your registration has been received. Your membership becomes active once the team has checked your payment and approved it — we'll email you when that happens.
+  </div>`;
+
+// New registration -> the admin inbox: the member's details, their payment
+// proof, and one-click ways to act on it. The Approve/Reject buttons open a
+// confirmation page (reviewUrl) — they never change anything on a plain GET,
+// so a mail scanner previewing the link can't approve anyone.
+async function sendNewRegistrationAdminEmail({ rows, screenshotUrl, approveUrl, rejectUrl, panelUrl }) {
+  const t = getTransporter();
+  const to = adminInbox();
+  if (!to || !t) return;
+  const screenshot = screenshotUrl
+    ? `<p style="margin-top:18px;font-weight:bold">Payment proof</p>
+       <a href="${escapeHtml(screenshotUrl)}"><img src="${escapeHtml(screenshotUrl)}" alt="Payment screenshot" style="max-width:100%;max-height:420px;border:1px solid #ddd;border-radius:6px"></a>`
+    : `<p style="margin-top:18px;color:#a33">No payment screenshot attached.</p>`;
+  const actions = [
+    approveUrl && button(approveUrl, "✓ Approve", "#3f7d2a"),
+    rejectUrl && button(rejectUrl, "✕ Reject", "#b3261e"),
+    panelUrl && button(panelUrl, "Open in admin panel", "#20392b")
+  ]
+    .filter(Boolean)
+    .join("");
+  await t.sendMail({
+    from: `"AEWA" <${process.env.GMAIL_USER}>`,
+    to,
+    subject: `[AEWA] New registration — ${rows.find(([k]) => k === "Name")?.[1] || ""} (approval needed)`,
+    html: wrap(`
+      <h2 style="margin:0 0 8px">New registration</h2>
+      <p style="color:#444">A new member has registered with payment proof and is waiting for approval.</p>
+      ${kvTable(rows)}
+      ${screenshot}
+      <div style="margin-top:20px">${actions}</div>
+      ${
+        approveUrl
+          ? `<p style="margin-top:10px;color:#888;font-size:12px">Approve/Reject open a confirmation page — nothing changes until you confirm there. These links work once and expire in 7 days; don't forward this email.</p>`
+          : ""
+      }
+    `)
+  });
+}
+
+// A pending registration that was turned down.
+async function sendRegistrationRejectedEmail({ to, name, reason }) {
+  const t = getTransporter();
+  if (!to || !t) return;
+  await t.sendMail({
+    from: `"AEWA" <${process.env.GMAIL_USER}>`,
+    to,
+    subject: `पंजीकरण अस्वीकृत / Registration not approved`,
+    html: wrap(`
+      <h2 style="margin:0 0 8px">नमस्ते, ${escapeHtml(name)}</h2>
+      <p style="color:#444">खेद है, आपका पंजीकरण स्वीकृत नहीं किया जा सका। अधिक जानकारी के लिए अपनी जिला टीम से संपर्क करें।<br>
+      We're sorry — your registration could not be approved. Please contact your district team for details.</p>
+      ${reason ? `<p style="margin-top:12px;padding:10px 12px;background:#f6f6f6;border-radius:6px;color:#444;font-size:14px"><b>Reason:</b> ${escapeHtml(reason)}</p>` : ""}
+    `)
+  });
+}
+
 // Fire-and-forget from every caller's point of view — routes should .catch()
 // these rather than await-and-fail the request on an email hiccup.
 
 // A payment/registration receipt, PDF attached — `label` is what the money
 // was for ("Registration — Category A", "Donation", "Vyawastha Shulk
 // Renewal", "Campaign: <title>", ...).
-async function sendReceiptEmail({ to, name, amount, label, transactionId, srNo }) {
+async function sendReceiptEmail({ to, name, amount, label, transactionId, srNo, noteHtml }) {
   const t = getTransporter();
   if (!to || !t) {
     if (!t) console.warn("[Mailer] GMAIL_USER/GMAIL_APP_PASSWORD not configured — skipping receipt email to", to);
@@ -76,6 +143,7 @@ async function sendReceiptEmail({ to, name, amount, label, transactionId, srNo }
         ["Amount", fmtINR(amount)],
         ["Transaction ID", transactionId || "—"]
       ])}
+      ${noteHtml || ""}
       <p style="margin-top:16px;color:#666;font-size:13px">A PDF copy of this receipt is attached.</p>
     `)
   });
@@ -157,4 +225,13 @@ async function sendAdminAlertEmail({ subject, intro, rows }) {
   });
 }
 
-module.exports = { sendReceiptEmail, sendPaymentVerifiedEmail, sendWelcomeEmail, sendStatusUpdateEmail, sendAdminAlertEmail };
+module.exports = {
+  sendReceiptEmail,
+  sendPaymentVerifiedEmail,
+  sendWelcomeEmail,
+  sendStatusUpdateEmail,
+  sendAdminAlertEmail,
+  sendNewRegistrationAdminEmail,
+  sendRegistrationRejectedEmail,
+  REGISTRATION_PENDING_NOTE
+};

@@ -30,7 +30,10 @@ stub("lib/mailer.js", {
   sendAdminAlertEmail: record("adminAlert"),
   sendWelcomeEmail: record("welcome"),
   sendPaymentVerifiedEmail: record("paymentVerified"),
-  sendStatusUpdateEmail: record("statusUpdate")
+  sendStatusUpdateEmail: record("statusUpdate"),
+  sendNewRegistrationAdminEmail: record("newRegistrationAdmin"),
+  sendRegistrationRejectedEmail: record("registrationRejected"),
+  REGISTRATION_PENDING_NOTE: "<pending-note>"
 });
 
 const express = require("express");
@@ -42,6 +45,7 @@ app.use("/api/contact", require(path.join(SRC, "routes/contact.routes")));
 app.use("/api/payments", require(path.join(SRC, "routes/payments.routes")));
 app.use("/api/kanyadan", require(path.join(SRC, "routes/kanyadan.routes")));
 app.use("/api/bank-sms", require(path.join(SRC, "routes/bankSms.routes")));
+app.use("/api/registration-review", require(path.join(SRC, "routes/registrationReview.routes")));
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => res.status(500).json({ error: err.message }));
 
@@ -83,4 +87,6 @@ async function call(method, url, { as, token, body, headers = {}, baseUrl = base
   return { status: res.status, body: await res.json().catch(() => ({})) };
 }
 
-module.exports = { db, start, stop, call, tokenFor, SRC, SCREENSHOT_URL, sentMail };
+const baseUrl = () => base;
+
+module.exports = { db, start, stop, call, tokenFor, SRC, SCREENSHOT_URL, sentMail, baseUrl };

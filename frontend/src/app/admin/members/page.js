@@ -50,7 +50,8 @@ function MembersInner() {
     userType: "",
     division: "",
     district: "",
-    q: ""
+    // ?q= — e.g. the "Open in admin panel" link in a new-registration email
+    q: search.get("q") || ""
   });
   const [page, setPage] = useState(1);
   const [resp, setResp] = useState({ users: [], pages: 1, total: 0 });
