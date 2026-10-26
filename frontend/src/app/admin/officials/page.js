@@ -196,6 +196,21 @@ export default function AdminOfficialsPage() {
     document.querySelector("[data-admin-scroll]")?.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Arriving from Arrange Officials' ✎ (/admin/officials?edit=<id>): open
+  // that official in the form once the list has loaded, then drop the
+  // param so a refresh doesn't reopen it.
+  const [editParamHandled, setEditParamHandled] = useState(false);
+  useEffect(() => {
+    if (editParamHandled || loading) return;
+    setEditParamHandled(true);
+    const id = new URLSearchParams(window.location.search).get("edit");
+    if (!id) return;
+    const o = officials.find((x) => x._id === id);
+    if (o) startEdit(o);
+    window.history.replaceState(null, "", window.location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, officials, editParamHandled]);
+
   function cancelEdit() {
     setEditingId(null);
     setForm(BLANK);

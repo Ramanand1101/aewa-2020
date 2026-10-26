@@ -63,7 +63,9 @@ router.get("/", async (req, res) => {
   const officials = await prisma.official.findMany({
     where,
     include: { district: DISTRICT_SELECT, category: { select: { name: true } } },
-    orderBy: [{ state: "asc" }, { division: "asc" }, { name: "asc" }]
+    // `order` is the admin's arrangement within a state/division (Arrange →
+    // Division order); untouched officials all share 0 and fall back to A–Z.
+    orderBy: [{ state: "asc" }, { division: "asc" }, { order: "asc" }, { name: "asc" }]
   });
   res.json({ officials: withMongoIds(officials) });
 });
@@ -194,6 +196,22 @@ router.patch("/reorder/category", ...adminOnly, async (req, res) => {
       prisma.official.update({ where: { id }, data: { categoryId: categoryId || null, order: i, ...(override || {}) } })
     )
   );
+  res.json({ message: "Reordered" });
+});
+
+// Display order of a division's (or state's) location-based officials —
+// body: { order: [officialId, ...] } top to bottom, city blocks included.
+// Only `order` changes; category, state, division and district stay as they
+// are (unlike /reorder/category, which also moves officials between
+// categories).
+router.patch("/reorder/location", ...adminOnly, async (req, res) => {
+  const order = Array.isArray(req.body?.order) ? req.body.order.map(String) : [];
+  if (!order.length) return res.status(400).json({ error: "order[] is required." });
+  if (new Set(order).size !== order.length) return res.status(400).json({ error: "order[] has duplicates." });
+  const found = await prisma.official.count({ where: { id: { in: order } } });
+  if (found !== order.length) return res.status(400).json({ error: "Some officials in order[] don't exist." });
+
+  await prisma.$transaction(order.map((id, i) => prisma.official.update({ where: { id }, data: { order: i } })));
   res.json({ message: "Reordered" });
 });
 
