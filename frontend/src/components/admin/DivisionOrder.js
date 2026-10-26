@@ -5,25 +5,7 @@ import Link from "next/link";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { btn } from "@/components/admin/ui";
 
-const DIVISION_LEVEL = "__division__";
-
-// Split a division's officials (already in display order) into city blocks,
-// in the order each city first appears — officials with no district are the
-// division's own office bearers and form their own block.
-function toBlocks(officials) {
-  const blocks = [];
-  const byKey = new Map();
-  for (const o of officials) {
-    const key = o.district?._id || o.districtId || DIVISION_LEVEL;
-    if (!byKey.has(key)) {
-      const block = { key, name: o.district?.name || null, officials: [] };
-      byKey.set(key, block);
-      blocks.push(block);
-    }
-    byKey.get(key).officials.push(o);
-  }
-  return blocks;
-}
+const STATE_LEVEL = "__state__";
 
 function moveTo(list, from, to) {
   if (from === to || from < 0 || to < 0 || to >= list.length) return list;
@@ -34,16 +16,16 @@ function moveTo(list, from, to) {
 }
 
 // Small arrows for touch screens, where drag-and-drop doesn't work.
-function StepButtons({ onBack, onForward, backDisabled, forwardDisabled, label, horizontal = false }) {
+function StepButtons({ onUp, onDown, upDisabled, downDisabled, label }) {
   const cls =
     "flex h-6 w-6 items-center justify-center rounded text-[11px] font-bold text-ink/35 transition hover:bg-saffron/10 hover:text-saffron disabled:cursor-not-allowed disabled:opacity-20 disabled:hover:bg-transparent";
   return (
     <span className="flex shrink-0">
-      <button type="button" onClick={onBack} disabled={backDisabled} className={cls} title={`Move ${label} ${horizontal ? "left" : "up"}`} aria-label={`Move ${label} ${horizontal ? "left" : "up"}`}>
-        {horizontal ? "←" : "↑"}
+      <button type="button" onClick={onUp} disabled={upDisabled} className={cls} title={`Move ${label} up`} aria-label={`Move ${label} up`}>
+        ↑
       </button>
-      <button type="button" onClick={onForward} disabled={forwardDisabled} className={cls} title={`Move ${label} ${horizontal ? "right" : "down"}`} aria-label={`Move ${label} ${horizontal ? "right" : "down"}`}>
-        {horizontal ? "→" : "↓"}
+      <button type="button" onClick={onDown} disabled={downDisabled} className={cls} title={`Move ${label} down`} aria-label={`Move ${label} down`}>
+        ↓
       </button>
     </span>
   );
@@ -51,24 +33,22 @@ function StepButtons({ onBack, onForward, backDisabled, forwardDisabled, label, 
 
 /**
  * Same board layout as the category board above, for the location-based
- * officials shown on the public /officials page when a division is picked:
- * one column per city (district). Drag a column's header to move the whole
- * city; drag an official to reorder within their city (an official's city
- * itself is changed in their edit form, not here). Arrow buttons do the same
- * on touch screens. Every move saves straight away as one flat order.
+ * officials on the public /officials page: one column per division of the
+ * chosen state (plus the state's own office bearers), each holding that
+ * division's officials as one list in display order — whatever their city.
+ * Drag (or use the arrows) to reorder within a division; moving someone to
+ * another division is done in their edit form. Every move saves straight
+ * away for that division.
  */
 export default function DivisionOrder() {
   const [states, setStates] = useState([]);
-  const [divisions, setDivisions] = useState([]);
   const [state, setState] = useState("");
-  const [division, setDivision] = useState("");
-  const [blocks, setBlocks] = useState([]);
+  const [columns, setColumns] = useState([]); // [{ key, title, officials }]
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [savingKey, setSavingKey] = useState(null);
   const [error, setError] = useState("");
 
-  const dragBlock = useRef(null); // block index
-  const dragOfficial = useRef(null); // { block, index }
+  const drag = useRef(null); // { col, index }
 
   useEffect(() => {
     apiFetch("/api/locations/states")
@@ -80,102 +60,83 @@ export default function DivisionOrder() {
       .catch(() => setStates([]));
   }, []);
 
-  useEffect(() => {
-    setDivision("");
-    if (!state) return setDivisions([]);
-    apiFetch(`/api/locations/divisions?state=${encodeURIComponent(state)}`)
-      .then((d) => setDivisions(d.divisions || []))
-      .catch(() => setDivisions([]));
-  }, [state]);
-
-  const load = useCallback(() => {
+  const load = useCallback(async () => {
     if (!state) return;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ state });
-    if (division) params.set("division", division);
-    apiFetch(`/api/officials?${params}`)
-      .then((d) => setBlocks(toBlocks(d.officials || [])))
-      .catch((err) => {
-        setBlocks([]);
-        setError(err.message || "Could not load officials");
-      })
-      .finally(() => setLoading(false));
-  }, [state, division]);
+    try {
+      const enc = encodeURIComponent(state);
+      const { divisions = [] } = await apiFetch(`/api/locations/divisions?state=${enc}`);
+      const [stateLevel, ...perDivision] = await Promise.all([
+        apiFetch(`/api/officials?state=${enc}`),
+        ...divisions.map((d) => apiFetch(`/api/officials?state=${enc}&division=${encodeURIComponent(d)}`))
+      ]);
+      setColumns([
+        { key: STATE_LEVEL, title: `${state} (state level)`, officials: stateLevel.officials || [] },
+        ...divisions.map((d, i) => ({ key: d, title: d, officials: perDivision[i].officials || [] }))
+      ]);
+    } catch (err) {
+      setColumns([]);
+      setError(err.message || "Could not load officials");
+    } finally {
+      setLoading(false);
+    }
+  }, [state]);
 
-  useEffect(load, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  async function save(nextBlocks) {
-    if (nextBlocks === blocks) return;
-    const previous = blocks;
-    setBlocks(nextBlocks);
-    setSaving(true);
+  async function moveOfficial(ci, from, to) {
+    const col = columns[ci];
+    const officials = moveTo(col.officials, from, to);
+    if (officials === col.officials) return;
+    const previous = columns;
+    setColumns(columns.map((c, i) => (i === ci ? { ...c, officials } : c)));
+    setSavingKey(col.key);
     setError("");
     try {
       await apiFetch("/api/officials/reorder/location", {
         method: "PATCH",
-        body: JSON.stringify({ order: nextBlocks.flatMap((b) => b.officials.map((o) => o._id)) })
+        body: JSON.stringify({ order: officials.map((o) => o._id) })
       });
     } catch (err) {
-      setBlocks(previous);
+      setColumns(previous);
       setError(err.message || "Could not save the new order");
     } finally {
-      setSaving(false);
+      setSavingKey(null);
     }
   }
 
-  const moveBlock = (from, to) => save(moveTo(blocks, from, to));
-  const moveOfficial = (bi, from, to) => {
-    const officials = moveTo(blocks[bi].officials, from, to);
-    if (officials !== blocks[bi].officials) save(blocks.map((b, i) => (i === bi ? { ...b, officials } : b)));
-  };
-
-  // ---- drag a city column by its header ----
-  function onBlockDrop(targetIndex) {
-    const from = dragBlock.current;
-    dragBlock.current = null;
-    if (from === null || from === undefined) return;
-    moveBlock(from, targetIndex);
+  function onDrop(ci, targetIndex) {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || d.col !== ci) return; // a division change happens in the edit form
+    moveOfficial(ci, d.index, Math.min(targetIndex, columns[ci].officials.length - 1));
   }
 
-  // ---- drag an official within their own city ----
-  function onOfficialDrop(bi, targetIndex) {
-    const drag = dragOfficial.current;
-    dragOfficial.current = null;
-    if (!drag || drag.block !== bi) return; // a city change happens in the edit form
-    moveOfficial(bi, drag.index, Math.min(targetIndex, blocks[bi].officials.length - 1));
-  }
-
-  const selectCls = "w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm focus:border-saffron focus:outline-none";
-  const total = blocks.reduce((n, b) => n + b.officials.length, 0);
-  const blockTitle = (b) => b.name || (division ? `${division} division (no city)` : `${state} (state level)`);
+  const total = columns.reduce((n, c) => n + c.officials.length, 0);
+  const saving = savingKey !== null;
 
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-bold text-ink">Division order — cities and officials</h2>
+      <h2 className="text-lg font-bold text-ink">Division order</h2>
       <p className="mt-1 text-sm text-ink/55">
-        The order officials appear in on the public Officials page for a division. Drag a city&apos;s header to move the whole city; drag
-        an official to reorder within their city. Changes save straight away.
+        The order officials appear in on the public Officials page when someone picks a division. Drag an official (or use the arrows)
+        to reorder within their division. Changes save straight away.
       </p>
 
       <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-ink/10 bg-white p-4 shadow-sm">
         <label className="text-sm">
           <span className="mb-1 block font-medium text-ink/70">State</span>
-          <select value={state} onChange={(e) => setState(e.target.value)} className={selectCls + " w-56"}>
+          <select
+            value={state}
+            onChange={(e) => setState(e.target.value)}
+            className="w-56 rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm focus:border-saffron focus:outline-none"
+          >
             {states.map((s) => (
               <option key={s} value={s}>
                 {s}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink/70">Division</span>
-          <select value={division} onChange={(e) => setDivision(e.target.value)} className={selectCls + " w-64"}>
-            <option value="">— State level (no division) —</option>
-            {divisions.map((d) => (
-              <option key={d} value={d}>
-                {d}
               </option>
             ))}
           </select>
@@ -187,7 +148,7 @@ export default function DivisionOrder() {
             <span className="font-semibold text-red-600">{error}</span>
           ) : total > 0 ? (
             <span className="text-ink/40">
-              {blocks.length} {blocks.length === 1 ? "city" : "cities"} · {total} officials
+              {columns.length - 1} divisions · {total} officials
             </span>
           ) : null}
         </span>
@@ -198,68 +159,37 @@ export default function DivisionOrder() {
 
       {loading ? (
         <p className="py-8 text-center text-sm text-ink/40">Loading…</p>
-      ) : blocks.length === 0 ? (
-        <p className="py-8 text-center text-sm text-ink/40">No officials here yet.</p>
       ) : (
         <div className="mt-6 flex items-start gap-5 overflow-x-auto pb-4">
-          {blocks.map((b, bi) => (
+          {columns.map((col, ci) => (
             <div
-              key={b.key}
+              key={col.key}
               className="round-xl w-72 shrink-0 border border-ink/10 bg-white shadow-sm"
               onDragOver={(e) => e.preventDefault()}
-              onDrop={() => (dragBlock.current !== null ? onBlockDrop(bi) : onOfficialDrop(bi, b.officials.length - 1))}
+              onDrop={() => onDrop(ci, col.officials.length - 1)}
             >
-              <div
-                draggable={blocks.length > 1}
-                onDragStart={() => {
-                  dragBlock.current = bi;
-                  dragOfficial.current = null;
-                }}
-                onDragEnd={() => (dragBlock.current = null)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.stopPropagation();
-                  if (dragBlock.current !== null) onBlockDrop(bi);
-                }}
-                className={`flex items-center justify-between gap-2 border-b border-ink/10 bg-navy/[0.03] px-3 py-2.5 ${
-                  blocks.length > 1 ? "cursor-grab active:cursor-grabbing" : ""
-                }`}
-              >
-                <span className="min-w-0 flex-1 truncate text-sm font-bold text-ink" title={blockTitle(b)}>
-                  <span className="mr-1.5 text-ink/30">{bi + 1}.</span>
-                  {blockTitle(b)}
+              <div className="flex items-center justify-between gap-2 border-b border-ink/10 bg-navy/[0.03] px-3 py-2.5">
+                <span className="min-w-0 flex-1 truncate text-sm font-bold text-ink" title={col.title}>
+                  {col.title}
                 </span>
-                <span className="shrink-0 text-xs text-ink/40">{b.officials.length}</span>
-                {blocks.length > 1 && (
-                  <StepButtons
-                    horizontal
-                    label={blockTitle(b)}
-                    onBack={() => moveBlock(bi, bi - 1)}
-                    onForward={() => moveBlock(bi, bi + 1)}
-                    backDisabled={saving || bi === 0}
-                    forwardDisabled={saving || bi === blocks.length - 1}
-                  />
-                )}
+                <span className="shrink-0 text-xs text-ink/40">{savingKey === col.key ? "Saving…" : col.officials.length}</span>
               </div>
 
               <div className="min-h-[80px] space-y-2 p-3">
-                {b.officials.map((o, oi) => (
+                {col.officials.length === 0 && <p className="py-4 text-center text-xs text-ink/40">No officials</p>}
+                {col.officials.map((o, oi) => (
                   <div
                     key={o._id}
-                    draggable={b.officials.length > 1}
-                    onDragStart={(e) => {
-                      e.stopPropagation();
-                      dragOfficial.current = { block: bi, index: oi };
-                      dragBlock.current = null;
-                    }}
-                    onDragEnd={() => (dragOfficial.current = null)}
+                    draggable={col.officials.length > 1}
+                    onDragStart={() => (drag.current = { col: ci, index: oi })}
+                    onDragEnd={() => (drag.current = null)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={(e) => {
                       e.stopPropagation();
-                      if (dragOfficial.current) onOfficialDrop(bi, oi);
+                      onDrop(ci, oi);
                     }}
                     className={`flex items-center gap-2.5 rounded-lg border border-ink/10 bg-cream/60 p-2 ${
-                      b.officials.length > 1 ? "cursor-grab active:cursor-grabbing" : ""
+                      col.officials.length > 1 ? "cursor-grab active:cursor-grabbing" : ""
                     }`}
                   >
                     {o.photoUrl ? (
@@ -272,7 +202,10 @@ export default function DivisionOrder() {
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink">{o.name}</p>
-                      <p className="truncate text-xs text-ink/50">{o.designation}</p>
+                      <p className="truncate text-xs text-ink/50">
+                        {o.designation}
+                        {o.district?.name ? ` · ${o.district.name}` : ""}
+                      </p>
                     </div>
                     {/* Edit opens the full Officials form (photo, location, contacts). */}
                     <Link
@@ -283,13 +216,13 @@ export default function DivisionOrder() {
                     >
                       ✎
                     </Link>
-                    {b.officials.length > 1 && (
+                    {col.officials.length > 1 && (
                       <StepButtons
                         label={o.name}
-                        onBack={() => moveOfficial(bi, oi, oi - 1)}
-                        onForward={() => moveOfficial(bi, oi, oi + 1)}
-                        backDisabled={saving || oi === 0}
-                        forwardDisabled={saving || oi === b.officials.length - 1}
+                        onUp={() => moveOfficial(ci, oi, oi - 1)}
+                        onDown={() => moveOfficial(ci, oi, oi + 1)}
+                        upDisabled={saving || oi === 0}
+                        downDisabled={saving || oi === col.officials.length - 1}
                       />
                     )}
                   </div>

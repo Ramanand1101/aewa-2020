@@ -72,18 +72,8 @@ export default function OfficialsPage() {
 
   const activeFilterCount = [state, division].filter(Boolean).length;
 
-  // With a division picked, officials come back in the admin's arranged
-  // order (Arrange Officials → Division order); show them city by city in
-  // that order. Without a division it's the state's own office bearers —
-  // one group, no heading.
-  const cityGroups = [];
-  for (const o of officials) {
-    const key = division ? o.district?._id || "__division__" : "__all__";
-    let g = cityGroups.find((x) => x.key === key);
-    if (!g) cityGroups.push((g = { key, name: division ? o.district?.name || null : null, officials: [] }));
-    g.officials.push(o);
-  }
-
+  // Officials come back in the admin's arranged order for the division
+  // (Arrange Officials → Division order) and are shown as one list in it.
   const renderCard = (o) => (
     <div key={o._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
       {o.photoUrl ? (
@@ -192,16 +182,7 @@ export default function OfficialsPage() {
               <p className="text-sm text-ink/55">
                 {officials.length} {officials.length === 1 ? t("officials.resultSingular") : t("officials.resultPlural")}
               </p>
-              {cityGroups.map((g) => (
-                <div key={g.key} className="mt-4 first:mt-4">
-                  {cityGroups.length > 1 && (
-                    <h3 className="mb-3 mt-6 border-b border-ink/10 pb-1.5 text-sm font-bold text-ink/70">
-                      {g.name || t("officials.divisionLevel")}
-                    </h3>
-                  )}
-                  <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">{g.officials.map(renderCard)}</div>
-                </div>
-              ))}
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">{officials.map(renderCard)}</div>
             </>
           )}
 
