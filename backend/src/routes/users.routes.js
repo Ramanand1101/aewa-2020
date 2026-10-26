@@ -4,7 +4,8 @@ const { attachUser, requireAuth, requireRole, requireAnyPermission, PERMISSION_K
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds, ci, mapUserWrite } = require("../lib/serialize");
 const { syncExpiredMemberships, nextExpiryDate } = require("../lib/membership");
-const { sendWelcomeEmail } = require("../lib/mailer");
+const { sendWelcomeEmail, sendRegistrationRejectedEmail } = require("../lib/mailer");
+const { isUndecidedRegistration } = require("../lib/registrationReview");
 
 const router = express.Router();
 
@@ -300,6 +301,10 @@ router.patch("/:id", requireAuth, attachDistrictScope, async (req, res) => {
   // already-active member paying vyawastha, handled over in
   // payments.routes.js) or any other field edit doesn't re-fire it.
   const wasPending = body.status === "active" && target.status === "pending";
+  // Suspending a brand-new registration that was never approved is a
+  // rejection — the applicant hears about it (an active member being
+  // suspended is a different situation and gets no email here).
+  const rejectedRegistration = body.status === "suspended" && isUndecidedRegistration(target);
 
   // Approving a lapsed member is how an admin accepts their renewal — start
   // the next cover cycle, or the expiry sweep would put them straight back
@@ -313,6 +318,11 @@ router.patch("/:id", requireAuth, attachDistrictScope, async (req, res) => {
     if (wasPending && user.email) {
       sendWelcomeEmail({ to: user.email, name: user.name, membershipId: user.membershipId }).catch((err) =>
         console.error("[Users] welcome email failed:", err)
+      );
+    }
+    if (rejectedRegistration && user.email) {
+      sendRegistrationRejectedEmail({ to: user.email, name: user.name }).catch((err) =>
+        console.error("[Users] rejection email failed:", err)
       );
     }
     res.json({ user: withMongoIds(stripHash(user)) });

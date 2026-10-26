@@ -8,7 +8,8 @@ const { nextMembershipId, isMembershipIdConflict } = require("../lib/membershipI
 const { joiningFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
 const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
-const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
+const { sendReceiptEmail, sendNewRegistrationAdminEmail, REGISTRATION_PENDING_NOTE } = require("../lib/mailer");
+const { reviewLinks } = require("../lib/registrationReview");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
@@ -214,25 +215,14 @@ router.post("/register", async (req, res) => {
         amount: paid,
         label: `Registration — Category ${userType}`,
         transactionId: txn,
-        srNo: registrationPayment?.srNo
+        srNo: registrationPayment?.srNo,
+        noteHtml: REGISTRATION_PENDING_NOTE
       }).catch((err) => console.error("[Register] receipt email failed:", err));
     }
-    if (!ocrHint) {
-      sendAdminAlertEmail({
-        subject: "Payment screenshot didn't auto-verify",
-        intro: "A new registration's screenshot OCR check did not confirm the amount/transaction ID — worth a manual look.",
-        rows: [
-          ["Name", user.name],
-          ["Membership ID", membershipId],
-          ["For", `Registration — Category ${userType}`],
-          ["Amount", `₹${paid.toLocaleString("en-IN")}`],
-          ["Transaction ID", txn || "—"]
-        ]
-      }).catch((err) => console.error("[Register] OCR-mismatch alert failed:", err));
-    }
-    sendAdminAlertEmail({
-      subject: "New registration",
-      intro: "A new member has registered and is awaiting approval.",
+    // One email to the admin inbox with everything needed to decide: the
+    // details, the payment screenshot, and Approve / Reject / admin-panel
+    // links (see lib/registrationReview.js).
+    sendNewRegistrationAdminEmail({
       rows: [
         ["Name", user.name],
         ["Membership ID", membershipId],
@@ -240,9 +230,16 @@ router.post("/register", async (req, res) => {
         ["Phone", phone],
         ["Email", email],
         ["State", state],
-        ["Head Quarter / District", headQuarter]
-      ]
-    }).catch((err) => console.error("[Register] new-registration alert failed:", err));
+        ["Head Quarter / District", headQuarter],
+        ["Designation", designation],
+        ["Company", companyName],
+        ["Amount paid", `₹${paid.toLocaleString("en-IN")}`],
+        ["Transaction ID", txn || "—"],
+        ["OCR check (payer's device)", ocrHint ? "Matched" : "Not matched — check the screenshot"]
+      ],
+      screenshotUrl: paymentScreenshotUrl,
+      ...reviewLinks(user)
+    }).catch((err) => console.error("[Register] new-registration email failed:", err));
 
     const token = signToken(user);
 
