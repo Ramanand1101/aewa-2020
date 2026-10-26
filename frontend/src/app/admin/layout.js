@@ -28,14 +28,14 @@ const NAV_ITEMS = [
   { href: "/admin/users-list", labelKey: "admin.nav.usersList", perm: "users-list", icon: "M4 6h16M4 12h16M4 18h16" },
   { href: "/admin/sahyog", labelKey: "admin.nav.sahyogCases", perm: "sahyog", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
   { href: "/admin/sahyog-list", labelKey: "admin.nav.sahyogList", perm: "sahyog-list", icon: "M4 6h16M4 12h16M4 18h16" },
-  { href: "/admin/registers", labelKey: "admin.nav.registers", perm: "sahyog-list", icon: "M4 4h16v16H4V4zm2 4h12M6 12h12M6 16h8" },
+  { href: "/admin/registers", superOnly: true, labelKey: "admin.nav.registers", perm: "sahyog-list", icon: "M4 4h16v16H4V4zm2 4h12M6 12h12M6 16h8" },
   { href: "/admin/kanyadan", labelKey: "admin.nav.kanyadan", perm: "kanyadan", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" },
   { href: "/admin/campaigns", labelKey: "admin.nav.campaigns", perm: "campaigns", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
-  { href: "/admin/messages", labelKey: "admin.nav.messages", perm: "messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
-  { href: "/admin/gallery", labelKey: "admin.nav.gallery", perm: "gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
-  { href: "/admin/payments", labelKey: "admin.nav.payments", perm: "payments", icon: "M3 6h18v12H3V6zm0 4h18M6 15h4" },
-  { href: "/admin/newsletter", labelKey: "admin.nav.newsletter", perm: "newsletter", icon: "M3 5h18v14H3V5zm2 2v.5l7 4.5 7-4.5V7H5z" },
-  { href: "/admin/locations", labelKey: "admin.nav.locations", perm: "locations", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" }
+  { href: "/admin/messages", superOnly: true, labelKey: "admin.nav.messages", perm: "messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
+  { href: "/admin/gallery", superOnly: true, labelKey: "admin.nav.gallery", perm: "gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
+  { href: "/admin/payments", superOnly: true, labelKey: "admin.nav.payments", perm: "payments", icon: "M3 6h18v12H3V6zm0 4h18M6 15h4" },
+  { href: "/admin/newsletter", superOnly: true, labelKey: "admin.nav.newsletter", perm: "newsletter", icon: "M3 5h18v14H3V5zm2 2v.5l7 4.5 7-4.5V7H5z" },
+  { href: "/admin/locations", superOnly: true, labelKey: "admin.nav.locations", perm: "locations", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" }
 ];
 
 const ACCESS_ITEM = {
@@ -124,7 +124,9 @@ export default function AdminLayout({ children }) {
 
   const nav = useMemo(() => {
     if (!state.user) return [];
-    const items = NAV_ITEMS.filter((i) => i.always || isSuper || perms.has(i.perm));
+    // superOnly areas are backed by super_admin-only APIs — a team admin's
+    // permission key can't open them, so don't show a page that would 403.
+    const items = NAV_ITEMS.filter((i) => i.always || isSuper || (!i.superOnly && perms.has(i.perm)));
     if (isSuper) items.push(HOME_EDIT_ITEM, OFFICIALS_ITEM, DESIGNATIONS_ITEM, AWARENESS_ITEM, ACCESS_ITEM);
     return items;
   }, [state.user, isSuper, perms]);

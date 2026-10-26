@@ -7,6 +7,7 @@ const { sendAdminAlertEmail } = require("../lib/mailer");
 const router = express.Router();
 
 const ALLOWED_CREATE = ["name", "email", "phone", "state", "district", "message"];
+const MAX_LENGTH = { name: 100, email: 200, phone: 20, state: 100, district: 100, message: 3000 };
 
 router.post("/", async (req, res) => {
   try {
@@ -15,7 +16,14 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ error: "नाम, मोबाइल और संदेश आवश्यक हैं." });
     }
     const data = {};
-    for (const k of ALLOWED_CREATE) if (req.body[k] !== undefined) data[k] = req.body[k];
+    for (const k of ALLOWED_CREATE) if (req.body[k] !== undefined) data[k] = String(req.body[k]);
+    // Bounded so the public form can't be used to stuff huge payloads into
+    // the inbox and the admin alert email.
+    for (const [k, max] of Object.entries(MAX_LENGTH)) {
+      if (data[k] && data[k].length > max) {
+        return res.status(400).json({ error: `${k} is too long (max ${max} characters).` });
+      }
+    }
     await prisma.contactMessage.create({ data });
 
     sendAdminAlertEmail({

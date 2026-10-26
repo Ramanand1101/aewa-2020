@@ -59,9 +59,9 @@ const I = {
 export default function KanyadanPage() {
   const { t } = useLanguage();
 
+  // Who is applying comes from the logged-in account on the server — the
+  // form only asks for the daughter's details.
   const [form, setForm] = useState({
-    applicantName: "",
-    membershipId: "",
     daughterName: "",
     district: "",
     marriageDate: ""
@@ -84,7 +84,7 @@ export default function KanyadanPage() {
     try {
       await apiFetch("/api/kanyadan", { method: "POST", body: JSON.stringify(form) });
       setStatus("success");
-      setForm({ applicantName: "", membershipId: "", daughterName: "", district: "", marriageDate: "" });
+      setForm({ daughterName: "", district: "", marriageDate: "" });
     } catch (err) {
       setErrorMsg(err.status === 401 ? t("kanyadan.loginRequired") : err.message);
       setStatus("error");
@@ -212,26 +212,6 @@ export default function KanyadanPage() {
           </div>
 
           <div className="space-y-4">
-            <div>
-              <label className="label">{t("kanyadan.applicantName")} *</label>
-              <input
-                required
-                className="input"
-                placeholder={t("kanyadan.applicantPlaceholder")}
-                value={form.applicantName}
-                onChange={set("applicantName")}
-              />
-            </div>
-            <div>
-              <label className="label">{t("kanyadan.membershipId")} *</label>
-              <input
-                required
-                className="input"
-                placeholder="AEWA-A-000123"
-                value={form.membershipId}
-                onChange={set("membershipId")}
-              />
-            </div>
             <div>
               <label className="label">{t("kanyadan.daughterName")} *</label>
               <input

@@ -21,9 +21,16 @@ async function main() {
     process.exit(1);
   }
 
+  // Payment rows are the financial record — never deleted with a user (same
+  // rule as DELETE /api/users/:id). Suspend such a member instead.
+  const payments = await prisma.payment.count({ where: { userId: user.id } });
+  if (payments) {
+    console.error(`Refusing: ${payments} payment record(s) are linked to this user. Suspend the account instead.`);
+    await prisma.$disconnect();
+    process.exit(1);
+  }
+
   console.log(`Deleting: ${user.name} (${user.email} / ${user.phone}), role=${user.role}, membershipId=${user.membershipId}`);
-  const { count } = await prisma.payment.deleteMany({ where: { userId: user.id } });
-  if (count) console.log(`Also removed ${count} linked payment record(s).`);
   await prisma.user.delete({ where: { id: user.id } });
   console.log("Deleted.");
   await prisma.$disconnect();

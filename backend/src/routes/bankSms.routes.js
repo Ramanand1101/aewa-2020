@@ -4,6 +4,7 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
 const { extractUtr, extractAmount, isCreditSms, normalizeUtr } = require("../lib/bankSms");
 const { sendPaymentVerifiedEmail } = require("../lib/mailer");
+const { nextExpiryDate, isRenewalEligible, vyawasthaFeeFor } = require("../lib/membership");
 
 const router = express.Router();
 
@@ -47,6 +48,10 @@ router.post("/webhook", async (req, res) => {
   let matched = false;
   if (utrNumber && amount) {
     const utrNorm = normalizeUtr(utrNumber);
+    // The payer's chosen ID is often the UPI app's own transaction ID, not
+    // the bank UTR the SMS carries — the UTR is then one of the other
+    // numbers OCR found on the screenshot, kept as candidates.
+    const hasUtr = (chosen, candidates) => [chosen, ...(candidates || [])].some((t) => t && normalizeUtr(t) === utrNorm);
 
     // Registration payments (User.paymentTransactionId) and every donation/
     // vyawastha payment (its own Payment row) are both eligible — a real bank
@@ -54,16 +59,16 @@ router.post("/webhook", async (req, res) => {
     const [userCandidates, paymentCandidates] = await Promise.all([
       prisma.user.findMany({
         where: { paymentTransactionId: { not: null }, paymentBankVerified: false },
-        select: { id: true, paymentTransactionId: true, paymentAmount: true, name: true, email: true, userType: true }
+        select: { id: true, paymentTransactionId: true, paymentTransactionIdCandidates: true, paymentAmount: true, name: true, email: true, userType: true }
       }),
       prisma.payment.findMany({
         where: { transactionId: { not: null }, bankVerified: false },
-        select: { id: true, userId: true, transactionId: true, amount: true, purpose: true, guestName: true, guestEmail: true, campaignId: true }
+        select: { id: true, userId: true, transactionId: true, transactionIdCandidates: true, amount: true, purpose: true, guestName: true, guestEmail: true, campaignId: true }
       })
     ]);
 
     const userHit = userCandidates.find(
-      (u) => normalizeUtr(u.paymentTransactionId) === utrNorm && Number(u.paymentAmount) === Number(amount)
+      (u) => hasUtr(u.paymentTransactionId, u.paymentTransactionIdCandidates) && Number(u.paymentAmount) === Number(amount)
     );
     if (userHit) {
       await prisma.user.update({ where: { id: userHit.id }, data: { paymentBankVerified: true } });
@@ -80,11 +85,27 @@ router.post("/webhook", async (req, res) => {
       }
     } else {
       const paymentHit = paymentCandidates.find(
-        (p) => normalizeUtr(p.transactionId) === utrNorm && Number(p.amount) === Number(amount)
+        (p) => hasUtr(p.transactionId, p.transactionIdCandidates) && Number(p.amount) === Number(amount)
       );
       if (paymentHit) {
-        await prisma.payment.update({ where: { id: paymentHit.id }, data: { bankVerified: true } });
-        await prisma.bankSms.update({ where: { id: record.id }, data: { status: "matched", matchedUserId: paymentHit.userId } });
+        // A bank-confirmed vyawastha payment is the one thing (besides an
+        // admin's approval) that renews a membership — and only for a member
+        // eligible to renew, for at least the configured fee.
+        let renewal = null;
+        if (paymentHit.purpose === "vyawastha" && paymentHit.userId) {
+          const member = await prisma.user.findUnique({
+            where: { id: paymentHit.userId },
+            select: { status: true, validUntil: true, userType: true }
+          });
+          if (isRenewalEligible(member) && Number(amount) >= (await vyawasthaFeeFor(member.userType))) {
+            renewal = { validUntil: nextExpiryDate(), status: "active", lastContributionAt: new Date() };
+          }
+        }
+        await prisma.$transaction([
+          prisma.payment.update({ where: { id: paymentHit.id }, data: { bankVerified: true } }),
+          prisma.bankSms.update({ where: { id: record.id }, data: { status: "matched", matchedUserId: paymentHit.userId } }),
+          ...(renewal ? [prisma.user.update({ where: { id: paymentHit.userId }, data: renewal })] : [])
+        ]);
         matched = true;
 
         let to = paymentHit.guestEmail;

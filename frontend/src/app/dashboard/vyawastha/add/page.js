@@ -108,16 +108,15 @@ export default function AddVyawasthaPage() {
           transactionId: txn.trim(),
           transactionIdCandidates: txnCandidates,
           amount: Number(amount),
-          ocrVerified
+          ocrVerified,
+          paidOn: date
         })
       });
-      await apiFetch(`/api/users/${user._id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ lastContributionAt: new Date(date).toISOString() })
-      });
+      // Submitting doesn't renew anything by itself — the membership turns
+      // active only once the bank credit is matched or an admin approves it.
       const me = await apiFetch("/api/auth/me");
       setUser(me.user);
-      router.push("/dashboard/vyawastha");
+      router.push("/dashboard/vyawastha?submitted=1");
     } catch (e2) {
       setErr(e2.message || "Upload failed");
       setBusy(false);

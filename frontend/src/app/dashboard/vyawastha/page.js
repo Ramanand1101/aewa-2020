@@ -19,6 +19,13 @@ export default function DashVyawasthaListPage() {
   const { user } = useMember();
   const [payments, setPayments] = useState([]);
   const [loaded, setLoaded] = useState(false);
+  // Set by the add form's redirect — a renewal is only a pending claim until
+  // the bank credit is matched or an admin approves it.
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    setSubmitted(new URLSearchParams(window.location.search).has("submitted"));
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -41,6 +48,12 @@ export default function DashVyawasthaListPage() {
           {t("dash.vyawastha.addBtn")}
         </Link>
       </div>
+
+      {submitted && (
+        <p className="font-hi round-lg mb-5 border border-saffron/30 bg-saffron/10 px-4 py-3 text-sm font-semibold text-ink/80">
+          {t("dash.vyawastha.done")}
+        </p>
+      )}
 
       {payments.length === 0 ? (
         <p className="font-hi text-sm text-ink/50">{t("dash.vyawastha.noneYet")}</p>
@@ -69,10 +82,11 @@ export default function DashVyawasthaListPage() {
                 </p>
                 <span
                   className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
-                    p.ocrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
+                    p.bankVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
                   }`}
                 >
-                  {p.ocrVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending")}
+                  {/* bank-confirmed only — the client-side OCR flag isn't a verification */}
+                  {p.bankVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending")}
                 </span>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button

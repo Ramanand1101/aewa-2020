@@ -435,7 +435,10 @@ export const TRANSLATIONS = {
   "dash.vyawastha.date": { hi: "तिथि", en: "Date" },
   "dash.vyawastha.send": { hi: "दान भेजें", en: "Send Donation" },
   "dash.vyawastha.needAll": { hi: "रसीद, राशि, तिथि और ट्रांज़ेक्शन आईडी सभी आवश्यक हैं।", en: "Receipt, amount, date and transaction ID are all required." },
-  "dash.vyawastha.done": { hi: "दान जमा हो गया। एडमिन टीम समीक्षा करेगी।", en: "Donation submitted. The admin team will review it." },
+  "dash.vyawastha.done": {
+    hi: "व्यवस्था शुल्क जमा हो गया। भुगतान की पुष्टि (बैंक या एडमिन टीम द्वारा) होने के बाद ही आपकी सदस्यता सक्रिय होगी।",
+    en: "Vyawastha shulk submitted. Your membership becomes active once the payment is confirmed (by the bank or the admin team)."
+  },
   "dash.vyawastha.addBtn": { hi: "+ व्यवस्था शुल्क जोड़ें", en: "+ Add Vyawastha Shulk" },
   "dash.vyawastha.noneYet": { hi: "अभी तक कोई व्यवस्था शुल्क जमा नहीं किया गया है।", en: "No vyawastha shulk paid yet." },
   "dash.vyawastha.edit": { hi: "संशोधित करें", en: "Edit" },

@@ -18,7 +18,7 @@ export default function DashKanyadanPage() {
   const [err, setErr] = useState("");
 
   const load = useCallback(() => {
-    apiFetch(`/api/kanyadan?membershipId=${encodeURIComponent(user.membershipId || "")}`)
+    apiFetch("/api/kanyadan?mine=1")
       .then((d2) => setEntries(d2.entries || []))
       .catch(() => setEntries([]));
   }, [user.membershipId]);
@@ -37,8 +37,6 @@ export default function DashKanyadanPage() {
       await apiFetch("/api/kanyadan", {
         method: "POST",
         body: JSON.stringify({
-          applicantName: user.name,
-          membershipId: user.membershipId,
           daughterName: form.daughterName.trim(),
           district: form.district || user.postingDistrict?.name || "",
           marriageDate: form.marriageDate || undefined

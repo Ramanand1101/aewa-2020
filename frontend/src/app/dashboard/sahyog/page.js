@@ -41,7 +41,8 @@ export default function DashSahyogPage() {
 
   const hasPayment = Boolean(payment);
   const donatedOn = fmtDate(payment?.createdAt);
-  const statusText = payment?.ocrVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending");
+  // Bank-confirmed only — the OCR flag is the payer's own device's guess.
+  const statusText = payment?.bankVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending");
 
   return (
     <div>
@@ -71,7 +72,7 @@ export default function DashSahyogPage() {
             <Field label={t("dash.sahyog.amount")} value={inr(payment.amount)} accent />
             <span
               className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
-                payment.ocrVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
+                payment.bankVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
               }`}
             >
               {statusText}

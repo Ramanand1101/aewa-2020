@@ -35,7 +35,7 @@ const csvEsc = (v) => {
 const CSV_HEAD = [
   "Membership ID", "Name", "PAN", "Phone", "Email", "Category", "Status",
   "Address", "District", "Block", "Registered At",
-  "Transaction ID", "Amount Paid", "OCR Verified", "Payment Screenshot URL"
+  "Transaction ID", "Amount Paid", "OCR Match (payer device, unverified)", "Payment Screenshot URL"
 ];
 
 function csvRow(u) {
@@ -201,7 +201,8 @@ function MemberDetail({ u, otherPayments }) {
         <Detail label="Transaction ID" value={u.paymentTransactionId} />
         <Detail label="Amount Paid" value={u.paymentAmount ? "₹" + Number(u.paymentAmount).toLocaleString("en-IN") : "—"} />
         <Detail label="Receipt Sr. No." value={u.payments?.[0]?.srNo} />
-        <Detail label="OCR Verified" value={u.paymentOcrVerified ? "Yes" : "No — needs manual check"} />
+        <Detail label="OCR match (payer's device — not a verification)" value={u.paymentOcrVerified ? "Yes" : "No"} />
+        <Detail label="Bank Verified" value={u.paymentBankVerified ? "Yes" : "No — needs manual check"} />
       </dl>
       {(u.paymentTransactionId || u.paymentAmount || u.paymentScreenshotUrl) && (
         <div className="mt-4 flex flex-wrap items-start gap-6">

@@ -1,8 +1,10 @@
 const express = require("express");
 const prisma = require("../prisma");
-const { requireAuth, requireRole } = require("../middleware/auth");
+const { requireAuth, requireRole, requireAnyPermission } = require("../middleware/auth");
+const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds } = require("../lib/serialize");
-const { nextExpiryDate } = require("../lib/membership");
+const { isRenewalEligible, vyawasthaFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
+const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
 
@@ -16,11 +18,27 @@ const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admi
 // only exists from the one-time backfill (scripts/backfillPayments.js) and is
 // never created by a live request.
 const SUBMITTABLE_PURPOSES = ["donation", "vyawastha", "campaign"];
+// One immediate guest receipt per recipient address within this window.
+const GUEST_RECEIPT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 function purposeLabel(purpose, campaign) {
   if (purpose === "campaign") return `Campaign: ${campaign.title}`;
   if (purpose === "vyawastha") return "Vyawastha Shulk Renewal";
   return "Donation";
+}
+
+// Shared server-side checks on a submitted payment proof: the screenshot
+// must be one this API stored, and the amount a real, plausible number.
+// Returns an error message, or null when it's acceptable.
+function paymentProofError(screenshotUrl, amount) {
+  if (!isOwnPaymentScreenshotUrl(screenshotUrl)) {
+    return "कृपया भुगतान का स्क्रीनशॉट फिर से अपलोड करें। (Please upload the payment screenshot again.)";
+  }
+  const paid = Number(amount);
+  if (!Number.isFinite(paid) || paid <= 0 || paid > MAX_PAYMENT_AMOUNT) {
+    return "कृपया सही भुगतान राशि दर्ज करें। (Please enter a valid amount paid.)";
+  }
+  return null;
 }
 
 // A submission whose client-side OCR check didn't confirm the screenshot is
@@ -45,13 +63,15 @@ function flagOcrMismatch({ ocrVerified, who, label, amount, transactionId }) {
 // in schema.prisma for why).
 router.post("/", requireAuth, async (req, res) => {
   try {
-    const { purpose, screenshotUrl, transactionId, transactionIdCandidates, amount, ocrVerified, campaignId } = req.body || {};
+    const { purpose, screenshotUrl, transactionId, transactionIdCandidates, amount, ocrVerified, campaignId, paidOn } = req.body || {};
     if (!SUBMITTABLE_PURPOSES.includes(purpose)) {
       return res.status(400).json({ error: `purpose must be one of: ${SUBMITTABLE_PURPOSES.join(", ")}` });
     }
     if (!screenshotUrl || !String(transactionId || "").trim()) {
       return res.status(400).json({ error: "Payment screenshot and transaction ID are required." });
     }
+    const proofError = paymentProofError(screenshotUrl, amount);
+    if (proofError) return res.status(400).json({ error: proofError });
 
     let campaign = null;
     if (purpose === "campaign") {
@@ -63,6 +83,47 @@ router.post("/", requireAuth, async (req, res) => {
     }
 
     const txn = String(transactionId).trim();
+
+    // A vyawastha (renewal) submission is only a claim — it never changes the
+    // member's status itself. It's accepted only from someone who has been an
+    // approved member (active, or lapsed after their cover ended) and only for
+    // at least the configured fee; activation then happens on a bank-SMS
+    // match (bankSms.routes.js) or an admin's approval (users.routes.js).
+    let notes = null;
+    if (purpose === "vyawastha") {
+      const member = await prisma.user.findUnique({
+        where: { id: req.user.id },
+        select: { status: true, validUntil: true, userType: true }
+      });
+      if (!member) return res.status(401).json({ error: "Unauthorized" });
+      if (!isRenewalEligible(member)) {
+        return res.status(403).json({
+          error: "आपकी सदस्यता अभी स्वीकृत नहीं है — नवीनीकरण केवल स्वीकृत सदस्य कर सकते हैं। (Renewal is only open to approved members.)"
+        });
+      }
+      const fee = await vyawasthaFeeFor(member.userType);
+      const paid = Number(amount);
+      if (!Number.isFinite(paid) || paid <= 0 || paid < fee) {
+        return res.status(400).json({
+          error: `राशि निर्धारित व्यवस्था शुल्क ₹${fee} से कम है। (Amount is below the vyawastha fee of ₹${fee}.)`
+        });
+      }
+      if (member.status !== "active") {
+        const open = await prisma.payment.findFirst({
+          where: { userId: req.user.id, purpose: "vyawastha", bankVerified: false, createdAt: { gt: member.validUntil } },
+          select: { id: true }
+        });
+        if (open) {
+          return res.status(409).json({
+            error: "आपका नवीनीकरण पहले ही जमा है और सत्यापन की प्रतीक्षा में है। (Your renewal is already submitted and awaiting verification.)"
+          });
+        }
+      }
+      // The member's own "paid on" date is informational only — it's kept
+      // with the payment, never written to lastContributionAt.
+      if (paidOn && !Number.isNaN(new Date(paidOn).getTime())) notes = `Member-reported payment date: ${String(paidOn).slice(0, 10)}`;
+    }
+
     const existingUsage = await findTxnUsage(txn, transactionIdCandidates);
     if (existingUsage) {
       return res.status(409).json({ error: formatTxnUsageMessage(existingUsage) });
@@ -75,9 +136,11 @@ router.post("/", requireAuth, async (req, res) => {
         screenshotUrl,
         transactionId: txn,
         transactionIdCandidates: normalizeTokens(txn, transactionIdCandidates),
-        amount: amount !== undefined && amount !== null && amount !== "" ? Number(amount) : null,
-        ocrVerified: Boolean(ocrVerified),
+        amount: Number(amount),
+        // Client-side OCR result — a hint for admins, never a verification.
+        ocrVerified: ocrVerified === true,
         bankVerified: false,
+        notes,
         campaignId: campaign ? campaign.id : null
       }
     });
@@ -88,18 +151,6 @@ router.post("/", requireAuth, async (req, res) => {
       await prisma.user.update({ where: { id: req.user.id }, data: { lastContributionAt: new Date() } });
     }
 
-    // A vyawastha payment is the renewal — push cover to the next 30 Nov
-    // cycle and lift a member back out of "pending" if that's why they were
-    // there (a lapsed renewal, not an unapproved-signup pending — the
-    // dashboard only lets a member reach this submit flow at all if they
-    // were previously active, see dashboard/layout.js's gate).
-    if (purpose === "vyawastha") {
-      await prisma.user.update({
-        where: { id: req.user.id },
-        data: { validUntil: nextExpiryDate(), status: "active" }
-      });
-    }
-
     // Every self-service payment — donation, vyawastha renewal, or a member's
     // own campaign donation — gets the same emailed, PDF-attached receipt a
     // guest donor gets on the campaign flow below.
@@ -108,7 +159,7 @@ router.post("/", requireAuth, async (req, res) => {
       .findUnique({ where: { id: req.user.id }, select: { name: true, email: true } })
       .then((donor) => {
         if (!donor?.email) return;
-        flagOcrMismatch({ ocrVerified: Boolean(ocrVerified), who: `${donor.name} (${donor.email})`, label, amount: payment.amount, transactionId: txn });
+        flagOcrMismatch({ ocrVerified: ocrVerified === true, who: `${donor.name} (${donor.email})`, label, amount: payment.amount, transactionId: txn });
         return sendReceiptEmail({
           to: donor.email,
           name: donor.name,
@@ -147,12 +198,17 @@ router.post("/guest", async (req, res) => {
     if (!name || !phone || !email) {
       return res.status(400).json({ error: "कृपया नाम, फ़ोन नंबर और ईमेल भरें (Please fill in your name, phone number and email)." });
     }
+    if (name.length > 100 || phone.length > 20 || email.length > 200) {
+      return res.status(400).json({ error: "Name, phone or email is too long." });
+    }
     if (!EMAIL_RE.test(email)) {
       return res.status(400).json({ error: "कृपया एक मान्य ईमेल पता दर्ज करें (Please enter a valid email address)." });
     }
     if (!screenshotUrl || !String(transactionId || "").trim()) {
       return res.status(400).json({ error: "Payment screenshot and transaction ID are required." });
     }
+    const proofError = paymentProofError(screenshotUrl, amount);
+    if (proofError) return res.status(400).json({ error: proofError });
 
     const txn = String(transactionId).trim();
     const existingUsage = await findTxnUsage(txn, transactionIdCandidates);
@@ -167,8 +223,8 @@ router.post("/guest", async (req, res) => {
         screenshotUrl,
         transactionId: txn,
         transactionIdCandidates: normalizeTokens(txn, transactionIdCandidates),
-        amount: amount !== undefined && amount !== null && amount !== "" ? Number(amount) : null,
-        ocrVerified: Boolean(ocrVerified),
+        amount: Number(amount),
+        ocrVerified: ocrVerified === true,
         bankVerified: false,
         guestName: name,
         guestPhone: phone,
@@ -177,15 +233,29 @@ router.post("/guest", async (req, res) => {
     });
 
     const label = purposeLabel("campaign", campaign);
-    flagOcrMismatch({ ocrVerified: Boolean(ocrVerified), who: `${name} (${email}, guest)`, label, amount: payment.amount, transactionId: txn });
-    sendReceiptEmail({
-      to: email,
-      name,
-      amount: payment.amount,
-      label,
-      transactionId: txn,
-      srNo: payment.srNo
-    }).catch((err) => console.error("[Payments] guest receipt email failed:", err));
+    flagOcrMismatch({ ocrVerified: ocrVerified === true, who: `${name} (${email}, guest)`, label, amount: payment.amount, transactionId: txn });
+
+    // This endpoint is public, so the immediate receipt is what could turn
+    // AEWA's mailbox into a relay for arbitrary addresses. At most one per
+    // recipient per day; further donations are still recorded, and a bank-
+    // confirmed one still gets its "payment verified" email.
+    const recentToSameAddress = await prisma.payment.count({
+      where: {
+        id: { not: payment.id },
+        guestEmail: { equals: email, mode: "insensitive" },
+        createdAt: { gte: new Date(Date.now() - GUEST_RECEIPT_WINDOW_MS) }
+      }
+    });
+    if (recentToSameAddress === 0) {
+      sendReceiptEmail({
+        to: email,
+        name,
+        amount: payment.amount,
+        label,
+        transactionId: txn,
+        srNo: payment.srNo
+      }).catch((err) => console.error("[Payments] guest receipt email failed:", err));
+    }
 
     res.json({ payment: withMongoIds(payment) });
   } catch (err) {
@@ -206,7 +276,15 @@ router.get("/mine", requireAuth, async (req, res) => {
 
 // Admin: a member's full payment history across every purpose — the Users
 // List detail view's "Payment History" section.
-router.get("/user/:userId", requireAuth, requireRole(...ADMIN_ROLES), async (req, res) => {
+// Same access as the member record itself: the Members / Users List areas,
+// and only for a member inside the admin's own area.
+router.get("/user/:userId", requireAuth, requireRole(...ADMIN_ROLES), requireAnyPermission("members", "users-list"), attachDistrictScope, async (req, res) => {
+  if (req.scope) {
+    const member = await prisma.user.findUnique({ where: { id: req.params.userId }, select: { postingDistrictId: true } });
+    if (!member || !req.scope.districtIds.includes(String(member.postingDistrictId))) {
+      return res.status(403).json({ error: "यह सदस्य आपके क्षेत्र का नहीं है (This member is outside your area)." });
+    }
+  }
   const payments = await prisma.payment.findMany({
     where: { userId: req.params.userId },
     orderBy: { createdAt: "desc" }
