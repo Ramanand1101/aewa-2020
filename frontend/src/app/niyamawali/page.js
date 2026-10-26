@@ -1,8 +1,12 @@
 "use client";
 
 import { useLanguage } from "@/lib/LanguageContext";
+import { KANYADAN_ENABLED } from "@/lib/features";
 
-const RULE_KEYS = ["niyamawali.r1", "niyamawali.r2", "niyamawali.r3", "niyamawali.r5", "niyamawali.r6", "niyamawali.r7", "niyamawali.r8", "niyamawali.r9", "niyamawali.r10", "niyamawali.r11"];
+// r5 is the Kanyadan eligibility rule — hidden while the scheme is switched off.
+const RULE_KEYS = ["niyamawali.r1", "niyamawali.r2", "niyamawali.r3", "niyamawali.r5", "niyamawali.r6", "niyamawali.r7", "niyamawali.r8", "niyamawali.r9", "niyamawali.r10", "niyamawali.r11"].filter(
+  (k) => KANYADAN_ENABLED || k !== "niyamawali.r5"
+);
 
 export default function NiyamawaliPage() {
   const { t } = useLanguage();

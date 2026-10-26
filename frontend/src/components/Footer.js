@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
 import BrushEdge from "@/components/BrushEdge";
+import { KANYADAN_ENABLED } from "@/lib/features";
 
 /* ------------------------------------------------------------------ */
 /*  "Join the movement" CTA band — a green painted block with torn      */
@@ -128,7 +129,7 @@ export default function Footer() {
             <div className="font-serif text-xs font-bold uppercase tracking-widest text-ink">
               {t("footer.more")}
             </div>
-            <Link href="/kanyadan" className={linkCls}>{t("footer.kanyadanYojana")}</Link>
+            {KANYADAN_ENABLED && <Link href="/kanyadan" className={linkCls}>{t("footer.kanyadanYojana")}</Link>}
             <Link href="/vyawastha-shulk" className={linkCls}>{t("footer.vyawasthaShulk")}</Link>
             <Link href="/login" className={linkCls}>{t("footer.districtLogin")}</Link>
           </div>

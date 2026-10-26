@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import LeafLoader from "@/components/LeafLoader";
+import { KANYADAN_ENABLED } from "@/lib/features";
 
 const GROUPS = [
   { key: "death", label: "sahyogList.groupDeath" },
   { key: "medical", label: "sahyogList.groupMedical" },
   { key: "other", label: "sahyogList.groupOther" },
-  { key: "kanyadan", label: "sahyogList.groupKanyadan" },
+  ...(KANYADAN_ENABLED ? [{ key: "kanyadan", label: "sahyogList.groupKanyadan" }] : []),
   { key: "education", label: "sahyogList.groupEducation" }
 ];
 

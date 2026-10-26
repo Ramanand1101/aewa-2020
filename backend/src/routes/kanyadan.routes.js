@@ -48,7 +48,13 @@ router.get("/", requireAuth, attachDistrictScope, async (req, res) => {
   res.json({ entries: withMongoIds(entries) });
 });
 
+// The scheme is closed to new applications unless KANYADAN_OPEN=true (the
+// member-facing pages are switched off in frontend/src/lib/features.js).
+// Existing applications stay readable and reviewable.
 router.post("/", requireAuth, async (req, res) => {
+  if (process.env.KANYADAN_OPEN !== "true") {
+    return res.status(403).json({ error: "कन्यादान योजना में अभी नए आवेदन बंद हैं। (Kanyadan applications are currently closed.)" });
+  }
   const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { name: true, membershipId: true } });
   if (!me?.membershipId) {
     return res.status(403).json({ error: "केवल पंजीकृत सदस्य आवेदन कर सकते हैं (Only registered members can apply)." });

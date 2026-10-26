@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
 import { apiFetch, assetUrl } from "@/lib/api";
+import { KANYADAN_ENABLED } from "@/lib/features";
 
 const ICONS = {
   info: "M12 2a10 10 0 100 20 10 10 0 000-20zm0 5a1.4 1.4 0 110 2.8A1.4 1.4 0 0112 7zm1.5 12h-3v-1.2h.8V12h-.8v-1.2h2.2V17.8h.8V19z",
@@ -217,7 +218,9 @@ export default function AboutPage() {
     { src: "/img/kanyadan-yojana.png", cap: { en: "Kanyadan scheme", hi: "कन्यादान योजना" } },
     { src: "/img/medical-assistance.png", cap: { en: "Medical assistance", hi: "मेडिकल सहायता" } },
     { src: "/img/we-believe.png", cap: { en: "The team spirit", hi: "टीम की भावना" } }
-  ].map((g) => ({ src: g.src, cap: L(g.cap) }));
+  ]
+    .filter((g) => KANYADAN_ENABLED || g.src !== "/img/kanyadan-yojana.png")
+    .map((g) => ({ src: g.src, cap: L(g.cap) }));
 
   const [glimpses, setGlimpses] = useState(null);
   useEffect(() => {

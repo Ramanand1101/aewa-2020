@@ -6,6 +6,9 @@ const { createFakePrisma } = require("./fakePrisma");
 
 process.env.JWT_SECRET = "test-only-secret";
 process.env.BANK_SMS_WEBHOOK_SECRET = "test-webhook-secret";
+// The Kanyadan tests exercise an open scheme; the closed case is tested by
+// switching this off inside its own test.
+process.env.KANYADAN_OPEN = "true";
 // Only the URL — without a service key no Supabase client is created, but
 // uploaded-screenshot URLs can be validated against this project's format.
 process.env.SUPABASE_URL = "https://test-project.supabase.co";

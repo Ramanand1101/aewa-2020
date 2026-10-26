@@ -7,6 +7,7 @@ import { apiFetch, getToken, clearSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
 import LeafLoader from "@/components/LeafLoader";
+import { KANYADAN_ENABLED } from "@/lib/features";
 
 const MemberContext = createContext(null);
 export const useMember = () => useContext(MemberContext);
@@ -41,7 +42,7 @@ const NAV = [
   // exists (linked from there), just not listed in this sidebar.
   { href: "/dashboard/donation", key: "dash.nav.donation", icon: ICONS.upload },
   { href: "/dashboard/sahyog", key: "dash.nav.viewSahyog", icon: ICONS.sahyog },
-  { href: "/dashboard/kanyadan", key: "dash.nav.kanyadan", icon: ICONS.kanyadan },
+  ...(KANYADAN_ENABLED ? [{ href: "/dashboard/kanyadan", key: "dash.nav.kanyadan", icon: ICONS.kanyadan }] : []),
   { href: "/dashboard/vyawastha", key: "dash.nav.vyawastha", icon: ICONS.vyawastha },
   { href: "/dashboard/password", key: "dash.nav.password", icon: ICONS.key }
 ];

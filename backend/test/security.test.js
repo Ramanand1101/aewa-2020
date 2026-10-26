@@ -290,6 +290,17 @@ describe("SEC-04 — Kanyadan applications are private", () => {
     assert.equal(r.status, 403);
   });
 
+  test("while the scheme is closed, new applications are refused", async () => {
+    process.env.KANYADAN_OPEN = "false";
+    try {
+      const r = await call("POST", "/api/kanyadan", { as: member, body: { daughterName: "D3", district: "Lucknow" } });
+      assert.equal(r.status, 403);
+      assert.equal(db.kanyadan.rows.length, 2);
+    } finally {
+      process.env.KANYADAN_OPEN = "true";
+    }
+  });
+
   test("a normal application takes identity from the account and starts as applied", async () => {
     const r = await call("POST", "/api/kanyadan", { as: member, body: { daughterName: "D3", district: "Lucknow", marriageDate: "2027-02-14" } });
     assert.equal(r.status, 201);

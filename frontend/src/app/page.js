@@ -13,6 +13,7 @@ import IndiaMap, { stateIdsFromNames } from "@/components/IndiaMap";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
+import { KANYADAN_ENABLED } from "@/lib/features";
 
 const HERO_FEATURE_ICONS = {
   // shield + check — financial security
@@ -122,7 +123,7 @@ export default function HomePage() {
       // shield + check — protection / assistance
       icon: <><path d="M12 3l7 3v5c0 4.6-3.1 8.3-7 10-3.9-1.7-7-5.4-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></>
     },
-    {
+    KANYADAN_ENABLED && {
       title: t("home.programs.p2.title"),
       color: "bg-gold/20 text-ink",
       // heart — kanyadan
@@ -140,7 +141,7 @@ export default function HomePage() {
       // id card — membership
       icon: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="11" r="2" /><path d="M13 10h5M13 14h5M5.5 16c.6-1.6 4.4-1.6 5 0" /></>
     }
-  ];
+  ].filter(Boolean);
 
   const cause = (n, pKey, img, defHref) => ({
     section: `cause${n}`,
@@ -154,7 +155,7 @@ export default function HomePage() {
     cause(2, "p2", "/img/kanyadan-yojana.png", "/kanyadan"),
     cause(3, "p3", "/img/medical-assistance.png", "/about"),
     cause(4, "p4", "/img/vyawastha-shulk-membership.png", "/vyawastha-shulk")
-  ];
+  ].filter((c) => KANYADAN_ENABLED || c.href !== "/kanyadan");
 
   return (
     <div>
@@ -315,7 +316,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-4 lg:gap-6">
+          <div className={`mt-12 grid grid-cols-2 gap-5 lg:gap-6 ${ABOUT_PILLARS.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
             {ABOUT_PILLARS.map((p) => (
               <div key={p.title} className="card card-hover flex min-h-[180px] flex-col items-center justify-center gap-4 py-8 text-center">
                 <div className={`round-2xl flex h-16 w-16 items-center justify-center ${p.color}`}>
@@ -343,7 +344,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+          <div className={`mt-12 grid gap-10 sm:grid-cols-2 lg:gap-12 ${CAUSES.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
             {CAUSES.map((c) => (
             <div key={c.section} className="group flex flex-col">
               <div className="round-2xl overflow-hidden shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lifted">
