@@ -201,7 +201,7 @@ export default function DivisionOrder() {
       ) : blocks.length === 0 ? (
         <p className="py-8 text-center text-sm text-ink/40">No officials here yet.</p>
       ) : (
-        <div className="mt-6 flex gap-5 overflow-x-auto pb-4">
+        <div className="mt-6 flex items-start gap-5 overflow-x-auto pb-4">
           {blocks.map((b, bi) => (
             <div
               key={b.key}
