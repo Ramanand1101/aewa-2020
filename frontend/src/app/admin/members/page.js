@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Fragment, Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
@@ -20,6 +20,7 @@ import {
   btn
 } from "@/components/admin/ui";
 import LeafLoader from "@/components/LeafLoader";
+import { MemberDetail } from "@/components/admin/MemberDetail";
 
 const STATUS_OPTS = ["pending", "active", "suspended"];
 const TYPE_OPTS = ["A", "B", "C", "D"];
@@ -59,6 +60,19 @@ function MembersInner() {
   const [busyId, setBusyId] = useState(null);
   const [districts, setDistricts] = useState([]);
   const [allDivisions, setAllDivisions] = useState([]);
+  const [openId, setOpenId] = useState(null);
+  // Other (non-registration) payments for whichever member's row is open —
+  // same lazy-per-expand fetch as the Users List page, see that file's
+  // comment on why registration's own payment stays off this.
+  const [otherPayments, setOtherPayments] = useState({});
+
+  useEffect(() => {
+    if (!openId || otherPayments[openId] !== undefined) return;
+    apiFetch(`/api/payments/user/${openId}`)
+      .then((d) => setOtherPayments((prev) => ({ ...prev, [openId]: (d.payments || []).filter((p) => p.purpose !== "registration") })))
+      .catch(() => setOtherPayments((prev) => ({ ...prev, [openId]: [] })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openId]);
 
   // Every division actually in use, across every state — no longer a
   // hardcoded UP-only list, so this works as more states come online.
@@ -293,7 +307,18 @@ function MembersInner() {
                     Delete
                   </button>
                 )}
+                <button
+                  onClick={() => setOpenId(openId === u._id ? null : u._id)}
+                  className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
+                >
+                  {openId === u._id ? "Hide" : "View"}
+                </button>
               </div>
+              {openId === u._id && (
+                <div className="mt-3 border-t border-ink/10 pt-3">
+                  <MemberDetail u={u} otherPayments={otherPayments[u._id]} />
+                </div>
+              )}
             </div>
           ))
         )}
@@ -322,7 +347,8 @@ function MembersInner() {
             <EmptyRow colSpan={9}>No members found.</EmptyRow>
           ) : (
             resp.users.map((u) => (
-              <tr key={u._id} className="hover:bg-navy/[0.02]">
+              <Fragment key={u._id}>
+              <tr className="hover:bg-navy/[0.02]">
                 <Td className="font-mono text-xs">{u.membershipId}</Td>
                 <Td className="font-medium text-ink">{u.name}</Td>
                 <Td className="text-xs text-ink/60">
@@ -396,9 +422,23 @@ function MembersInner() {
                         Delete
                       </button>
                     )}
+                    <button
+                      onClick={() => setOpenId(openId === u._id ? null : u._id)}
+                      className={btn("ghost") + " !px-2.5 !py-1 text-xs"}
+                    >
+                      {openId === u._id ? "Hide" : "View"}
+                    </button>
                   </div>
                 </Td>
               </tr>
+              {openId === u._id && (
+                <tr className="bg-navy/[0.03]">
+                  <td colSpan={9} className="px-4 py-5">
+                    <MemberDetail u={u} otherPayments={otherPayments[u._id]} />
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))
           )}
         </TableShell>
