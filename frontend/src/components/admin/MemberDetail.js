@@ -2,6 +2,7 @@ import { assetUrl } from "@/lib/api";
 import { openDonationReceipt } from "@/lib/receipt";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
 import { Badge, fmtDate, fmtDateTime } from "@/components/admin/ui";
+import { formatValidUntil } from "@/lib/validity";
 
 const ROLE_LABEL = {
   member: "Member",
@@ -27,7 +28,7 @@ export function ExpiryBadge({ validUntil }) {
   if (!validUntil) return <span className="text-xs text-ink/35">—</span>;
   const due = new Date(validUntil);
   const daysLeft = Math.ceil((due - new Date()) / (1000 * 60 * 60 * 24));
-  const dateStr = due.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const dateStr = formatValidUntil(due);
   const tone = daysLeft < 0 ? "bg-red-100 text-red-700" : daysLeft <= 30 ? "bg-saffron/15 text-saffron" : "bg-green/10 text-green";
   const label = daysLeft < 0 ? `Expired · ${dateStr}` : daysLeft === 0 ? "Expires today" : `${daysLeft}d left · ${dateStr}`;
   return <span className={`round-full inline-block whitespace-nowrap px-2.5 py-0.5 text-xs font-bold ${tone}`}>{label}</span>;

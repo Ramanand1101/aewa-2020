@@ -7,6 +7,7 @@ import { apiFetch, getToken, clearSession } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
 import LeafLoader from "@/components/LeafLoader";
+import { formatValidUntil } from "@/lib/validity";
 import { KANYADAN_ENABLED } from "@/lib/features";
 
 const MemberContext = createContext(null);
@@ -266,7 +267,7 @@ export default function DashboardLayout({ children }) {
               <div className="round-lg mb-5 flex flex-wrap items-center justify-between gap-3 border border-red-200 bg-red-50 px-4 py-3">
                 <p className="font-hi text-sm font-semibold text-red-700">
                   {t("dashboard.renewal.lapsedBanner")}
-                  {user.validUntil && ` (${new Date(user.validUntil).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })})`}
+                  {user.validUntil && ` (${formatValidUntil(user.validUntil)})`}
                 </p>
                 <Link href="/dashboard/vyawastha/add" className="round-full bg-red-600 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-red-700">
                   {t("dashboard.renewal.renewNow")}

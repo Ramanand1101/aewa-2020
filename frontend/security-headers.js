@@ -9,7 +9,9 @@
 //     cdn.jsdelivr.net — hence blob: workers, 'wasm-unsafe-eval' and the CDN.
 //   - Images come from this site, Supabase Storage, the legacy Cloudinary
 //     host and the API itself (assetUrl()); data:/blob: for previews/QR.
-//   - API calls go to NEXT_PUBLIC_API_URL.
+//   - API calls go to NEXT_PUBLIC_API_URL; the ID card / receipt PDFs fetch()
+//     the member's photo from Supabase Storage (or legacy Cloudinary) to embed
+//     it, so those hosts are in connect-src too, not just img-src.
 // CSP_REPORT_ONLY=true at build time sends the policy as Report-Only instead
 // — an escape hatch if a page turns out to need something not listed here.
 const JSDELIVR = "https://cdn.jsdelivr.net";
@@ -28,7 +30,7 @@ function contentSecurityPolicy({ apiUrl, dev = false } = {}) {
     "default-src": ["'self'"],
     "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", JSDELIVR, "blob:", ...(dev ? ["'unsafe-eval'"] : [])],
     "worker-src": ["'self'", "blob:"],
-    "connect-src": ["'self'", JSDELIVR, ...(api ? [api] : []), ...(dev ? ["ws:"] : [])],
+    "connect-src": ["'self'", JSDELIVR, "https://*.supabase.co", "https://res.cloudinary.com", ...(api ? [api] : []), ...(dev ? ["ws:"] : [])],
     "img-src": ["'self'", "data:", "blob:", "https://*.supabase.co", "https://res.cloudinary.com", ...(api ? [api] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "font-src": ["'self'", "data:"],

@@ -44,7 +44,14 @@ test("report-only escape hatch switches the header name, not the policy", () => 
 
 test("a bad API URL doesn't produce a broken policy", () => {
   const csp = contentSecurityPolicy({ apiUrl: "not a url", dev: false });
-  assert.match(directive(csp, "connect-src"), /^connect-src 'self' https:\/\/cdn\.jsdelivr\.net$/);
+  assert.doesNotMatch(directive(csp, "connect-src"), /not a url|undefined|null/);
+  assert.match(directive(csp, "connect-src"), /^connect-src 'self' https:\/\/cdn\.jsdelivr\.net /);
+});
+
+test("photos can be fetched for the ID card PDF (not just displayed)", () => {
+  const csp = contentSecurityPolicy({ apiUrl: "https://api.example.org", dev: false });
+  assert.match(directive(csp, "connect-src"), /https:\/\/\*\.supabase\.co/);
+  assert.match(directive(csp, "connect-src"), /https:\/\/res\.cloudinary\.com/);
 });
 
 test("next.config.js applies the headers to every route", async () => {

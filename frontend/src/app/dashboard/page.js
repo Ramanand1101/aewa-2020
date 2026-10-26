@@ -6,6 +6,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
 import { openIdCard, openDonationReceipt } from "@/lib/receipt";
+import { formatValidUntil } from "@/lib/validity";
 
 // Category is just its letter (A/B/C/D) — no descriptive sub-label, which
 // only confused members about what each one meant.
@@ -36,7 +37,7 @@ function MembershipValidity({ user, t }) {
     : soon
     ? { box: "border-saffron/30 bg-saffron/10 text-saffron", btn: "bg-saffron hover:brightness-95" }
     : { box: "border-green/25 bg-green/5 text-green", btn: "bg-green hover:brightness-95" };
-  const dateStr = validUntil.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  const dateStr = formatValidUntil(validUntil);
 
   return (
     <div className={`round-lg mb-4 flex flex-wrap items-center justify-between gap-3 border p-4 ${tone.box}`}>

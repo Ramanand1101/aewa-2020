@@ -4,6 +4,7 @@
 
 import { assetUrl } from "@/lib/api";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
+import { formatValidUntil } from "@/lib/validity";
 
 const GREEN = [31, 122, 53];
 const BLUE = [30, 64, 175];
@@ -601,7 +602,9 @@ export async function openIdCard(user, categoryLabel) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(5.2);
   doc.setTextColor(...NAVY);
-  doc.text("Valid up to 30 November 2027", W / 2, H - 22, { align: "center" });
+  // the member's actual cover date, not a fixed year
+  const validTill = formatValidUntil(user.validUntil, "long");
+  if (validTill) doc.text(`Valid up to ${validTill}`, W / 2, H - 22, { align: "center" });
 
   // footer band — the association's registered address, then the standard notice
   const fb = 16;
