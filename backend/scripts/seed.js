@@ -1,4 +1,5 @@
 require("dotenv").config();
+const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const prisma = require("../src/prisma");
 const UP_LOCATIONS = require("./data/upLocations");
@@ -42,7 +43,12 @@ async function main() {
   const adminEmail = "aewa2020tech@gmail.com";
   const existingAdmin = await prisma.user.findFirst({ where: { email: adminEmail } });
   if (!existingAdmin) {
-    const passwordHash = await bcrypt.hash("Admin@123", 10);
+    // Never a fixed, published password — a repo-wide-known credential on a
+    // super_admin account is a standing compromise. ADMIN_SEED_PASSWORD lets
+    // an operator set one deliberately; otherwise a random one is generated
+    // and printed once (change it via /dashboard/password immediately after).
+    const seedPassword = process.env.ADMIN_SEED_PASSWORD || crypto.randomBytes(9).toString("base64url");
+    const passwordHash = await bcrypt.hash(seedPassword, 10);
     await prisma.user.create({
       data: {
         name: "Super Admin",
@@ -70,7 +76,7 @@ async function main() {
         status: "active"
       }
     });
-    console.log(`✔ Admin created — email: ${adminEmail} / password: Admin@123 (change immediately)`);
+    console.log(`✔ Admin created — email: ${adminEmail} / password: ${seedPassword} (shown once — change it immediately after logging in)`);
   } else {
     console.log("↷ Admin already exists, skipping.");
   }

@@ -24,7 +24,7 @@ Open two terminals.
 cd backend
 npm install
 cp .env.example .env      # then fill in MONGODB_URI, JWT_SECRET, Cloudinary keys
-npm run seed               # creates a state_admin login: admin@nsctup.com / Admin@123
+npm run seed               # creates a super_admin login, password printed once to the console
 npm run dev                 # http://localhost:5000
 ```
 

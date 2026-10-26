@@ -51,8 +51,9 @@ Copy `.env.example` to `.env` and fill in:
 ```bash
 npm run seed
 ```
-Creates `admin@nsctup.com` / `Admin@123` (`state_admin` role) — change this password
-immediately after first login.
+Creates a `super_admin` account and prints a one-time random password to the
+console — set `ADMIN_SEED_PASSWORD` first if you want to choose it yourself.
+Change the password immediately after first login either way.
 
 ## 4. Run locally
 ```bash
