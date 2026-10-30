@@ -3,7 +3,7 @@ const bcrypt = require("bcryptjs");
 const prisma = require("../prisma");
 const { requireAuth, signToken } = require("../middleware/auth");
 const { withMongoIds } = require("../lib/serialize");
-const { nextExpiryDate } = require("../lib/membership");
+const { registrationExpiryDate } = require("../lib/membership");
 const { nextMembershipId, isMembershipIdConflict } = require("../lib/membershipId");
 const { joiningFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
 const { isOwnPaymentScreenshotUrl } = require("../config/storage");
@@ -175,7 +175,7 @@ router.post("/register", async (req, res) => {
             paymentOcrVerified: ocrHint,
             membershipId,
             status: "pending",
-            validUntil: nextExpiryDate()
+            validUntil: registrationExpiryDate()
           },
           include: LOCATION_INCLUDE
         });

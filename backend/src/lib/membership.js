@@ -9,6 +9,17 @@ function nextExpiryDate(from = new Date()) {
   return from <= nov30 ? nov30 : new Date(year + 1, 10, 30, 23, 59, 59, 999);
 }
 
+// A new registration's cover. Launch-season rule: everyone who registers
+// before the 2026 cycle ends is covered to 30 November 2027 instead of
+// getting only the few weeks left in 2026. From December 2026 the normal
+// cycle gives the same date, so this floor then has no effect.
+const FIRST_REGISTRATION_EXPIRY = new Date(2027, 10, 30, 23, 59, 59, 999);
+
+function registrationExpiryDate(from = new Date()) {
+  const next = nextExpiryDate(from);
+  return next < FIRST_REGISTRATION_EXPIRY ? FIRST_REGISTRATION_EXPIRY : next;
+}
+
 // Self-healing sweep instead of a cron job (nothing schedules jobs in this
 // deployment) — called at the top of the handful of routes that read
 // member status, so any member whose cover lapsed gets moved to "pending"
@@ -53,6 +64,7 @@ const MAX_PAYMENT_AMOUNT = 1000000;
 
 module.exports = {
   nextExpiryDate,
+  registrationExpiryDate,
   syncExpiredMemberships,
   isRenewalEligible,
   vyawasthaFeeFor,
