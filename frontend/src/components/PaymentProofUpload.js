@@ -29,6 +29,13 @@ function extractTransactionIdCandidates(text) {
   let m;
   while ((m = labelPattern.exec(text))) add(m[1]);
 
+  // Paytm prints the reference in groups — "Ref No: 3180 1393 9008".
+  const groupedPattern = /(?:Ref(?:erence)?\.?\s*(?:No|Number|ID)\.?|UTR(?:\s*No\.?)?)[:\s#-]*(\d{2,16}(?: \d{2,6}){1,5})\b/gi;
+  while ((m = groupedPattern.exec(text))) {
+    const joined = m[1].replace(/ /g, "");
+    if (joined.length >= 9 && joined.length <= 16) add(joined);
+  }
+
   const barePattern = /\b\d{9,16}\b/g;
   while ((m = barePattern.exec(text))) add(m[0]);
 
@@ -85,16 +92,65 @@ function containsAmount(text, amount, allowRupeeNoise = true) {
   return new RegExp(`(?:^|[^\\d,.])${allowRupeeNoise ? `${RUPEE_NOISE}?` : ""}${body}(?:[.,]\\d{2})?(?![\\d]|[,.]\\d)`).test(text);
 }
 
+// The amount written out in words — Paytm prints "Rupees Six Thousand Only"
+// under the big figure. Plain letters read far more reliably than the ₹
+// glyph (Paytm's "₹6,000" OCRs as "26,000"), so when present this is the
+// amount. Indian numbering: lakh/crore, "and" allowed. null if absent or
+// any word isn't a number word.
+const NUMBER_WORDS = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
+  nineteen: 19, twenty: 20, thirty: 30, forty: 40, fourty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90
+};
+const SCALE_WORDS = { thousand: 1000, lakh: 100000, lakhs: 100000, lac: 100000, crore: 10000000, crores: 10000000 };
+
+const isAmountWord = (w) => w === "and" || w === "hundred" || w in NUMBER_WORDS || w in SCALE_WORDS;
+
+function amountInWords(text) {
+  const words = (s) => s.toLowerCase().split(/[\s-]+/).filter(Boolean);
+  // "Rupees Six Thousand Only" — every word between must be a number word.
+  const after = /(?:Rupees|Rs\.?|INR)\s+([A-Za-z][A-Za-z\s-]{2,80}?)\s+Only\b/i.exec(text || "");
+  if (after) return wordsToAmount(words(after[1]));
+  // "One Rupees" (another Paytm layout) — the number words just before it,
+  // on the same line.
+  const before = /((?:[A-Za-z]+[ \t-]+){1,10})Rupees?\b/i.exec(text || "");
+  if (!before) return null;
+  const list = words(before[1]);
+  let start = list.length;
+  while (start > 0 && isAmountWord(list[start - 1])) start--;
+  return start < list.length ? wordsToAmount(list.slice(start)) : null;
+}
+
+function wordsToAmount(list) {
+  let total = 0;
+  let current = 0;
+  let any = false;
+  for (const word of list) {
+    if (word === "and") continue;
+    if (word in NUMBER_WORDS) current += NUMBER_WORDS[word];
+    else if (word === "hundred") current = (current || 1) * 100;
+    else if (word in SCALE_WORDS) {
+      total += (current || 1) * SCALE_WORDS[word];
+      current = 0;
+    } else return null;
+    any = true;
+  }
+  const amount = total + current;
+  return any && amount >= 1 && amount < 1000000 ? amount : null;
+}
+
 function extractAmountCandidates(text, expectedAmount) {
   const found = [];
   const seen = new Set();
-  // Single digits are skipped: no real fee or donation here is under ₹10,
-  // and a lone digit is almost always a fragment of a split amount (the "2"
-  // of "2,099") — auto-filling and locking it is worse than leaving the
-  // field for the payer to type.
-  const add = (raw) => {
+  // Single digits found loosely (no ₹ or label in front) are skipped: a lone
+  // digit there is almost always a fragment of a split amount (the "2" of
+  // "2,099") — auto-filling and locking it is worse than leaving the field
+  // for the payer to type.
+  // A figure right after ₹ or an "Amount" label is a real amount even when
+  // small (a ₹1 test payment), so those pass min = 1.
+  const add = (raw, min = 10) => {
     const num = normalizeAmountToken(raw);
-    if (num >= 10 && num < 1000000 && !seen.has(num)) {
+    if (num >= min && num < 1000000 && !seen.has(num)) {
       seen.add(num);
       found.push(num);
     }
@@ -102,14 +158,23 @@ function extractAmountCandidates(text, expectedAmount) {
 
   // Checked first so the category fee always wins when the screenshot shows
   // it, however OCR spaced or punctuated the digits.
-  if (expectedAmount && containsAmount(text, expectedAmount)) add(String(expectedAmount));
+  if (expectedAmount && containsAmount(text, expectedAmount)) add(String(expectedAmount), 1);
 
-  const currencyPattern = new RegExp(`(?:₹|Rs\\.?|INR|[%€]) ?(${AMOUNT_TOKEN})`, "gi");
+  // Spelled out in words beats any figure the OCR may have mangled. (Not
+  // through add(): a fee can genuinely be under ₹10, and words are no
+  // fragment.)
+  const words = amountInWords(text);
+  if (words != null && !seen.has(words)) {
+    seen.add(words);
+    found.push(words);
+  }
+
+  const currencyPattern = new RegExp(`(?:₹|Rs\\.?|INR|[%€¥]) ?(${AMOUNT_TOKEN})`, "gi");
   let m;
-  while ((m = currencyPattern.exec(text))) add(m[1]);
+  while ((m = currencyPattern.exec(text))) add(m[1], 1);
 
   const labelPattern = new RegExp(`(?:Amount(?:\\s*Paid)?|Paid|Total)[: ]*₹? ?(${AMOUNT_TOKEN})`, "gi");
-  while ((m = labelPattern.exec(text))) add(m[1]);
+  while ((m = labelPattern.exec(text))) add(m[1], 1);
 
   // Phone-camera OCR very often mangles the ₹ glyph into noise or drops it
   // entirely, so the two patterns above can miss a real amount like
@@ -150,21 +215,25 @@ function extractAmountCandidates(text, expectedAmount) {
 // so the tallest OCR line that is essentially just a number (with a bit of
 // ₹/symbol noise) is the amount — a much stronger signal than regexes over
 // the flattened text when the ₹ glyph gets mangled or the wording differs.
+// It also has to be clearly bigger than the receipt's ordinary text: when
+// OCR misses the big figure entirely, the tallest number-only line left is
+// something like the "6592" of "Axis Bank - 6592", not an amount.
 function tallestAmountLine(blocks) {
+  const lines = [];
+  for (const block of blocks || []) for (const para of block.paragraphs || []) lines.push(...(para.lines || []));
+  const heights = lines.map((l) => l.bbox.y1 - l.bbox.y0).sort((a, b) => a - b);
+  const median = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
   let best = null;
-  for (const block of blocks || []) {
-    for (const para of block.paragraphs || []) {
-      for (const line of para.lines || []) {
-        const txt = (line.text || "").trim();
-        if (/\d:\d/.test(txt)) continue; // a clock, not an amount
-        const solo = txt.match(/^[^\d]{0,4}(\d[\d,. ]{0,10})[^\d]{0,4}$/);
-        if (!solo) continue;
-        const num = normalizeAmountToken(solo[1]);
-        if (!(num >= 10 && num < 1000000)) continue;
-        const h = line.bbox.y1 - line.bbox.y0;
-        if (!best || h > best.h) best = { h, num, raw: solo[1] };
-      }
-    }
+  for (const line of lines) {
+    const txt = (line.text || "").trim();
+    if (/\d:\d/.test(txt)) continue; // a clock, not an amount
+    const solo = txt.match(/^[^\d]{0,4}(\d[\d,. ]{0,10})[^\d]{0,4}$/);
+    if (!solo) continue;
+    const num = normalizeAmountToken(solo[1]);
+    if (!(num >= 10 && num < 1000000)) continue;
+    const h = line.bbox.y1 - line.bbox.y0;
+    if (h < median * 1.5) continue;
+    if (!best || h > best.h) best = { h, num, raw: solo[1] };
   }
   return best;
 }
@@ -173,6 +242,9 @@ function tallestAmountLine(blocks) {
 // — if the receipt also shows the amount without that digit elsewhere (the
 // "Debited from … 2,099" row most apps have), that one is the real amount.
 function bigAmount(blocks, text) {
+  // The amount in words (Paytm) settles it outright.
+  const words = amountInWords(text);
+  if (words != null) return words;
   const best = tallestAmountLine(blocks);
   if (!best) return null;
   const digits = best.raw.replace(/\D/g, "");
@@ -227,9 +299,10 @@ function fuzzyIncludes(haystack, needle, maxDistRatio = 0.2) {
 }
 
 // Was this payment made to AEWA at all? The screenshot must show AEWA's UPI
-// ID (e.g. agricu9984@barodampay) or the start of its payee name — apps cut
-// long names short ("AGRICULTURE EMPLOYEE..."), so the first two words are
-// enough. Without a payee configured there's nothing to compare against.
+// ID (e.g. agricu9984@barodampay), its masked form, or the start of its
+// payee name — apps cut long names short ("AGRICULTURE EMPLOYEE..."), so the
+// first two words are enough. Without a payee configured there's nothing to
+// compare against.
 function payeeMatches(ocrText, cfg) {
   const upi = alnum(cfg?.upiId);
   const name = alnum(
@@ -241,7 +314,23 @@ function payeeMatches(ocrText, cfg) {
   );
   if (!upi && !name) return true;
   const hay = alnum(ocrText);
-  return Boolean((upi && fuzzyIncludes(hay, upi)) || (name.length >= 8 && fuzzyIncludes(hay, name)));
+  return Boolean(
+    (upi && fuzzyIncludes(hay, upi)) || maskedUpiMatches(ocrText, cfg?.upiId) || (name.length >= 8 && fuzzyIncludes(hay, name))
+  );
+}
+
+// GPay and Paytm hide most of the payee's UPI ID — "••••9984@barodampay" —
+// and some receipts cut or garble the part after the "@", or drop it. So
+// the last 4 characters before the "@" (9984) are enough when they clearly
+// are the end of a UPI ID: right after the mask dots/stars, or right before
+// an "@". A bare 9984 elsewhere (inside a UTR, say) doesn't count.
+function maskedUpiMatches(ocrText, upiId) {
+  const local = String(upiId || "").toLowerCase().split("@")[0];
+  const tail = local.replace(/[^a-z0-9]/g, "").slice(-4);
+  if (tail.length < 4) return false;
+  const afterMask = new RegExp(`[•*+·.…xX]{2,}[:\\s]*${tail}(?![0-9])`, "i");
+  const beforeAt = new RegExp(`(?:^|[^0-9])${tail}\\s*@`, "i");
+  return afterMask.test(ocrText || "") || beforeAt.test(ocrText || "");
 }
 
 // Upscale + grayscale the image before handing it to Tesseract — screenshots
