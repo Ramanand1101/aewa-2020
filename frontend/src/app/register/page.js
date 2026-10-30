@@ -46,6 +46,33 @@ const EMPTY_FORM = {
   paymentAmountTooLow: false
 };
 
+// The half-filled form is kept on this device, so leaving the page (back
+// button, minimising the app, the phone killing the tab) doesn't lose it.
+// Passwords and the payment proof are never saved: the screenshot is
+// re-uploaded so it's checked again. Old drafts are dropped after a week.
+const DRAFT_KEY = "aewa_register_draft";
+const DRAFT_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+const isDraftField = (key) => key !== "password" && key !== "confirmPassword" && !key.startsWith("payment");
+
+function readDraft() {
+  try {
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (draft && Date.now() - draft.savedAt < DRAFT_MAX_AGE) return draft;
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // storage blocked or corrupt — start empty
+  }
+  return null;
+}
+
+function clearDraft() {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   // This page always renders in English regardless of the site-wide
@@ -67,6 +94,49 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
+  // false until the saved draft (if any) has been restored, so the empty
+  // first render doesn't overwrite it.
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  useEffect(() => {
+    const draft = readDraft();
+    if (draft) {
+      setForm((f) => ({ ...f, ...draft.form }));
+      setPostingState(draft.postingState ?? "Uttar Pradesh");
+      setDivision(draft.division || "");
+      setStateIsOther(Boolean(draft.stateIsOther));
+      setSubHeadquarterIsOther(Boolean(draft.subHeadquarterIsOther));
+      setDraftRestored(true);
+    }
+    setDraftLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftLoaded || success) return;
+    const saved = Object.fromEntries(Object.entries(form).filter(([key]) => isDraftField(key)));
+    // Nothing typed yet — keep no draft, so the next visit doesn't claim to
+    // have restored one.
+    if (Object.entries(saved).every(([key, value]) => value === EMPTY_FORM[key])) return clearDraft();
+    try {
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ savedAt: Date.now(), form: saved, postingState, division, stateIsOther, subHeadquarterIsOther })
+      );
+    } catch {
+      // storage full or blocked — the form still works, just isn't kept
+    }
+  }, [draftLoaded, success, form, postingState, division, stateIsOther, subHeadquarterIsOther]);
+
+  function startOver() {
+    clearDraft();
+    setForm(EMPTY_FORM);
+    setPostingState("Uttar Pradesh");
+    setDivision("");
+    setStateIsOther(false);
+    setSubHeadquarterIsOther(false);
+    setDraftRestored(false);
+  }
 
   const GENDERS = [
     { value: "Male", label: t("register.genderMale") },
@@ -207,6 +277,7 @@ export default function RegisterPage() {
     try {
       const data = await apiFetch("/api/auth/register", { method: "POST", body: JSON.stringify(form) });
       setSession(data.token, data.user);
+      clearDraft();
       setSuccess(data.user.membershipId);
       setTimeout(() => router.push("/dashboard"), 1500);
     } catch (err) {
@@ -221,6 +292,14 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit} className="card w-full max-w-3xl space-y-4">
         <h1 className="text-2xl font-bold text-ink">{t("register.title")}</h1>
         <p className="font-hi text-sm text-ink/60">{t("register.subtitle")}</p>
+        {draftRestored && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-green/5 px-3 py-2 text-sm text-ink/70">
+            <span>{t("register.draftRestored")}</span>
+            <button type="button" onClick={startOver} className="font-semibold text-saffron underline">
+              {t("register.draftClear")}
+            </button>
+          </div>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>

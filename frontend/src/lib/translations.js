@@ -195,6 +195,8 @@ export const TRANSLATIONS = {
   // Register page
   "register.title": { hi: "Register", en: "Register" },
   "register.subtitle": { hi: "AEWA सदस्य बनने हेतु फॉर्म भरें।", en: "Fill the form to become an AEWA member." },
+  "register.draftRestored": { hi: "आपका पिछली बार भरा फॉर्म वापस लाया गया है। पासवर्ड और पेमेंट स्क्रीनशॉट फिर से डालें।", en: "Your earlier details have been brought back. Please enter the password and payment screenshot again." },
+  "register.draftClear": { hi: "नया फॉर्म शुरू करें", en: "Start a fresh form" },
   "register.name": { hi: "नाम (आधार अनुसार) *", en: "Name (As per Aadhar) *" },
   "register.fatherOrHusband": { hi: "पिता/पति का नाम *", en: "Father's/Husband's Name *" },
   "register.pan": { hi: "पैन नंबर *", en: "PAN Number *" },
