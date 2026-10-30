@@ -497,7 +497,10 @@ export default function PaymentProofUpload({
   }
 
   const idMatch = Boolean(transactionId) && Boolean(ocrText) && fuzzyIncludes(alnum(ocrText), alnum(transactionId));
-  const amountMatch = Boolean(expectedAmount) && Boolean(ocrText) && containsAmount(ocrText, expectedAmount);
+  // The fee as a figure, or spelled out in words (Paytm) when the figure's
+  // ₹ glyph got mangled.
+  const amountMatch =
+    Boolean(expectedAmount) && Boolean(ocrText) && (containsAmount(ocrText, expectedAmount) || amountInWords(ocrText) === Number(expectedAmount));
   // Paid to someone else = not verified, however well the ID and amount match.
   const payeeMatch = Boolean(ocrText) && payeeMatches(ocrText, cfg);
   const ocrVerified = ocrStatus === "done" && idMatch && amountMatch && payeeMatch;
