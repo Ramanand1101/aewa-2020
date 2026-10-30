@@ -86,6 +86,8 @@ describe("emails on a new registration", () => {
     const receipt = sentMail.find((m) => m.kind === "receipt" && m.to === user.email);
     assert.ok(receipt);
     assert.equal(receipt.noteHtml, "<pending-note>");
+    // and carries the cover date the registration was given
+    assert.equal(new Date(receipt.validUntil).getTime(), new Date(user.validUntil).getTime());
   });
 
   test("an unmatched OCR check is flagged in the admin email", async () => {

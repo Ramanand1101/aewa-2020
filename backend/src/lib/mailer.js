@@ -102,8 +102,8 @@ async function sendRegistrationRejectedEmail({ to, name, reason }) {
     subject: `पंजीकरण अस्वीकृत / Registration not approved`,
     html: wrap(`
       <h2 style="margin:0 0 8px">नमस्ते, ${escapeHtml(name)}</h2>
-      <p style="color:#444">खेद है, आपका पंजीकरण स्वीकृत नहीं किया जा सका। अधिक जानकारी के लिए अपनी जिला टीम से संपर्क करें।<br>
-      We're sorry — your registration could not be approved. Please contact your district team for details.</p>
+      <p style="color:#444">खेद है, आपका पंजीकरण स्वीकृत नहीं किया जा सका। अधिक जानकारी के लिए अपनी मंडल (Divisional) टीम से संपर्क करें।<br>
+      We're sorry — your registration could not be approved. Please contact your divisional team for details.</p>
       ${reason ? `<p style="margin-top:12px;padding:10px 12px;background:#f6f6f6;border-radius:6px;color:#444;font-size:14px"><b>Reason:</b> ${escapeHtml(reason)}</p>` : ""}
     `)
   });
@@ -115,7 +115,24 @@ async function sendRegistrationRejectedEmail({ to, name, reason }) {
 // A payment/registration receipt, PDF attached — `label` is what the money
 // was for ("Registration — Category A", "Donation", "Vyawastha Shulk
 // Renewal", "Campaign: <title>", ...).
-async function sendReceiptEmail({ to, name, amount, label, transactionId, srNo, noteHtml }) {
+// Who to ask for help — shown in member emails. Divisional team, not
+// district: district-level teams are no longer used.
+const HELP_LINE = `<p style="margin-top:16px;color:#555;font-size:13px">किसी भी समस्या के लिए अपनी मंडल (Divisional) टीम से संपर्क करें।<br>
+  For any problem, please contact your divisional team.</p>`;
+
+// "30 नवंबर 2027" / "30 November 2027" — in UTC like everywhere else the
+// cover date is shown, so 30 Nov 23:59 UTC never reads as 1 December.
+function validityLine(validUntil) {
+  if (!validUntil) return "";
+  const d = new Date(validUntil);
+  const hi = d.toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const en = d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return `<p style="margin-top:16px;padding:10px 14px;border-radius:8px;background:#eef6f0;color:#20392b;font-size:14px">
+    <b>आपकी सदस्यता ${escapeHtml(hi)} तक वैध रहेगी।</b><br>
+    Your membership will be valid until ${escapeHtml(en)}.</p>`;
+}
+
+async function sendReceiptEmail({ to, name, amount, label, transactionId, srNo, noteHtml, validUntil }) {
   const t = getTransporter();
   if (!to || !t) {
     if (!t) console.warn("[Mailer] GMAIL_USER/GMAIL_APP_PASSWORD not configured — skipping receipt email to", to);
@@ -143,7 +160,9 @@ async function sendReceiptEmail({ to, name, amount, label, transactionId, srNo, 
         ["Amount", fmtINR(amount)],
         ["Transaction ID", transactionId || "—"]
       ])}
+      ${validityLine(validUntil)}
       ${noteHtml || ""}
+      ${HELP_LINE}
       <p style="margin-top:16px;color:#666;font-size:13px">A PDF copy of this receipt is attached.</p>
     `)
   });
@@ -185,6 +204,7 @@ async function sendWelcomeEmail({ to, name, membershipId }) {
       <h2 style="margin:0 0 8px">स्वागत है, ${escapeHtml(name)}!</h2>
       <p style="color:#444">आपकी सदस्यता स्वीकृत कर दी गई है। / Your membership has been approved and is now active.</p>
       ${kvTable([["Membership ID", membershipId || "—"]])}
+      ${HELP_LINE}
     `)
   });
 }

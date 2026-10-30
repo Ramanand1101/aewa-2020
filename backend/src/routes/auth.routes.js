@@ -218,6 +218,7 @@ router.post("/register", async (req, res) => {
         label: `Registration — Category ${userType}`,
         transactionId: txn,
         srNo: registrationPayment?.srNo,
+        validUntil: user.validUntil,
         noteHtml: REGISTRATION_PENDING_NOTE
       }).catch((err) => console.error("[Register] receipt email failed:", err));
     }
