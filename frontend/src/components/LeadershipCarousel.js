@@ -45,42 +45,41 @@ function OfficialCard({ o, className = "" }) {
   );
 }
 
+// ‹ › buttons beside a category heading.
+function Arrows({ onSlide }) {
+  const cls =
+    "round-full flex h-8 w-8 items-center justify-center border border-ink/15 text-ink/60 transition hover:border-saffron hover:text-saffron";
+  return (
+    <div className="flex shrink-0 gap-2">
+      <button type="button" onClick={() => onSlide(-1)} aria-label="Previous" className={cls}>
+        ‹
+      </button>
+      <button type="button" onClick={() => onSlide(1)} aria-label="Next" className={cls}>
+        ›
+      </button>
+    </div>
+  );
+}
+
+// Scrolls a sideways strip by one card.
+function slideStrip(el, dir) {
+  if (!el) return;
+  const card = el.querySelector("[data-card]");
+  const step = card ? card.getBoundingClientRect().width + 16 : el.clientWidth;
+  el.scrollBy({ left: dir * step, behavior: "smooth" });
+}
+
 // One category's officials as a horizontal row — 2 cards visible on a
 // phone, more as the viewport widens, via basis percentages rather than a
 // fixed item count in JS. Manual left/right arrows only — no auto-advance.
 function CategoryRow({ category }) {
   const scrollerRef = useRef(null);
 
-  function slide(dir) {
-    const el = scrollerRef.current;
-    if (!el) return;
-    const card = el.querySelector("[data-card]");
-    const step = card ? card.getBoundingClientRect().width + 16 : el.clientWidth;
-    el.scrollBy({ left: dir * step, behavior: "smooth" });
-  }
-
   return (
     <div className="min-w-0">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-ink">{category.name}</h2>
-        <div className="flex shrink-0 gap-2">
-          <button
-            type="button"
-            onClick={() => slide(-1)}
-            aria-label="Previous"
-            className="round-full flex h-8 w-8 items-center justify-center border border-ink/15 text-ink/60 transition hover:border-saffron hover:text-saffron"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            onClick={() => slide(1)}
-            aria-label="Next"
-            className="round-full flex h-8 w-8 items-center justify-center border border-ink/15 text-ink/60 transition hover:border-saffron hover:text-saffron"
-          >
-            ›
-          </button>
-        </div>
+        <Arrows onSlide={(dir) => slideStrip(scrollerRef.current, dir)} />
       </div>
       <div
         ref={scrollerRef}
@@ -100,19 +99,23 @@ function CategoryRow({ category }) {
 
 // The committee is shown in full instead, in rows of 5, the next 5 below.
 // A wide screen shows the whole row; a phone shows 2 and swipes sideways
-// through the rest of that row's 5.
+// through the rest of that row's 5. The arrows move every row together.
 const isCommittee = (category) => /committee|समिति/i.test(category.name || "");
 const ROW_SIZE = 5;
 
 function CategoryGrid({ category }) {
   const rows = [];
   for (let i = 0; i < category.officials.length; i += ROW_SIZE) rows.push(category.officials.slice(i, i + ROW_SIZE));
+  const rowsRef = useRef(null);
   return (
     <div className="min-w-0">
-      <h2 className="text-xl font-bold text-ink">{category.name}</h2>
-      <div className="mt-4 space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-xl font-bold text-ink">{category.name}</h2>
+        <Arrows onSlide={(dir) => rowsRef.current?.querySelectorAll("[data-strip]").forEach((el) => slideStrip(el, dir))} />
+      </div>
+      <div ref={rowsRef} className="mt-4 space-y-4">
         {rows.map((row, i) => (
-          <div key={i} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2">
+          <div key={i} data-strip className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2">
             {row.map((o) => (
               <OfficialCard
                 key={o._id}
