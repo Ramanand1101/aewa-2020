@@ -1,12 +1,15 @@
-// Membership runs on a fixed annual cycle, not one year from the joining
-// date — every member's cover ends 30 November regardless of when they
-// joined or last renewed, and renewal opens 1 December for the next cycle.
-// (Matches the rule already published on the site — vyawastha/niyamawali
-// pages — just now actually enforced in code instead of only in copy.)
+// Membership runs on a fixed annual cycle ending 30 November, not one year
+// from the joining date — but joining/renewing too close to that cutoff
+// (1 October onward) would leave only a few weeks of cover, so that window
+// rolls straight to the FOLLOWING year's 30 November instead. Registering
+// any earlier in the cycle (e.g. March) still just gets the current cycle's
+// 30 November, same as before. (Matches the site's own "full year" promise
+// — vyawastha/niyamawali pages.)
 function nextExpiryDate(from = new Date()) {
   const year = from.getFullYear();
+  const oct1 = new Date(year, 9, 1);
   const nov30 = new Date(year, 10, 30, 23, 59, 59, 999);
-  return from <= nov30 ? nov30 : new Date(year + 1, 10, 30, 23, 59, 59, 999);
+  return from < oct1 ? nov30 : new Date(year + 1, 10, 30, 23, 59, 59, 999);
 }
 
 // A new registration's cover. Launch-season rule: everyone who registers
