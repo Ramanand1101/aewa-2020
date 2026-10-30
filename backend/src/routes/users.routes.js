@@ -316,7 +316,7 @@ router.patch("/:id", requireAuth, attachDistrictScope, async (req, res) => {
   try {
     const user = await prisma.user.update({ where: { id: req.params.id }, data: body });
     if (wasPending && user.email) {
-      sendWelcomeEmail({ to: user.email, name: user.name, membershipId: user.membershipId }).catch((err) =>
+      sendWelcomeEmail({ to: user.email, name: user.name, membershipId: user.membershipId, validUntil: user.validUntil }).catch((err) =>
         console.error("[Users] welcome email failed:", err)
       );
     }

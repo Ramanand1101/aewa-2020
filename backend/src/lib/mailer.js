@@ -193,7 +193,7 @@ async function sendPaymentVerifiedEmail({ to, name, amount, label, transactionId
 
 // Sent once a pending member is approved to active — their first email from
 // us after registration's own receipt.
-async function sendWelcomeEmail({ to, name, membershipId }) {
+async function sendWelcomeEmail({ to, name, membershipId, validUntil }) {
   const t = getTransporter();
   if (!to || !t) return;
   await t.sendMail({
@@ -204,6 +204,7 @@ async function sendWelcomeEmail({ to, name, membershipId }) {
       <h2 style="margin:0 0 8px">स्वागत है, ${escapeHtml(name)}!</h2>
       <p style="color:#444">आपकी सदस्यता स्वीकृत कर दी गई है। / Your membership has been approved and is now active.</p>
       ${kvTable([["Membership ID", membershipId || "—"]])}
+      ${validityLine(validUntil)}
       ${HELP_LINE}
     `)
   });
