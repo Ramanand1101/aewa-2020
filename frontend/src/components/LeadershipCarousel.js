@@ -4,11 +4,51 @@ import { useRef } from "react";
 import { assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 
+// One official's card: photo, name, designation, Call / WhatsApp.
+function OfficialCard({ o, className = "" }) {
+  const { t } = useLanguage();
+  return (
+    <div data-card className={`round-xl overflow-hidden border border-ink/10 bg-white shadow-sm ${className}`}>
+      {o.photoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={assetUrl(o.photoUrl)} alt="" className="aspect-[4/5] w-full object-cover object-top" />
+      ) : (
+        <div className="flex aspect-[4/5] w-full items-center justify-center bg-navy/10 text-3xl font-bold text-ink/40">
+          {o.name.charAt(0).toUpperCase()}
+        </div>
+      )}
+      <div className="p-3 text-center">
+        <p className="text-sm font-bold text-ink">{o.name}</p>
+        <p className="text-xs text-saffron">{o.designation}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+          {o.phone && (
+            <a
+              href={`tel:${o.phone}`}
+              className="round-full border border-ink/15 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-saffron hover:text-saffron"
+            >
+              📞 {t("officials.call")}
+            </a>
+          )}
+          {(o.whatsapp || o.phone) && (
+            <a
+              href={`https://wa.me/${(o.whatsapp || o.phone).replace(/\D/g, "")}`}
+              target="_blank"
+              rel="noreferrer"
+              className="round-full border border-green/40 bg-green/5 px-2.5 py-1 text-[11px] font-semibold text-green transition hover:bg-green/10"
+            >
+              {t("officials.whatsapp")}
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // One category's officials as a horizontal row — 2 cards visible on a
 // phone, more as the viewport widens, via basis percentages rather than a
 // fixed item count in JS. Manual left/right arrows only — no auto-advance.
 function CategoryRow({ category }) {
-  const { t } = useLanguage();
   const scrollerRef = useRef(null);
 
   function slide(dir) {
@@ -47,44 +87,28 @@ function CategoryRow({ category }) {
         className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2"
       >
         {category.officials.map((o) => (
-          <div
+          <OfficialCard
             key={o._id}
-            data-card
-            className="round-xl w-[calc((100%-1rem)/2)] shrink-0 snap-start overflow-hidden border border-ink/10 bg-white shadow-sm sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]"
-          >
-            {o.photoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={assetUrl(o.photoUrl)} alt="" className="aspect-[4/5] w-full object-cover object-top" />
-            ) : (
-              <div className="flex aspect-[4/5] w-full items-center justify-center bg-navy/10 text-3xl font-bold text-ink/40">
-                {o.name.charAt(0).toUpperCase()}
-              </div>
-            )}
-            <div className="p-3 text-center">
-              <p className="text-sm font-bold text-ink">{o.name}</p>
-              <p className="text-xs text-saffron">{o.designation}</p>
-              <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-                {o.phone && (
-                  <a
-                    href={`tel:${o.phone}`}
-                    className="round-full border border-ink/15 px-2.5 py-1 text-[11px] font-semibold text-ink transition hover:border-saffron hover:text-saffron"
-                  >
-                    📞 {t("officials.call")}
-                  </a>
-                )}
-                {(o.whatsapp || o.phone) && (
-                  <a
-                    href={`https://wa.me/${(o.whatsapp || o.phone).replace(/\D/g, "")}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="round-full border border-green/40 bg-green/5 px-2.5 py-1 text-[11px] font-semibold text-green transition hover:bg-green/10"
-                  >
-                    {t("officials.whatsapp")}
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
+            o={o}
+            className="w-[calc((100%-1rem)/2)] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]"
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// The committee is shown in full instead: rows of 5 on a wide screen, the
+// next 5 below, no arrows.
+const isCommittee = (category) => /committee|समिति/i.test(category.name || "");
+
+function CategoryGrid({ category }) {
+  return (
+    <div className="min-w-0">
+      <h2 className="text-xl font-bold text-ink">{category.name}</h2>
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        {category.officials.map((o) => (
+          <OfficialCard key={o._id} o={o} />
         ))}
       </div>
     </div>
@@ -98,7 +122,7 @@ export default function LeadershipCarousel({ categories }) {
   return (
     <div className="min-w-0 space-y-10">
       {withMembers.map((c) => (
-        <CategoryRow key={c._id} category={c} />
+        isCommittee(c) ? <CategoryGrid key={c._id} category={c} /> : <CategoryRow key={c._id} category={c} />
       ))}
     </div>
   );
