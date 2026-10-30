@@ -423,7 +423,7 @@ export function openKanyadanReceipt(user, k) {
 export const ORG_ADDRESS =
   "Awdhoot Nagar Colony, Near Deokali Bypass, Ayodhya (U.P.) 224001  |  Ph: 9415488357, 9628918829";
 export const ORG_EMAIL = "aewa2020tech@gmail.com";
-export const ORG_WEBSITE = "aewa2020.com";
+export const ORG_WEBSITE = "aewa2020.org.in";
 
 /** Builds the membership ID card as a real PDF and opens it in a new tab. */
 export async function openIdCard(user, categoryLabel) {
@@ -484,7 +484,7 @@ export async function openIdCard(user, categoryLabel) {
   doc.setTextColor(205, 216, 210);
   doc.text("Regd. No. FAI/01041/2020-2021", 32, 19.5);
   doc.setFontSize(3.9);
-  doc.text(`${ORG_EMAIL}  |  ${ORG_WEBSITE}`, 32, 26);
+  doc.text(`Mail: ${ORG_EMAIL}  |  Website: ${ORG_WEBSITE}`, 32, 26);
 
   doc.setFontSize(3.9);
   doc.setTextColor(205, 216, 210);
