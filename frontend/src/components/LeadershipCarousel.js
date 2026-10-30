@@ -98,17 +98,29 @@ function CategoryRow({ category }) {
   );
 }
 
-// The committee is shown in full instead: rows of 5 on a wide screen, the
-// next 5 below, no arrows.
+// The committee is shown in full instead, in rows of 5, the next 5 below.
+// A wide screen shows the whole row; a phone shows 2 and swipes sideways
+// through the rest of that row's 5.
 const isCommittee = (category) => /committee|समिति/i.test(category.name || "");
+const ROW_SIZE = 5;
 
 function CategoryGrid({ category }) {
+  const rows = [];
+  for (let i = 0; i < category.officials.length; i += ROW_SIZE) rows.push(category.officials.slice(i, i + ROW_SIZE));
   return (
     <div className="min-w-0">
       <h2 className="text-xl font-bold text-ink">{category.name}</h2>
-      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-        {category.officials.map((o) => (
-          <OfficialCard key={o._id} o={o} />
+      <div className="mt-4 space-y-4">
+        {rows.map((row, i) => (
+          <div key={i} className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2">
+            {row.map((o) => (
+              <OfficialCard
+                key={o._id}
+                o={o}
+                className="w-[calc((100%-1rem)/2)] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/5)]"
+              />
+            ))}
+          </div>
         ))}
       </div>
     </div>
