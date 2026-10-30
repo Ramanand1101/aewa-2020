@@ -238,9 +238,10 @@ function tallestAmountLine(blocks) {
   return best;
 }
 
-// The big amount line with a mangled ₹ read as a leading digit ("12,099")
-// — if the receipt also shows the amount without that digit elsewhere (the
-// "Debited from … 2,099" row most apps have), that one is the real amount.
+// The big amount line with a mangled ₹ read as a leading digit ("12,099", or
+// — on a small test payment — "21" for "₹1") — if the receipt also shows the
+// amount without that digit elsewhere (the "Debited from … " row most apps
+// have), that one is the real amount.
 function bigAmount(blocks, text) {
   // The amount in words (Paytm) settles it outright.
   const words = amountInWords(text);
@@ -248,9 +249,9 @@ function bigAmount(blocks, text) {
   const best = tallestAmountLine(blocks);
   if (!best) return null;
   const digits = best.raw.replace(/\D/g, "");
-  if (digits.length > 2) {
+  if (digits.length > 1) {
     const stripped = Number(digits.slice(1));
-    if (stripped >= 10 && containsAmount(text, stripped, false)) return stripped;
+    if (stripped >= 1 && containsAmount(text, stripped, false)) return stripped;
   }
   return best.num;
 }
