@@ -60,6 +60,9 @@ export default function LoginPage() {
               {showPassword ? t("login.hidePassword") : t("login.showPassword")}
             </button>
           </div>
+          <div className="mt-1 text-right">
+            <Link href="/forgot-password" className="text-sm font-semibold text-saffron">{t("login.forgotLink")}</Link>
+          </div>
         </div>
 
         {error && <p className="text-sm font-semibold text-red-600">{error}</p>}

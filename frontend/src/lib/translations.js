@@ -173,6 +173,24 @@ export const TRANSLATIONS = {
   "login.noAccount": { hi: "खाता नहीं है?", en: "Don't have an account?" },
   "login.registerLink": { hi: "रजिस्टर करें", en: "Register" },
   "login.defaultError": { hi: "लॉगिन असफल", en: "Login failed" },
+  "login.forgotLink": { hi: "पासवर्ड भूल गए?", en: "Forgot password?" },
+
+  // Forgot / reset password
+  "forgot.title": { hi: "पासवर्ड भूल गए?", en: "Forgot password?" },
+  "forgot.subtitle": { hi: "अपना ईमेल या मोबाइल नंबर डालें — पासवर्ड रीसेट लिंक आपके रजिस्टर्ड ईमेल पर भेजा जाएगा।", en: "Enter your email or mobile number — a reset link will be sent to your registered email." },
+  "forgot.submit": { hi: "रीसेट लिंक भेजें", en: "Send reset link" },
+  "forgot.submitting": { hi: "भेजा जा रहा है...", en: "Sending..." },
+  "forgot.checkSpam": { hi: "ईमेल कुछ मिनट में आएगा। Inbox में न दिखे तो Spam फ़ोल्डर देखें। लिंक 30 मिनट तक काम करेगा।", en: "The email arrives in a few minutes — check Spam if it isn't in your inbox. The link works for 30 minutes." },
+  "forgot.backToLogin": { hi: "लॉगिन पर वापस जाएँ", en: "Back to login" },
+  "reset.title": { hi: "नया पासवर्ड रखें", en: "Set a new password" },
+  "reset.newPassword": { hi: "नया पासवर्ड (कम से कम 6 अक्षर)", en: "New password (at least 6 characters)" },
+  "reset.confirmPassword": { hi: "नया पासवर्ड दोबारा", en: "Confirm new password" },
+  "reset.mismatch": { hi: "दोनों पासवर्ड मेल नहीं खाते।", en: "The passwords don't match." },
+  "reset.submit": { hi: "पासवर्ड बदलें", en: "Change password" },
+  "reset.submitting": { hi: "बदला जा रहा है...", en: "Changing..." },
+  "reset.noToken": { hi: "यह लिंक अधूरा है। कृपया ईमेल वाला पूरा लिंक खोलें, या फिर से 'पासवर्ड भूल गए' करें।", en: "This link is incomplete. Open the full link from the email, or request a new one." },
+  "reset.requestNew": { hi: "नया लिंक मँगाएँ", en: "Request a new link" },
+  "reset.goToLogin": { hi: "लॉगिन करें", en: "Log in" },
 
   // Register page
   "register.title": { hi: "Register", en: "Register" },

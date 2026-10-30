@@ -62,6 +62,8 @@ const limits = createLimiters();
 app.use("/api/auth", limits.auth);
 app.post("/api/auth/login", limits.login);
 app.post("/api/auth/register", limits.register);
+app.post("/api/auth/forgot-password", limits.forgotPassword);
+app.post("/api/auth/reset-password", limits.resetPassword);
 app.get("/api/auth/txn-available", limits.txnCheck);
 app.post("/api/payments", limits.paymentSubmit);
 app.post("/api/payments/guest", limits.paymentSubmit);

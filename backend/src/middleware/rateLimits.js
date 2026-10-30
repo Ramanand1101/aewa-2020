@@ -39,6 +39,9 @@ function createLimiters() {
     // Only failed logins count, so members who log in fine are never blocked.
     login: limiter(15 * MINUTE, 10, TOO_MANY, { skipSuccessfulRequests: true }),
     register: limiter(60 * MINUTE, 10, TOO_MANY),
+    // Each request can send an email, so kept low.
+    forgotPassword: limiter(60 * MINUTE, 5, TOO_MANY),
+    resetPassword: limiter(15 * MINUTE, 10, TOO_MANY),
     // Debounced while the payer types a transaction ID.
     txnCheck: limiter(15 * MINUTE, 60, TOO_MANY),
     paymentSubmit: limiter(60 * MINUTE, 20, TOO_MANY),

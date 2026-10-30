@@ -189,6 +189,26 @@ async function sendWelcomeEmail({ to, name, membershipId }) {
   });
 }
 
+// "Forgot password" -> the account's own email: a one-time link to set a new
+// password.
+async function sendPasswordResetEmail({ to, name, resetUrl }) {
+  const t = getTransporter();
+  if (!to || !t) return;
+  await t.sendMail({
+    from: `"AEWA" <${process.env.GMAIL_USER}>`,
+    to,
+    subject: `पासवर्ड रीसेट / Reset your AEWA password`,
+    html: wrap(`
+      <h2 style="margin:0 0 8px">नमस्ते, ${escapeHtml(name)}</h2>
+      <p style="color:#444">नया पासवर्ड रखने के लिए नीचे दिए बटन पर क्लिक करें। यह लिंक 30 मिनट तक और केवल एक बार काम करेगा।<br>
+      Click the button below to set a new password. The link works once, for 30 minutes.</p>
+      <p style="margin-top:16px">${button(resetUrl, "नया पासवर्ड रखें / Set new password", "#2f6b3f")}</p>
+      <p style="margin-top:16px;color:#777;font-size:13px">अगर आपने यह अनुरोध नहीं किया, तो इस ईमेल को अनदेखा करें — आपका पासवर्ड नहीं बदलेगा।<br>
+      If you didn't ask for this, ignore this email — your password stays the same.</p>
+    `)
+  });
+}
+
 // Kanyadan / Sahyog case status change -> the applicant (looked up by
 // membershipId since neither scheme stores an email of its own).
 async function sendStatusUpdateEmail({ to, name, schemeLabel, status, remarks }) {
@@ -229,6 +249,7 @@ module.exports = {
   sendReceiptEmail,
   sendPaymentVerifiedEmail,
   sendWelcomeEmail,
+  sendPasswordResetEmail,
   sendStatusUpdateEmail,
   sendAdminAlertEmail,
   sendNewRegistrationAdminEmail,

@@ -36,6 +36,7 @@ stub("lib/mailer.js", {
   sendStatusUpdateEmail: record("statusUpdate"),
   sendNewRegistrationAdminEmail: record("newRegistrationAdmin"),
   sendRegistrationRejectedEmail: record("registrationRejected"),
+  sendPasswordResetEmail: record("passwordReset"),
   REGISTRATION_PENDING_NOTE: "<pending-note>"
 });
 

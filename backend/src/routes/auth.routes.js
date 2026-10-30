@@ -8,8 +8,10 @@ const { nextMembershipId, isMembershipIdConflict } = require("../lib/membershipI
 const { joiningFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
 const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
-const { sendReceiptEmail, sendNewRegistrationAdminEmail, REGISTRATION_PENDING_NOTE } = require("../lib/mailer");
+const { sendReceiptEmail, sendNewRegistrationAdminEmail, sendPasswordResetEmail, REGISTRATION_PENDING_NOTE } = require("../lib/mailer");
 const { reviewLinks } = require("../lib/registrationReview");
+const { resetUrl, verifyResetToken } = require("../lib/passwordReset");
+const { passwordFingerprint } = require("../middleware/auth");
 
 const router = express.Router();
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
@@ -315,6 +317,60 @@ router.post("/change-password", requireAuth, async (req, res) => {
     select: { id: true, role: true, passwordHash: true }
   });
   res.json({ message: "पासवर्ड बदल दिया गया।", token: signToken(updated) });
+});
+
+// Public: "forgot password" — emails a one-time reset link to the account's
+// registered email. Always the same answer whether or not the account
+// exists, so this can't be used to find out who is a member.
+const FORGOT_SENT = "अगर यह खाता मौजूद है, तो पासवर्ड रीसेट लिंक उसके रजिस्टर्ड ईमेल पर भेज दिया गया है। (If this account exists, a reset link has been sent to its registered email.)";
+
+router.post("/forgot-password", async (req, res) => {
+  const identifier = String(req.body?.identifier || "").trim();
+  if (!identifier) return res.status(400).json({ error: "ईमेल या मोबाइल नंबर दर्ज करें." });
+  try {
+    const user = await prisma.user.findFirst({
+      where: { OR: [{ email: identifier }, { phone: identifier }] },
+      select: { id: true, name: true, email: true, passwordHash: true }
+    });
+    if (user?.email) {
+      // Not awaited: replying at once keeps the response time the same
+      // whether or not an account matched.
+      sendPasswordResetEmail({ to: user.email, name: user.name, resetUrl: resetUrl(user) })
+        .catch((err) => console.error("[ForgotPassword] email failed:", err));
+    }
+    res.json({ message: FORGOT_SENT });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "सर्वर त्रुटि, कृपया पुनः प्रयास करें." });
+  }
+});
+
+// Public: set a new password with the link from the email.
+router.post("/reset-password", async (req, res) => {
+  const { token, newPassword, confirmPassword } = req.body || {};
+  if (!newPassword || String(newPassword).length < 6) {
+    return res.status(400).json({ error: "नया पासवर्ड कम से कम 6 अक्षर का होना चाहिए." });
+  }
+  if (confirmPassword !== undefined && newPassword !== confirmPassword) {
+    return res.status(400).json({ error: "नया पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते." });
+  }
+  const expired = "यह लिंक अमान्य है या इसकी समय-सीमा समाप्त हो गई है — कृपया फिर से 'पासवर्ड भूल गए' करें। (This link is invalid or has expired.)";
+  const payload = verifyResetToken(token);
+  if (!payload) return res.status(400).json({ error: expired });
+  try {
+    const user = await prisma.user.findUnique({ where: { id: payload.sub }, select: { id: true, passwordHash: true } });
+    // Already used (the password has changed since the link was sent).
+    if (!user || payload.pv !== passwordFingerprint(user.passwordHash)) {
+      return res.status(400).json({ error: expired });
+    }
+    // The new hash also signs out every existing session (see
+    // passwordFingerprint).
+    await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await bcrypt.hash(newPassword, 10) } });
+    res.json({ message: "पासवर्ड बदल दिया गया — अब नए पासवर्ड से लॉगिन करें। (Password changed — please log in.)" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "सर्वर त्रुटि, कृपया पुनः प्रयास करें." });
+  }
 });
 
 // Public: has this payment transaction ID already been used for a registration?
