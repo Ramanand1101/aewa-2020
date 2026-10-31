@@ -120,6 +120,18 @@ async function logoDataUrl() {
   return _logoData;
 }
 
+let _treasurerSigData;
+async function treasurerSignatureDataUrl() {
+  if (_treasurerSigData === undefined) _treasurerSigData = await imageDataUrl("/img/signatures/treasurer.png");
+  return _treasurerSigData;
+}
+
+let _memberSigData;
+async function memberSignatureDataUrl() {
+  if (_memberSigData === undefined) _memberSigData = await imageDataUrl("/img/signatures/authorized-member.png");
+  return _memberSigData;
+}
+
 function imgFormat(dataUrl) {
   const m = /^data:image\/([a-z0-9+]+)/i.exec(dataUrl || "");
   const f = (m ? m[1] : "").toUpperCase();
@@ -392,6 +404,23 @@ export async function openDonationReceipt(user, amount, date, srNo) {
   doc.setLineWidth(0.6);
   doc.line(L, sy - 4, L + 130, sy - 4);
   doc.line(R - 190, sy - 4, R, sy - 4);
+
+  // scanned signatures, transparent background, sitting just above each line
+  const treasurerSig = await treasurerSignatureDataUrl();
+  if (treasurerSig) {
+    const sigH = 26;
+    const sigW = sigH * (374 / 97);
+    const cx = L + 65; // centre of the L..L+130 line
+    doc.addImage(treasurerSig, imgFormat(treasurerSig) || "PNG", cx - sigW / 2, sy - 8 - sigH, sigW, sigH);
+  }
+  const memberSig = await memberSignatureDataUrl();
+  if (memberSig) {
+    const sigH = 32;
+    const sigW = sigH * (280 / 198);
+    const cx = R - 95; // centre of the R-190..R line
+    doc.addImage(memberSig, imgFormat(memberSig) || "PNG", cx - sigW / 2, sy - 8 - sigH, sigW, sigH);
+  }
+
   doc.setFont("times", "bold");
   doc.setFontSize(9);
   doc.text("Sign. of Treasurer", L, sy + 8);
