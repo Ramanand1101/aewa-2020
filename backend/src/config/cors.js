@@ -10,6 +10,9 @@
 //   - localhost (any port) only outside NODE_ENV=production.
 const VERCEL_PROJECT = "aewa-2020-3v1d";
 const PRODUCTION_FRONTEND = `https://${VERCEL_PROJECT}.vercel.app`;
+// The site's real custom domain (Vercel URL above stays allowed too, for
+// admin/testing access straight to the Vercel deployment).
+const CUSTOM_DOMAINS = ["https://www.aewa2020.org.in", "https://aewa2020.org.in"];
 const PREVIEW_ORIGIN = new RegExp(`^https://${VERCEL_PROJECT}-[a-z0-9-]+\\.vercel\\.app$`);
 const LOCALHOST_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
@@ -21,6 +24,7 @@ function createOriginCheck(env = process.env) {
       .filter(Boolean)
   );
   allowed.add(PRODUCTION_FRONTEND);
+  for (const d of CUSTOM_DOMAINS) allowed.add(d);
   const previews = String(env.CORS_ALLOW_VERCEL_PREVIEWS || "").toLowerCase() === "true";
   const dev = env.NODE_ENV !== "production";
 
