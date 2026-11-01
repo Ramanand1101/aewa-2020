@@ -22,6 +22,10 @@ export function upiLink({ upiId, payeeName, amount, note }) {
   const params = {
     pa: upiId,
     pn: payeeName || "AEWA",
+    // The bank's own signed QR for this VPA includes mc (Merchant Category
+    // Code, blank but present) — some UPI apps/banks treat a merchant-type
+    // VPA's intent link as invalid without this field at all, even as "0000".
+    mc: "0000",
     am: Number(amount).toFixed(2),
     cu: "INR",
     ...(note ? { tn: note } : {})
