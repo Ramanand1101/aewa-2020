@@ -200,21 +200,7 @@ export default function AddVyawasthaPage() {
           <h2 className="font-bold text-ink">{t("dash.vyawastha.scanPay")}</h2>
           <p className="mt-1 text-xs text-ink/50">{t("dash.vyawastha.scanPayHint")}</p>
 
-          {cfg?.qrImageUrl ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={assetUrl(cfg.qrImageUrl)}
-                alt="Payment QR"
-                className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
-              />
-              {expectedAmount ? (
-                <p className="mt-2 text-xs text-ink/50">
-                  {lang === "hi" ? `राशि दर्ज करें: ₹${expectedAmount}` : `Enter amount: ₹${expectedAmount}`}
-                </p>
-              ) : null}
-            </>
-          ) : link ? (
+          {link ? (
             <>
               <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-ink/10">
                 <QRCodeSVG value={link} size={168} level="M" />
@@ -229,9 +215,16 @@ export default function AddVyawasthaPage() {
                 {lang === "hi" ? `₹${expectedAmount} भुगतान करें` : `Pay ₹${expectedAmount}`}
               </a>
             </>
+          ) : cfg?.qrImageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={assetUrl(cfg.qrImageUrl)}
+              alt="Payment QR"
+              className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
+            />
           ) : null}
 
-          {(link || cfg?.qrImageUrl) && (
+          {link && (
             <div className="mt-4 flex items-center justify-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/img/payment/gpay.png" alt="Google Pay" className="logo-round h-8 w-8 border border-ink/10 object-contain" />
