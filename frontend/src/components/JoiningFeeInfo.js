@@ -33,6 +33,28 @@ export function upiLink({ upiId, payeeName, amount, note }) {
 }
 
 function AmountQr({ cfg, userType, fee, lang }) {
+  // Prefer the bank's own uploaded QR: a merchant UPI handle like Bank of
+  // Baroda's "@barodampay" is only set up to accept the bank's own signed
+  // Bharat QR, not a plain pa=/am= deep link we build ourselves — apps
+  // reject a self-built one with "receiver is not accepting payments on
+  // this specific UPI ID" even though the handle itself is valid. Only
+  // build our own amount-prefilled link when no such image is configured.
+  if (cfg.qrImageUrl) {
+    return (
+      <div className="flex flex-col items-center gap-1">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={assetUrl(cfg.qrImageUrl)}
+          alt="Payment QR"
+          className="h-36 w-36 border border-ink/10 bg-white object-contain p-1"
+        />
+        <p className="text-center text-[11px] text-ink/50">
+          {lang === "hi" ? `राशि दर्ज करें: ₹${fee}` : `Enter amount: ₹${fee}`}
+        </p>
+      </div>
+    );
+  }
+
   const note =
     (lang === "hi" ? "जॉइनिंग शुल्क " : "Joining fee ") + (CAT_LABEL[userType]?.en || userType || "");
   const link = upiLink({ upiId: cfg.upiId, payeeName: cfg.upiPayeeName || cfg.accountHolder, amount: fee, note });
@@ -52,23 +74,6 @@ function AmountQr({ cfg, userType, fee, lang }) {
         >
           {lang === "hi" ? `₹${fee} भुगतान करें` : `Pay ₹${fee}`}
         </a>
-      </div>
-    );
-  }
-
-  // No UPI ID configured — fall back to the static uploaded QR (no amount).
-  if (cfg.qrImageUrl) {
-    return (
-      <div className="flex flex-col items-center gap-1">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={assetUrl(cfg.qrImageUrl)}
-          alt="Payment QR"
-          className="h-36 w-36 border border-ink/10 bg-white object-contain p-1"
-        />
-        <p className="text-center text-[11px] text-ink/50">
-          {lang === "hi" ? `राशि दर्ज करें: ₹${fee}` : `Enter amount: ₹${fee}`}
-        </p>
       </div>
     );
   }
@@ -134,34 +139,8 @@ export default function JoiningFeeInfo({
                   <div>
                     <p className="text-sm font-semibold text-ink">{L(CAT_LABEL[k])}</p>
                     <p className="text-xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[k])}</p>
-                    {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
-                      <a
-                        href={upiLink({
-                          upiId: cfg.upiId,
-                          payeeName: cfg.upiPayeeName || cfg.accountHolder,
-                          amount: cfg.joiningFees?.[k],
-                          note: "Joining fee " + k
-                        })}
-                        className="mt-1 inline-block bg-green px-3 py-1 text-xs font-bold text-white"
-                      >
-                        {lang === "hi" ? "भुगतान करें" : "Pay"}
-                      </a>
-                    )}
                   </div>
-                  {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
-                    <div className="bg-white p-1">
-                      <QRCodeSVG
-                        value={upiLink({
-                          upiId: cfg.upiId,
-                          payeeName: cfg.upiPayeeName || cfg.accountHolder,
-                          amount: cfg.joiningFees?.[k],
-                          note: "Joining fee " + k
-                        })}
-                        size={92}
-                        level="M"
-                      />
-                    </div>
-                  )}
+                  <AmountQr cfg={cfg} userType={k} fee={cfg.joiningFees?.[k]} lang={lang} />
                 </div>
                 <p className="mt-3 border-t border-ink/10 pt-2 text-xs leading-relaxed text-ink/55">
                   {(designationsByCategory[k] || []).join(" / ")}
