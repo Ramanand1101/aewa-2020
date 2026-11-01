@@ -15,14 +15,21 @@ const CAT_LABEL = {
 /** Build a UPI deep link that pre-fills the amount in any UPI app. */
 export function upiLink({ upiId, payeeName, amount, note }) {
   if (!upiId || !amount) return null;
-  const p = new URLSearchParams({
+  // Percent-encode (not URLSearchParams' application/x-www-form-urlencoded
+  // "+" for spaces) — some UPI apps show the payee name/note straight from
+  // the URI without decoding "+" back to a space, so a "+" would display
+  // literally (e.g. "AGRICULTURE+EMPLOYEE+ASSOCIATION").
+  const params = {
     pa: upiId,
     pn: payeeName || "AEWA",
     am: Number(amount).toFixed(2),
-    cu: "INR"
-  });
-  if (note) p.set("tn", note);
-  return `upi://pay?${p.toString()}`;
+    cu: "INR",
+    ...(note ? { tn: note } : {})
+  };
+  const qs = Object.entries(params)
+    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+    .join("&");
+  return `upi://pay?${qs}`;
 }
 
 function AmountQr({ cfg, userType, fee, lang }) {
