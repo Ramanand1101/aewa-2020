@@ -41,16 +41,23 @@ function AmountQr({ cfg, userType, fee, lang }) {
     (lang === "hi" ? "जॉइनिंग शुल्क " : "Joining fee ") + (CAT_LABEL[userType]?.en || userType || "");
   const link = upiLink({ upiId: cfg.upiId, payeeName: cfg.upiPayeeName || cfg.accountHolder, amount: fee, note });
 
-  // The bank's own signed QR is the reliable path — this merchant VPA has
-  // rejected our own amount-prefilled upi://pay link on more than one UPI
-  // app ("receiver not accepting on this UPI ID" / "VPA not available"),
-  // most likely because it needs the bank's signature to be trusted as a
-  // real merchant transaction. Lead with the bank QR (amount typed in by
-  // hand) and offer the auto-fill link only as a secondary try, for
-  // whichever apps do accept it.
+  if (link) {
+    return (
+      <div className="flex flex-col items-center gap-2">
+        <div className="bg-white p-2">
+          <QRCodeSVG value={link} size={148} level="M" />
+        </div>
+        <p className="text-center text-[11px] font-semibold text-green">
+          {lang === "hi" ? `QR स्कैन करके भुगतान करें — ₹${fee}` : `Scan the QR code to pay — ₹${fee}`}
+        </p>
+      </div>
+    );
+  }
+
+  // No UPI ID configured — fall back to the static uploaded QR (no amount).
   if (cfg.qrImageUrl) {
     return (
-      <div className="flex flex-col items-center gap-1.5">
+      <div className="flex flex-col items-center gap-1">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={assetUrl(cfg.qrImageUrl)}
@@ -60,30 +67,6 @@ function AmountQr({ cfg, userType, fee, lang }) {
         <p className="text-center text-[11px] text-ink/50">
           {lang === "hi" ? `राशि दर्ज करें: ₹${fee}` : `Enter amount: ₹${fee}`}
         </p>
-        {link && (
-          <a href={link} className="mt-1 text-center text-[11px] font-semibold text-green underline">
-            {lang === "hi" ? `या: ₹${fee} ऑटो-फिल भुगतान आज़माएँ` : `Or try auto-fill pay ₹${fee}`}
-          </a>
-        )}
-      </div>
-    );
-  }
-
-  if (link) {
-    return (
-      <div className="flex flex-col items-center gap-2">
-        <div className="bg-white p-2">
-          <QRCodeSVG value={link} size={148} level="M" />
-        </div>
-        <p className="text-center text-[11px] font-semibold text-green">
-          {lang === "hi" ? `स्कैन करें — ₹${fee} अपने आप भर जाएगा` : `Scan — ₹${fee} auto-fills`}
-        </p>
-        <a
-          href={link}
-          className="bg-green px-4 py-2 text-center text-sm font-bold text-white transition hover:brightness-95"
-        >
-          {lang === "hi" ? `₹${fee} भुगतान करें` : `Pay ₹${fee}`}
-        </a>
       </div>
     );
   }

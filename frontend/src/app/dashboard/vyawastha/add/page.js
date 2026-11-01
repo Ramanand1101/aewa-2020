@@ -200,7 +200,16 @@ export default function AddVyawasthaPage() {
           <h2 className="font-bold text-ink">{t("dash.vyawastha.scanPay")}</h2>
           <p className="mt-1 text-xs text-ink/50">{t("dash.vyawastha.scanPayHint")}</p>
 
-          {cfg?.qrImageUrl ? (
+          {link ? (
+            <>
+              <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-ink/10">
+                <QRCodeSVG value={link} size={168} level="M" />
+              </div>
+              <p className="mt-2 text-sm font-bold text-green">
+                {lang === "hi" ? `QR स्कैन करके भुगतान करें — ₹${expectedAmount}` : `Scan the QR code to pay — ₹${expectedAmount}`}
+              </p>
+            </>
+          ) : cfg?.qrImageUrl ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -213,28 +222,6 @@ export default function AddVyawasthaPage() {
                   {lang === "hi" ? `राशि दर्ज करें: ₹${expectedAmount}` : `Enter amount: ₹${expectedAmount}`}
                 </p>
               ) : null}
-              {link && (
-                <a href={link} className="mt-2 inline-block text-xs font-semibold text-green underline">
-                  {lang === "hi"
-                    ? `या: ₹${expectedAmount} ऑटो-फिल भुगतान आज़माएँ`
-                    : `Or try auto-fill pay ₹${expectedAmount}`}
-                </a>
-              )}
-            </>
-          ) : link ? (
-            <>
-              <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-ink/10">
-                <QRCodeSVG value={link} size={168} level="M" />
-              </div>
-              <p className="mt-2 text-sm font-bold text-green">
-                {lang === "hi" ? `स्कैन करके ₹${expectedAmount} भुगतान करें` : `Scan to pay ₹${expectedAmount}`}
-              </p>
-              <a
-                href={link}
-                className="round-lg mt-3 inline-block bg-green px-5 py-2 text-sm font-bold text-white transition hover:brightness-95"
-              >
-                {lang === "hi" ? `₹${expectedAmount} भुगतान करें` : `Pay ₹${expectedAmount}`}
-              </a>
             </>
           ) : null}
 
