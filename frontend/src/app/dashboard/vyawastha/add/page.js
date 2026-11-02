@@ -206,26 +206,25 @@ export default function AddVyawasthaPage() {
                 <QRCodeSVG value={link} size={168} level="M" />
               </div>
               <p className="mt-2 text-sm font-bold text-green">
-                {lang === "hi" ? `QR स्कैन करके भुगतान करें — ₹${expectedAmount}` : `Scan the QR code to pay — ₹${expectedAmount}`}
+                {lang === "hi" ? `स्कैन करके ₹${expectedAmount} भुगतान करें` : `Scan to pay ₹${expectedAmount}`}
               </p>
+              <a
+                href={link}
+                className="round-lg mt-3 inline-block bg-green px-5 py-2 text-sm font-bold text-white transition hover:brightness-95"
+              >
+                {lang === "hi" ? `₹${expectedAmount} भुगतान करें` : `Pay ₹${expectedAmount}`}
+              </a>
             </>
           ) : cfg?.qrImageUrl ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={assetUrl(cfg.qrImageUrl)}
-                alt="Payment QR"
-                className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
-              />
-              {expectedAmount ? (
-                <p className="mt-2 text-xs text-ink/50">
-                  {lang === "hi" ? `राशि दर्ज करें: ₹${expectedAmount}` : `Enter amount: ₹${expectedAmount}`}
-                </p>
-              ) : null}
-            </>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={assetUrl(cfg.qrImageUrl)}
+              alt="Payment QR"
+              className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
+            />
           ) : null}
 
-          {(link || cfg?.qrImageUrl) && (
+          {link && (
             <div className="mt-4 flex items-center justify-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/img/payment/gpay.png" alt="Google Pay" className="logo-round h-8 w-8 border border-ink/10 object-contain" />

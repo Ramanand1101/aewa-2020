@@ -9,7 +9,6 @@ import LanguageToggle from "@/components/LanguageToggle";
 import LeafLoader from "@/components/LeafLoader";
 import { formatValidUntil } from "@/lib/validity";
 import { KANYADAN_ENABLED } from "@/lib/features";
-import { Identicon } from "@/lib/avatar";
 
 const MemberContext = createContext(null);
 export const useMember = () => useContext(MemberContext);
@@ -144,7 +143,7 @@ export default function DashboardLayout({ children }) {
   const isActive = (item) =>
     item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
 
-  const avatarSeed = user._id || user.membershipId || user.name;
+  const initial = (user.name || "?").trim().charAt(0).toUpperCase();
 
   const SidebarInner = (
     <div className="flex h-full flex-col">
@@ -247,12 +246,9 @@ export default function DashboardLayout({ children }) {
             <div className="flex items-center gap-3">
               <LanguageToggle />
               <div className="hidden items-center gap-2 sm:flex">
-                {user.profilePhotoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={user.profilePhotoUrl} alt="" className="round-full h-8 w-8 shrink-0 object-cover" />
-                ) : (
-                  <Identicon seed={avatarSeed} size={32} className="round-full h-8 w-8 shrink-0" />
-                )}
+                <span className="round-full flex h-8 w-8 shrink-0 items-center justify-center bg-saffron text-xs font-bold text-white">
+                  {initial}
+                </span>
                 <span className="leading-tight">
                   <span className="block text-sm font-semibold text-ink">{user.name}</span>
                   <span className="block font-mono text-[10px] text-ink/45">{user.membershipId}</span>

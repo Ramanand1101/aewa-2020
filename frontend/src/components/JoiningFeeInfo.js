@@ -15,25 +15,14 @@ const CAT_LABEL = {
 /** Build a UPI deep link that pre-fills the amount in any UPI app. */
 export function upiLink({ upiId, payeeName, amount, note }) {
   if (!upiId || !amount) return null;
-  // Percent-encode (not URLSearchParams' application/x-www-form-urlencoded
-  // "+" for spaces) — some UPI apps show the payee name/note straight from
-  // the URI without decoding "+" back to a space, so a "+" would display
-  // literally (e.g. "AGRICULTURE+EMPLOYEE+ASSOCIATION").
-  const params = {
+  const p = new URLSearchParams({
     pa: upiId,
     pn: payeeName || "AEWA",
-    // The bank's own signed QR for this VPA includes mc (Merchant Category
-    // Code, blank but present) — some UPI apps/banks treat a merchant-type
-    // VPA's intent link as invalid without this field at all, even as "0000".
-    mc: "0000",
     am: Number(amount).toFixed(2),
-    cu: "INR",
-    ...(note ? { tn: note } : {})
-  };
-  const qs = Object.entries(params)
-    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-    .join("&");
-  return `upi://pay?${qs}`;
+    cu: "INR"
+  });
+  if (note) p.set("tn", note);
+  return `upi://pay?${p.toString()}`;
 }
 
 function AmountQr({ cfg, userType, fee, lang }) {
@@ -48,8 +37,14 @@ function AmountQr({ cfg, userType, fee, lang }) {
           <QRCodeSVG value={link} size={148} level="M" />
         </div>
         <p className="text-center text-[11px] font-semibold text-green">
-          {lang === "hi" ? `QR स्कैन करके भुगतान करें — ₹${fee}` : `Scan the QR code to pay — ₹${fee}`}
+          {lang === "hi" ? `स्कैन करें — ₹${fee} अपने आप भर जाएगा` : `Scan — ₹${fee} auto-fills`}
         </p>
+        <a
+          href={link}
+          className="bg-green px-4 py-2 text-center text-sm font-bold text-white transition hover:brightness-95"
+        >
+          {lang === "hi" ? `₹${fee} भुगतान करें` : `Pay ₹${fee}`}
+        </a>
       </div>
     );
   }
