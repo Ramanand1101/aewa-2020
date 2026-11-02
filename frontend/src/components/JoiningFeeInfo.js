@@ -26,8 +26,29 @@ export function upiLink({ upiId, payeeName, amount, note }) {
   return `upi://pay?${Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
 }
 
-// Fee amount -> a QR image with exactly that amount in it.
-const FIXED_AMOUNT_QR = { 1: "/img/payment/aewa-upi-1rs.png" };
+// Fee amount -> a QR image with exactly that amount in it, and the same
+// payment as a link for the Pay button (what the QR itself encodes).
+const FIXED_AMOUNT_QR = {
+  1: {
+    image: "/img/payment/aewa-upi-1rs.png",
+    link: "upi://pay?pa=agricu9984@barodampay&pn=AGRICULTURE%20EMPLOYEE%20ASSOCIATION&am=1&cu=INR"
+  }
+};
+
+// What the bank's signed QR encodes, per UPI ID — opening it as a link
+// carries the bank's signature, so apps accept it (amount typed by hand).
+const BANK_SIGNED_LINK = {
+  "agricu9984@barodampay":
+    "upi://pay?pa=agricu9984@barodampay&pn=AGRICULTURE%20EMPLOYEE%20ASSOCIATION&mc=&tn=Verified%20Merchant&am=&cu=INR&url=&mode=02&orgid=159012&mid=&msid=&mtid=&sign=MEUCIQDk5rrpF3d6+SXkSZIMNUodZ7rI4/sOBLM5g0WjurVwewIgHK73E9c9sOZLAsQ4SYEqx7m0ZSHizMeCYMlc9AmNsKg="
+};
+
+function PayButton({ href, children }) {
+  return (
+    <a href={href} className="bg-green px-5 py-2 text-center text-sm font-bold text-white transition hover:brightness-95">
+      {children}
+    </a>
+  );
+}
 
 /** The bank's signed QR: scan, then type the amount by hand. */
 export function BankQr({ cfg, amount, lang, size = "h-44 w-44" }) {
@@ -47,6 +68,11 @@ export function BankQr({ cfg, amount, lang, size = "h-44 w-44" }) {
           {lang === "hi" ? `स्कैन करें, फिर राशि ₹${amount} लिखें` : `Scan, then type the amount ₹${amount}`}
         </p>
       )}
+      {BANK_SIGNED_LINK[cfg.upiId] && (
+        <PayButton href={BANK_SIGNED_LINK[cfg.upiId]}>
+          {lang === "hi" ? "UPI ऐप से भुगतान करें" : "Pay with UPI app"}
+        </PayButton>
+      )}
       {cfg.upiId && <p className="text-center font-mono text-xs text-ink/60">{cfg.upiId}</p>}
     </div>
   );
@@ -63,13 +89,14 @@ function AmountQr({ cfg, userType, fee, lang }) {
   if (fixed) {
     return (
       <div className="flex flex-col items-center gap-1.5">
-        <a href={fixed} target="_blank" rel="noreferrer">
+        <a href={fixed.image} target="_blank" rel="noreferrer">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={fixed} alt="Payment QR" className="h-52 w-40 border border-ink/10 bg-white object-contain p-1" />
+          <img src={fixed.image} alt="Payment QR" className="h-52 w-40 border border-ink/10 bg-white object-contain p-1" />
         </a>
         <p className="text-center text-sm font-bold text-green">
           {lang === "hi" ? `स्कैन करें — ₹${fee} अपने आप भर जाएगा` : `Scan — ₹${fee} fills in`}
         </p>
+        <PayButton href={fixed.link}>{lang === "hi" ? `₹${fee} भुगतान करें` : `Pay ₹${fee}`}</PayButton>
       </div>
     );
   }
