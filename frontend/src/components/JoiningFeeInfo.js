@@ -12,23 +12,49 @@ const CAT_LABEL = {
   D: { en: "Category D", hi: "श्रेणी D" }
 };
 
-/** Build a UPI deep link that pre-fills the amount in any UPI app. */
+/**
+ * Build a UPI deep link that pre-fills the amount in any UPI app. Only a
+ * fallback now: apps refuse such unsigned amount links to AEWA's merchant
+ * UPI ID ("unable to make this payment"), so the bank's own signed QR is
+ * shown instead whenever one is uploaded (cfg.qrImageUrl).
+ * encodeURIComponent, not URLSearchParams — some apps show the "+" it uses
+ * for spaces literally ("Joining+fee+Category+D").
+ */
 export function upiLink({ upiId, payeeName, amount, note }) {
   if (!upiId || !amount) return null;
-  const p = new URLSearchParams({
-    pa: upiId,
-    pn: payeeName || "AEWA",
-    am: Number(amount).toFixed(2),
-    cu: "INR"
-  });
-  if (note) p.set("tn", note);
-  return `upi://pay?${p.toString()}`;
+  const params = { pa: upiId, pn: payeeName || "AEWA", am: Number(amount).toFixed(2), cu: "INR", ...(note ? { tn: note } : {}) };
+  return `upi://pay?${Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
+}
+
+/** The bank's signed QR: scan, then type the amount by hand. */
+export function BankQr({ cfg, amount, lang, size = "h-44 w-44" }) {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      {/* Opens full size — on the payer's own phone it can be saved and
+          scanned from the gallery in the UPI app. */}
+      <a href={assetUrl(cfg.qrImageUrl)} target="_blank" rel="noreferrer">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={assetUrl(cfg.qrImageUrl)} alt="Payment QR" className={`${size} border border-ink/10 bg-white object-contain p-1`} />
+      </a>
+      <p className="text-center text-[11px] text-ink/50">
+        {lang === "hi" ? "बड़ा देखने / सेव करने के लिए QR पर टैप करें" : "Tap the QR to open it full size / save it"}
+      </p>
+      {amount != null && (
+        <p className="text-center text-sm font-bold text-green">
+          {lang === "hi" ? `स्कैन करें, फिर राशि ₹${amount} लिखें` : `Scan, then type the amount ₹${amount}`}
+        </p>
+      )}
+      {cfg.upiId && <p className="text-center font-mono text-xs text-ink/60">{cfg.upiId}</p>}
+    </div>
+  );
 }
 
 function AmountQr({ cfg, userType, fee, lang }) {
   const note =
     (lang === "hi" ? "जॉइनिंग शुल्क " : "Joining fee ") + (CAT_LABEL[userType]?.en || userType || "");
   const link = upiLink({ upiId: cfg.upiId, payeeName: cfg.upiPayeeName || cfg.accountHolder, amount: fee, note });
+
+  if (cfg.qrImageUrl) return <BankQr cfg={cfg} amount={fee} lang={lang} />;
 
   if (link) {
     return (
@@ -127,7 +153,7 @@ export default function JoiningFeeInfo({
                   <div>
                     <p className="text-sm font-semibold text-ink">{L(CAT_LABEL[k])}</p>
                     <p className="text-xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[k])}</p>
-                    {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
+                    {!cfg.qrImageUrl && upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
                       <a
                         href={upiLink({
                           upiId: cfg.upiId,
@@ -141,7 +167,7 @@ export default function JoiningFeeInfo({
                       </a>
                     )}
                   </div>
-                  {upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
+                  {!cfg.qrImageUrl && upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
                     <div className="bg-white p-1">
                       <QRCodeSVG
                         value={upiLink({
@@ -162,6 +188,14 @@ export default function JoiningFeeInfo({
               </div>
             ))}
           </div>
+          {cfg.qrImageUrl && (
+            <div className="mt-4 flex flex-col items-center gap-1">
+              <BankQr cfg={cfg} lang={lang} />
+              <p className="text-center text-xs text-ink/60">
+                {lang === "hi" ? "स्कैन करें, फिर अपनी श्रेणी का शुल्क लिखें" : "Scan, then type your category's fee"}
+              </p>
+            </div>
+          )}
         </>
       ) : (
         <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
