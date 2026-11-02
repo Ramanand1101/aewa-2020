@@ -7,7 +7,7 @@ const { registrationExpiryDate } = require("../lib/membership");
 const { nextMembershipId, isMembershipIdConflict } = require("../lib/membershipId");
 const { joiningFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
 const { isOwnPaymentScreenshotUrl } = require("../config/storage");
-const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
+const { findTxnUsage, formatTxnUsageMessage, normalizeTokens, isPayeeUpiId, NOT_A_TXN_MESSAGE } = require("../lib/txnDuplicate");
 const { sendReceiptEmail, sendNewRegistrationAdminEmail, sendPasswordResetEmail, REGISTRATION_PENDING_NOTE } = require("../lib/mailer");
 const { reviewLinks } = require("../lib/registrationReview");
 const { resetUrl, verifyResetToken } = require("../lib/passwordReset");
@@ -128,6 +128,7 @@ router.post("/register", async (req, res) => {
     // screenshot — already spent on someone's registration (User) or on a
     // donation/vyawastha/campaign payment (Payment) can't be reused here.
     if (txn) {
+      if (await isPayeeUpiId(txn)) return res.status(400).json({ error: NOT_A_TXN_MESSAGE });
       const existingUsage = await findTxnUsage(txn, paymentTransactionIdCandidates);
       if (existingUsage) {
         return res.status(409).json({ error: formatTxnUsageMessage(existingUsage) });
@@ -378,6 +379,7 @@ router.post("/reset-password", async (req, res) => {
 router.get("/txn-available", async (req, res) => {
   const txn = String(req.query.txnId || "").trim();
   if (!txn) return res.json({ available: true });
+  if (await isPayeeUpiId(txn)) return res.json({ available: false, reason: NOT_A_TXN_MESSAGE });
   const usage = await findTxnUsage(txn);
   res.json({ available: !usage, reason: usage ? formatTxnUsageMessage(usage) : undefined });
 });

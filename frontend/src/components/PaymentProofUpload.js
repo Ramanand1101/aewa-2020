@@ -12,7 +12,10 @@ function alnum(s) {
 // Look for a UPI transaction/reference ID in the raw OCR text: prefer values
 // sitting right after a recognisable label (works across GPay/PhonePe/Paytm/
 // BHIM wording), then fall back to any bare 9-16 digit run — UPI ref numbers/
-// UTRs are typically 12 digits.
+// UTRs are typically 12 digits. Never the part of a UPI ID before its "@":
+// "UPI ID: agricu9984@barodampay" is the payee's address (AEWA's own, on
+// every receipt), not a transaction ID — taking it blocked every later
+// registration as a duplicate.
 function extractTransactionIdCandidates(text) {
   const found = [];
   const seen = new Set();
@@ -25,7 +28,7 @@ function extractTransactionIdCandidates(text) {
   };
 
   const labelPattern =
-    /(?:UPI\s*(?:transaction\s*)?(?:ref(?:erence)?\.?\s*)?(?:id|no\.?)|Transaction\s*ID|Txn\s*ID|UTR(?:\s*No\.?)?|Reference\s*(?:No\.?|Number))[:\s#-]*([A-Za-z0-9]{6,25})/gi;
+    /(?:UPI\s*(?:transaction\s*)?(?:ref(?:erence)?\.?\s*)?(?:id|no\.?)|Transaction\s*ID|Txn\s*ID|UTR(?:\s*No\.?)?|Reference\s*(?:No\.?|Number))[:\s#-]*([A-Za-z0-9]{6,25})(?![A-Za-z0-9])(?!\s*@)/gi;
   let m;
   while ((m = labelPattern.exec(text))) add(m[1]);
 
@@ -36,7 +39,7 @@ function extractTransactionIdCandidates(text) {
     if (joined.length >= 9 && joined.length <= 16) add(joined);
   }
 
-  const barePattern = /\b\d{9,16}\b/g;
+  const barePattern = /\b\d{9,16}\b(?!\s*@)/g;
   while ((m = barePattern.exec(text))) add(m[0]);
 
   return found;

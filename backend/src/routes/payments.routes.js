@@ -6,7 +6,7 @@ const { withMongoIds } = require("../lib/serialize");
 const { isRenewalEligible, vyawasthaFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
 const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
-const { findTxnUsage, formatTxnUsageMessage, normalizeTokens } = require("../lib/txnDuplicate");
+const { findTxnUsage, formatTxnUsageMessage, normalizeTokens, isPayeeUpiId, NOT_A_TXN_MESSAGE } = require("../lib/txnDuplicate");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -124,6 +124,7 @@ router.post("/", requireAuth, async (req, res) => {
       if (paidOn && !Number.isNaN(new Date(paidOn).getTime())) notes = `Member-reported payment date: ${String(paidOn).slice(0, 10)}`;
     }
 
+    if (await isPayeeUpiId(txn)) return res.status(400).json({ error: NOT_A_TXN_MESSAGE });
     const existingUsage = await findTxnUsage(txn, transactionIdCandidates);
     if (existingUsage) {
       return res.status(409).json({ error: formatTxnUsageMessage(existingUsage) });
@@ -211,6 +212,7 @@ router.post("/guest", async (req, res) => {
     if (proofError) return res.status(400).json({ error: proofError });
 
     const txn = String(transactionId).trim();
+    if (await isPayeeUpiId(txn)) return res.status(400).json({ error: NOT_A_TXN_MESSAGE });
     const existingUsage = await findTxnUsage(txn, transactionIdCandidates);
     if (existingUsage) {
       return res.status(409).json({ error: formatTxnUsageMessage(existingUsage) });

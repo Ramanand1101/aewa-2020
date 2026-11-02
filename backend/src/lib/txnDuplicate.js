@@ -18,6 +18,25 @@ function normalizeTokens(txn, candidates) {
   return Array.from(new Set(all));
 }
 
+// AEWA's own UPI ID shows on every receipt ("UPI ID: agricu9984@…"), and
+// OCR used to pick its first half up as the transaction ID. That's never a
+// transaction ID — nor is anything with an "@" in it — so it is ignored by
+// the duplicate check (or one wrong registration would block everyone
+// after it) and refused as a submitted transaction ID.
+async function payeeUpiTokens() {
+  const { getPaymentConfig } = require("./singletons");
+  const upi = String((await getPaymentConfig())?.upiId || "").trim().toLowerCase();
+  return upi ? [upi, upi.split("@")[0]] : [];
+}
+
+async function isPayeeUpiId(txn) {
+  const t = String(txn || "").trim().toLowerCase();
+  return Boolean(t) && (t.includes("@") || (await payeeUpiTokens()).includes(t));
+}
+
+const NOT_A_TXN_MESSAGE =
+  "यह UPI ID है, ट्रांजेक्शन आईडी नहीं — कृपया रसीद पर लिखी ट्रांजेक्शन / UTR / Ref नंबर डालें। (That's a UPI ID, not a transaction ID — please enter the transaction / UTR / Ref number from the receipt.)";
+
 const PURPOSE_LABEL_HI = {
   registration: "रजिस्ट्रेशन",
   donation: "दान",
@@ -38,7 +57,8 @@ const PURPOSE_LABEL_EN = {
 // reachable from public, unauthenticated endpoints (txn-available, guest
 // donation). Returns null if it's free to use.
 async function findTxnUsage(txn, candidates = []) {
-  const tokens = normalizeTokens(txn, candidates);
+  const payee = await payeeUpiTokens();
+  const tokens = normalizeTokens(txn, candidates).filter((t) => !t.includes("@") && !payee.includes(t.toLowerCase()));
   if (tokens.length === 0) return null;
 
   const [onUser, onPayment] = await Promise.all([
@@ -88,4 +108,4 @@ async function isTxnTaken(txn, candidates = []) {
   return Boolean(await findTxnUsage(txn, candidates));
 }
 
-module.exports = { isTxnTaken, findTxnUsage, formatTxnUsageMessage, normalizeTokens };
+module.exports = { isTxnTaken, findTxnUsage, formatTxnUsageMessage, normalizeTokens, isPayeeUpiId, NOT_A_TXN_MESSAGE };

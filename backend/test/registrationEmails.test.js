@@ -215,3 +215,31 @@ describe("decisions from the admin panel also email the member", () => {
     assert.equal(sentMail.filter((m) => m.kind === "welcome" && m.to === user.email).length, 1);
   });
 });
+
+// AEWA's own UPI ID ("UPI ID: agricu9984@…" on every receipt) was once
+// taken by OCR as a transaction ID; it must never block a registration.
+describe("AEWA's own UPI ID is not a transaction ID", () => {
+  beforeEach(() => {
+    db.paymentConfig.rows[0].upiId = "agricu9984@barodampay";
+  });
+
+  test("submitting it as the transaction ID is refused", async () => {
+    for (const id of ["agricu9984", "AGRICU9984", "agricu9984@barodampay"]) {
+      const r = await call("POST", "/api/auth/register", { body: registration({ paymentTransactionId: id }) });
+      assert.equal(r.status, 400, id);
+      assert.match(r.body.error, /UPI ID/);
+    }
+  });
+
+  test("an earlier registration stored with it doesn't block the next one", async () => {
+    db.user.rows.push({ ...superAdmin, id: "u-old", email: "old@example.test", phone: "9000000077", pan: "OLDPN1234A", membershipId: "AEWA-C-1000", role: "member", paymentTransactionId: "agricu9984", paymentTransactionIdCandidates: ["agricu9984"] });
+    const r = await call("POST", "/api/auth/register", { body: registration({ paymentTransactionId: "318013939008", paymentTransactionIdCandidates: ["agricu9984", "318013939008"] }) });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  });
+
+  test("the live availability check says it isn't a transaction ID", async () => {
+    const r = await call("GET", "/api/auth/txn-available?txnId=agricu9984");
+    assert.equal(r.body.available, false);
+    assert.match(r.body.reason, /UPI ID/);
+  });
+});
