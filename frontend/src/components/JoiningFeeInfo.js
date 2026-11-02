@@ -26,6 +26,9 @@ export function upiLink({ upiId, payeeName, amount, note }) {
   return `upi://pay?${Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
 }
 
+// Fee amount -> a QR image with exactly that amount in it.
+const FIXED_AMOUNT_QR = { 1: "/img/payment/aewa-upi-1rs.png" };
+
 /** The bank's signed QR: scan, then type the amount by hand. */
 export function BankQr({ cfg, amount, lang, size = "h-44 w-44" }) {
   return (
@@ -53,6 +56,23 @@ function AmountQr({ cfg, userType, fee, lang }) {
   const note =
     (lang === "hi" ? "जॉइनिंग शुल्क " : "Joining fee ") + (CAT_LABEL[userType]?.en || userType || "");
   const link = upiLink({ upiId: cfg.upiId, payeeName: cfg.upiPayeeName || cfg.accountHolder, amount: fee, note });
+
+  // A ready-made QR with the amount fixed in it, for a fee that has one
+  // (₹1 while Category D is being tested).
+  const fixed = FIXED_AMOUNT_QR[Number(fee)];
+  if (fixed) {
+    return (
+      <div className="flex flex-col items-center gap-1.5">
+        <a href={fixed} target="_blank" rel="noreferrer">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={fixed} alt="Payment QR" className="h-52 w-40 border border-ink/10 bg-white object-contain p-1" />
+        </a>
+        <p className="text-center text-sm font-bold text-green">
+          {lang === "hi" ? `स्कैन करें — ₹${fee} अपने आप भर जाएगा` : `Scan — ₹${fee} fills in`}
+        </p>
+      </div>
+    );
+  }
 
   if (cfg.qrImageUrl) return <BankQr cfg={cfg} amount={fee} lang={lang} />;
 
