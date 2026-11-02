@@ -111,7 +111,8 @@ function createFakePrisma() {
     paymentConfig: model([]),
     contactMessage: model([], () => ({ status: "new" })),
     sahyog: model([], () => ({ status: "ongoing" })),
-    sahyogRegister: model([], () => ({ visible: true, order: 0 }))
+    sahyogRegister: model([], () => ({ visible: true, order: 0 })),
+    gatewayOrder: model([], () => ({ status: "created" }))
   };
   db.paymentConfig.upsert = async ({ where, create }) => {
     const found = await db.paymentConfig.findUnique({ where });

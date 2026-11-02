@@ -30,6 +30,7 @@ const officialCategoriesRoutes = require("./src/routes/officialCategories.routes
 const designationsRoutes = require("./src/routes/designations.routes");
 const awarenessRoutes = require("./src/routes/awareness.routes");
 const registrationReviewRoutes = require("./src/routes/registrationReview.routes");
+const gatewayRoutes = require("./src/routes/gateway.routes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -43,7 +44,15 @@ const isAllowedOrigin = createOriginCheck();
 
 app.use(helmet());
 app.use(morgan("dev"));
-app.use(express.json({ limit: "8mb" })); // 8mb to allow base64 image uploads
+app.use(
+  express.json({
+    limit: "8mb", // 8mb to allow base64 image uploads
+    // Cashfree signs the webhook's exact bytes, so keep them for that route.
+    verify(req, _res, buf) {
+      if (req.originalUrl.startsWith("/api/pg/webhook")) req.rawBody = buf.toString("utf8");
+    }
+  })
+);
 app.use(
   cors({
     origin(origin, callback) {
@@ -67,6 +76,8 @@ app.post("/api/auth/reset-password", limits.resetPassword);
 app.get("/api/auth/txn-available", limits.txnCheck);
 app.post("/api/payments", limits.paymentSubmit);
 app.post("/api/payments/guest", limits.paymentSubmit);
+app.post(/^\/api\/pg\/orders(\/(registration|guest))?$/, limits.gatewayOrder);
+app.post(/^\/api\/pg\/orders\/[^/]+\/confirm$/, limits.gatewayConfirm);
 app.post("/api/bank-sms/verify", limits.bankVerify);
 app.post("/api/contact", limits.contact);
 app.post("/api/newsletter", limits.newsletter);
@@ -88,6 +99,7 @@ app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/payment-config", paymentRoutes);
 app.use("/api/payments", paymentsRoutes);
+app.use("/api/pg", gatewayRoutes);
 app.use("/api/site-slides", siteSlidesRoutes);
 app.use("/api/home-content", homeContentRoutes);
 app.use("/api/sahyog-registers", registersRoutes);

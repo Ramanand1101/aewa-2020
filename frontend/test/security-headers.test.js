@@ -29,6 +29,14 @@ test("CSP blocks framing, plugins and foreign scripts, but allows the API and OC
   assert.doesNotMatch(csp, /\*(?!\.supabase\.co)/); // no wildcard except the Supabase subdomain
 });
 
+test("CSP lets Cashfree's checkout load and take the payer to its page", () => {
+  const csp = contentSecurityPolicy({ apiUrl: "https://api.example.org", dev: false });
+  assert.match(directive(csp, "script-src"), /https:\/\/sdk\.cashfree\.com/);
+  assert.match(directive(csp, "connect-src"), /https:\/\/api\.cashfree\.com/);
+  assert.match(directive(csp, "form-action"), /https:\/\/sandbox\.cashfree\.com/);
+  assert.match(directive(csp, "form-action"), /'self'/);
+});
+
 test("dev mode relaxes only what Next's dev server needs", () => {
   const csp = contentSecurityPolicy({ apiUrl: "http://localhost:5000", dev: true });
   assert.match(directive(csp, "script-src"), /'unsafe-eval'/);

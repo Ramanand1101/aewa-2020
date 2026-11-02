@@ -8,6 +8,7 @@ import { apiFetch, assetUrl, getToken } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import LeafLoader from "@/components/LeafLoader";
+import { gatewayEnabled, payOnline } from "@/lib/cashfree";
 
 const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
@@ -47,8 +48,40 @@ export default function DonateCampaignPage() {
       .catch(() => {});
   }, [id]);
 
+  const online = gatewayEnabled(cfg);
+
   async function submit(e) {
     e.preventDefault();
+    if (online) {
+      if (!(Number(amount) >= 1)) {
+        setErr(t("donate.needAll"));
+        return;
+      }
+      if (!loggedIn && (!guestName.trim() || !guestPhone.trim() || !guestEmail.trim())) {
+        setErr(t("donate.guestNeedAll"));
+        return;
+      }
+      setBusy(true);
+      setErr("");
+      try {
+        // Recorded once Cashfree confirms the payment (/payment/status).
+        if (loggedIn) {
+          await payOnline("/api/pg/orders", { purpose: "campaign", campaignId: id, amount: Number(amount) });
+        } else {
+          await payOnline("/api/pg/orders/guest", {
+            campaignId: id,
+            amount: Number(amount),
+            guestName: guestName.trim(),
+            guestPhone: guestPhone.trim(),
+            guestEmail: guestEmail.trim()
+          });
+        }
+      } catch (e2) {
+        setErr(e2.message || "Failed");
+        setBusy(false);
+      }
+      return;
+    }
     if (dup) {
       setErr(t("register.txnDuplicate"));
       return;
@@ -217,28 +250,30 @@ export default function DonateCampaignPage() {
       </div>
 
       {loggedIn !== null && (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.25fr] lg:items-start">
-          <div className="round-xl border border-ink/10 bg-white p-5 text-center shadow-sm sm:p-6">
-            <h2 className="font-bold text-ink">{t("donate.scanPay")}</h2>
-            <p className="mt-1 text-xs text-ink/50">{t("donate.scanPayHint")}</p>
-            {cfg?.qrImageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={assetUrl(cfg.qrImageUrl)}
-                alt="Payment QR"
-                className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
-              />
-            ) : cfg?.upiId ? (
-              <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-ink/10">
-                <QRCodeSVG value={`upi://pay?pa=${cfg.upiId}&pn=${encodeURIComponent(cfg.upiPayeeName || "AEWA")}`} size={168} level="M" />
-              </div>
-            ) : null}
-            {cfg?.upiId && (
-              <div className="round-lg mt-4 flex items-center justify-center gap-1.5 bg-cream/70 px-4 py-2.5 font-mono text-sm font-semibold text-ink">
-                {cfg.upiId}
-              </div>
-            )}
-          </div>
+        <div className={`mt-8 grid gap-6 lg:items-start ${online ? "max-w-xl" : "lg:grid-cols-[1fr_1.25fr]"}`}>
+          {!online && (
+            <div className="round-xl border border-ink/10 bg-white p-5 text-center shadow-sm sm:p-6">
+              <h2 className="font-bold text-ink">{t("donate.scanPay")}</h2>
+              <p className="mt-1 text-xs text-ink/50">{t("donate.scanPayHint")}</p>
+              {cfg?.qrImageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={assetUrl(cfg.qrImageUrl)}
+                  alt="Payment QR"
+                  className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
+                />
+              ) : cfg?.upiId ? (
+                <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-ink/10">
+                  <QRCodeSVG value={`upi://pay?pa=${cfg.upiId}&pn=${encodeURIComponent(cfg.upiPayeeName || "AEWA")}`} size={168} level="M" />
+                </div>
+              ) : null}
+              {cfg?.upiId && (
+                <div className="round-lg mt-4 flex items-center justify-center gap-1.5 bg-cream/70 px-4 py-2.5 font-mono text-sm font-semibold text-ink">
+                  {cfg.upiId}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-6">
             <h2 className="font-bold text-ink">{t("donate.formTitle")}</h2>
@@ -279,19 +314,36 @@ export default function DonateCampaignPage() {
                   </div>
                 </>
               )}
-              <PaymentProofUpload
-                transactionId={txn}
-                onTransactionIdChange={setTxn}
-                onIdCandidatesChange={setTxnCandidates}
-                onScreenshotUploaded={setScreenshotUrl}
-                onOcrVerifiedChange={setOcrVerified}
-                onDuplicateChange={setDup}
-                paidAmount={amount}
-                onPaidAmountChange={setAmount}
-              />
+              {online ? (
+                <div>
+                  <label className="label">{t("pay.amount")}</label>
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputMode="numeric"
+                    className="input"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                  />
+                  <p className="mt-2 text-xs text-ink/60">{t("pay.methods")}</p>
+                </div>
+              ) : (
+                <PaymentProofUpload
+                  transactionId={txn}
+                  onTransactionIdChange={setTxn}
+                  onIdCandidatesChange={setTxnCandidates}
+                  onScreenshotUploaded={setScreenshotUrl}
+                  onOcrVerifiedChange={setOcrVerified}
+                  onDuplicateChange={setDup}
+                  paidAmount={amount}
+                  onPaidAmountChange={setAmount}
+                />
+              )}
               {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
               <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
-                {busy ? t("donate.sending") : t("donate.submit")}
+                {busy ? (online ? t("pay.starting") : t("donate.sending")) : online ? t("pay.online") : t("donate.submit")}
               </button>
             </form>
           </div>

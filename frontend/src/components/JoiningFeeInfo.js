@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
+import { gatewayEnabled } from "@/lib/cashfree";
 
 const CAT_LABEL = {
   A: { en: "Category A", hi: "श्रेणी A" },
@@ -125,6 +126,9 @@ export default function JoiningFeeInfo({
   showAll = false,
   paymentProvided = false,
   screenshotUploaded = false,
+  // Paid online (Cashfree) after the form — just the fee, no QR or
+  // screenshot instructions.
+  online: onlineProp = false,
   // Pins this instance to one language regardless of the site-wide toggle
   // (the Register page renders entirely in English) — omit to follow
   // useLanguage() as normal (the Vyawastha Shulk fee page).
@@ -156,6 +160,7 @@ export default function JoiningFeeInfo({
 
   if (!cfg) return null;
   if (!showAll && !userType) return null;
+  const online = onlineProp || gatewayEnabled(cfg);
 
   const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
   const L = (o) => (o && (o[lang] || o.en)) || "";
@@ -174,7 +179,7 @@ export default function JoiningFeeInfo({
                   <div>
                     <p className="text-sm font-semibold text-ink">{L(CAT_LABEL[k])}</p>
                     <p className="text-xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[k])}</p>
-                    {!cfg.qrImageUrl && upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
+                    {!online && !cfg.qrImageUrl && upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
                       <a
                         href={upiLink({
                           upiId: cfg.upiId,
@@ -188,7 +193,7 @@ export default function JoiningFeeInfo({
                       </a>
                     )}
                   </div>
-                  {!cfg.qrImageUrl && upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
+                  {!online && !cfg.qrImageUrl && upiLink({ upiId: cfg.upiId, amount: cfg.joiningFees?.[k] }) && (
                     <div className="bg-white p-1">
                       <QRCodeSVG
                         value={upiLink({
@@ -209,7 +214,13 @@ export default function JoiningFeeInfo({
               </div>
             ))}
           </div>
-          {cfg.qrImageUrl && (
+          {online ? (
+            <p className="mt-4 text-center text-xs font-semibold text-ink/60">
+              {lang === "hi"
+                ? "शुल्क रजिस्ट्रेशन फ़ॉर्म / डैशबोर्ड से ऑनलाइन जमा होता है — UPI, कार्ड या नेट बैंकिंग।"
+                : "Fees are paid online from the registration form / your dashboard — UPI, card or net banking."}
+            </p>
+          ) : cfg.qrImageUrl && (
             <div className="mt-4 flex flex-col items-center gap-1">
               <BankQr cfg={cfg} lang={lang} />
               <p className="text-center text-xs text-ink/60">
@@ -227,21 +238,29 @@ export default function JoiningFeeInfo({
               </span>
               <span className="text-2xl font-extrabold text-saffron">{inr(cfg.joiningFees?.[userType])}</span>
             </div>
-            <dl className="mt-3 space-y-1 text-sm">
-              {(cfg.upiPayeeName || cfg.accountHolder) && (
-                <Row
-                  k={lang === "hi" ? "प्राप्तकर्ता" : "Pay to"}
-                  v={cfg.upiPayeeName || cfg.accountHolder}
-                />
-              )}
-              {cfg.accountNumber && <Row k={lang === "hi" ? "खाता संख्या" : "Account No."} v={cfg.accountNumber} />}
-              {cfg.ifsc && <Row k="IFSC" v={cfg.ifsc} />}
-              {cfg.bank && (
-                <Row k={lang === "hi" ? "बैंक" : "Bank"} v={`${cfg.bank}${cfg.branch ? ", " + cfg.branch : ""}`} />
-              )}
-            </dl>
+            {!online && (
+              <dl className="mt-3 space-y-1 text-sm">
+                {(cfg.upiPayeeName || cfg.accountHolder) && (
+                  <Row
+                    k={lang === "hi" ? "प्राप्तकर्ता" : "Pay to"}
+                    v={cfg.upiPayeeName || cfg.accountHolder}
+                  />
+                )}
+                {cfg.accountNumber && <Row k={lang === "hi" ? "खाता संख्या" : "Account No."} v={cfg.accountNumber} />}
+                {cfg.ifsc && <Row k="IFSC" v={cfg.ifsc} />}
+                {cfg.bank && (
+                  <Row k={lang === "hi" ? "बैंक" : "Bank"} v={`${cfg.bank}${cfg.branch ? ", " + cfg.branch : ""}`} />
+                )}
+              </dl>
+            )}
           </div>
-          {screenshotUploaded ? (
+          {online ? (
+            <p className="text-xs text-ink/60 sm:max-w-[14rem]">
+              {lang === "hi"
+                ? "फ़ॉर्म भरने के बाद नीचे बटन से ऑनलाइन भुगतान करें — UPI, कार्ड या नेट बैंकिंग।"
+                : "After filling the form, pay online with the button below — UPI, card or net banking."}
+            </p>
+          ) : screenshotUploaded ? (
             <p className="text-center text-xs font-semibold text-green sm:text-left">
               {lang === "hi" ? "✓ भुगतान स्क्रीनशॉट अपलोड हो गया" : "✓ Payment screenshot uploaded"}
             </p>
@@ -251,7 +270,7 @@ export default function JoiningFeeInfo({
         </div>
       )}
 
-      {!paymentProvided && (
+      {!paymentProvided && !online && (
         <p className="mt-3 text-xs font-semibold text-saffron">
           {cfg.note ||
             (lang === "hi"

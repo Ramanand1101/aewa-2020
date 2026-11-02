@@ -7,6 +7,11 @@
 // reopen: set this to true, and set KANYADAN_OPEN=true in the backend's
 // .env (backend/src/routes/kanyadan.routes.js refuses new applications
 // without it).
+//
+// REGISTRATION_OPEN: new member sign-ups on /register. Off: the page shows a
+// "registration is paused, back soon" notice instead of the form (links to
+// /register stay, they land on that notice). To reopen: set this to true.
 module.exports = {
-  KANYADAN_ENABLED: false
+  KANYADAN_ENABLED: false,
+  REGISTRATION_OPEN: false
 };

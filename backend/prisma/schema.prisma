@@ -527,6 +527,40 @@ model Payment {
   @@map("payments")
 }
 
+// One row per online (Cashfree) payment attempt. Created before the payer is
+// sent to Cashfree, with everything needed to finish the job once the money
+// arrives — for a registration that's the whole sign-up form (password
+// already hashed), since the account is only created after payment. The
+// order is finished ("fulfilled") at most once, from whichever arrives first:
+// the payer's return to the site or Cashfree's webhook — and only after
+// Cashfree's own API says the order is PAID (see routes/gateway.routes.js).
+// status: created | processing | fulfilled | failed | expired
+model GatewayOrder {
+  id           String         @id
+  purpose      PaymentPurpose
+  amount       Float
+  status       String         @default("created")
+  // Set for a logged-in payer (vyawastha / donation / member campaign) and,
+  // once fulfilled, for the account a registration created.
+  userId       String?
+  campaignId   String?
+  // Registration form (with passwordHash) or guest donor details.
+  payload      Json?
+  // sha256 of the secret handed to the payer's browser — lets that browser
+  // (and only it) collect a login token after paying for a registration.
+  secretHash   String
+  cfPaymentId  String?
+  // Bank reference (UTR) of the successful payment, else cfPaymentId.
+  transactionId String?
+  paymentId    String?
+  error        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([status, createdAt])
+  @@map("gateway_orders")
+}
+
 enum CampaignStatus {
   active
   closed

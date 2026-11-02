@@ -42,7 +42,13 @@ stub("lib/mailer.js", {
 
 const express = require("express");
 const app = express();
-app.use(express.json());
+app.use(
+  express.json({
+    verify(req, _res, buf) {
+      if (req.originalUrl.startsWith("/api/pg/webhook")) req.rawBody = buf.toString("utf8");
+    }
+  })
+);
 app.use("/api/auth", require(path.join(SRC, "routes/auth.routes")));
 app.use("/api/users", require(path.join(SRC, "routes/users.routes")));
 app.use("/api/contact", require(path.join(SRC, "routes/contact.routes")));
@@ -52,6 +58,7 @@ app.use("/api/payments", require(path.join(SRC, "routes/payments.routes")));
 app.use("/api/kanyadan", require(path.join(SRC, "routes/kanyadan.routes")));
 app.use("/api/bank-sms", require(path.join(SRC, "routes/bankSms.routes")));
 app.use("/api/registration-review", require(path.join(SRC, "routes/registrationReview.routes")));
+app.use("/api/pg", require(path.join(SRC, "routes/gateway.routes")));
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => res.status(500).json({ error: err.message }));
 

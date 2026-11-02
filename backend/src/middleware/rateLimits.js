@@ -45,6 +45,9 @@ function createLimiters() {
     // Debounced while the payer types a transaction ID.
     txnCheck: limiter(15 * MINUTE, 60, TOO_MANY),
     paymentSubmit: limiter(60 * MINUTE, 20, TOO_MANY),
+    // Starting an online payment; the status page polls confirm while it waits.
+    gatewayOrder: limiter(60 * MINUTE, 20, TOO_MANY),
+    gatewayConfirm: limiter(15 * MINUTE, 200, TOO_MANY),
     bankVerify: limiter(15 * MINUTE, 30, TOO_MANY),
     contact: limiter(60 * MINUTE, 5, TOO_MANY),
     newsletter: limiter(60 * MINUTE, 10, TOO_MANY)

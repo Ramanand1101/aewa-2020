@@ -9,7 +9,9 @@ import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
 import TypeaheadInput from "@/components/TypeaheadInput";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
+import { gatewayEnabled, payOnline } from "@/lib/cashfree";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
+import { REGISTRATION_OPEN } from "@/lib/features";
 
 const EMPTY_FORM = {
   name: "",
@@ -74,6 +76,46 @@ function clearDraft() {
 }
 
 export default function RegisterPage() {
+  return REGISTRATION_OPEN ? <RegisterForm /> : <RegistrationPaused />;
+}
+
+// Shown instead of the form while sign-ups are switched off (lib/features.js).
+// Anything already typed stays saved on the device for when it reopens.
+function RegistrationPaused() {
+  return (
+    <div className="section flex justify-center">
+      <div className="card w-full max-w-xl text-center">
+        <div className="round-full mx-auto flex h-16 w-16 items-center justify-center bg-saffron/15 text-saffron">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </div>
+        <h1 className="font-hi mt-4 text-2xl font-bold text-ink">नया रजिस्ट्रेशन कुछ समय के लिए रुका है</h1>
+        <p className="font-hi mt-3 text-ink/70">
+          हम रजिस्ट्रेशन और भुगतान की प्रक्रिया को और आसान व सुरक्षित बना रहे हैं। रजिस्ट्रेशन बहुत जल्द फिर से शुरू होगा — कृपया कुछ समय बाद दोबारा पधारें।
+        </p>
+        <p className="mt-3 text-sm text-ink/55">
+          New registrations are paused for a short while as we make sign-up and payment simpler and more secure. Registration will
+          reopen very soon — please check back later.
+        </p>
+        <p className="font-hi mt-4 text-sm text-ink/60">
+          पहले से सदस्य हैं? आप हमेशा की तरह लॉगिन कर सकते हैं। किसी भी जानकारी के लिए अपनी मंडल (Divisional) टीम से संपर्क करें।
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/login" className="btn-primary px-6 py-2.5">
+            लॉगिन / Login
+          </Link>
+          <Link href="/contact" className="round-full border border-ink/20 px-6 py-2.5 text-sm font-semibold text-ink hover:border-saffron hover:text-saffron">
+            संपर्क करें / Contact
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RegisterForm() {
   const router = useRouter();
   // This page always renders in English regardless of the site-wide
   // language toggle — t() here is pinned to "en" rather than coming from
@@ -98,6 +140,16 @@ export default function RegisterPage() {
   // first render doesn't overwrite it.
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
+  // payment-config: with the online gateway on, the fee is paid on
+  // Cashfree's page after the form is checked — no QR or screenshot here.
+  const [payCfg, setPayCfg] = useState(null);
+  const online = gatewayEnabled(payCfg);
+
+  useEffect(() => {
+    apiFetch("/api/payment-config")
+      .then((d) => setPayCfg(d.config))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const draft = readDraft();
@@ -254,6 +306,23 @@ export default function RegisterPage() {
     }
     if (form.password !== form.confirmPassword) {
       setError(t("register.passwordMismatch"));
+      return;
+    }
+    if (online) {
+      if (!form.termsAccepted) {
+        setError(t("register.termsRequired"));
+        return;
+      }
+      setLoading(true);
+      try {
+        // The form is saved with the order on the server; the account is
+        // created once Cashfree confirms the payment (/payment/status).
+        const fields = Object.fromEntries(Object.entries(form).filter(([key]) => !key.startsWith("payment")));
+        await payOnline("/api/pg/orders/registration", fields);
+      } catch (err) {
+        setError(err.message || t("register.defaultError"));
+        setLoading(false);
+      }
       return;
     }
     if (form.paymentTxnDuplicate) {
@@ -462,7 +531,7 @@ export default function RegisterPage() {
               />
             </div>
           )}
-          {form.userType && (
+          {form.userType && !online && (
             <div className="sm:col-span-2">
               <PaymentProofUpload
                 langOverride="en"
@@ -575,8 +644,15 @@ export default function RegisterPage() {
           </p>
         )}
 
+        {online && <p className="text-center text-xs text-ink/60">{t("pay.registerNote")}</p>}
         <button type="submit" className="btn-primary w-full" disabled={loading}>
-          {loading ? t("register.submitting") : t("register.submit")}
+          {loading
+            ? online
+              ? t("pay.starting")
+              : t("register.submitting")
+            : online
+              ? `${t("pay.registerAndPay")}${form.userType && payCfg?.joiningFees?.[form.userType] ? ` — ₹${Number(payCfg.joiningFees[form.userType]).toLocaleString("en-IN")}` : ""}`
+              : t("register.submit")}
         </button>
 
         <p className="text-center text-sm text-ink/60">

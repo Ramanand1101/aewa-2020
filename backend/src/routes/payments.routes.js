@@ -3,7 +3,8 @@ const prisma = require("../prisma");
 const { requireAuth, requireRole, requireAnyPermission } = require("../middleware/auth");
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds } = require("../lib/serialize");
-const { isRenewalEligible, vyawasthaFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
+const { MAX_PAYMENT_AMOUNT } = require("../lib/membership");
+const { purposeLabel, vyawasthaCheck } = require("../lib/paymentRules");
 const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 const { findTxnUsage, formatTxnUsageMessage, normalizeTokens, isPayeeUpiId, NOT_A_TXN_MESSAGE } = require("../lib/txnDuplicate");
@@ -20,12 +21,6 @@ const ADMIN_ROLES = ["district_team", "division_team", "state_team", "super_admi
 const SUBMITTABLE_PURPOSES = ["donation", "vyawastha", "campaign"];
 // One immediate guest receipt per recipient address within this window.
 const GUEST_RECEIPT_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-function purposeLabel(purpose, campaign) {
-  if (purpose === "campaign") return `Campaign: ${campaign.title}`;
-  if (purpose === "vyawastha") return "Vyawastha Shulk Renewal";
-  return "Donation";
-}
 
 // Shared server-side checks on a submitted payment proof: the screenshot
 // must be one this API stored, and the amount a real, plausible number.
@@ -91,34 +86,8 @@ router.post("/", requireAuth, async (req, res) => {
     // match (bankSms.routes.js) or an admin's approval (users.routes.js).
     let notes = null;
     if (purpose === "vyawastha") {
-      const member = await prisma.user.findUnique({
-        where: { id: req.user.id },
-        select: { status: true, validUntil: true, userType: true }
-      });
-      if (!member) return res.status(401).json({ error: "Unauthorized" });
-      if (!isRenewalEligible(member)) {
-        return res.status(403).json({
-          error: "आपकी सदस्यता अभी स्वीकृत नहीं है — नवीनीकरण केवल स्वीकृत सदस्य कर सकते हैं। (Renewal is only open to approved members.)"
-        });
-      }
-      const fee = await vyawasthaFeeFor(member.userType);
-      const paid = Number(amount);
-      if (!Number.isFinite(paid) || paid <= 0 || paid < fee) {
-        return res.status(400).json({
-          error: `राशि निर्धारित व्यवस्था शुल्क ₹${fee} से कम है। (Amount is below the vyawastha fee of ₹${fee}.)`
-        });
-      }
-      if (member.status !== "active") {
-        const open = await prisma.payment.findFirst({
-          where: { userId: req.user.id, purpose: "vyawastha", bankVerified: false, createdAt: { gt: member.validUntil } },
-          select: { id: true }
-        });
-        if (open) {
-          return res.status(409).json({
-            error: "आपका नवीनीकरण पहले ही जमा है और सत्यापन की प्रतीक्षा में है। (Your renewal is already submitted and awaiting verification.)"
-          });
-        }
-      }
+      const check = await vyawasthaCheck(req.user.id, amount);
+      if (check.error) return res.status(check.status).json({ error: check.error });
       // The member's own "paid on" date is informational only — it's kept
       // with the payment, never written to lastContributionAt.
       if (paidOn && !Number.isNaN(new Date(paidOn).getTime())) notes = `Member-reported payment date: ${String(paidOn).slice(0, 10)}`;

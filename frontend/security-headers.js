@@ -9,12 +9,16 @@
 //     cdn.jsdelivr.net — hence blob: workers, 'wasm-unsafe-eval' and the CDN.
 //   - Images come from this site, Supabase Storage, the legacy Cloudinary
 //     host and the API itself (assetUrl()); data:/blob: for previews/QR.
+//   - Online payment: Cashfree's checkout script (sdk.cashfree.com) loads,
+//     talks to and sends the payer on to Cashfree's own hosts (CASHFREE).
 //   - API calls go to NEXT_PUBLIC_API_URL; the ID card / receipt PDFs fetch()
 //     the member's photo from Supabase Storage (or legacy Cloudinary) to embed
 //     it, so those hosts are in connect-src too, not just img-src.
 // CSP_REPORT_ONLY=true at build time sends the policy as Report-Only instead
 // — an escape hatch if a page turns out to need something not listed here.
 const JSDELIVR = "https://cdn.jsdelivr.net";
+// The checkout script, its API hosts (live and sandbox) and checkout pages.
+const CASHFREE = ["https://sdk.cashfree.com", "https://api.cashfree.com", "https://sandbox.cashfree.com", "https://payments.cashfree.com"];
 
 function apiOrigin(apiUrl) {
   try {
@@ -28,15 +32,16 @@ function contentSecurityPolicy({ apiUrl, dev = false } = {}) {
   const api = apiOrigin(apiUrl);
   const directives = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", JSDELIVR, "blob:", ...(dev ? ["'unsafe-eval'"] : [])],
+    "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", JSDELIVR, "https://sdk.cashfree.com", "blob:", ...(dev ? ["'unsafe-eval'"] : [])],
     "worker-src": ["'self'", "blob:"],
-    "connect-src": ["'self'", JSDELIVR, "https://*.supabase.co", "https://res.cloudinary.com", ...(api ? [api] : []), ...(dev ? ["ws:"] : [])],
+    "connect-src": ["'self'", JSDELIVR, ...CASHFREE, "https://*.supabase.co", "https://res.cloudinary.com", ...(api ? [api] : []), ...(dev ? ["ws:"] : [])],
     "img-src": ["'self'", "data:", "blob:", "https://*.supabase.co", "https://res.cloudinary.com", ...(api ? [api] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "font-src": ["'self'", "data:"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
-    "form-action": ["'self'"],
+    "frame-src": ["'self'", ...CASHFREE],
+    "form-action": ["'self'", ...CASHFREE],
     "frame-ancestors": ["'none'"],
     ...(dev ? {} : { "upgrade-insecure-requests": [] })
   };
