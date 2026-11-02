@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
-import { apiFetch } from "@/lib/api";
-import { upiLink, BankQr } from "@/components/JoiningFeeInfo";
+import { apiFetch, assetUrl } from "@/lib/api";
+import { upiLink } from "@/components/JoiningFeeInfo";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { useMember } from "../../layout";
 import { useLanguage } from "@/lib/LanguageContext";
@@ -200,13 +200,7 @@ export default function AddVyawasthaPage() {
           <h2 className="font-bold text-ink">{t("dash.vyawastha.scanPay")}</h2>
           <p className="mt-1 text-xs text-ink/50">{t("dash.vyawastha.scanPayHint")}</p>
 
-          {cfg?.qrImageUrl ? (
-            // The bank's signed QR — apps refuse our own amount link to
-            // this merchant UPI ID, so the amount is typed by hand.
-            <div className="mt-4">
-              <BankQr cfg={cfg} amount={expectedAmount} lang={lang} size="h-52 w-52" />
-            </div>
-          ) : link ? (
+          {link ? (
             <>
               <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-ink/10">
                 <QRCodeSVG value={link} size={168} level="M" />
@@ -221,6 +215,13 @@ export default function AddVyawasthaPage() {
                 {lang === "hi" ? `₹${expectedAmount} भुगतान करें` : `Pay ₹${expectedAmount}`}
               </a>
             </>
+          ) : cfg?.qrImageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={assetUrl(cfg.qrImageUrl)}
+              alt="Payment QR"
+              className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
+            />
           ) : null}
 
           {link && (
