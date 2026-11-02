@@ -33,6 +33,15 @@ const BANK_SIGNED_LINK = {
     "upi://pay?pa=agricu9984@barodampay&pn=AGRICULTURE%20EMPLOYEE%20ASSOCIATION&mc=&tn=Verified%20Merchant&am=&cu=INR&url=&mode=02&orgid=159012&mid=&msid=&mtid=&sign=MEUCIQDk5rrpF3d6+SXkSZIMNUodZ7rI4/sOBLM5g0WjurVwewIgHK73E9c9sOZLAsQ4SYEqx7m0ZSHizMeCYMlc9AmNsKg="
 };
 
+// The bank's link with the amount filled into its empty "am=". Being tried
+// out: the bank's signature was made over the link with "am" empty, and
+// apps may or may not accept it filled in — the QR (amount typed) is the
+// fallback shown alongside.
+function withAmount(link, amount) {
+  if (amount == null || !(Number(amount) > 0)) return link;
+  return link.replace(/([?&])am=[^&]*/, `$1am=${Number(amount).toFixed(2)}`);
+}
+
 function PayButton({ href, children }) {
   return (
     <a href={href} className="bg-green px-5 py-2 text-center text-sm font-bold text-white transition hover:brightness-95">
@@ -60,9 +69,18 @@ export function BankQr({ cfg, amount, lang, size = "h-44 w-44" }) {
         </p>
       )}
       {BANK_SIGNED_LINK[cfg.upiId] && (
-        <PayButton href={BANK_SIGNED_LINK[cfg.upiId]}>
-          {lang === "hi" ? "UPI ऐप से भुगतान करें" : "Pay with UPI app"}
+        <PayButton href={withAmount(BANK_SIGNED_LINK[cfg.upiId], amount)}>
+          {amount != null
+            ? lang === "hi" ? `UPI ऐप से ₹${amount} भुगतान करें` : `Pay ₹${amount} with UPI app`
+            : lang === "hi" ? "UPI ऐप से भुगतान करें" : "Pay with UPI app"}
         </PayButton>
+      )}
+      {BANK_SIGNED_LINK[cfg.upiId] && amount != null && (
+        <p className="max-w-xs text-center text-[11px] text-ink/50">
+          {lang === "hi"
+            ? `भुगतान न हो पाए तो ऊपर का QR स्कैन करें और ₹${amount} लिखें।`
+            : `If the payment doesn't go through, scan the QR above and type ₹${amount}.`}
+        </p>
       )}
       {cfg.upiId && <p className="text-center font-mono text-xs text-ink/60">{cfg.upiId}</p>}
     </div>
