@@ -26,30 +26,6 @@ export function upiLink({ upiId, payeeName, amount, note }) {
   return `upi://pay?${Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
 }
 
-// What the bank's signed QR encodes, per UPI ID — opening it as a link
-// carries the bank's signature, so apps accept it (amount typed by hand).
-const BANK_SIGNED_LINK = {
-  "agricu9984@barodampay":
-    "upi://pay?pa=agricu9984@barodampay&pn=AGRICULTURE%20EMPLOYEE%20ASSOCIATION&mc=&tn=Verified%20Merchant&am=&cu=INR&url=&mode=02&orgid=159012&mid=&msid=&mtid=&sign=MEUCIQDk5rrpF3d6+SXkSZIMNUodZ7rI4/sOBLM5g0WjurVwewIgHK73E9c9sOZLAsQ4SYEqx7m0ZSHizMeCYMlc9AmNsKg="
-};
-
-// The bank's link with the amount filled into its empty "am=". Being tried
-// out: the bank's signature was made over the link with "am" empty, and
-// apps may or may not accept it filled in — the QR (amount typed) is the
-// fallback shown alongside.
-function withAmount(link, amount) {
-  if (amount == null || !(Number(amount) > 0)) return link;
-  return link.replace(/([?&])am=[^&]*/, `$1am=${Number(amount).toFixed(2)}`);
-}
-
-function PayButton({ href, children }) {
-  return (
-    <a href={href} className="bg-green px-5 py-2 text-center text-sm font-bold text-white transition hover:brightness-95">
-      {children}
-    </a>
-  );
-}
-
 /** The bank's signed QR: scan, then type the amount by hand. */
 export function BankQr({ cfg, amount, lang, size = "h-44 w-44" }) {
   return (
@@ -68,20 +44,27 @@ export function BankQr({ cfg, amount, lang, size = "h-44 w-44" }) {
           {lang === "hi" ? `स्कैन करें, फिर राशि ₹${amount} लिखें` : `Scan, then type the amount ₹${amount}`}
         </p>
       )}
-      {BANK_SIGNED_LINK[cfg.upiId] && (
-        <PayButton href={withAmount(BANK_SIGNED_LINK[cfg.upiId], amount)}>
-          {amount != null
-            ? lang === "hi" ? `UPI ऐप से ₹${amount} भुगतान करें` : `Pay ₹${amount} with UPI app`
-            : lang === "hi" ? "UPI ऐप से भुगतान करें" : "Pay with UPI app"}
-        </PayButton>
-      )}
-      {BANK_SIGNED_LINK[cfg.upiId] && amount != null && (
-        <p className="max-w-xs text-center text-[11px] text-ink/50">
-          {lang === "hi"
-            ? `भुगतान न हो पाए तो ऊपर का QR स्कैन करें और ₹${amount} लिखें।`
-            : `If the payment doesn't go through, scan the QR above and type ₹${amount}.`}
-        </p>
-      )}
+      {/* How to pay from the same phone. A "Pay" button that opens the UPI
+          app directly isn't offered: AEWA's UPI ID only takes payments made
+          by scanning its QR — apps refuse a link opened from the website
+          ("receiver is not accepting payments on this UPI ID"), with or
+          without the amount, until the bank enables online/intent payments
+          for it. */}
+      <ol className="mt-1 max-w-xs list-decimal space-y-0.5 pl-5 text-left text-[11px] text-ink/60">
+        {lang === "hi" ? (
+          <>
+            <li>QR पर टैप करके उसे सेव करें (या स्क्रीनशॉट लें)।</li>
+            <li>GPay / PhonePe / Paytm में Scan खोलें → गैलरी से यह QR चुनें।</li>
+            <li>राशि {amount != null ? `₹${amount}` : "(अपनी श्रेणी का शुल्क)"} लिखें और भुगतान करें, फिर उसका स्क्रीनशॉट यहाँ अपलोड करें।</li>
+          </>
+        ) : (
+          <>
+            <li>Tap the QR and save it (or take a screenshot).</li>
+            <li>In GPay / PhonePe / Paytm open Scan → pick this QR from the gallery.</li>
+            <li>Type {amount != null ? `₹${amount}` : "your category's fee"}, pay, then upload that payment's screenshot here.</li>
+          </>
+        )}
+      </ol>
       {cfg.upiId && <p className="text-center font-mono text-xs text-ink/60">{cfg.upiId}</p>}
     </div>
   );
