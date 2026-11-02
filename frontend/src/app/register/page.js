@@ -11,7 +11,7 @@ import TypeaheadInput from "@/components/TypeaheadInput";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { gatewayEnabled, payOnline } from "@/lib/cashfree";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
-import { REGISTRATION_OPEN } from "@/lib/features";
+import { REGISTRATION_OPEN, REGISTRATION_REOPENS_AT } from "@/lib/features";
 
 const EMPTY_FORM = {
   name: "",
@@ -95,6 +95,7 @@ function RegistrationPaused() {
         <p className="font-hi mt-3 text-ink/70">
           हम रजिस्ट्रेशन और भुगतान की प्रक्रिया को और आसान व सुरक्षित बना रहे हैं। रजिस्ट्रेशन बहुत जल्द फिर से शुरू होगा — कृपया कुछ समय बाद दोबारा पधारें।
         </p>
+        {REGISTRATION_REOPENS_AT && <ReopenCountdown at={REGISTRATION_REOPENS_AT} />}
         <p className="mt-3 text-sm text-ink/55">
           New registrations are paused for a short while as we make sign-up and payment simpler and more secure. Registration will
           reopen very soon — please check back later.
@@ -111,6 +112,53 @@ function RegistrationPaused() {
           </Link>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Hours : minutes : seconds left until registration is due to reopen.
+// Worked out only after mounting (the page is pre-rendered, so the server's
+// clock would show the wrong time first).
+function ReopenCountdown({ at }) {
+  const target = new Date(at).getTime();
+  const [now, setNow] = useState(null);
+
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const left = now === null ? null : Math.max(0, target - now);
+  const parts =
+    left === null
+      ? ["--", "--", "--"]
+      : [Math.floor(left / 3600000), Math.floor(left / 60000) % 60, Math.floor(left / 1000) % 60].map((n) => String(n).padStart(2, "0"));
+  const labels = [
+    ["घंटे", "Hours"],
+    ["मिनट", "Minutes"],
+    ["सेकंड", "Seconds"]
+  ];
+
+  return (
+    <div className="round-xl mx-auto mt-5 max-w-sm bg-cream/70 px-4 py-4">
+      {left === 0 ? (
+        <p className="font-hi font-semibold text-green">रजिस्ट्रेशन शुरू होने वाला है — कृपया थोड़ी देर में पेज रिफ्रेश करें।</p>
+      ) : (
+        <>
+          <p className="font-hi text-sm font-semibold text-ink/70">रजिस्ट्रेशन फिर से शुरू होने में / Reopens in</p>
+          <div className="mt-2 flex justify-center gap-3">
+            {parts.map((value, i) => (
+              <div key={labels[i][1]} className="round-lg min-w-[4.5rem] bg-white px-2 py-2 shadow-sm ring-1 ring-ink/10">
+                <p className="text-3xl font-extrabold tabular-nums text-saffron">{value}</p>
+                <p className="font-hi text-[11px] text-ink/55">
+                  {labels[i][0]} / {labels[i][1]}
+                </p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
