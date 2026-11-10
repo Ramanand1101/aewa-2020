@@ -380,7 +380,18 @@ test("the UPI message (order note) names the category and fits in 19 characters"
   const { body: vya } = await call("POST", "/api/pg/orders", { as: member, body: { purpose: "vyawastha" } });
   assert.equal(cf.get(vya.orderId).order_note, "Vyawastha Cat C");
   const { body: don } = await call("POST", "/api/pg/orders", { as: member, body: { purpose: "donation", amount: 10 } });
-  for (const id of [reg.orderId, vya.orderId, don.orderId]) assert.ok(cf.get(id).order_note.length <= 19, cf.get(id).order_note);
+  assert.equal(cf.get(don.orderId).order_note, "Donation Cat C");
+  db.campaign.rows.push({ id: "c-en", title: "Help for Ramesh Kumar family", status: "active", raisedAmount: 0 });
+  db.campaign.rows.push({ id: "c-hi", title: "उमाशंकर कुशवाहा सहयोग", status: "active", raisedAmount: 0 });
+  const { body: en } = await call("POST", "/api/pg/orders", { as: member, body: { purpose: "campaign", campaignId: "c-en", amount: 10 } });
+  const { body: hi } = await call("POST", "/api/pg/orders/guest", {
+    body: { campaignId: "c-hi", amount: 10, guestName: "G", guestPhone: "9000000124", guestEmail: "g@example.test" }
+  });
+  assert.equal(cf.get(en.orderId).order_note, "Sahyog Help for Ram");
+  assert.equal(cf.get(hi.orderId).order_note, "Sahyog Campaign");
+  for (const id of [reg.orderId, vya.orderId, don.orderId, en.orderId, hi.orderId]) {
+    assert.ok(cf.get(id).order_note.length <= 19, cf.get(id).order_note);
+  }
 });
 
 test("with no Cashfree keys the gateway is off", async () => {

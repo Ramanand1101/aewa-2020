@@ -56,12 +56,21 @@ function notifyUrl() {
 
 // The order note becomes the payer's UPI "message", which UPI apps cut off
 // at about 19 characters ("Registration - Category D" showed as
-// "Registration Catego") — so these stay short and put the category in.
+// "Registration Catego") and which only reliably carries plain English
+// letters/digits — so each one is short and says what the payment was for.
+const NOTE_MAX = 19;
+const plainText = (v) => String(v || "").replace(/[^A-Za-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 const ORDER_NOTE = {
-  registration: (cat) => `Registration Cat ${cat}`,
-  vyawastha: (cat) => `Vyawastha Cat ${cat}`,
-  donation: () => "AEWA Donation",
-  campaign: () => "Campaign Donation"
+  registration: (cat) => `Registration Cat ${cat}`, // "Registration Cat D"
+  vyawastha: (cat) => `Vyawastha Cat ${cat}`, // "Vyawastha Cat D"
+  donation: (cat) => (cat ? `Donation Cat ${cat}` : "AEWA Donation"), // "Donation Cat D"
+  // "Sahyog <campaign title>" when the title is in English ("Sahyog Ramesh
+  // Kumar"); a Hindi-only title can't go in a UPI message, so just
+  // "Sahyog Campaign".
+  campaign: (campaign) => {
+    const title = plainText(campaign?.title);
+    return title ? `Sahyog ${title}`.slice(0, NOTE_MAX).trim() : "Sahyog Campaign";
+  }
 };
 
 // Saves the order, opens it at Cashfree, and answers the browser with what
@@ -156,7 +165,7 @@ router.post("/orders", requireGateway, requireAuth, async (req, res) => {
         userId: member.id,
         campaignId: campaign?.id || null,
         customer,
-        note: ORDER_NOTE[purpose]()
+        note: purpose === "campaign" ? ORDER_NOTE.campaign(campaign) : ORDER_NOTE.donation(member.userType)
       });
     }
     res.status(400).json({ error: "purpose must be one of: vyawastha, donation, campaign" });
@@ -187,7 +196,7 @@ router.post("/orders/guest", requireGateway, async (req, res) => {
       campaignId: campaign.id,
       payload: { guestName: name, guestPhone: phone, guestEmail: email },
       customer: { id: `guest${phone}`, name, email, phone },
-      note: ORDER_NOTE.campaign()
+      note: ORDER_NOTE.campaign(campaign)
     });
   } catch (err) {
     console.error("[Gateway] guest order failed:", err);
