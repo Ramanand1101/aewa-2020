@@ -9,11 +9,44 @@ let transporter;
 function getTransporter() {
   if (transporter !== undefined) return transporter;
   const { GMAIL_USER, GMAIL_APP_PASSWORD } = process.env;
-  transporter =
-    GMAIL_USER && GMAIL_APP_PASSWORD
-      ? nodemailer.createTransport({ service: "gmail", auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } })
-      : null;
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return (transporter = null);
+  const smtp = nodemailer.createTransport({ service: "gmail", auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD } });
+  // Every email also gets a plain-text copy of its HTML: HTML-only mail is
+  // one of the things spam filters count against a sender.
+  transporter = {
+    sendMail: (opts) => smtp.sendMail(opts.html && !opts.text ? { ...opts, text: htmlToText(opts.html) } : opts),
+    verify: () => smtp.verify()
+  };
   return transporter;
+}
+
+// Readable plain text from our own email HTML: table rows as "Key: Value",
+// links as "label: URL", paragraphs/line breaks kept.
+function htmlToText(html) {
+  return String(html)
+    .replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<img[^>]*>/gi, "")
+    .replace(/<a\s[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href, label) => {
+      const text = label.replace(/<[^>]+>/g, "").trim();
+      return text && text !== href ? `${text}: ${href}` : href;
+    })
+    .replace(/<\/td>\s*<td[^>]*>/gi, ": ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<(p|div|tr|h[1-6]|table)(\s[^>]*)?>/gi, "\n")
+    .replace(/<\/(p|div|tr|h[1-6]|li|table)>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "- ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 // Where "new registration" / "new contact message" / "OCR mismatch" alerts
@@ -65,7 +98,7 @@ async function sendNewRegistrationAdminEmail({ rows, screenshotUrl, approveUrl, 
   const screenshot = screenshotUrl
     ? `<p style="margin-top:18px;font-weight:bold">Payment proof</p>
        <a href="${escapeHtml(screenshotUrl)}"><img src="${escapeHtml(screenshotUrl)}" alt="Payment screenshot" style="max-width:100%;max-height:420px;border:1px solid #ddd;border-radius:6px"></a>`
-    : `<p style="margin-top:18px;color:#a33">No payment screenshot attached.</p>`;
+    : ""; // paid online (Cashfree): no screenshot, the rows say so
   const actions = [
     approveUrl && button(approveUrl, "✓ Approve", "#3f7d2a"),
     rejectUrl && button(rejectUrl, "✕ Reject", "#b3261e"),
@@ -267,6 +300,7 @@ async function sendAdminAlertEmail({ subject, intro, rows }) {
 }
 
 module.exports = {
+  htmlToText,
   sendReceiptEmail,
   sendPaymentVerifiedEmail,
   sendWelcomeEmail,
