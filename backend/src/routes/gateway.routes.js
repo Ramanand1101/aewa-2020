@@ -189,15 +189,19 @@ router.post("/orders/guest", requireGateway, async (req, res) => {
 // fields to save on the order; throws if it can't be done (a registration
 // whose email/phone/PAN got taken meanwhile) — the money then needs a refund.
 async function deliver(order, { amount, transactionId, cfPaymentId }) {
-  const notes = `Paid online (Cashfree) — order ${order.id}, payment ${cfPaymentId}`;
+  // Sandbox payments are test money: still recorded (so the whole flow can
+  // be tried), but marked so they're easy to find and never bank-verified.
+  const sandbox = cashfree.mode() !== "production";
+  const notes = `${sandbox ? "SANDBOX TEST — no real money. " : ""}Paid online (Cashfree) — order ${order.id}, payment ${cfPaymentId}`;
 
   if (order.purpose === "registration") {
     const { form, passwordHash } = order.payload || {};
     const { user, registrationPayment } = await createRegisteredMember(form, passwordHash, {
       amount,
       transactionId,
-      bankVerified: true,
+      bankVerified: !sandbox,
       method: "cashfree",
+      sandbox,
       notes
     });
     return { userId: user.id, paymentId: registrationPayment?.id || null };
@@ -212,7 +216,7 @@ async function deliver(order, { amount, transactionId, cfPaymentId }) {
       purpose: order.purpose,
       transactionId,
       amount,
-      bankVerified: true,
+      bankVerified: !sandbox,
       notes,
       campaignId: order.campaignId,
       ...(guest ? { guestName: guest.guestName, guestPhone: guest.guestPhone, guestEmail: guest.guestEmail } : {})

@@ -11,6 +11,9 @@ const { db, start, stop, call, sentMail, baseUrl } = require("./helpers/app");
 process.env.CASHFREE_APP_ID = "test-app-id";
 process.env.CASHFREE_SECRET_KEY = "test-secret-key";
 process.env.FRONTEND_URL = "https://site.example.test";
+// Production mode, but every call still goes to the in-memory fake below.
+process.env.CASHFREE_ENV = "production";
+process.env.CASHFREE_API_BASE = "https://sandbox.cashfree.com/pg";
 
 // --- fake Cashfree: orders by id, each with its payment attempts -----------
 const cf = new Map();
@@ -350,6 +353,22 @@ describe("checkWebhookSignature", () => {
     const dotted = crypto.createHmac("sha256", "test-secret-key").update(ts + ".").update(raw).digest("base64");
     assert.equal(checkWebhookSignature(raw, ts, dotted).ok, true);
   });
+});
+
+test("in sandbox mode a payment is recorded but marked as test money and not bank-verified", async () => {
+  process.env.CASHFREE_ENV = "sandbox";
+  try {
+    const { body: started } = await call("POST", "/api/pg/orders/registration", { body: form() });
+    pay(started.orderId);
+    assert.equal((await confirm(started.orderId, started.secret)).body.status, "fulfilled");
+    const [payment] = db.payment.rows;
+    assert.equal(payment.bankVerified, false);
+    assert.match(payment.notes, /^SANDBOX TEST — no real money/);
+    const adminMail = sentMail.find((m) => m.kind === "newRegistrationAdmin");
+    assert.ok(adminMail.rows.some(([k, v]) => k === "Payment" && /SANDBOX TEST/.test(v)));
+  } finally {
+    process.env.CASHFREE_ENV = "production";
+  }
 });
 
 test("with no Cashfree keys the gateway is off", async () => {

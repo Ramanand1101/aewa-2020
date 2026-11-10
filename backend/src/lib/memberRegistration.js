@@ -210,7 +210,9 @@ async function createRegisteredMember(form, passwordHash, payment) {
       ["Amount paid", `₹${Number(payment.amount).toLocaleString("en-IN")}`],
       ["Transaction ID", txn || "—"],
       online
-        ? ["Payment", "Paid online (Cashfree) — confirmed by the gateway"]
+        ? ["Payment", payment.sandbox
+          ? "SANDBOX TEST payment (Cashfree test mode) — NO real money received"
+          : "Paid online (Cashfree) — confirmed by the gateway"]
         : ["OCR check (payer's device)", payment.ocrVerified === true ? "Matched" : "Not matched — check the screenshot"]
     ],
     screenshotUrl: payment.screenshotUrl || null,

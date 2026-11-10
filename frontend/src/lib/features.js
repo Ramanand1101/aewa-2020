@@ -15,6 +15,6 @@
 // (null hides it). Only a countdown — reaching it doesn't open the form.
 module.exports = {
   KANYADAN_ENABLED: false,
-  REGISTRATION_OPEN: false,
+  REGISTRATION_OPEN: true,
   REGISTRATION_REOPENS_AT: "2026-11-07T22:10:00+05:30"
 };
