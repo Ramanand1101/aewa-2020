@@ -42,13 +42,9 @@ stub("lib/mailer.js", {
 
 const express = require("express");
 const app = express();
-app.use(
-  express.json({
-    verify(req, _res, buf) {
-      if (req.originalUrl.startsWith("/api/pg/webhook")) req.rawBody = buf.toString("utf8");
-    }
-  })
-);
+// Same order as server.js: the webhook's raw bytes before the JSON parser.
+app.post("/api/pg/webhook", require(path.join(SRC, "routes/gateway.routes")).webhookBody);
+app.use(express.json());
 app.use("/api/auth", require(path.join(SRC, "routes/auth.routes")));
 app.use("/api/users", require(path.join(SRC, "routes/users.routes")));
 app.use("/api/contact", require(path.join(SRC, "routes/contact.routes")));

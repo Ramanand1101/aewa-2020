@@ -86,19 +86,36 @@ async function getSuccessfulPayment(orderId) {
   return (await getPayments(orderId)).find((p) => p.payment_status === "SUCCESS") || null;
 }
 
-// Webhook signature: base64(HMAC-SHA256(timestamp + rawBody, secret key)).
-// Cashfree's pseudocode puts a "." between the two while every code sample
-// joins them directly, so both are accepted. A webhook only ever prompts a
-// re-check against Cashfree's API (see gateway.routes.js), so it can't mark
-// anything paid by itself either way.
-function verifyWebhookSignature(rawBody, timestamp, signature) {
+// Webhook signature: base64(HMAC-SHA256(timestamp + rawBody, PG secret key)),
+// computed over the exact bytes Cashfree sent. Cashfree's pseudocode puts a
+// "." between the two while every code sample joins them directly, so both
+// are accepted. A webhook only ever prompts a re-check against Cashfree's
+// API (see gateway.routes.js), so it can't mark anything paid by itself.
+//
+// Returns { ok: true } or { ok: false, reason } — the reason (never the
+// secret or the signature) is for the log: "no_secret" means the server's
+// .env has no CASHFREE_SECRET_KEY, "missing_headers" that the request isn't
+// from Cashfree, "mismatch" a forged/altered body or a different secret.
+function checkWebhookSignature(rawBody, timestamp, signature) {
   const secret = process.env.CASHFREE_SECRET_KEY;
-  if (!secret || !rawBody || !timestamp || !signature) return false;
+  if (!secret) return { ok: false, reason: "no_secret" };
+  if (!rawBody || !rawBody.length || !timestamp || !signature) return { ok: false, reason: "missing_headers" };
+  const body = Buffer.isBuffer(rawBody) ? rawBody : Buffer.from(String(rawBody), "utf8");
   const given = Buffer.from(String(signature));
-  return [`${timestamp}${rawBody}`, `${timestamp}.${rawBody}`].some((signed) => {
-    const expected = Buffer.from(crypto.createHmac("sha256", secret).update(signed).digest("base64"));
+  const matches = ["", "."].some((sep) => {
+    const expected = Buffer.from(
+      crypto.createHmac("sha256", secret).update(String(timestamp) + sep).update(body).digest("base64")
+    );
     return expected.length === given.length && crypto.timingSafeEqual(expected, given);
   });
+  return matches ? { ok: true } : { ok: false, reason: "mismatch" };
 }
 
-module.exports = { isConfigured, publicConfig, mode, createOrder, getOrder, getPayments, getSuccessfulPayment, verifyWebhookSignature };
+function verifyWebhookSignature(rawBody, timestamp, signature) {
+  return checkWebhookSignature(rawBody, timestamp, signature).ok;
+}
+
+module.exports = {
+  isConfigured, publicConfig, mode, createOrder, getOrder, getPayments, getSuccessfulPayment,
+  checkWebhookSignature, verifyWebhookSignature
+};

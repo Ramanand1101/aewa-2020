@@ -70,6 +70,7 @@ async function openOrder(req, res, { purpose, amount, userId = null, campaignId 
     await prisma.gatewayOrder.update({ where: { id }, data: { status: "failed", error: err.message } }).catch(() => {});
     return res.status(502).json({ error: "भुगतान शुरू नहीं हो सका, कृपया पुनः प्रयास करें। (Could not start the payment, please try again.)" });
   }
+  console.log(`[Gateway] order ${id} created (${purpose}, ₹${amount})`);
   res.json({ orderId: id, paymentSessionId: cf.payment_session_id, mode: cashfree.mode(), secret, amount });
 }
 
@@ -260,7 +261,8 @@ async function fulfillOrder(orderId) {
 
   const cfOrder = await cashfree.getOrder(order.id);
   if (cfOrder.order_status === "EXPIRED" || cfOrder.order_status === "TERMINATED") {
-    await prisma.gatewayOrder.updateMany({ where: { id: order.id, status: "created" }, data: { status: "expired" } });
+    const { count } = await prisma.gatewayOrder.updateMany({ where: { id: order.id, status: "created" }, data: { status: "expired" } });
+    if (count) console.log(`[Gateway] order ${order.id} -> expired`);
     return { order: await prisma.gatewayOrder.findUnique({ where: { id: order.id } }) };
   }
   if (cfOrder.order_status !== "PAID") {
@@ -293,8 +295,9 @@ async function fulfillOrder(orderId) {
       where: { id: order.id },
       data: { status: "fulfilled", cfPaymentId, transactionId, error: null, ...result }
     });
+    console.log(`[Gateway] order ${order.id} -> fulfilled (paid, payment ${cfPaymentId})`);
   } catch (err) {
-    console.error(`[Gateway] fulfilling ${order.id} failed:`, err);
+    console.error(`[Gateway] order ${order.id} -> failed (paid but not recorded):`, err.message);
     const message = err.status === 409 ? err.message : String(err.message || err).slice(0, 500);
     await prisma.gatewayOrder.update({
       where: { id: order.id },
@@ -363,23 +366,51 @@ router.post("/orders/:id/confirm", requireGateway, async (req, res) => {
   }
 });
 
-// Cashfree's server-to-server notice. Signed with the secret key; even so it
-// only triggers the same API re-check the payer's return does.
+// Cashfree's server-to-server notice. No login/token — it's authenticated by
+// its signature alone, checked over the raw bytes (server.js mounts
+// webhookBody, below, ahead of the JSON parser for this path). Even a valid
+// one only triggers the same API re-check the payer's return does, so a
+// replayed or duplicated webhook changes nothing: fulfillOrder() delivers an
+// order at most once.
+const WEBHOOK_EVENTS = new Set(["PAYMENT_SUCCESS_WEBHOOK", "PAYMENT_FAILED_WEBHOOK", "PAYMENT_USER_DROPPED_WEBHOOK"]);
+const webhookBody = express.raw({ type: () => true, limit: "1mb" });
+
 router.post("/webhook", async (req, res) => {
-  if (!cashfree.verifyWebhookSignature(req.rawBody, req.get("x-webhook-timestamp"), req.get("x-webhook-signature"))) {
+  const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+  const check = cashfree.checkWebhookSignature(raw, req.get("x-webhook-timestamp"), req.get("x-webhook-signature"));
+  if (!check.ok) {
+    console.warn(`[Gateway] webhook rejected: signature ${check.reason}`);
     return res.status(401).json({ error: "Bad signature" });
   }
-  const orderId = req.body?.data?.order?.order_id;
-  if (orderId) {
-    try {
-      await fulfillOrder(orderId);
-    } catch (err) {
-      console.error("[Gateway] webhook fulfil failed:", err);
-      return res.status(500).json({ error: "Retry later" });
-    }
+
+  let event;
+  try {
+    event = JSON.parse(raw.toString("utf8"));
+  } catch {
+    console.warn("[Gateway] webhook signature ok but body isn't JSON — ignored");
+    return res.json({ ok: true });
+  }
+  const type = String(event?.type || "unknown");
+  const orderId = event?.data?.order?.order_id;
+  const cfPaymentId = event?.data?.payment?.cf_payment_id;
+  console.log(`[Gateway] webhook ${type} order=${orderId || "-"} payment=${cfPaymentId || "-"} signature=ok`);
+
+  // Dashboard test pings and events we didn't subscribe to: acknowledged.
+  if (!WEBHOOK_EVENTS.has(type) || !orderId) return res.json({ ok: true });
+
+  try {
+    // Success, failure or drop — all just mean "re-check this order": only
+    // Cashfree's own API saying PAID gets anything recorded, and a failed
+    // or dropped attempt leaves the order open for the payer to retry.
+    const result = await fulfillOrder(orderId);
+    console.log(`[Gateway] webhook order=${orderId} -> ${result ? result.order.status : "not ours (e.g. a dashboard test)"}`);
+  } catch (err) {
+    console.error(`[Gateway] webhook order=${orderId} re-check failed (Cashfree will retry):`, err.message);
+    return res.status(500).json({ error: "Retry later" });
   }
   res.json({ ok: true });
 });
 
 module.exports = router;
 module.exports.fulfillOrder = fulfillOrder;
+module.exports.webhookBody = webhookBody;

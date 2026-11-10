@@ -230,6 +230,126 @@ describe("webhook", () => {
     assert.equal(db.user.rows.length, 1);
     assert.equal(db.gatewayOrder.rows[0].status, "fulfilled");
   });
+
+  // Signs like Cashfree: base64(HMAC-SHA256(timestamp + raw body bytes)).
+  const sign = (raw, ts, secret = "test-secret-key") =>
+    crypto.createHmac("sha256", secret).update(ts + raw).digest("base64");
+  const sendSigned = (event, { secret, ts = String(Math.floor(Date.now() / 1000)) } = {}) => {
+    const raw = JSON.stringify(event);
+    return post(raw, { "x-webhook-timestamp": ts, "x-webhook-signature": sign(raw, ts, secret) });
+  };
+  const successEvent = (orderId, extra = {}) => ({
+    type: "PAYMENT_SUCCESS_WEBHOOK",
+    event_time: "2026-11-10T17:00:00+05:30",
+    data: {
+      order: { order_id: orderId, order_amount: 2099, order_currency: "INR" },
+      payment: { cf_payment_id: 5550001, payment_status: "SUCCESS", payment_amount: 2099 },
+      ...extra
+    }
+  });
+
+  test("missing signature headers, a tampered body, or a different secret: 401 and nothing recorded", async () => {
+    const { body: started } = await call("POST", "/api/pg/orders/registration", { body: form() });
+    pay(started.orderId);
+    const raw = JSON.stringify(successEvent(started.orderId));
+    const ts = "1762770000";
+
+    assert.equal((await post(raw, {})).status, 401);
+    assert.equal((await post(raw, { "x-webhook-timestamp": ts })).status, 401);
+    const tampered = raw.replace('"order_amount":2099', '"order_amount":1');
+    assert.equal((await post(tampered, { "x-webhook-timestamp": ts, "x-webhook-signature": sign(raw, ts) })).status, 401);
+    assert.equal((await post(raw, { "x-webhook-timestamp": "1762770001", "x-webhook-signature": sign(raw, ts) })).status, 401);
+    assert.equal((await sendSigned(successEvent(started.orderId), { secret: "the-secure-id-secret" })).status, 401);
+
+    assert.equal(db.user.rows.length, 0);
+    assert.equal(db.payment.rows.length, 0);
+    assert.equal(db.gatewayOrder.rows[0].status, "created");
+  });
+
+  test("the same success webhook arriving three times delivers once", async () => {
+    const { body: started } = await call("POST", "/api/pg/orders/registration", { body: form() });
+    pay(started.orderId);
+    for (let i = 0; i < 3; i++) {
+      assert.equal((await sendSigned(successEvent(started.orderId))).status, 200);
+    }
+    // ...and the payer's own return after that changes nothing either.
+    assert.equal((await confirm(started.orderId, started.secret)).body.status, "fulfilled");
+
+    assert.equal(db.user.rows.length, 1);
+    assert.equal(db.payment.rows.length, 1);
+    assert.equal(sentMail.filter((m) => m.kind === "receipt").length, 1);
+    assert.equal(db.gatewayOrder.rows[0].status, "fulfilled");
+  });
+
+  test("failed and dropped webhooks are acknowledged and record nothing; the order stays open to retry", async () => {
+    const { body: started } = await call("POST", "/api/pg/orders/registration", { body: form() });
+    pay(started.orderId, { status: "FAILED" });
+    const failed = { ...successEvent(started.orderId), type: "PAYMENT_FAILED_WEBHOOK" };
+    const dropped = { ...successEvent(started.orderId), type: "PAYMENT_USER_DROPPED_WEBHOOK" };
+    assert.equal((await sendSigned(failed)).status, 200);
+    assert.equal((await sendSigned(dropped)).status, 200);
+    assert.equal(db.user.rows.length, 0);
+    assert.equal(db.gatewayOrder.rows[0].status, "created");
+  });
+
+  test("a forged 'success' webhook for an unpaid order records nothing (Cashfree's API is asked)", async () => {
+    const { body: started } = await call("POST", "/api/pg/orders/registration", { body: form() });
+    assert.equal((await sendSigned(successEvent(started.orderId))).status, 200);
+    assert.equal(db.user.rows.length, 0);
+    assert.equal(db.gatewayOrder.rows[0].status, "created");
+  });
+
+  test("the dashboard's test ping, unknown event types and unknown orders all get 200", async () => {
+    assert.equal((await sendSigned({ type: "WEBHOOK", data: { test_object: { test_key: "test_value" } } })).status, 200);
+    assert.equal((await sendSigned({ type: "REFUND_STATUS_WEBHOOK", data: { refund: { refund_id: "r1" } } })).status, 200);
+    assert.equal((await sendSigned(successEvent("order_from_somewhere_else"))).status, 200);
+    assert.equal(db.payment.rows.length, 0);
+  });
+
+  test("the signature is checked over the exact bytes, so non-ASCII (Hindi) text verifies", async () => {
+    const ts = "1762770000";
+    const raw = JSON.stringify({ type: "WEBHOOK", data: { note: "सदस्यता शुल्क" } });
+    assert.equal((await post(raw, { "x-webhook-timestamp": ts, "x-webhook-signature": sign(raw, ts) })).status, 200);
+  });
+
+  test("a non-JSON content type is still verified from the raw bytes", async () => {
+    const ts = "1762770000";
+    const raw = JSON.stringify({ type: "WEBHOOK" });
+    const r = await post(raw, { "Content-Type": "text/plain", "x-webhook-timestamp": ts, "x-webhook-signature": sign(raw, ts) });
+    assert.equal(r.status, 200);
+  });
+
+  test("with no secret configured on the server, every webhook is refused", async () => {
+    const saved = process.env.CASHFREE_SECRET_KEY;
+    delete process.env.CASHFREE_SECRET_KEY;
+    try {
+      const ts = "1762770000";
+      const raw = JSON.stringify({ type: "WEBHOOK" });
+      assert.equal((await post(raw, { "x-webhook-timestamp": ts, "x-webhook-signature": sign(raw, ts) })).status, 401);
+    } finally {
+      process.env.CASHFREE_SECRET_KEY = saved;
+    }
+  });
+});
+
+describe("checkWebhookSignature", () => {
+  const { checkWebhookSignature } = require("../src/lib/cashfree");
+  const ts = "1762770000";
+  const raw = Buffer.from('{"type":"PAYMENT_SUCCESS_WEBHOOK"}');
+  const sig = crypto.createHmac("sha256", "test-secret-key").update(ts).update(raw).digest("base64");
+
+  test("valid, invalid and missing cases, with a reason that never includes the secret", () => {
+    assert.deepEqual(checkWebhookSignature(raw, ts, sig), { ok: true });
+    assert.deepEqual(checkWebhookSignature(raw, ts, sig.slice(0, -2) + "AA"), { ok: false, reason: "mismatch" });
+    assert.deepEqual(checkWebhookSignature(raw, ts, "short"), { ok: false, reason: "mismatch" });
+    assert.deepEqual(checkWebhookSignature(raw, null, sig), { ok: false, reason: "missing_headers" });
+    assert.deepEqual(checkWebhookSignature(Buffer.alloc(0), ts, sig), { ok: false, reason: "missing_headers" });
+  });
+
+  test("Cashfree's '.'-separated variant is accepted too", () => {
+    const dotted = crypto.createHmac("sha256", "test-secret-key").update(ts + ".").update(raw).digest("base64");
+    assert.equal(checkWebhookSignature(raw, ts, dotted).ok, true);
+  });
 });
 
 test("with no Cashfree keys the gateway is off", async () => {
