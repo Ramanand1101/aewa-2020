@@ -445,6 +445,81 @@ function RegisterForm() {
             <input required pattern="\d{10}" maxLength={10} className="input" value={form.phone} onChange={(e) => set("phone", e.target.value.replace(/\D/g, ""))} />
           </div>
           <div>
+            <label className="label">{t("register.dob")}</label>
+            <input required type="date" className="input" value={form.dob} onChange={(e) => set("dob", e.target.value)} />
+          </div>
+
+          <div>
+            <label className="label">{t("register.password")}</label>
+            <div className="relative">
+              <input required type={showPassword ? "text" : "password"} minLength={6} className="input pr-16" value={form.password} onChange={(e) => set("password", e.target.value)} />
+              <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink/50">
+                {showPassword ? t("register.hide") : t("register.show")}
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-ink/50">{t("register.passwordHint")}</p>
+          </div>
+          <div>
+            <label className="label">{t("register.confirmPassword")}</label>
+            <div className="relative">
+              <input required type={showConfirmPassword ? "text" : "password"} minLength={6} className="input pr-16" value={form.confirmPassword} onChange={(e) => set("confirmPassword", e.target.value)} />
+              <button type="button" onClick={() => setShowConfirmPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink/50">
+                {showConfirmPassword ? t("register.hide") : t("register.show")}
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="label">{t("register.gender")}</label>
+            <CustomSelect
+              options={GENDERS}
+              value={form.gender}
+              onChange={(v) => set("gender", v)}
+              placeholder={t("register.selectPlaceholder")}
+            />
+          </div>
+          <div>
+            <label className="label">{t("register.bloodGroup")}</label>
+            <CustomSelect
+              options={BLOOD_GROUPS}
+              value={form.bloodGroup}
+              onChange={(v) => set("bloodGroup", v)}
+              placeholder={t("register.selectPlaceholder")}
+            />
+          </div>
+          <div>
+            <label className="label">{t("register.email")}</label>
+            <input required type="email" className="input" value={form.email} onChange={(e) => set("email", e.target.value)} />
+          </div>
+
+          <div>
+            <label className="label">{t("register.nomineeName")}</label>
+            <input required className="input" value={form.nomineeName} onChange={(e) => set("nomineeName", e.target.value)} />
+          </div>
+          <div>
+            <label className="label">{t("register.nomineeRelation")}</label>
+            <input required className="input" value={form.nomineeRelation} onChange={(e) => set("nomineeRelation", e.target.value)} />
+          </div>
+
+          <div>
+            <label className="label">{t("register.nomineeMobile")}</label>
+            <input required pattern="\d{10}" maxLength={10} className="input" value={form.nomineeMobile} onChange={(e) => set("nomineeMobile", e.target.value.replace(/\D/g, ""))} />
+          </div>
+        </div>
+
+        <div>
+          <label className="label">{t("register.address")}</label>
+          <input required className="input" value={form.address} onChange={(e) => set("address", e.target.value)} />
+        </div>
+
+        <div>
+          <label className="label">{t("register.pincode")}</label>
+          <input required pattern="\d{6}" maxLength={6} className="input sm:max-w-xs" value={form.pincode} onChange={(e) => set("pincode", e.target.value.replace(/\D/g, ""))} />
+        </div>
+
+        {/* Work details: state, company, posting and category (which sets the joining fee and payment). */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
             <label className="label">{t("register.companyState")}</label>
             {stateIsOther ? (
               <div className="space-y-1">
@@ -596,77 +671,6 @@ function RegisterForm() {
               />
             </div>
           )}
-          <div>
-            <label className="label">{t("register.dob")}</label>
-            <input required type="date" className="input" value={form.dob} onChange={(e) => set("dob", e.target.value)} />
-          </div>
-
-          <div>
-            <label className="label">{t("register.password")}</label>
-            <div className="relative">
-              <input required type={showPassword ? "text" : "password"} minLength={6} className="input pr-16" value={form.password} onChange={(e) => set("password", e.target.value)} />
-              <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink/50">
-                {showPassword ? t("register.hide") : t("register.show")}
-              </button>
-            </div>
-            <p className="mt-1 text-xs text-ink/50">{t("register.passwordHint")}</p>
-          </div>
-          <div>
-            <label className="label">{t("register.confirmPassword")}</label>
-            <div className="relative">
-              <input required type={showConfirmPassword ? "text" : "password"} minLength={6} className="input pr-16" value={form.confirmPassword} onChange={(e) => set("confirmPassword", e.target.value)} />
-              <button type="button" onClick={() => setShowConfirmPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-ink/50">
-                {showConfirmPassword ? t("register.hide") : t("register.show")}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="label">{t("register.gender")}</label>
-            <CustomSelect
-              options={GENDERS}
-              value={form.gender}
-              onChange={(v) => set("gender", v)}
-              placeholder={t("register.selectPlaceholder")}
-            />
-          </div>
-          <div>
-            <label className="label">{t("register.bloodGroup")}</label>
-            <CustomSelect
-              options={BLOOD_GROUPS}
-              value={form.bloodGroup}
-              onChange={(v) => set("bloodGroup", v)}
-              placeholder={t("register.selectPlaceholder")}
-            />
-          </div>
-          <div>
-            <label className="label">{t("register.email")}</label>
-            <input required type="email" className="input" value={form.email} onChange={(e) => set("email", e.target.value)} />
-          </div>
-
-          <div>
-            <label className="label">{t("register.nomineeName")}</label>
-            <input required className="input" value={form.nomineeName} onChange={(e) => set("nomineeName", e.target.value)} />
-          </div>
-          <div>
-            <label className="label">{t("register.nomineeRelation")}</label>
-            <input required className="input" value={form.nomineeRelation} onChange={(e) => set("nomineeRelation", e.target.value)} />
-          </div>
-
-          <div>
-            <label className="label">{t("register.nomineeMobile")}</label>
-            <input required pattern="\d{10}" maxLength={10} className="input" value={form.nomineeMobile} onChange={(e) => set("nomineeMobile", e.target.value.replace(/\D/g, ""))} />
-          </div>
-        </div>
-
-        <div>
-          <label className="label">{t("register.address")}</label>
-          <input required className="input" value={form.address} onChange={(e) => set("address", e.target.value)} />
-        </div>
-
-        <div>
-          <label className="label">{t("register.pincode")}</label>
-          <input required pattern="\d{6}" maxLength={6} className="input sm:max-w-xs" value={form.pincode} onChange={(e) => set("pincode", e.target.value.replace(/\D/g, ""))} />
         </div>
 
         <div>
