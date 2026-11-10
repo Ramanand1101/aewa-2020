@@ -99,7 +99,14 @@ export function MemberDetail({ u, otherPayments }) {
         <Detail label="Transaction ID" value={u.paymentTransactionId} />
         <Detail label="Amount Paid" value={u.paymentAmount ? "₹" + Number(u.paymentAmount).toLocaleString("en-IN") : "—"} />
         <Detail label="Receipt Sr. No." value={u.payments?.[0]?.srNo} />
-        <Detail label="OCR match (payer's device — not a verification)" value={u.paymentOcrVerified ? "Yes" : "No"} />
+        {/* Members who paid the old way (QR + screenshot) have a screenshot
+            and an OCR result; online (Cashfree) payments have neither — the
+            gateway itself confirmed those. */}
+        {u.paymentScreenshotUrl ? (
+          <Detail label="OCR match (payer's device — not a verification)" value={u.paymentOcrVerified ? "Yes" : "No"} />
+        ) : u.paymentTransactionId ? (
+          <Detail label="Payment Method" value="Online (Cashfree) — confirmed by the gateway" />
+        ) : null}
         <Detail label="Bank Verified" value={u.paymentBankVerified ? "Yes" : "No — needs manual check"} />
       </dl>
       {(u.paymentTransactionId || u.paymentAmount || u.paymentScreenshotUrl) && (
@@ -136,9 +143,13 @@ export function MemberDetail({ u, otherPayments }) {
                 <span className="text-ink/60">{fmtDateTime(p.createdAt)}</span>
                 <span className="font-semibold text-ink">{p.amount ? "₹" + Number(p.amount).toLocaleString("en-IN") : "—"}</span>
                 <span className="break-anywhere text-ink/70">{p.transactionId || "—"}</span>
-                <span className={p.ocrVerified ? "font-semibold text-green" : "text-ink/45"}>
-                  {p.ocrVerified ? "OCR ✓" : "OCR ✗"}
-                </span>
+                {p.screenshotUrl ? (
+                  <span className={p.ocrVerified ? "font-semibold text-green" : "text-ink/45"}>
+                    {p.ocrVerified ? "OCR ✓" : "OCR ✗"}
+                  </span>
+                ) : /Cashfree/.test(p.notes || "") ? (
+                  <span className="font-semibold text-green">Online (Cashfree) ✓</span>
+                ) : null}
                 {p.screenshotUrl && (
                   <a href={assetUrl(p.screenshotUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline">
                     screenshot

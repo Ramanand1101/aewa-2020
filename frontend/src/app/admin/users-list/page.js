@@ -33,7 +33,7 @@ const csvEsc = (v) => {
 const CSV_HEAD = [
   "Membership ID", "Name", "PAN", "Phone", "Email", "Category", "Status",
   "Address", "District", "Block", "Registered At",
-  "Transaction ID", "Amount Paid", "OCR Match (payer device, unverified)", "Payment Screenshot URL"
+  "Transaction ID", "Amount Paid", "OCR Match / Payment Method", "Payment Screenshot URL"
 ];
 
 function csvRow(u) {
@@ -55,7 +55,7 @@ function csvRow(u) {
     // so the screenshot is its URL — open it to view.
     u.paymentTransactionId,
     u.paymentAmount,
-    u.paymentOcrVerified ? "Yes" : "No",
+    u.paymentScreenshotUrl ? (u.paymentOcrVerified ? "OCR: Yes" : "OCR: No") : u.paymentTransactionId ? "Online (Cashfree)" : "",
     u.paymentScreenshotUrl ? assetUrl(u.paymentScreenshotUrl) : ""
   ].map(csvEsc);
 }
