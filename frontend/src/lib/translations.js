@@ -177,6 +177,10 @@ export const TRANSLATIONS = {
 
   // Forgot / reset password
   "pay.online": { hi: "ऑनलाइन भुगतान करें", en: "Pay online" },
+  "pay.unavailable": {
+    hi: "ऑनलाइन भुगतान अभी उपलब्ध नहीं है, कृपया थोड़ी देर बाद पुनः प्रयास करें। सहायता के लिए संपर्क करें।",
+    en: "Online payment isn't available right now — please try again in a little while, or contact us for help."
+  },
   "pay.methods": { hi: "UPI (GPay / PhonePe / Paytm), डेबिट/क्रेडिट कार्ड या नेट बैंकिंग से — स्क्रीनशॉट की ज़रूरत नहीं।", en: "UPI (GPay / PhonePe / Paytm), debit/credit card or net banking — no screenshot needed." },
   "pay.starting": { hi: "भुगतान पेज खुल रहा है...", en: "Opening the payment page..." },
   "pay.registerAndPay": { hi: "भुगतान करें और रजिस्टर करें", en: "Pay & Register" },

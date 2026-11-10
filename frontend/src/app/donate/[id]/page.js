@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { QRCodeSVG } from "qrcode.react";
 import { apiFetch, assetUrl, getToken } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
-import PaymentProofUpload from "@/components/PaymentProofUpload";
 import LeafLoader from "@/components/LeafLoader";
 import { gatewayEnabled, payOnline } from "@/lib/cashfree";
 
@@ -14,25 +12,19 @@ const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
 export default function DonateCampaignPage() {
   const { id } = useParams();
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const [campaign, setCampaign] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [cfg, setCfg] = useState(null);
   const [loggedIn, setLoggedIn] = useState(null); // null = not checked yet
 
   const [amount, setAmount] = useState("");
-  const [txn, setTxn] = useState("");
-  const [screenshotUrl, setScreenshotUrl] = useState("");
-  const [ocrVerified, setOcrVerified] = useState(false);
-  const [dup, setDup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [done, setDone] = useState(false);
   const [guestName, setGuestName] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [imageOpen, setImageOpen] = useState(false);
-  const [txnCandidates, setTxnCandidates] = useState([]);
 
   useEffect(() => {
     setLoggedIn(Boolean(getToken()));
@@ -50,43 +42,17 @@ export default function DonateCampaignPage() {
 
   const online = gatewayEnabled(cfg);
 
+  // Paid only through Cashfree (no QR/screenshot); recorded once Cashfree
+  // confirms the payment (/payment/status).
+  const gatewayDown = cfg !== null && !online;
+
   async function submit(e) {
     e.preventDefault();
-    if (online) {
-      if (!(Number(amount) >= 1)) {
-        setErr(t("donate.needAll"));
-        return;
-      }
-      if (!loggedIn && (!guestName.trim() || !guestPhone.trim() || !guestEmail.trim())) {
-        setErr(t("donate.guestNeedAll"));
-        return;
-      }
-      setBusy(true);
-      setErr("");
-      try {
-        // Recorded once Cashfree confirms the payment (/payment/status).
-        if (loggedIn) {
-          await payOnline("/api/pg/orders", { purpose: "campaign", campaignId: id, amount: Number(amount) });
-        } else {
-          await payOnline("/api/pg/orders/guest", {
-            campaignId: id,
-            amount: Number(amount),
-            guestName: guestName.trim(),
-            guestPhone: guestPhone.trim(),
-            guestEmail: guestEmail.trim()
-          });
-        }
-      } catch (e2) {
-        setErr(e2.message || "Failed");
-        setBusy(false);
-      }
+    if (!online) {
+      setErr(t("pay.unavailable"));
       return;
     }
-    if (dup) {
-      setErr(t("register.txnDuplicate"));
-      return;
-    }
-    if (!screenshotUrl || !amount || !txn.trim()) {
+    if (!(Number(amount) >= 1)) {
       setErr(t("donate.needAll"));
       return;
     }
@@ -98,38 +64,18 @@ export default function DonateCampaignPage() {
     setErr("");
     try {
       if (loggedIn) {
-        await apiFetch("/api/payments", {
-          method: "POST",
-          body: JSON.stringify({
-            purpose: "campaign",
-            campaignId: id,
-            screenshotUrl,
-            transactionId: txn.trim(),
-            transactionIdCandidates: txnCandidates,
-            amount: Number(amount),
-            ocrVerified
-          })
-        });
+        await payOnline("/api/pg/orders", { purpose: "campaign", campaignId: id, amount: Number(amount) });
       } else {
-        await apiFetch("/api/payments/guest", {
-          method: "POST",
-          body: JSON.stringify({
-            campaignId: id,
-            screenshotUrl,
-            transactionId: txn.trim(),
-            transactionIdCandidates: txnCandidates,
-            amount: Number(amount),
-            ocrVerified,
-            guestName: guestName.trim(),
-            guestPhone: guestPhone.trim(),
-            guestEmail: guestEmail.trim()
-          })
+        await payOnline("/api/pg/orders/guest", {
+          campaignId: id,
+          amount: Number(amount),
+          guestName: guestName.trim(),
+          guestPhone: guestPhone.trim(),
+          guestEmail: guestEmail.trim()
         });
       }
-      setDone(true);
     } catch (e2) {
       setErr(e2.message || "Failed");
-    } finally {
       setBusy(false);
     }
   }
@@ -164,29 +110,6 @@ export default function DonateCampaignPage() {
   const pct = campaign.targetAmount
     ? Math.min(100, Math.round((campaign.raisedAmount / campaign.targetAmount) * 100))
     : null;
-
-  if (done) {
-    return (
-      <div className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="round-full mx-auto flex h-16 w-16 items-center justify-center bg-green/15 text-green">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M20 6L9 17l-5-5" />
-          </svg>
-        </div>
-        <p className="mt-4 text-xl font-bold text-ink">{t("donate.successTitle")}</p>
-        <p className="mt-2 text-ink/60">{loggedIn ? t("donate.successHint") : t("donate.successHintGuest")}</p>
-        {loggedIn ? (
-          <Link href="/dashboard" className="btn-primary mt-6 inline-block px-6 py-2.5">
-            {t("donate.viewDashboard")}
-          </Link>
-        ) : (
-          <Link href="/" className="btn-primary mt-6 inline-block px-6 py-2.5">
-            {t("donate.backHome")}
-          </Link>
-        )}
-      </div>
-    );
-  }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
@@ -250,31 +173,7 @@ export default function DonateCampaignPage() {
       </div>
 
       {loggedIn !== null && (
-        <div className={`mt-8 grid gap-6 lg:items-start ${online ? "max-w-xl" : "lg:grid-cols-[1fr_1.25fr]"}`}>
-          {!online && (
-            <div className="round-xl border border-ink/10 bg-white p-5 text-center shadow-sm sm:p-6">
-              <h2 className="font-bold text-ink">{t("donate.scanPay")}</h2>
-              <p className="mt-1 text-xs text-ink/50">{t("donate.scanPayHint")}</p>
-              {cfg?.qrImageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={assetUrl(cfg.qrImageUrl)}
-                  alt="Payment QR"
-                  className="round-lg mx-auto mt-4 h-52 w-52 border border-ink/10 bg-white object-contain p-2"
-                />
-              ) : cfg?.upiId ? (
-                <div className="round-lg mx-auto mt-4 inline-block bg-white p-3 shadow-sm ring-1 ring-ink/10">
-                  <QRCodeSVG value={`upi://pay?pa=${cfg.upiId}&pn=${encodeURIComponent(cfg.upiPayeeName || "AEWA")}`} size={168} level="M" />
-                </div>
-              ) : null}
-              {cfg?.upiId && (
-                <div className="round-lg mt-4 flex items-center justify-center gap-1.5 bg-cream/70 px-4 py-2.5 font-mono text-sm font-semibold text-ink">
-                  {cfg.upiId}
-                </div>
-              )}
-            </div>
-          )}
-
+        <div className="mt-8 grid max-w-xl gap-6 lg:items-start">
           <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm sm:p-6">
             <h2 className="font-bold text-ink">{t("donate.formTitle")}</h2>
             {loggedIn === false && (
@@ -314,36 +213,24 @@ export default function DonateCampaignPage() {
                   </div>
                 </>
               )}
-              {online ? (
-                <div>
-                  <label className="label">{t("pay.amount")}</label>
-                  <input
-                    required
-                    type="number"
-                    min="1"
-                    step="1"
-                    inputMode="numeric"
-                    className="input"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                  />
-                  <p className="mt-2 text-xs text-ink/60">{t("pay.methods")}</p>
-                </div>
-              ) : (
-                <PaymentProofUpload
-                  transactionId={txn}
-                  onTransactionIdChange={setTxn}
-                  onIdCandidatesChange={setTxnCandidates}
-                  onScreenshotUploaded={setScreenshotUrl}
-                  onOcrVerifiedChange={setOcrVerified}
-                  onDuplicateChange={setDup}
-                  paidAmount={amount}
-                  onPaidAmountChange={setAmount}
+              <div>
+                <label className="label">{t("pay.amount")}</label>
+                <input
+                  required
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputMode="numeric"
+                  className="input"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
                 />
-              )}
+                <p className="mt-2 text-xs text-ink/60">{t("pay.methods")}</p>
+              </div>
+              {gatewayDown && <p className="round-lg bg-saffron/10 px-3 py-2 text-sm font-semibold text-ink/80">{t("pay.unavailable")}</p>}
               {err && <p className="text-sm font-semibold text-red-600">{err}</p>}
-              <button type="submit" disabled={busy} className="btn-primary w-full py-2.5">
-                {busy ? (online ? t("pay.starting") : t("donate.sending")) : online ? t("pay.online") : t("donate.submit")}
+              <button type="submit" disabled={busy || !online} className="btn-primary w-full py-2.5">
+                {busy ? t("pay.starting") : t("pay.online")}
               </button>
             </form>
           </div>

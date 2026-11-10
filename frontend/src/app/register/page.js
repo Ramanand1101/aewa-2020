@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { apiFetch, setSession } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { getTranslation } from "@/lib/translations";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
 import TypeaheadInput from "@/components/TypeaheadInput";
-import PaymentProofUpload from "@/components/PaymentProofUpload";
 import { gatewayEnabled, payOnline } from "@/lib/cashfree";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
 import { REGISTRATION_OPEN, REGISTRATION_REOPENS_AT } from "@/lib/features";
@@ -164,7 +162,6 @@ function ReopenCountdown({ at }) {
 }
 
 function RegisterForm() {
-  const router = useRouter();
   // This page always renders in English regardless of the site-wide
   // language toggle — t() here is pinned to "en" rather than coming from
   // useLanguage(), so switching the navbar's language elsewhere doesn't
@@ -182,7 +179,6 @@ function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
   // false until the saved draft (if any) has been restored, so the empty
   // first render doesn't overwrite it.
@@ -191,7 +187,10 @@ function RegisterForm() {
   // payment-config: with the online gateway on, the fee is paid on
   // Cashfree's page after the form is checked — no QR or screenshot here.
   const [payCfg, setPayCfg] = useState(null);
+  // Every payment goes through Cashfree; there's no QR/screenshot fallback.
+  // Until payment-config has loaded (payCfg null) the button just waits.
   const online = gatewayEnabled(payCfg);
+  const gatewayDown = payCfg !== null && !online;
 
   useEffect(() => {
     apiFetch("/api/payment-config")
@@ -213,7 +212,7 @@ function RegisterForm() {
   }, []);
 
   useEffect(() => {
-    if (!draftLoaded || success) return;
+    if (!draftLoaded) return;
     const saved = Object.fromEntries(Object.entries(form).filter(([key]) => isDraftField(key)));
     // Nothing typed yet — keep no draft, so the next visit doesn't claim to
     // have restored one.
@@ -226,7 +225,7 @@ function RegisterForm() {
     } catch {
       // storage full or blocked — the form still works, just isn't kept
     }
-  }, [draftLoaded, success, form, postingState, division, stateIsOther, subHeadquarterIsOther]);
+  }, [draftLoaded, form, postingState, division, stateIsOther, subHeadquarterIsOther]);
 
   function startOver() {
     clearDraft();
@@ -356,50 +355,22 @@ function RegisterForm() {
       setError(t("register.passwordMismatch"));
       return;
     }
-    if (online) {
-      if (!form.termsAccepted) {
-        setError(t("register.termsRequired"));
-        return;
-      }
-      setLoading(true);
-      try {
-        // The form is saved with the order on the server; the account is
-        // created once Cashfree confirms the payment (/payment/status).
-        const fields = Object.fromEntries(Object.entries(form).filter(([key]) => !key.startsWith("payment")));
-        await payOnline("/api/pg/orders/registration", fields);
-      } catch (err) {
-        setError(err.message || t("register.defaultError"));
-        setLoading(false);
-      }
-      return;
-    }
-    if (form.paymentTxnDuplicate) {
-      setError(t("register.txnDuplicate"));
-      return;
-    }
-    if (form.paymentAmountTooLow) {
-      setError(t("register.paidAmountTooLowGeneric"));
-      return;
-    }
-    if (!form.paymentScreenshotUrl || !form.paymentTransactionId) {
-      setError(t("register.paymentRequired"));
+    if (!online) {
+      setError(t("pay.unavailable"));
       return;
     }
     if (!form.termsAccepted) {
       setError(t("register.termsRequired"));
       return;
     }
-
     setLoading(true);
     try {
-      const data = await apiFetch("/api/auth/register", { method: "POST", body: JSON.stringify(form) });
-      setSession(data.token, data.user);
-      clearDraft();
-      setSuccess(data.user.membershipId);
-      setTimeout(() => router.push("/dashboard"), 1500);
+      // The form is saved with the order on the server; the account is
+      // created once Cashfree confirms the payment (/payment/status).
+      const fields = Object.fromEntries(Object.entries(form).filter(([key]) => !key.startsWith("payment")));
+      await payOnline("/api/pg/orders/registration", fields);
     } catch (err) {
       setError(err.message || t("register.defaultError"));
-    } finally {
       setLoading(false);
     }
   }
@@ -646,29 +617,7 @@ function RegisterForm() {
           </div>
           {form.userType && (
             <div className="sm:col-span-2">
-              <JoiningFeeInfo
-                langOverride="en"
-                userType={form.userType}
-                screenshotUploaded={Boolean(form.paymentScreenshotUrl)}
-                paymentProvided={Boolean(form.paymentScreenshotUrl && form.paymentTransactionId)}
-              />
-            </div>
-          )}
-          {form.userType && !online && (
-            <div className="sm:col-span-2">
-              <PaymentProofUpload
-                langOverride="en"
-                userType={form.userType}
-                transactionId={form.paymentTransactionId}
-                onTransactionIdChange={(v) => set("paymentTransactionId", v)}
-                onIdCandidatesChange={(v) => set("paymentTransactionIdCandidates", v)}
-                onScreenshotUploaded={(url) => set("paymentScreenshotUrl", url)}
-                onOcrVerifiedChange={(v) => set("paymentOcrVerified", v)}
-                onDuplicateChange={(v) => set("paymentTxnDuplicate", v)}
-                onAmountTooLowChange={(v) => set("paymentAmountTooLow", v)}
-                paidAmount={form.paymentAmount}
-                onPaidAmountChange={(v) => set("paymentAmount", v)}
-              />
+              <JoiningFeeInfo langOverride="en" userType={form.userType} />
             </div>
           )}
         </div>
@@ -690,21 +639,16 @@ function RegisterForm() {
         </label>
 
         {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
-        {success && (
-          <p className="text-sm font-semibold text-green">
-            {t("register.successPrefix")} {success}
-          </p>
-        )}
 
-        {online && <p className="text-center text-xs text-ink/60">{t("pay.registerNote")}</p>}
-        <button type="submit" className="btn-primary w-full" disabled={loading}>
+        {gatewayDown ? (
+          <p className="round-lg bg-saffron/10 px-3 py-2 text-center text-sm font-semibold text-ink/80">{t("pay.unavailable")}</p>
+        ) : (
+          <p className="text-center text-xs text-ink/60">{t("pay.registerNote")}</p>
+        )}
+        <button type="submit" className="btn-primary w-full" disabled={loading || !online}>
           {loading
-            ? online
-              ? t("pay.starting")
-              : t("register.submitting")
-            : online
-              ? `${t("pay.registerAndPay")}${form.userType && payCfg?.joiningFees?.[form.userType] ? ` — ₹${Number(payCfg.joiningFees[form.userType]).toLocaleString("en-IN")}` : ""}`
-              : t("register.submit")}
+            ? t("pay.starting")
+            : `${t("pay.registerAndPay")}${form.userType && payCfg?.joiningFees?.[form.userType] ? ` — ₹${Number(payCfg.joiningFees[form.userType]).toLocaleString("en-IN")}` : ""}`}
         </button>
 
         <p className="text-center text-sm text-ink/60">

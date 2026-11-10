@@ -20,7 +20,7 @@ export default function VyawasthaShulkPage() {
       <h1 className="text-3xl font-bold text-ink">{t("vyawastha.title")}</h1>
       <p className="font-hi mt-3 max-w-2xl text-ink/70">{t("vyawastha.intro")}</p>
 
-      {/* Per-category joining fees with dynamic QR */}
+      {/* Per-category joining fees (paid online) */}
       <div className="mt-8">
         <JoiningFeeInfo showAll />
       </div>

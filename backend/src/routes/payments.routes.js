@@ -4,7 +4,7 @@ const { requireAuth, requireRole, requireAnyPermission } = require("../middlewar
 const { attachDistrictScope } = require("../middleware/districtScope");
 const { withMongoIds } = require("../lib/serialize");
 const { MAX_PAYMENT_AMOUNT } = require("../lib/membership");
-const { purposeLabel, vyawasthaCheck } = require("../lib/paymentRules");
+const { purposeLabel, vyawasthaCheck, requireLegacyQrPayments } = require("../lib/paymentRules");
 const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { sendReceiptEmail, sendAdminAlertEmail } = require("../lib/mailer");
 const { findTxnUsage, formatTxnUsageMessage, normalizeTokens, isPayeeUpiId, NOT_A_TXN_MESSAGE } = require("../lib/txnDuplicate");
@@ -56,7 +56,7 @@ function flagOcrMismatch({ ocrVerified, who, label, amount, transactionId }) {
 // Self: submit a donation/vyawastha payment. Creates its OWN row — never
 // touches User.payment* (that's the whole point; see Payment model comment
 // in schema.prisma for why).
-router.post("/", requireAuth, async (req, res) => {
+router.post("/", requireAuth, requireLegacyQrPayments, async (req, res) => {
   try {
     const { purpose, screenshotUrl, transactionId, transactionIdCandidates, amount, ocrVerified, campaignId, paidOn } = req.body || {};
     if (!SUBMITTABLE_PURPOSES.includes(purpose)) {
@@ -152,7 +152,7 @@ router.post("/", requireAuth, async (req, res) => {
 // name/phone/email are captured on the Payment row itself (guestName/Phone/
 // Email) and a receipt is emailed immediately on submit, same as a logged-in
 // member's campaign donation above.
-router.post("/guest", async (req, res) => {
+router.post("/guest", requireLegacyQrPayments, async (req, res) => {
   try {
     const { campaignId, screenshotUrl, transactionId, transactionIdCandidates, amount, ocrVerified, guestName, guestPhone, guestEmail } =
       req.body || {};

@@ -49,4 +49,22 @@ async function vyawasthaCheck(userId, amount) {
   return { member, fee };
 }
 
-module.exports = { purposeLabel, vyawasthaCheck };
+// The old way to pay — scan AEWA's QR, upload a screenshot + transaction ID
+// for an admin/bank-SMS check — is closed: every payment now goes through
+// Cashfree (routes/gateway.routes.js). These routes refuse new submissions
+// unless LEGACY_QR_PAYMENTS=true is set (kept only as an emergency switch,
+// and for the old flows' tests). Payments already on file are untouched.
+const QR_CLOSED =
+  "QR/स्क्रीनशॉट से भुगतान अब बंद है — कृपया वेबसाइट पर ऑनलाइन भुगतान करें। " +
+  "(Paying by QR + screenshot is closed — please pay online on the website.)";
+
+function legacyQrPaymentsOpen() {
+  return process.env.LEGACY_QR_PAYMENTS === "true";
+}
+
+function requireLegacyQrPayments(_req, res, next) {
+  if (!legacyQrPaymentsOpen()) return res.status(410).json({ error: QR_CLOSED });
+  next();
+}
+
+module.exports = { purposeLabel, vyawasthaCheck, legacyQrPaymentsOpen, requireLegacyQrPayments, QR_CLOSED };

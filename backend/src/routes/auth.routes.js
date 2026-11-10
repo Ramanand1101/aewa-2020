@@ -7,6 +7,7 @@ const { joiningFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
 const { isOwnPaymentScreenshotUrl } = require("../config/storage");
 const { findTxnUsage, formatTxnUsageMessage, isPayeeUpiId, NOT_A_TXN_MESSAGE } = require("../lib/txnDuplicate");
 const { sendPasswordResetEmail } = require("../lib/mailer");
+const { requireLegacyQrPayments } = require("../lib/paymentRules");
 const {
   registrationFormError, pickRegistrationForm, accountExists, createRegisteredMember, userResponse, ACCOUNT_EXISTS, LOCATION_INCLUDE
 } = require("../lib/memberRegistration");
@@ -15,7 +16,8 @@ const { passwordFingerprint } = require("../middleware/auth");
 
 const router = express.Router();
 
-router.post("/register", async (req, res) => {
+// New members register through Cashfree (POST /api/pg/orders/registration).
+router.post("/register", requireLegacyQrPayments, async (req, res) => {
   try {
     const body = req.body || {};
     const { password, userType, paymentScreenshotUrl, paymentTransactionId, paymentTransactionIdCandidates, paymentAmount, paymentOcrVerified } = body;
