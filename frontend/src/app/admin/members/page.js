@@ -289,7 +289,7 @@ function MembersInner() {
                     Approve
                   </button>
                 )}
-                {u.status !== "suspended" && (
+                {u.status !== "suspended" && u._id !== admin?._id && (
                   <button
                     disabled={busyId === u._id}
                     onClick={() => patch(u._id, { status: "suspended" })}
@@ -298,7 +298,7 @@ function MembersInner() {
                     Suspend
                   </button>
                 )}
-                {admin?.role === "super_admin" && (
+                {admin?.role === "super_admin" && u._id !== admin?._id && (
                   <button
                     disabled={busyId === u._id}
                     onClick={() => remove(u._id, u.name)}
@@ -404,7 +404,7 @@ function MembersInner() {
                         Approve
                       </button>
                     )}
-                    {u.status !== "suspended" && (
+                    {u.status !== "suspended" && u._id !== admin?._id && (
                       <button
                         disabled={busyId === u._id}
                         onClick={() => patch(u._id, { status: "suspended" })}
@@ -413,7 +413,7 @@ function MembersInner() {
                         Suspend
                       </button>
                     )}
-                    {admin?.role === "super_admin" && (
+                    {admin?.role === "super_admin" && u._id !== admin?._id && (
                       <button
                         disabled={busyId === u._id}
                         onClick={() => remove(u._id, u.name)}

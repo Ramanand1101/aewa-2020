@@ -283,6 +283,13 @@ router.patch("/:id", requireAuth, attachDistrictScope, async (req, res) => {
   }
 
   const body = mapUserWrite(Object.fromEntries(Object.entries(incoming).filter(([k]) => allowed.includes(k))));
+  // An admin can't suspend or demote their own account — one click would
+  // lock them (possibly the only super admin) out of the admin panel.
+  if (isSelf && isAdmin && ((body.status !== undefined && body.status !== target.status) || (body.role !== undefined && body.role !== target.role))) {
+    return res.status(403).json({
+      error: "आप अपना खुद का स्टेटस या रोल नहीं बदल सकते। (You can't change your own status or role.)"
+    });
+  }
   if (body.status !== undefined && !MEMBER_STATUSES.includes(body.status)) {
     return res.status(400).json({ error: "Invalid status." });
   }
@@ -334,6 +341,9 @@ router.patch("/:id", requireAuth, attachDistrictScope, async (req, res) => {
 
 // super_admin only: hard-delete a member record.
 router.delete("/:id", requireAuth, requireRole("super_admin"), async (req, res) => {
+  if (req.params.id === req.user.id) {
+    return res.status(403).json({ error: "आप अपना खुद का खाता नहीं हटा सकते। (You can't delete your own account.)" });
+  }
   // Payment rows are the financial record (receipt Sr. Nos., amounts,
   // transaction IDs) — they're never deleted along with a member. A member
   // with any payment on file can't be hard-deleted (Payment.userId has no

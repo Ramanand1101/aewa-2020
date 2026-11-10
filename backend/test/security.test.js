@@ -310,3 +310,23 @@ describe("SEC-04 — Kanyadan applications are private", () => {
     assert.equal(r.body.entry.amountSanctioned, null);
   });
 });
+
+describe("an admin can't lock themselves out", () => {
+  test("super admin can't suspend, demote or delete their own account", async () => {
+    const suspend = await call("PATCH", `/api/users/${superAdmin.id}`, { as: superAdmin, body: { status: "suspended" } });
+    const demote = await call("PATCH", `/api/users/${superAdmin.id}`, { as: superAdmin, body: { role: "member" } });
+    const del = await call("DELETE", `/api/users/${superAdmin.id}`, { as: superAdmin });
+    assert.deepEqual([suspend.status, demote.status, del.status], [403, 403, 403]);
+    assert.equal(row(superAdmin.id).status, "active");
+    assert.equal(row(superAdmin.id).role, "super_admin");
+  });
+
+  test("super admin can still edit their own profile, and suspend others", async () => {
+    const own = await call("PATCH", `/api/users/${superAdmin.id}`, { as: superAdmin, body: { phone: "9984365007", status: "active" } });
+    assert.equal(own.status, 200);
+    assert.equal(row(superAdmin.id).phone, "9984365007");
+    const other = await call("PATCH", `/api/users/${member.id}`, { as: superAdmin, body: { status: "suspended" } });
+    assert.equal(other.status, 200);
+    assert.equal(row(member.id).status, "suspended");
+  });
+});
