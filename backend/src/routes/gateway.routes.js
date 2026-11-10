@@ -54,6 +54,16 @@ function notifyUrl() {
   return api.startsWith("https://") ? `${api.replace(/\/+$/, "")}/api/pg/webhook` : undefined;
 }
 
+// The order note becomes the payer's UPI "message", which UPI apps cut off
+// at about 19 characters ("Registration - Category D" showed as
+// "Registration Catego") — so these stay short and put the category in.
+const ORDER_NOTE = {
+  registration: (cat) => `Registration Cat ${cat}`,
+  vyawastha: (cat) => `Vyawastha Cat ${cat}`,
+  donation: () => "AEWA Donation",
+  campaign: () => "Campaign Donation"
+};
+
 // Saves the order, opens it at Cashfree, and answers the browser with what
 // it needs to start checkout.
 async function openOrder(req, res, { purpose, amount, userId = null, campaignId = null, payload = null, customer, note }) {
@@ -97,7 +107,7 @@ router.post("/orders/registration", requireGateway, async (req, res) => {
       amount: fee,
       payload: { form, passwordHash },
       customer: { id: `reg${digits10(form.phone)}`, name: form.name, email: form.email, phone: digits10(form.phone) },
-      note: `Registration - Category ${form.userType}`
+      note: ORDER_NOTE.registration(form.userType)
     });
   } catch (err) {
     console.error("[Gateway] registration order failed:", err);
@@ -122,7 +132,7 @@ async function activeCampaign(campaignId) {
 router.post("/orders", requireGateway, requireAuth, async (req, res) => {
   try {
     const { purpose, amount, campaignId } = req.body || {};
-    const member = await prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, name: true, email: true, phone: true } });
+    const member = await prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, name: true, email: true, phone: true, userType: true } });
     if (!member) return res.status(401).json({ error: "Unauthorized" });
     const customer = { id: member.id, name: member.name, email: member.email, phone: digits10(member.phone) };
 
@@ -130,7 +140,7 @@ router.post("/orders", requireGateway, requireAuth, async (req, res) => {
       const check = await vyawasthaCheck(member.id);
       if (check.error) return res.status(check.status).json({ error: check.error });
       if (!(check.fee > 0)) return res.status(400).json({ error: "व्यवस्था शुल्क तय नहीं है। (No vyawastha fee is set.)" });
-      return openOrder(req, res, { purpose, amount: check.fee, userId: member.id, customer, note: "Vyawastha Shulk Renewal" });
+      return openOrder(req, res, { purpose, amount: check.fee, userId: member.id, customer, note: ORDER_NOTE.vyawastha(member.userType) });
     }
     if (purpose === "donation" || purpose === "campaign") {
       const error = amountError(amount);
@@ -146,7 +156,7 @@ router.post("/orders", requireGateway, requireAuth, async (req, res) => {
         userId: member.id,
         campaignId: campaign?.id || null,
         customer,
-        note: purposeLabel(purpose, campaign).slice(0, 200)
+        note: ORDER_NOTE[purpose]()
       });
     }
     res.status(400).json({ error: "purpose must be one of: vyawastha, donation, campaign" });
@@ -177,7 +187,7 @@ router.post("/orders/guest", requireGateway, async (req, res) => {
       campaignId: campaign.id,
       payload: { guestName: name, guestPhone: phone, guestEmail: email },
       customer: { id: `guest${phone}`, name, email, phone },
-      note: purposeLabel("campaign", campaign).slice(0, 200)
+      note: ORDER_NOTE.campaign()
     });
   } catch (err) {
     console.error("[Gateway] guest order failed:", err);

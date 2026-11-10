@@ -371,6 +371,18 @@ test("in sandbox mode a payment is recorded but marked as test money and not ban
   }
 });
 
+test("the UPI message (order note) names the category and fits in 19 characters", async () => {
+  const { body: reg } = await call("POST", "/api/pg/orders/registration", { body: form({ userType: "D", subHeadquarter: "Sadar" }) });
+  assert.equal(cf.get(reg.orderId).order_note, "Registration Cat D");
+  const member = { id: "u-note", name: "N", email: "n@example.test", phone: "9000000123", userType: "C", role: "member", status: "active", permissions: [], validUntil: new Date(Date.now() - 86400000), createdAt: new Date() };
+  db.user.rows.push({ ...member });
+  db.paymentConfig.rows[0].vyawasthaFees = { C: 51 };
+  const { body: vya } = await call("POST", "/api/pg/orders", { as: member, body: { purpose: "vyawastha" } });
+  assert.equal(cf.get(vya.orderId).order_note, "Vyawastha Cat C");
+  const { body: don } = await call("POST", "/api/pg/orders", { as: member, body: { purpose: "donation", amount: 10 } });
+  for (const id of [reg.orderId, vya.orderId, don.orderId]) assert.ok(cf.get(id).order_note.length <= 19, cf.get(id).order_note);
+});
+
 test("with no Cashfree keys the gateway is off", async () => {
   const saved = process.env.CASHFREE_APP_ID;
   delete process.env.CASHFREE_APP_ID;
