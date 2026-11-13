@@ -14,15 +14,6 @@ const fmtDate = (d) =>
     ? new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, "-")
     : "—";
 
-function Field({ label, value, accent }) {
-  return (
-    <p className="mt-1.5 text-sm">
-      <span className="text-ink/55">{label}: </span>
-      <span className={accent ? "font-bold text-green" : "font-semibold text-ink break-anywhere"}>{value}</span>
-    </p>
-  );
-}
-
 export default function DashSahyogPage() {
   const { t } = useLanguage();
   const { user } = useMember();
@@ -80,63 +71,79 @@ export default function DashSahyogPage() {
             </div>
           </div>
 
-          {/* Every contribution, each with its own receipt */}
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            {payments.map((p, i) => {
-              const isCampaign = p.purpose === "campaign";
-              const typeLabel = isCampaign
-                ? p.campaign?.title || t("dash.sahyog.campaignDonation")
-                : t("dash.sahyog.generalDonation");
-              return (
-                <div key={p._id} className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">
-                      #{payments.length - i}
-                    </span>
-                    <span
-                      className={`round-full inline-block px-2.5 py-0.5 text-xs font-bold ${
-                        isCampaign ? "bg-navy/10 text-navy" : "bg-green/10 text-green"
-                      }`}
-                    >
-                      {typeLabel}
-                    </span>
-                  </div>
-                  <p className="font-hi mt-2 text-base font-bold text-ink">
-                    {user.name} <span className="text-ink/40">· {user.membershipId}</span>
-                  </p>
-                  <Field label={t("dash.sahyog.donatedOn")} value={fmtDate(p.createdAt)} />
-                  {p.srNo != null && <Field label={t("dash.sahyog.srNoLabel")} value={p.srNo} />}
-                  {p.transactionId && <Field label={t("dash.sahyog.txnId")} value={p.transactionId} />}
-                  <Field label={t("dash.sahyog.amount")} value={inr(p.amount)} accent />
-                  <span
-                    className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
-                      p.bankVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
-                    }`}
-                  >
-                    {p.bankVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending")}
-                  </span>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <button
-                      disabled={busyId === p._id}
-                      onClick={() => downloadReceipt(p)}
-                      className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
-                    >
-                      {t("dash.sahyog.downloadReceipt")}
-                    </button>
-                    {p.screenshotUrl && (
-                      <a
-                        href={assetUrl(p.screenshotUrl)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="round-lg border border-green px-4 py-2 text-xs font-bold text-green transition hover:bg-green hover:text-white"
-                      >
-                        {t("dash.sahyog.viewScreenshot")} →
-                      </a>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+          {/* Every contribution, each with its own receipt — as a table,
+              horizontally scrollable on narrow phones. */}
+          <div className="round-xl mt-5 overflow-x-auto border border-ink/10 bg-white shadow-sm">
+            <table className="w-full min-w-[720px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-ink/10 bg-mist/40 text-xs font-semibold uppercase tracking-wide text-ink/55">
+                  <th className="px-4 py-3">#</th>
+                  <th className="px-4 py-3">{t("dash.sahyog.type")}</th>
+                  <th className="px-4 py-3">{t("dash.sahyog.donatedOn")}</th>
+                  <th className="px-4 py-3">{t("dash.sahyog.srNoLabel")}</th>
+                  <th className="px-4 py-3">{t("dash.sahyog.txnId")}</th>
+                  <th className="px-4 py-3 text-right">{t("dash.sahyog.amount")}</th>
+                  <th className="px-4 py-3">{t("dash.sahyog.status")}</th>
+                  <th className="px-4 py-3 text-right">{t("dash.sahyog.downloadReceipt")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.map((p, i) => {
+                  const isCampaign = p.purpose === "campaign";
+                  const typeLabel = isCampaign
+                    ? p.campaign?.title || t("dash.sahyog.campaignDonation")
+                    : t("dash.sahyog.generalDonation");
+                  return (
+                    <tr key={p._id} className="border-b border-ink/5 last:border-0 hover:bg-mist/20">
+                      <td className="px-4 py-3 font-bold text-saffron">#{payments.length - i}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`round-full inline-block px-2.5 py-0.5 text-xs font-bold ${
+                            isCampaign ? "bg-navy/10 text-navy" : "bg-green/10 text-green"
+                          }`}
+                        >
+                          {typeLabel}
+                        </span>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 text-ink/80">{fmtDate(p.createdAt)}</td>
+                      <td className="px-4 py-3 font-semibold text-ink/80">{p.srNo ?? "—"}</td>
+                      <td className="break-anywhere px-4 py-3 text-ink/70">{p.transactionId || "—"}</td>
+                      <td className="whitespace-nowrap px-4 py-3 text-right font-bold text-green">{inr(p.amount)}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`round-full inline-block whitespace-nowrap px-2.5 py-0.5 text-xs font-bold ${
+                            p.bankVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
+                          }`}
+                        >
+                          {p.bankVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending")}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            disabled={busyId === p._id}
+                            onClick={() => downloadReceipt(p)}
+                            className="round-lg whitespace-nowrap bg-green px-3 py-1.5 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+                          >
+                            {t("dash.sahyog.downloadReceipt")}
+                          </button>
+                          {p.screenshotUrl && (
+                            <a
+                              href={assetUrl(p.screenshotUrl)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="round-lg whitespace-nowrap border border-green px-3 py-1.5 text-xs font-bold text-green transition hover:bg-green hover:text-white"
+                            >
+                              {t("dash.sahyog.viewScreenshot")}
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </>
       )}
