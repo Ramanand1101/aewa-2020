@@ -468,6 +468,12 @@ export const TRANSLATIONS = {
   "dash.sahyog.verified": { hi: "सत्यापित", en: "Verified" },
   "dash.sahyog.none": { hi: "अभी तक आपने कोई सहयोग नहीं दिया है।", en: "You have not given any sahyog yet." },
   "dash.sahyog.uploadCta": { hi: "सहयोग अपलोड करें", en: "Upload sahyog" },
+  "dash.sahyog.totalGiven": { hi: "कुल दिया गया सहयोग", en: "Total sahyog given" },
+  "dash.sahyog.countLabel": { hi: "कुल योगदान", en: "Contributions" },
+  "dash.sahyog.type": { hi: "प्रकार", en: "Type" },
+  "dash.sahyog.generalDonation": { hi: "सामान्य दान", en: "General Donation" },
+  "dash.sahyog.campaignDonation": { hi: "अभियान सहयोग", en: "Campaign Sahyog" },
+  "dash.sahyog.srNoLabel": { hi: "रसीद क्र.", en: "Receipt No." },
 
   "dash.kanyadan.daughter": { hi: "बेटी / बहन का नाम", en: "Daughter / Sister Name" },
   "dash.kanyadan.marriageDate": { hi: "विवाह की तिथि", en: "Marriage Date" },

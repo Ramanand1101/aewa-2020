@@ -240,8 +240,18 @@ router.post("/guest", requireLegacyQrPayments, async (req, res) => {
 router.get("/mine", requireAuth, async (req, res) => {
   const { purpose } = req.query;
   const where = { userId: req.user.id };
-  if (purpose) where.purpose = purpose;
-  const payments = await prisma.payment.findMany({ where, orderBy: { createdAt: "desc" } });
+  // `purpose` may be one value ("donation") or a comma list ("donation,campaign")
+  // so the Sahyog page can pull every kind of donation in one call.
+  if (purpose) {
+    const list = String(purpose).split(",").map((p) => p.trim()).filter(Boolean);
+    where.purpose = list.length > 1 ? { in: list } : list[0];
+  }
+  const payments = await prisma.payment.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    // Campaign title so a campaign (Sahyog) donation can name its cause.
+    include: { campaign: { select: { title: true } } }
+  });
   res.json({ payments: withMongoIds(payments) });
 });
 

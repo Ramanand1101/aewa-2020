@@ -26,30 +26,37 @@ function Field({ label, value, accent }) {
 export default function DashSahyogPage() {
   const { t } = useLanguage();
   const { user } = useMember();
-  const [payment, setPayment] = useState(null); // most recent donation payment, or undefined once loaded-and-empty
-  const [loaded, setLoaded] = useState(false);
+  const [payments, setPayments] = useState(null); // array once loaded
+  const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
     if (!user) return;
-    apiFetch("/api/payments/mine?purpose=donation")
-      .then((d) => setPayment(d.payments?.[0] || null))
-      .catch(() => setPayment(null))
-      .finally(() => setLoaded(true));
+    // Every kind of daan this member has ever given — general donations and
+    // campaign (Sahyog) contributions alike — newest first.
+    apiFetch("/api/payments/mine?purpose=donation,campaign")
+      .then((d) => setPayments(d.payments || []))
+      .catch(() => setPayments([]));
   }, [user]);
 
-  if (!user || !loaded) return <LeafLoader />;
+  if (!user || payments === null) return <LeafLoader />;
 
-  const hasPayment = Boolean(payment);
-  const donatedOn = fmtDate(payment?.createdAt);
-  // Bank-confirmed only — the OCR flag is the payer's own device's guess.
-  const statusText = payment?.bankVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending");
+  const total = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+  async function downloadReceipt(p) {
+    setBusyId(p._id);
+    try {
+      await openDonationReceipt(user, p.amount, fmtDate(p.createdAt), p.srNo);
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <div>
       <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.viewSahyog")}</h1>
       <p className="font-hi mt-1 text-sm text-ink/60">{t("dash.sahyog.intro")}</p>
 
-      {!hasPayment ? (
+      {payments.length === 0 ? (
         <div className="round-xl mt-6 border border-ink/10 bg-white p-6 text-center shadow-sm">
           <p className="font-hi text-sm text-ink/60">{t("dash.sahyog.none")}</p>
           <Link
@@ -60,43 +67,78 @@ export default function DashSahyogPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <div className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
-            <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">#1</span>
-            <p className="font-hi mt-2 text-base font-bold text-ink">
-              {user.name} <span className="text-ink/40">· {user.membershipId}</span>
-            </p>
-            <p className="mt-0.5 text-xs font-semibold text-ink/50">{t("dash.sahyog.vyawasthaCard")}</p>
-            <Field label={t("dash.sahyog.donatedOn")} value={donatedOn} />
-            {payment.transactionId && <Field label={t("dash.sahyog.txnId")} value={payment.transactionId} />}
-            <Field label={t("dash.sahyog.amount")} value={inr(payment.amount)} accent />
-            <span
-              className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
-                payment.bankVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
-              }`}
-            >
-              {statusText}
-            </span>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                onClick={() => openDonationReceipt(user, payment.amount, donatedOn, payment.srNo)}
-                className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110"
-              >
-                {t("dash.sahyog.downloadReceipt")}
-              </button>
-              {payment.screenshotUrl && (
-                <a
-                  href={assetUrl(payment.screenshotUrl)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="round-lg border border-green px-4 py-2 text-xs font-bold text-green transition hover:bg-green hover:text-white"
-                >
-                  {t("dash.sahyog.viewScreenshot")} →
-                </a>
-              )}
+        <>
+          {/* Lifetime summary */}
+          <div className="round-xl mt-6 flex flex-wrap items-center justify-between gap-4 border border-green/20 bg-green/5 p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{t("dash.sahyog.totalGiven")}</p>
+              <p className="mt-1 text-3xl font-extrabold text-green">{inr(total)}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{t("dash.sahyog.countLabel")}</p>
+              <p className="mt-1 text-3xl font-extrabold text-ink">{payments.length}</p>
             </div>
           </div>
-        </div>
+
+          {/* Every contribution, each with its own receipt */}
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            {payments.map((p, i) => {
+              const isCampaign = p.purpose === "campaign";
+              const typeLabel = isCampaign
+                ? p.campaign?.title || t("dash.sahyog.campaignDonation")
+                : t("dash.sahyog.generalDonation");
+              return (
+                <div key={p._id} className="round-xl border border-ink/10 bg-white p-5 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="round-full inline-block bg-saffron/15 px-2.5 py-0.5 text-xs font-bold text-saffron">
+                      #{payments.length - i}
+                    </span>
+                    <span
+                      className={`round-full inline-block px-2.5 py-0.5 text-xs font-bold ${
+                        isCampaign ? "bg-navy/10 text-navy" : "bg-green/10 text-green"
+                      }`}
+                    >
+                      {typeLabel}
+                    </span>
+                  </div>
+                  <p className="font-hi mt-2 text-base font-bold text-ink">
+                    {user.name} <span className="text-ink/40">· {user.membershipId}</span>
+                  </p>
+                  <Field label={t("dash.sahyog.donatedOn")} value={fmtDate(p.createdAt)} />
+                  {p.srNo != null && <Field label={t("dash.sahyog.srNoLabel")} value={p.srNo} />}
+                  {p.transactionId && <Field label={t("dash.sahyog.txnId")} value={p.transactionId} />}
+                  <Field label={t("dash.sahyog.amount")} value={inr(p.amount)} accent />
+                  <span
+                    className={`round-full mt-2 inline-block px-2.5 py-0.5 text-xs font-bold ${
+                      p.bankVerified ? "bg-green/15 text-green" : "bg-navy/10 text-ink/60"
+                    }`}
+                  >
+                    {p.bankVerified ? t("dash.sahyog.verified") : t("dash.sahyog.pending")}
+                  </span>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      disabled={busyId === p._id}
+                      onClick={() => downloadReceipt(p)}
+                      className="round-lg bg-green px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50"
+                    >
+                      {t("dash.sahyog.downloadReceipt")}
+                    </button>
+                    {p.screenshotUrl && (
+                      <a
+                        href={assetUrl(p.screenshotUrl)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="round-lg border border-green px-4 py-2 text-xs font-bold text-green transition hover:bg-green hover:text-white"
+                      >
+                        {t("dash.sahyog.viewScreenshot")} →
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );
