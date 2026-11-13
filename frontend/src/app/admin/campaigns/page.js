@@ -2,20 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
+import { imageFileToDataUrl } from "@/lib/imageFile";
 import { Badge, PageHeading, btn } from "@/components/admin/ui";
 import { useAdminUser } from "../layout";
 import LeafLoader from "@/components/LeafLoader";
 
 const BLANK = { title: "", description: "", targetAmount: "" };
 
-function fileToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
+// Shrunk to at most 1600px before upload (see lib/imageFile.js).
+const fileToDataUrl = (file) => imageFileToDataUrl(file, 1600);
 
 const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "");

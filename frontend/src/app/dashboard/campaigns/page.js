@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
-import { apiFetch, assetUrl } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import RemoteImage from "@/components/RemoteImage";
 import LeafLoader from "@/components/LeafLoader";
 
 export default function DashboardCampaignsPage() {
@@ -33,8 +34,7 @@ export default function DashboardCampaignsPage() {
             return (
               <div key={c._id} className="round-xl w-full max-w-sm overflow-hidden border border-ink/10 bg-white shadow-sm">
                 {c.imageUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={assetUrl(c.imageUrl)} alt="" className="h-40 w-full object-cover" />
+                  <RemoteImage src={c.imageUrl} width={640} className="h-40 w-full object-cover" />
                 )}
                 <div className="p-5">
                   <p className="font-bold text-ink">{c.title}</p>

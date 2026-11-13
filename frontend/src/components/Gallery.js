@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiFetch, assetUrl } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import RemoteImage from "@/components/RemoteImage";
 import { useLanguage } from "@/lib/LanguageContext";
 
 const FILTERS = [
@@ -78,11 +79,10 @@ export default function Gallery() {
             onClick={() => setActive(it)}
             className="group round-lg relative overflow-hidden bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lifted"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={assetUrl(it.imageUrl)}
+            <RemoteImage
+              src={it.imageUrl}
+              width={500}
               alt={it.title || "Gallery image"}
-              loading="lazy"
               className="aspect-[4/5] w-full object-cover transition duration-300 group-hover:scale-[1.03]"
             />
             {(it.title || it.publication) && (
@@ -118,8 +118,13 @@ export default function Gallery() {
           onClick={() => setActive(null)}
         >
           <div className="max-h-[90vh] max-w-4xl overflow-auto rounded-xl bg-white p-3" onClick={(e) => e.stopPropagation()}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={assetUrl(active.imageUrl)} alt={active.title || "Gallery image"} className="mx-auto max-h-[75vh] w-auto rounded-lg" />
+            <RemoteImage
+              src={active.imageUrl}
+              width={1600}
+              loading="eager"
+              alt={active.title || "Gallery image"}
+              className="mx-auto max-h-[75vh] w-auto rounded-lg"
+            />
             <div className="flex items-start justify-between gap-4 px-1 pt-3">
               <div>
                 {active.title && <p className="font-semibold text-ink">{active.title}</p>}

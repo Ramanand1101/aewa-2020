@@ -2,17 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
+import { imageFileToDataUrl } from "@/lib/imageFile";
 import { PageHeading, btn } from "@/components/admin/ui";
 import LeafLoader from "@/components/LeafLoader";
 
-function fileToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
+// Shrunk to at most 1920px before upload (see lib/imageFile.js).
+const fileToDataUrl = (file) => imageFileToDataUrl(file, 1920);
 
 // Shared multi-image upload + manage grid for one SiteSlide `section`.
 function SlideManager({ section, title, hint, aspect }) {

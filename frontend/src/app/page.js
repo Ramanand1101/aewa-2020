@@ -12,7 +12,8 @@ import BrushEdge from "@/components/BrushEdge";
 import IndiaMap, { stateIdsFromNames } from "@/components/IndiaMap";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useEffect, useState } from "react";
-import { apiFetch, assetUrl } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import RemoteImage from "@/components/RemoteImage";
 import { KANYADAN_ENABLED } from "@/lib/features";
 
 const HERO_FEATURE_ICONS = {
@@ -260,8 +261,7 @@ export default function HomePage() {
                 return (
                   <div key={c._id} className="round-2xl flex max-w-sm flex-col overflow-hidden bg-white shadow-card">
                     {c.imageUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(c.imageUrl)} alt="" className="h-40 w-full bg-mist object-contain" />
+                      <RemoteImage src={c.imageUrl} width={640} className="h-40 w-full bg-mist object-contain" />
                     )}
                     <div className="flex flex-1 flex-col p-5">
                       <h3 className="font-serif text-lg font-bold text-ink">{c.title}</h3>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { assetUrl } from "@/lib/api";
+import RemoteImage from "@/components/RemoteImage";
 import { useLanguage } from "@/lib/LanguageContext";
 
 // One official's card: photo, name, designation, Call / WhatsApp.
@@ -10,8 +10,7 @@ function OfficialCard({ o, className = "" }) {
   return (
     <div data-card className={`round-xl overflow-hidden border border-ink/10 bg-white shadow-sm ${className}`}>
       {o.photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={assetUrl(o.photoUrl)} alt="" className="aspect-[4/5] w-full object-cover object-top" />
+        <RemoteImage src={o.photoUrl} width={400} className="aspect-[4/5] w-full object-cover object-top" />
       ) : (
         <div className="flex aspect-[4/5] w-full items-center justify-center bg-navy/10 text-3xl font-bold text-ink/40">
           {o.name.charAt(0).toUpperCase()}

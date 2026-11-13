@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch, assetUrl } from "@/lib/api";
+import { imageFileToDataUrl } from "@/lib/imageFile";
 import { PageHeading, btn } from "@/components/admin/ui";
 import CustomSelect from "@/components/CustomSelect";
 import TypeaheadInput from "@/components/TypeaheadInput";
@@ -10,14 +11,8 @@ import LeafLoader from "@/components/LeafLoader";
 
 const BLANK = { name: "", designation: "", phone: "", whatsapp: "", email: "", state: "", division: "", districtId: "", categoryId: "" };
 
-function fileToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
+// Shrunk to at most 1000px before upload (see lib/imageFile.js).
+const fileToDataUrl = (file) => imageFileToDataUrl(file, 1000);
 
 // CSV import/export — same shape used elsewhere in admin (e.g. Sahyog).
 // Photos can't travel in a CSV; those stay a per-official edit after import.

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/LanguageContext";
-import { apiFetch, assetUrl } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import RemoteImage from "@/components/RemoteImage";
 import CustomSelect from "@/components/CustomSelect";
 import TypeaheadInput from "@/components/TypeaheadInput";
 import LeafLoader from "@/components/LeafLoader";
@@ -77,8 +78,7 @@ export default function OfficialsPage() {
   const renderCard = (o) => (
     <div key={o._id} className="round-xl overflow-hidden border border-ink/10 bg-white shadow-sm">
       {o.photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={assetUrl(o.photoUrl)} alt="" className="aspect-[4/5] w-full object-cover object-top" />
+        <RemoteImage src={o.photoUrl} width={480} className="aspect-[4/5] w-full object-cover object-top" />
       ) : (
         <div className="flex aspect-[4/5] w-full items-center justify-center bg-navy/10 text-5xl font-bold text-ink/40">
           {o.name.charAt(0).toUpperCase()}

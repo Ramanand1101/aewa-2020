@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { apiFetch, assetUrl } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
+import RemoteImage from "@/components/RemoteImage";
 import { btn } from "@/components/admin/ui";
 
 const STATE_LEVEL = "__state__";
@@ -193,8 +194,7 @@ export default function DivisionOrder() {
                     }`}
                   >
                     {o.photoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={assetUrl(o.photoUrl)} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                      <RemoteImage src={o.photoUrl} width={96} className="h-9 w-9 shrink-0 rounded-full object-cover" />
                     ) : (
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy/10 text-xs font-bold text-ink/40">
                         {o.name.charAt(0).toUpperCase()}

@@ -3,27 +3,19 @@
 import { useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { useLanguage } from "@/lib/LanguageContext";
+import { imageFileToDataUrl } from "@/lib/imageFile";
 
 export default function ProfilePhotoUpload({ userId, currentUrl, onUploaded }) {
   const { t } = useLanguage();
   const [preview, setPreview] = useState(currentUrl);
   const [status, setStatus] = useState(null);
 
-  function fileToDataUrl(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
   async function handleChange(e) {
     const file = e.target.files?.[0];
     if (!file) return;
     setStatus("uploading");
     try {
-      const fileDataUrl = await fileToDataUrl(file);
+      const fileDataUrl = await imageFileToDataUrl(file, 800);
       const uploaded = await apiFetch("/api/upload", {
         method: "POST",
         body: JSON.stringify({ fileDataUrl, folder: "nsct/users" })

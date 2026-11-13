@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { apiFetch, assetUrl, getToken } from "@/lib/api";
+import { apiFetch, getToken } from "@/lib/api";
+import RemoteImage from "@/components/RemoteImage";
 import { useLanguage } from "@/lib/LanguageContext";
 import LeafLoader from "@/components/LeafLoader";
 import { gatewayEnabled, payOnline } from "@/lib/cashfree";
@@ -120,10 +121,10 @@ export default function DonateCampaignPage() {
           className="mb-6 block w-full cursor-zoom-in"
           aria-label={t("donate.viewFullImage")}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={assetUrl(campaign.imageUrl)}
-            alt=""
+          <RemoteImage
+            src={campaign.imageUrl}
+            width={1000}
+            loading="eager"
             className="h-56 w-full rounded-xl bg-mist object-contain sm:h-72"
           />
         </button>
@@ -135,8 +136,7 @@ export default function DonateCampaignPage() {
           onClick={() => setImageOpen(false)}
         >
           <div className="max-h-[90vh] max-w-4xl overflow-auto rounded-xl bg-white p-3" onClick={(e) => e.stopPropagation()}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={assetUrl(campaign.imageUrl)} alt="" className="mx-auto max-h-[80vh] w-auto rounded-lg" />
+            <RemoteImage src={campaign.imageUrl} width={1600} loading="eager" className="mx-auto max-h-[80vh] w-auto rounded-lg" />
             <div className="flex justify-end pt-3">
               <button
                 onClick={() => setImageOpen(false)}

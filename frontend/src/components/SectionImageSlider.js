@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiFetch, assetUrl } from "@/lib/api";
+import { apiFetch, thumbUrl } from "@/lib/api";
 
 const AUTO_ADVANCE_MS = 5000;
 
@@ -54,7 +54,8 @@ export default function SectionImageSlider({ section, fallback, alt = "", fill =
     // eslint-disable-next-line @next/next/no-img-element
     <img
       key={s._id || s.imageUrl}
-      src={s._id ? assetUrl(s.imageUrl) : s.imageUrl}
+      src={s._id ? thumbUrl(s.imageUrl, 1280) : s.imageUrl}
+      decoding="async"
       alt={s.alt || alt}
       className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
       style={{ opacity: i === index ? 1 : 0 }}

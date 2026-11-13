@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
+import { imageFileToDataUrl } from "@/lib/imageFile";
 import { Badge, PageHeading, Toolbar, SelectField, btn } from "@/components/admin/ui";
 import LeafLoader from "@/components/LeafLoader";
 
@@ -14,14 +15,8 @@ const CATEGORIES = [
 
 const BLANK = { title: "", category: "news_cutting", publication: "", publishedDate: "", order: 0 };
 
-function fileToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
+// Shrunk to at most 2000px before upload (see lib/imageFile.js).
+const fileToDataUrl = (file) => imageFileToDataUrl(file, 2000);
 
 export default function AdminGalleryPage() {
   const [items, setItems] = useState([]);

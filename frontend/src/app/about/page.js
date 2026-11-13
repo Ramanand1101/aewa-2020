@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
-import { apiFetch, assetUrl } from "@/lib/api";
+import { apiFetch, thumbUrl } from "@/lib/api";
 import { KANYADAN_ENABLED } from "@/lib/features";
 
 const ICONS = {
@@ -229,7 +229,7 @@ export default function AboutPage() {
         const items = d.items || [];
         setGlimpses(
           items.length
-            ? items.map((it) => ({ src: assetUrl(it.imageUrl), cap: it.title || it.publication || "" }))
+            ? items.map((it) => ({ src: thumbUrl(it.imageUrl, 400), cap: it.title || it.publication || "" }))
             : FALLBACK_GLIMPSES
         );
       })
@@ -270,7 +270,7 @@ export default function AboutPage() {
               {slide ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={slide._id ? assetUrl(slide.imageUrl) : slide.imageUrl}
+                  src={slide._id ? thumbUrl(slide.imageUrl, 640) : slide.imageUrl}
                   alt=""
                   className="h-full w-full object-cover"
                 />

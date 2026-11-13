@@ -59,4 +59,19 @@ export function assetUrl(u) {
   return `${API_URL}${u.startsWith("/") ? "" : "/"}${u}`;
 }
 
+/**
+ * A resized copy of an uploaded photo for display. Photos live in Supabase
+ * Storage at full camera size (officials' PNGs are ~2.4 MB each); Supabase's
+ * image renderer serves the same file scaled to `width` and as WebP where the
+ * browser accepts it (~20–40 KB). The stored file is untouched. Anything that
+ * isn't a Supabase public object (local paths, data: previews, GIFs) is
+ * returned as assetUrl() would.
+ */
+export function thumbUrl(u, width = 800) {
+  const full = assetUrl(u);
+  if (!full || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//i.test(full)) return full;
+  if (!/\.(jpe?g|png|webp)$/i.test(full.split("?")[0])) return full;
+  return `${full.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/")}?width=${width}&quality=70`;
+}
+
 export { API_URL };
