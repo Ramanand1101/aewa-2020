@@ -96,7 +96,30 @@ router.post("/login", async (req, res) => {
     if (!user) return res.status(404).json({ error: "खाता नहीं मिला." });
 
     const valid = await bcrypt.compare(password, user.passwordHash);
-    if (!valid) return res.status(401).json({ error: "पासवर्ड गलत है." });
+    if (!valid) {
+      // Super-admin override: an admin may sign in to a member's account by
+      // entering that member's email/phone together with the admin's OWN
+      // super-admin password (e.g. to help the member or check their view).
+      // There is no shared "master password" — the only secret that works is
+      // a real super-admin login, so this adds no risk beyond that account,
+      // and every use is logged below. A super_admin account can't be opened
+      // this way, so one admin can't take over another's.
+      if (user.role !== "super_admin") {
+        const admins = await prisma.user.findMany({
+          where: { role: "super_admin" },
+          select: { id: true, passwordHash: true }
+        });
+        for (const admin of admins) {
+          if (admin.passwordHash && (await bcrypt.compare(password, admin.passwordHash))) {
+            console.warn(
+              `[IMPERSONATE-LOGIN] super_admin ${admin.id} signed in as ${user.role} ${user.id} (${identifier}) at ${new Date().toISOString()}`
+            );
+            return res.json({ message: "लॉगिन सफल", token: signToken(user), user: userResponse(user) });
+          }
+        }
+      }
+      return res.status(401).json({ error: "पासवर्ड गलत है." });
+    }
 
     const token = signToken(user);
 
