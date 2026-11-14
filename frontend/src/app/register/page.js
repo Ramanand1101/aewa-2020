@@ -417,7 +417,16 @@ function RegisterForm() {
           </div>
           <div>
             <label className="label">{t("register.dob")}</label>
-            <input required type="date" className="input" value={form.dob} onChange={(e) => set("dob", e.target.value)} />
+            {/* Must be 18+: the picker won't allow a date newer than 18 years
+                ago (the server enforces this too). */}
+            <input
+              required
+              type="date"
+              max={new Date(new Date().setFullYear(new Date().getFullYear() - 18)).toISOString().slice(0, 10)}
+              className="input"
+              value={form.dob}
+              onChange={(e) => set("dob", e.target.value)}
+            />
           </div>
 
           <div>

@@ -54,6 +54,22 @@ function userResponse(user) {
   });
 }
 
+// A member must be an adult. Returns an error message for a missing/invalid,
+// future, or under-18 date of birth, else null. The exact age (accounting for
+// whether this year's birthday has passed) is what's checked, not just the year.
+const MIN_AGE = 18;
+function dobAgeError(dob) {
+  const d = new Date(dob);
+  if (isNaN(d.getTime())) return "कृपया सही जन्मतिथि चुनें (Please enter a valid date of birth).";
+  const today = new Date();
+  if (d > today) return "जन्मतिथि भविष्य की नहीं हो सकती (Date of birth can't be in the future).";
+  let age = today.getFullYear() - d.getFullYear();
+  const m = today.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+  if (age < MIN_AGE) return `सदस्य की आयु कम से कम ${MIN_AGE} वर्ष होनी चाहिए (You must be at least ${MIN_AGE} years old to register).`;
+  return null;
+}
+
 // The sign-up form's own fields (no payment ones). Returns an error message,
 // or null when the form is acceptable.
 function registrationFormError(body) {
@@ -73,6 +89,8 @@ function registrationFormError(body) {
   if (!/^\d{10}$/.test(phone)) return "मोबाइल नंबर 10 अंकों का होना चाहिए.";
   if (!/^\d{10}$/.test(nomineeMobile)) return "नॉमिनी का मोबाइल नंबर 10 अंकों का होना चाहिए.";
   if (!/^\d{6}$/.test(pincode)) return "पिनकोड 6 अंकों का होना चाहिए.";
+  const ageError = dobAgeError(body.dob);
+  if (ageError) return ageError;
   if (String(password).length < 6) return "पासवर्ड कम से कम 6 अक्षर का होना चाहिए.";
   if (password !== confirmPassword) return "पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते.";
   return null;

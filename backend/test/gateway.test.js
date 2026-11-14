@@ -79,6 +79,15 @@ describe("registration paid online", () => {
     assert.equal(db.gatewayOrder.rows.length, 0);
   });
 
+  test("someone under 18 is refused before any order is opened", async () => {
+    const tenYearsAgo = new Date();
+    tenYearsAgo.setFullYear(tenYearsAgo.getFullYear() - 10);
+    const r = await call("POST", "/api/pg/orders/registration", { body: form({ dob: tenYearsAgo.toISOString().slice(0, 10) }) });
+    assert.equal(r.status, 400);
+    assert.match(r.body.error, /18/);
+    assert.equal(db.gatewayOrder.rows.length, 0);
+  });
+
   test("an email/phone/PAN already registered is refused before paying", async () => {
     const f = form();
     db.user.rows.push({ id: "u-old", email: f.email, phone: "9999999999", pan: "ZZZZZ9999Z" });
