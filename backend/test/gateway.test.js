@@ -92,7 +92,8 @@ describe("registration paid online", () => {
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.amount, 2099);
     assert.equal(cf.get(r.body.orderId).order_amount, 2099);
-    assert.equal(r.body.paymentSessionId, `session_${r.body.orderId}`);
+    assert.equal(r.body.provider, "cashfree");
+    assert.equal(r.body.checkout.paymentSessionId, `session_${r.body.orderId}`);
     assert.equal(cf.get(r.body.orderId).order_meta.return_url, `https://site.example.test/payment/status?order_id=${r.body.orderId}`);
     // The password is kept only as a hash until the account exists.
     const saved = db.gatewayOrder.rows[0];

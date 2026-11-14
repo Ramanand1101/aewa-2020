@@ -3,7 +3,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const prisma = require("../prisma");
 const { requireAuth, signToken } = require("../middleware/auth");
-const cashfree = require("../lib/cashfree");
+const gw = require("../lib/paymentGateway");
 const { createOriginCheck, PRODUCTION_FRONTEND } = require("../config/cors");
 const { joiningFeeFor, nextExpiryDate, isRenewalEligible, vyawasthaFeeFor, MAX_PAYMENT_AMOUNT } = require("../lib/membership");
 const { purposeLabel, vyawasthaCheck } = require("../lib/paymentRules");
@@ -81,20 +81,25 @@ async function openOrder(req, res, { purpose, amount, userId = null, campaignId 
   await prisma.gatewayOrder.create({
     data: { id, purpose, amount, userId, campaignId, payload, secretHash: sha256(secret) }
   });
-  let cf;
+  let opened;
   try {
-    cf = await cashfree.createOrder({ orderId: id, amount, customer, returnUrl: returnUrl(req, id), notifyUrl: notifyUrl(), note });
+    opened = await gw.createOrder({ orderId: id, amount, customer, returnUrl: returnUrl(req, id), notifyUrl: notifyUrl(), note });
   } catch (err) {
     console.error("[Gateway] create order failed:", err.message);
     await prisma.gatewayOrder.update({ where: { id }, data: { status: "failed", error: err.message } }).catch(() => {});
     return res.status(502).json({ error: "भुगतान शुरू नहीं हो सका, कृपया पुनः प्रयास करें। (Could not start the payment, please try again.)" });
   }
-  console.log(`[Gateway] order ${id} created (${purpose}, ₹${amount})`);
-  res.json({ orderId: id, paymentSessionId: cf.payment_session_id, mode: cashfree.mode(), secret, amount });
+  // Remember which gateway opened this order (and its id there), kept inside
+  // the payload so switching PAYMENT_GATEWAY never strands an open order.
+  await prisma.gatewayOrder
+    .update({ where: { id }, data: { payload: { ...(payload || {}), _gw: { provider: opened.provider, providerOrderId: opened.providerOrderId } } } })
+    .catch(() => {});
+  console.log(`[Gateway] order ${id} created (${purpose}, ₹${amount}, ${opened.provider})`);
+  res.json({ orderId: id, secret, amount, provider: opened.provider, mode: opened.mode, checkout: opened.checkout });
 }
 
 function requireGateway(_req, res, next) {
-  if (!cashfree.isConfigured()) return res.status(503).json({ error: NOT_ENABLED });
+  if (!gw.isConfigured()) return res.status(503).json({ error: NOT_ENABLED });
   next();
 }
 
@@ -207,11 +212,13 @@ router.post("/orders/guest", requireGateway, async (req, res) => {
 // Records a confirmed payment for whatever the order was for. Returns the
 // fields to save on the order; throws if it can't be done (a registration
 // whose email/phone/PAN got taken meanwhile) — the money then needs a refund.
-async function deliver(order, { amount, transactionId, cfPaymentId }) {
-  // Sandbox payments are test money: still recorded (so the whole flow can
-  // be tried), but marked so they're easy to find and never bank-verified.
-  const sandbox = cashfree.mode() !== "production";
-  const notes = `${sandbox ? "SANDBOX TEST — no real money. " : ""}Paid online (Cashfree) — order ${order.id}, payment ${cfPaymentId}`;
+async function deliver(order, { amount, transactionId, paymentId }) {
+  // Sandbox/test payments are test money: still recorded (so the whole flow
+  // can be tried), but marked so they're easy to find and never bank-verified.
+  const provider = gw.orderProvider(order);
+  const sandbox = gw.orderMode(order) !== "production";
+  const providerLabel = provider === "razorpay" ? "Razorpay" : "Cashfree";
+  const notes = `${sandbox ? "SANDBOX TEST — no real money. " : ""}Paid online (${providerLabel}) — order ${order.id}, payment ${paymentId}`;
 
   if (order.purpose === "registration") {
     const { form, passwordHash } = order.payload || {};
@@ -219,7 +226,7 @@ async function deliver(order, { amount, transactionId, cfPaymentId }) {
       amount,
       transactionId,
       bankVerified: !sandbox,
-      method: "cashfree",
+      method: provider,
       sandbox,
       notes
     });
@@ -282,15 +289,15 @@ async function fulfillOrder(orderId) {
   if (!order) return null;
   if (["fulfilled", "failed", "expired"].includes(order.status)) return { order };
 
-  const cfOrder = await cashfree.getOrder(order.id);
-  if (cfOrder.order_status === "EXPIRED" || cfOrder.order_status === "TERMINATED") {
+  const state = await gw.fetchOrderState(order);
+  if (state.state === "EXPIRED") {
     const { count } = await prisma.gatewayOrder.updateMany({ where: { id: order.id, status: "created" }, data: { status: "expired" } });
     if (count) console.log(`[Gateway] order ${order.id} -> expired`);
     return { order: await prisma.gatewayOrder.findUnique({ where: { id: order.id } }) };
   }
-  if (cfOrder.order_status !== "PAID") {
+  if (state.state !== "PAID") {
     // Not paid (yet): was the last attempt still going, or did it fail?
-    return { order, attempt: await cashfreeAttempts(order.id) };
+    return { order, attempt: state.attempt };
   }
 
   const claimed = await prisma.gatewayOrder.updateMany({
@@ -303,33 +310,28 @@ async function fulfillOrder(orderId) {
   // Someone else (the webhook or another tab) is delivering it right now.
   if (!claimed.count) return { order: await prisma.gatewayOrder.findUnique({ where: { id: order.id } }) };
 
-  let paid = null;
+  const payment = state.payment;
   try {
-    paid = await cashfree.getSuccessfulPayment(order.id);
-    const amount = Number(paid?.payment_amount ?? cfOrder.order_amount);
-    if (!paid || Math.abs(Number(cfOrder.order_amount) - order.amount) > 0.001 || amount + 0.001 < order.amount) {
-      throw new Error(`Paid amount doesn't match the order (expected ₹${order.amount}, Cashfree says ₹${cfOrder.order_amount})`);
+    if (!payment || Math.abs(state.orderAmount - order.amount) > 0.001 || payment.amount + 0.001 < order.amount) {
+      throw new Error(`Paid amount doesn't match the order (expected ₹${order.amount}, gateway says ₹${state.orderAmount})`);
     }
-    const cfPaymentId = String(paid.cf_payment_id);
-    const bankRef = paid.bank_reference && paid.bank_reference !== "NA" ? String(paid.bank_reference) : null;
-    const transactionId = bankRef || cfPaymentId;
-    const result = await deliver(order, { amount, transactionId, cfPaymentId });
+    const result = await deliver(order, { amount: payment.amount, transactionId: payment.transactionId, paymentId: payment.id });
     await prisma.gatewayOrder.update({
       where: { id: order.id },
-      data: { status: "fulfilled", cfPaymentId, transactionId, error: null, ...result }
+      data: { status: "fulfilled", cfPaymentId: payment.id, transactionId: payment.transactionId, error: null, ...result }
     });
-    console.log(`[Gateway] order ${order.id} -> fulfilled (paid, payment ${cfPaymentId})`);
+    console.log(`[Gateway] order ${order.id} -> fulfilled (paid, payment ${payment.id})`);
   } catch (err) {
     console.error(`[Gateway] order ${order.id} -> failed (paid but not recorded):`, err.message);
     const message = err.status === 409 ? err.message : String(err.message || err).slice(0, 500);
     await prisma.gatewayOrder.update({
       where: { id: order.id },
-      data: { status: "failed", error: message, ...(paid ? { cfPaymentId: String(paid.cf_payment_id) } : {}) }
+      data: { status: "failed", error: message, ...(payment ? { cfPaymentId: String(payment.id) } : {}) }
     });
     // Money was taken but nothing was recorded — a person has to look.
     sendAdminAlertEmail({
       subject: "Online payment received but not recorded — refund or fix needed",
-      intro: "Cashfree confirmed this payment, but the website could not complete what it was for. Please check and refund it from the Cashfree dashboard if needed.",
+      intro: "The gateway confirmed this payment, but the website could not complete what it was for. Please check and refund it from the gateway dashboard if needed.",
       rows: [
         ["Order", order.id],
         ["For", order.purpose],
@@ -340,18 +342,6 @@ async function fulfillOrder(orderId) {
     }).catch((e) => console.error("[Gateway] alert email failed:", e));
   }
   return { order: await prisma.gatewayOrder.findUnique({ where: { id: order.id } }) };
-}
-
-// "pending" while a payment is still in flight, "failed" when every attempt
-// failed or was abandoned, "none" when nothing was tried.
-async function cashfreeAttempts(orderId) {
-  try {
-    const list = await cashfree.getPayments(orderId);
-    if (!list.length) return "none";
-    return list.some((p) => p.payment_status === "PENDING" || p.payment_status === "NOT_ATTEMPTED") ? "pending" : "failed";
-  } catch {
-    return "pending";
-  }
 }
 
 // Public: the payer's browser, back from Cashfree. The order ID alone says
@@ -389,46 +379,45 @@ router.post("/orders/:id/confirm", requireGateway, async (req, res) => {
   }
 });
 
-// Cashfree's server-to-server notice. No login/token — it's authenticated by
-// its signature alone, checked over the raw bytes (server.js mounts
-// webhookBody, below, ahead of the JSON parser for this path). Even a valid
-// one only triggers the same API re-check the payer's return does, so a
-// replayed or duplicated webhook changes nothing: fulfillOrder() delivers an
-// order at most once.
-const WEBHOOK_EVENTS = new Set(["PAYMENT_SUCCESS_WEBHOOK", "PAYMENT_FAILED_WEBHOOK", "PAYMENT_USER_DROPPED_WEBHOOK"]);
+// The gateway's server-to-server notice (Cashfree or Razorpay — told apart by
+// its signature header). No login/token — authenticated by its signature
+// alone, checked over the raw bytes (server.js mounts webhookBody, below,
+// ahead of the JSON parser for this path). Even a valid one only triggers the
+// same API re-check the payer's return does, so a replayed or duplicated
+// webhook changes nothing: fulfillOrder() delivers an order at most once.
 const webhookBody = express.raw({ type: () => true, limit: "1mb" });
 
 router.post("/webhook", async (req, res) => {
   const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-  const check = cashfree.checkWebhookSignature(raw, req.get("x-webhook-timestamp"), req.get("x-webhook-signature"));
-  if (!check.ok) {
-    console.warn(`[Gateway] webhook rejected: signature ${check.reason}`);
+  const v = gw.verifyWebhook(req.headers, raw);
+  if (!v.ok) {
+    console.warn(`[Gateway] webhook rejected: signature ${v.reason}`);
     return res.status(401).json({ error: "Bad signature" });
   }
-
-  let event;
-  try {
-    event = JSON.parse(raw.toString("utf8"));
-  } catch {
-    console.warn("[Gateway] webhook signature ok but body isn't JSON — ignored");
-    return res.json({ ok: true });
-  }
-  const type = String(event?.type || "unknown");
-  const orderId = event?.data?.order?.order_id;
-  const cfPaymentId = event?.data?.payment?.cf_payment_id;
-  console.log(`[Gateway] webhook ${type} order=${orderId || "-"} payment=${cfPaymentId || "-"} signature=ok`);
+  console.log(`[Gateway] webhook ${v.eventType} provider=${v.provider} order=${v.ourOrderId || v.aewaOrderId || v.providerOrderId || "-"} signature=ok`);
 
   // Dashboard test pings and events we didn't subscribe to: acknowledged.
-  if (!WEBHOOK_EVENTS.has(type) || !orderId) return res.json({ ok: true });
+  if (!gw.isRecheckEvent(v.provider, v.eventType)) return res.json({ ok: true });
+
+  // Resolve our own order id. Cashfree's order_id and Razorpay's receipt/notes
+  // are already our id; otherwise look the order up by the provider's order id.
+  let ourId = v.ourOrderId || v.aewaOrderId || null;
+  if (!ourId && v.providerOrderId) {
+    const found = await prisma.gatewayOrder
+      .findFirst({ where: { payload: { path: ["_gw", "providerOrderId"], equals: v.providerOrderId } } })
+      .catch(() => null);
+    ourId = found?.id || null;
+  }
+  if (!ourId) return res.json({ ok: true }); // not ours (e.g. a dashboard test)
 
   try {
-    // Success, failure or drop — all just mean "re-check this order": only
-    // Cashfree's own API saying PAID gets anything recorded, and a failed
-    // or dropped attempt leaves the order open for the payer to retry.
-    const result = await fulfillOrder(orderId);
-    console.log(`[Gateway] webhook order=${orderId} -> ${result ? result.order.status : "not ours (e.g. a dashboard test)"}`);
+    // Success, failure or drop — all just mean "re-check this order": only the
+    // gateway's own API saying PAID records anything, and a failed or dropped
+    // attempt leaves the order open for the payer to retry.
+    const result = await fulfillOrder(ourId);
+    console.log(`[Gateway] webhook order=${ourId} -> ${result ? result.order.status : "not ours"}`);
   } catch (err) {
-    console.error(`[Gateway] webhook order=${orderId} re-check failed (Cashfree will retry):`, err.message);
+    console.error(`[Gateway] webhook order=${ourId} re-check failed (the gateway will retry):`, err.message);
     return res.status(500).json({ error: "Retry later" });
   }
   res.json({ ok: true });

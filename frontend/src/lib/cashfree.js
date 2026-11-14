@@ -1,28 +1,31 @@
 import { apiFetch } from "@/lib/api";
 
-// Online payment through Cashfree. The backend opens the order (fixing the
-// amount itself) and hands back a payment session; this sends the payer to
-// Cashfree's checkout, which returns them to /payment/status?order_id=…
-// where the backend confirms the payment with Cashfree before recording it.
-const SDK_URL = "https://sdk.cashfree.com/js/v3/cashfree.js";
+// Online payment, through whichever gateway the backend is running on
+// (Cashfree or Razorpay — it says which in the order it opens). The backend
+// fixes the amount and opens the order; this starts that gateway's checkout
+// and the payer lands on /payment/status?order_id=… where the backend
+// confirms the payment with the gateway before recording it.
+const CASHFREE_SDK = "https://sdk.cashfree.com/js/v3/cashfree.js";
+const RAZORPAY_SDK = "https://checkout.razorpay.com/v1/checkout.js";
 const SECRET_KEY = (orderId) => `aewa_pg_${orderId}`;
 
-let sdkPromise = null;
-function loadSdk() {
+// Loads a checkout script once, resolving with the global it defines.
+function loadScript(src, globalName) {
   if (typeof window === "undefined") return Promise.reject(new Error("No browser"));
-  if (window.Cashfree) return Promise.resolve(window.Cashfree);
-  sdkPromise ||= new Promise((resolve, reject) => {
+  if (window[globalName]) return Promise.resolve(window[globalName]);
+  loadScript._p ||= {};
+  loadScript._p[globalName] ||= new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = SDK_URL;
+    script.src = src;
     script.async = true;
-    script.onload = () => (window.Cashfree ? resolve(window.Cashfree) : reject(new Error("Cashfree did not load")));
+    script.onload = () => (window[globalName] ? resolve(window[globalName]) : reject(new Error("Payment script did not load")));
     script.onerror = () => {
-      sdkPromise = null;
+      loadScript._p[globalName] = null;
       reject(new Error("Could not load the payment page. Please check your internet and try again."));
     };
     document.head.appendChild(script);
   });
-  return sdkPromise;
+  return loadScript._p[globalName];
 }
 
 /** Whether payment-config says to pay online instead of QR + screenshot. */
@@ -32,11 +35,11 @@ export function gatewayEnabled(cfg) {
 
 /**
  * Opens an order at `path` (/api/pg/orders, /orders/registration or
- * /orders/guest) and goes to Cashfree's checkout. Only returns (by throwing)
- * if it couldn't get that far.
+ * /orders/guest) and starts the active gateway's checkout. Only returns (by
+ * throwing) if it couldn't get that far.
  */
 export async function payOnline(path, body) {
-  const [order, Cashfree] = await Promise.all([apiFetch(path, { method: "POST", body: JSON.stringify(body) }), loadSdk()]);
+  const order = await apiFetch(path, { method: "POST", body: JSON.stringify(body) });
   // Only this browser gets to log in to a newly registered account after
   // paying — the status page sends this back to prove it.
   try {
@@ -44,7 +47,46 @@ export async function payOnline(path, body) {
   } catch {
     // storage blocked — the payment still completes; they log in by hand
   }
-  await Cashfree({ mode: order.mode }).checkout({ paymentSessionId: order.paymentSessionId, redirectTarget: "_self" });
+  const checkout = order.checkout || {};
+  const provider = order.provider || checkout.provider || "cashfree";
+
+  if (provider === "razorpay") {
+    await payWithRazorpay(order, checkout);
+  } else {
+    const Cashfree = await loadScript(CASHFREE_SDK, "Cashfree");
+    await Cashfree({ mode: checkout.mode || order.mode }).checkout({
+      paymentSessionId: checkout.paymentSessionId,
+      redirectTarget: "_self"
+    });
+  }
+}
+
+// Razorpay Checkout opens as a modal; however it ends (paid, failed or
+// closed), send the payer to the status page, which confirms with Razorpay
+// and shows the real outcome.
+async function payWithRazorpay(order, checkout) {
+  const Razorpay = await loadScript(RAZORPAY_SDK, "Razorpay");
+  const goStatus = () => {
+    window.location.href = `/payment/status?order_id=${encodeURIComponent(order.orderId)}`;
+  };
+  const rzp = new Razorpay({
+    key: checkout.keyId,
+    order_id: checkout.razorpayOrderId,
+    amount: Math.round(Number(checkout.amount) * 100),
+    currency: "INR",
+    name: "AEWA",
+    description: checkout.note || "AEWA payment",
+    prefill: {
+      name: checkout.prefill?.name || "",
+      email: checkout.prefill?.email || "",
+      contact: checkout.prefill?.contact || ""
+    },
+    theme: { color: "#15803d" },
+    handler: goStatus,
+    modal: { ondismiss: goStatus }
+  });
+  rzp.on("payment.failed", goStatus);
+  rzp.open();
 }
 
 export function orderSecret(orderId) {

@@ -4,7 +4,7 @@ const { requireAuth, requireRole } = require("../middleware/auth");
 const { saveImage, deleteImage } = require("../config/storage");
 const { getPaymentConfig } = require("../lib/singletons");
 const { withMongoIds } = require("../lib/serialize");
-const cashfree = require("../lib/cashfree");
+const gw = require("../lib/paymentGateway");
 
 const router = express.Router();
 const adminOnly = [requireAuth, requireRole("super_admin")];
@@ -13,8 +13,8 @@ const SCALARS = ["upiId", "upiPayeeName", "accountHolder", "accountNumber", "ifs
 // Public: joining fees per category, renewal fee, bank details, payment QR.
 router.get("/", async (_req, res) => {
   const cfg = await getPaymentConfig();
-  // gateway.enabled: pay online through Cashfree instead of QR + screenshot.
-  res.json({ config: { ...withMongoIds(cfg), gateway: cashfree.publicConfig() } });
+  // gateway.enabled: pay online (Cashfree/Razorpay) instead of QR + screenshot.
+  res.json({ config: { ...withMongoIds(cfg), gateway: gw.publicConfig() } });
 });
 
 // Admin: update fees / bank details / note.

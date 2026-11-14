@@ -28,7 +28,7 @@ function isConfigured() {
 // What the frontend needs to know: whether to show "Pay online" at all, and
 // which mode to start Cashfree's checkout script in.
 function publicConfig() {
-  return { enabled: isConfigured(), mode: mode() };
+  return { enabled: isConfigured(), provider: "cashfree", mode: mode() };
 }
 
 async function call(method, path, body) {
@@ -116,6 +116,7 @@ function verifyWebhookSignature(rawBody, timestamp, signature) {
 }
 
 module.exports = {
+  provider: "cashfree",
   isConfigured, publicConfig, mode, createOrder, getOrder, getPayments, getSuccessfulPayment,
   checkWebhookSignature, verifyWebhookSignature
 };

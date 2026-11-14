@@ -105,7 +105,7 @@ export function MemberDetail({ u, otherPayments }) {
         {u.paymentScreenshotUrl ? (
           <Detail label="OCR match (payer's device — not a verification)" value={u.paymentOcrVerified ? "Yes" : "No"} />
         ) : u.paymentTransactionId ? (
-          <Detail label="Payment Method" value="Online (Cashfree) — confirmed by the gateway" />
+          <Detail label="Payment Method" value="Online — confirmed by the gateway" />
         ) : null}
         <Detail label="Bank Verified" value={u.paymentBankVerified ? "Yes" : "No — needs manual check"} />
       </dl>
@@ -147,8 +147,8 @@ export function MemberDetail({ u, otherPayments }) {
                   <span className={p.ocrVerified ? "font-semibold text-green" : "text-ink/45"}>
                     {p.ocrVerified ? "OCR ✓" : "OCR ✗"}
                   </span>
-                ) : /Cashfree/.test(p.notes || "") ? (
-                  <span className="font-semibold text-green">Online (Cashfree) ✓</span>
+                ) : /Cashfree|Razorpay/.test(p.notes || "") ? (
+                  <span className="font-semibold text-green">Online ✓</span>
                 ) : null}
                 {p.screenshotUrl && (
                   <a href={assetUrl(p.screenshotUrl)} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline">

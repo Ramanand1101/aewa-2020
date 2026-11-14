@@ -19,6 +19,8 @@
 const JSDELIVR = "https://cdn.jsdelivr.net";
 // The checkout script, its API hosts (live and sandbox) and checkout pages.
 const CASHFREE = ["https://sdk.cashfree.com", "https://api.cashfree.com", "https://sandbox.cashfree.com", "https://payments.cashfree.com"];
+// Razorpay Checkout: the script, its API host and its checkout iframe/CDN.
+const RAZORPAY = ["https://checkout.razorpay.com", "https://api.razorpay.com", "https://*.razorpay.com"];
 
 function apiOrigin(apiUrl) {
   try {
@@ -32,16 +34,16 @@ function contentSecurityPolicy({ apiUrl, dev = false } = {}) {
   const api = apiOrigin(apiUrl);
   const directives = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", JSDELIVR, "https://sdk.cashfree.com", "blob:", ...(dev ? ["'unsafe-eval'"] : [])],
+    "script-src": ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", JSDELIVR, "https://sdk.cashfree.com", "https://checkout.razorpay.com", "blob:", ...(dev ? ["'unsafe-eval'"] : [])],
     "worker-src": ["'self'", "blob:"],
-    "connect-src": ["'self'", JSDELIVR, ...CASHFREE, "https://*.supabase.co", "https://res.cloudinary.com", ...(api ? [api] : []), ...(dev ? ["ws:"] : [])],
-    "img-src": ["'self'", "data:", "blob:", "https://*.supabase.co", "https://res.cloudinary.com", ...(api ? [api] : [])],
+    "connect-src": ["'self'", JSDELIVR, ...CASHFREE, ...RAZORPAY, "https://*.supabase.co", "https://res.cloudinary.com", ...(api ? [api] : []), ...(dev ? ["ws:"] : [])],
+    "img-src": ["'self'", "data:", "blob:", "https://*.supabase.co", "https://res.cloudinary.com", "https://*.razorpay.com", ...(api ? [api] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "font-src": ["'self'", "data:"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
-    "frame-src": ["'self'", ...CASHFREE],
-    "form-action": ["'self'", ...CASHFREE],
+    "frame-src": ["'self'", ...CASHFREE, ...RAZORPAY],
+    "form-action": ["'self'", ...CASHFREE, ...RAZORPAY],
     "frame-ancestors": ["'none'"],
     ...(dev ? {} : { "upgrade-insecure-requests": [] })
   };
