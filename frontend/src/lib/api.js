@@ -71,7 +71,11 @@ export function thumbUrl(u, width = 800) {
   const full = assetUrl(u);
   if (!full || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//i.test(full)) return full;
   if (!/\.(jpe?g|png|webp)$/i.test(full.split("?")[0])) return full;
-  return `${full.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/")}?width=${width}&quality=70`;
+  // resize=contain: scale proportionally to `width` (height follows aspect).
+  // Without it Supabase defaults to resize=cover, which — given only a width —
+  // keeps the original height and crops to a tall sliver, so object-top cards
+  // ended up showing only the top of the head. See api.js history.
+  return `${full.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/")}?width=${width}&quality=70&resize=contain`;
 }
 
 export { API_URL };
