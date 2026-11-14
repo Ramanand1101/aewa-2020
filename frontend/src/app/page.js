@@ -267,9 +267,9 @@ export default function HomePage() {
                       <h3 className="font-serif text-lg font-bold text-ink">{c.title}</h3>
                       <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink/65">{c.description}</p>
                       <div className="mt-4">
-                        <p className="text-base font-bold text-saffron">
+                        <p className="text-2xl font-extrabold text-[#C9761B]">
                           ₹{Number(c.raisedAmount || 0).toLocaleString("en-IN")}
-                          {c.targetAmount ? ` / ₹${Number(c.targetAmount).toLocaleString("en-IN")}` : ""}
+                          {c.targetAmount ? <span className="text-base font-bold text-ink/50"> / ₹{Number(c.targetAmount).toLocaleString("en-IN")}</span> : ""}
                         </p>
                         {pct !== null && (
                           <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10">
