@@ -170,7 +170,10 @@ export default function HomePage() {
         </svg>
 
         <div className="relative">
-          <div className="relative h-[380px] sm:h-[480px] lg:h-[600px]" style={{ clipPath: "url(#hero-wave)" }}>
+          {/* Shorter, wider box on phones so wide group photos aren't cropped
+              at the sides (the box aspect gets close to the photos'); the
+              taller desktop sizes are unchanged. */}
+          <div className="relative h-[260px] sm:h-[480px] lg:h-[600px]" style={{ clipPath: "url(#hero-wave)" }}>
             <SectionImageSlider section="hero" fill />
             <div aria-hidden="true" className="absolute inset-0 bg-ink/15" />
           </div>
