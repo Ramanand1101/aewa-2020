@@ -253,12 +253,12 @@ export default function HomePage() {
           Compact card size regardless of count — a single campaign should
           look like a card, not take over the page as a second hero. */}
       {campaigns.length > 0 && (
-        <section className="w-full border-y-4 border-gold bg-ink">
+        <section className="w-full border-y-4 border-[#F0A93E] bg-[#9E1B1B]">
           <div className="section-wide">
-            <span className="inline-flex items-center gap-2.5 rounded-full bg-gold/15 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-gold">
+            <span className="inline-flex items-center gap-2.5 rounded-full bg-white/15 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-white">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
               </span>
               {t("campaigns.homeTitle")}
             </span>
@@ -283,13 +283,13 @@ export default function HomePage() {
                         </p>
                         {pct !== null && (
                           <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink/10">
-                            <div className="h-full rounded-full bg-green" style={{ width: `${pct}%` }} />
+                            <div className="h-full rounded-full bg-[#9E1B1B]" style={{ width: `${pct}%` }} />
                           </div>
                         )}
                       </div>
                       <Link
                         href={`/donate/${c._id}`}
-                        className="round-full mt-4 inline-flex items-center justify-center gap-2 bg-navy px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-navy/85 hover:shadow-lifted"
+                        className="round-full mt-4 inline-flex items-center justify-center gap-2 bg-[#9E1B1B] px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-[#7f1515] hover:shadow-lifted"
                       >
                         {t("campaigns.donateNow")} <span aria-hidden>→</span>
                       </Link>
