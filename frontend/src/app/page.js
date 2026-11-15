@@ -170,16 +170,17 @@ export default function HomePage() {
         </svg>
 
         <div className="relative">
-          {/* Shorter, wider box on phones so wide group photos aren't cropped
-              at the sides (the box aspect gets close to the photos'); the
-              taller desktop sizes are unchanged. */}
-          <div className="relative h-[260px] sm:h-[480px] lg:h-[600px]" style={{ clipPath: "url(#hero-wave)" }}>
-            <SectionImageSlider section="hero" fill />
-            <div aria-hidden="true" className="absolute inset-0 bg-ink/15" />
+          {/* On phones the whole photo is shown (object-contain) so nobody at
+              the edges is cropped; the pale background fills any small bands.
+              From sm up it's the full-bleed cover banner as designed. */}
+          <div className="relative h-[320px] bg-mist sm:h-[480px] lg:h-[600px] sm:bg-transparent" style={{ clipPath: "url(#hero-wave)" }}>
+            <SectionImageSlider section="hero" fill imgClassName="object-contain sm:object-cover" />
+            <div aria-hidden="true" className="absolute inset-0 bg-transparent sm:bg-ink/15" />
           </div>
 
-          {/* Floating "Stronger Together" badge, overlapping the photo's edge */}
-          <div className="round-xl absolute bottom-3 right-4 flex max-w-[260px] items-center gap-3 bg-ink px-5 py-4 text-white shadow-lifted sm:bottom-6 sm:right-10 sm:max-w-sm">
+          {/* On phones this sits as a normal block below the photo so it never
+              covers the slider; from sm up it floats over the photo's edge. */}
+          <div className="round-xl relative mx-4 mt-3 flex items-center gap-3 bg-ink px-5 py-4 text-white shadow-lifted sm:absolute sm:bottom-6 sm:right-10 sm:mx-0 sm:mt-0 sm:max-w-sm">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center round-full bg-white/15">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 {HERO_FEATURE_ICONS.people}
@@ -252,11 +253,17 @@ export default function HomePage() {
           Compact card size regardless of count — a single campaign should
           look like a card, not take over the page as a second hero. */}
       {campaigns.length > 0 && (
-        <section className="w-full bg-mist">
+        <section className="w-full border-y-4 border-gold bg-ink">
           <div className="section-wide">
-            <span className="eyebrow text-saffron">{t("campaigns.homeTitle")}</span>
-            <h2 className="font-serif mt-3 text-3xl font-bold text-ink sm:text-4xl">{t("campaigns.homeTitle")}</h2>
-            <p className="font-hi mt-3 max-w-2xl text-ink/70">{t("campaigns.homeSubtitle")}</p>
+            <span className="inline-flex items-center gap-2.5 rounded-full bg-gold/15 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-gold">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gold" />
+              </span>
+              {t("campaigns.homeTitle")}
+            </span>
+            <h2 className="font-serif mt-4 text-3xl font-bold text-white sm:text-4xl">{t("campaigns.homeTitle")}</h2>
+            <p className="font-hi mt-3 max-w-2xl text-white/70">{t("campaigns.homeSubtitle")}</p>
 
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {campaigns.map((c) => {

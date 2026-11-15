@@ -15,7 +15,7 @@ const AUTO_ADVANCE_MS = 5000;
  * Pass `fill` instead when the parent itself already defines the box
  * (hero-style full-bleed background) — no `aspectRatio`/`className` needed.
  */
-export default function SectionImageSlider({ section, fallback, alt = "", fill = false, aspectRatio, className = "" }) {
+export default function SectionImageSlider({ section, fallback, alt = "", fill = false, aspectRatio, className = "", imgClassName = "object-cover" }) {
   const fallbackSlides = fallback ? [{ imageUrl: fallback, alt }] : [];
   const [slides, setSlides] = useState(fallbackSlides);
   // Hold rendering until the admin slides have loaded — otherwise the static
@@ -57,7 +57,7 @@ export default function SectionImageSlider({ section, fallback, alt = "", fill =
       src={s._id ? thumbUrl(s.imageUrl, 1280) : s.imageUrl}
       decoding="async"
       alt={s.alt || alt}
-      className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000"
+      className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${imgClassName}`}
       style={{ opacity: i === index ? 1 : 0 }}
       aria-hidden={i !== index}
     />
