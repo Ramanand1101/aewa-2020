@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch, assetUrl } from "@/lib/api";
 import { imageFileToDataUrl } from "@/lib/imageFile";
 import { Badge, PageHeading, btn } from "@/components/admin/ui";
@@ -50,6 +50,9 @@ export default function AdminCampaignsPage() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [openDistrictsId, setOpenDistrictsId] = useState(null);
+  // when set, the form at the top edits this campaign instead of creating one
+  const [editingId, setEditingId] = useState(null);
+  const formRef = useRef(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -67,6 +70,29 @@ export default function AdminCampaignsPage() {
     setPreview(f ? URL.createObjectURL(f) : null);
   }
 
+  function resetForm() {
+    setForm(BLANK);
+    setFile(null);
+    setPreview(null);
+    setEditingId(null);
+    setError("");
+    formRef.current?.reset();
+  }
+
+  // load a campaign into the form above and scroll up to it
+  function startEdit(c) {
+    setEditingId(c._id);
+    setForm({
+      title: c.title || "",
+      description: c.description || "",
+      targetAmount: c.targetAmount ? String(c.targetAmount) : ""
+    });
+    setFile(null);
+    setPreview(c.imageUrl ? assetUrl(c.imageUrl) : null);
+    setError("");
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function submit(e) {
     e.preventDefault();
     if (!form.title.trim() || !form.description.trim()) {
@@ -77,22 +103,32 @@ export default function AdminCampaignsPage() {
     setError("");
     try {
       const fileDataUrl = file ? await fileToDataUrl(file) : undefined;
-      await apiFetch("/api/campaigns", {
-        method: "POST",
-        body: JSON.stringify({
-          title: form.title,
-          description: form.description,
-          targetAmount: form.targetAmount || undefined,
-          fileDataUrl
-        })
-      });
-      setForm(BLANK);
-      setFile(null);
-      setPreview(null);
-      e.target.reset();
+      if (editingId) {
+        await apiFetch(`/api/campaigns/${editingId}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            title: form.title,
+            description: form.description,
+            // "" clears the goal; the server turns it into "no fixed goal"
+            targetAmount: form.targetAmount,
+            fileDataUrl
+          })
+        });
+      } else {
+        await apiFetch("/api/campaigns", {
+          method: "POST",
+          body: JSON.stringify({
+            title: form.title,
+            description: form.description,
+            targetAmount: form.targetAmount || undefined,
+            fileDataUrl
+          })
+        });
+      }
+      resetForm();
       load();
     } catch (err) {
-      setError(err.message || "Could not create campaign");
+      setError(err.message || (editingId ? "Could not save changes" : "Could not create campaign"));
     } finally {
       setSaving(false);
     }
@@ -118,6 +154,7 @@ export default function AdminCampaignsPage() {
     setBusyId(id);
     try {
       await apiFetch(`/api/campaigns/${id}`, { method: "DELETE" });
+      if (editingId === id) resetForm();
       load();
     } catch (err) {
       alert(err.message || "Delete failed");
@@ -138,7 +175,18 @@ export default function AdminCampaignsPage() {
       />
 
       {isSuper && (
-      <form onSubmit={submit} className="mt-6 grid gap-4 rounded-xl border border-ink/10 bg-white p-5 shadow-sm sm:grid-cols-2">
+      <form
+        ref={formRef}
+        onSubmit={submit}
+        className={`mt-6 grid scroll-mt-24 gap-4 rounded-xl border bg-white p-5 shadow-sm sm:grid-cols-2 ${
+          editingId ? "border-saffron ring-2 ring-saffron/30" : "border-ink/10"
+        }`}
+      >
+        {editingId && (
+          <p className="text-sm font-semibold text-saffron sm:col-span-2">
+            Editing “{campaigns.find((c) => c._id === editingId)?.title || "campaign"}” — donations already made are not affected.
+          </p>
+        )}
         <label className="text-sm sm:col-span-2">
           <span className="mb-1 block font-medium text-ink/70">Title *</span>
           <input
@@ -171,7 +219,9 @@ export default function AdminCampaignsPage() {
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block font-medium text-ink/70">Cover image — optional</span>
+          <span className="mb-1 block font-medium text-ink/70">
+            {editingId ? "Replace cover image — optional" : "Cover image — optional"}
+          </span>
           <input
             type="file"
             accept="image/*"
@@ -186,8 +236,13 @@ export default function AdminCampaignsPage() {
             <img src={preview} alt="preview" className="h-20 w-32 rounded-lg border border-ink/10 object-cover" />
           )}
           <button type="submit" disabled={saving} className={btn("success")}>
-            {saving ? "Creating…" : "+ Create campaign"}
+            {editingId ? (saving ? "Saving…" : "Save changes") : saving ? "Creating…" : "+ Create campaign"}
           </button>
+          {editingId && (
+            <button type="button" disabled={saving} onClick={resetForm} className={btn("ghost")}>
+              Cancel
+            </button>
+          )}
           {error && <span className="text-sm font-semibold text-red-600">{error}</span>}
         </div>
       </form>
@@ -241,6 +296,13 @@ export default function AdminCampaignsPage() {
                   )}
                   {isSuper && (
                     <>
+                      <button
+                        disabled={busyId === c._id}
+                        onClick={() => startEdit(c)}
+                        className={btn("ghost") + " !px-2.5 !py-1.5 text-xs"}
+                      >
+                        Edit
+                      </button>
                       <button
                         disabled={busyId === c._id}
                         onClick={() => toggleStatus(c)}
