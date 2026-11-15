@@ -22,24 +22,33 @@ function Icon({ path, className = "h-[18px] w-[18px] shrink-0" }) {
 // Every admin page. `perm` is the permission key a district_team / state_team
 // admin needs (assigned by super_admin on /admin/access). Overview is always
 // visible; super_admin sees everything regardless of `permissions`.
+// Which labelled group each item sits under in the sidebar.
+const SECTIONS = [
+  { key: "main", labelKey: "admin.group.main" },
+  { key: "sahyog", labelKey: "admin.group.sahyog" },
+  { key: "content", labelKey: "admin.group.content" },
+  { key: "system", labelKey: "admin.group.system" }
+];
+
 const NAV_ITEMS = [
-  { href: "/admin", labelKey: "admin.nav.overview", exact: true, always: true, icon: "M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z" },
-  { href: "/admin/members", labelKey: "admin.nav.members", perm: "members", icon: "M16 11a4 4 0 100-8 4 4 0 000 8zm-8 0a4 4 0 100-8 4 4 0 000 8zm0 2c-3 0-6 1.5-6 4v3h9v-3c0-1 .4-2 1-2.7A9 9 0 008 13zm8 0a9 9 0 00-1 .1c.9 1 1 2 1 3.9v3h7v-3c0-2.5-3-4-7-4z" },
-  { href: "/admin/users-list", labelKey: "admin.nav.usersList", perm: "users-list", icon: "M4 6h16M4 12h16M4 18h16" },
-  { href: "/admin/sahyog", labelKey: "admin.nav.sahyogCases", perm: "sahyog", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
-  { href: "/admin/sahyog-list", labelKey: "admin.nav.sahyogList", perm: "sahyog-list", icon: "M4 6h16M4 12h16M4 18h16" },
-  { href: "/admin/registers", superOnly: true, labelKey: "admin.nav.registers", perm: "sahyog-list", icon: "M4 4h16v16H4V4zm2 4h12M6 12h12M6 16h8" },
-  { href: "/admin/kanyadan", labelKey: "admin.nav.kanyadan", perm: "kanyadan", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" },
-  { href: "/admin/campaigns", labelKey: "admin.nav.campaigns", perm: "campaigns", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
-  { href: "/admin/messages", superOnly: true, labelKey: "admin.nav.messages", perm: "messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
-  { href: "/admin/gallery", superOnly: true, labelKey: "admin.nav.gallery", perm: "gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
-  { href: "/admin/payments", superOnly: true, labelKey: "admin.nav.payments", perm: "payments", icon: "M3 6h18v12H3V6zm0 4h18M6 15h4" },
-  { href: "/admin/newsletter", superOnly: true, labelKey: "admin.nav.newsletter", perm: "newsletter", icon: "M3 5h18v14H3V5zm2 2v.5l7 4.5 7-4.5V7H5z" },
-  { href: "/admin/locations", superOnly: true, labelKey: "admin.nav.locations", perm: "locations", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" }
+  { href: "/admin", section: "main", labelKey: "admin.nav.overview", exact: true, always: true, icon: "M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6V11h-6v9zm0-16v5h6V4h-6z" },
+  { href: "/admin/members", section: "main", labelKey: "admin.nav.members", perm: "members", icon: "M16 11a4 4 0 100-8 4 4 0 000 8zm-8 0a4 4 0 100-8 4 4 0 000 8zm0 2c-3 0-6 1.5-6 4v3h9v-3c0-1 .4-2 1-2.7A9 9 0 008 13zm8 0a9 9 0 00-1 .1c.9 1 1 2 1 3.9v3h7v-3c0-2.5-3-4-7-4z" },
+  { href: "/admin/users-list", section: "main", labelKey: "admin.nav.usersList", perm: "users-list", icon: "M4 6h16M4 12h16M4 18h16" },
+  { href: "/admin/registers", section: "main", superOnly: true, labelKey: "admin.nav.registers", perm: "sahyog-list", icon: "M4 4h16v16H4V4zm2 4h12M6 12h12M6 16h8" },
+  { href: "/admin/sahyog", section: "sahyog", labelKey: "admin.nav.sahyogCases", perm: "sahyog", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
+  { href: "/admin/sahyog-list", section: "sahyog", labelKey: "admin.nav.sahyogList", perm: "sahyog-list", icon: "M4 6h16M4 12h16M4 18h16" },
+  { href: "/admin/kanyadan", section: "sahyog", labelKey: "admin.nav.kanyadan", perm: "kanyadan", icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z" },
+  { href: "/admin/campaigns", section: "sahyog", labelKey: "admin.nav.campaigns", perm: "campaigns", icon: "M12 21s-7-4.4-9.5-8.4C1.5 10 2.7 6 6 6c2 0 3.3 1 4 2.2C10.7 7 12 6 14 6c3.3 0 4.5 4 3.5 6.6C19 16.6 12 21 12 21z" },
+  { href: "/admin/messages", section: "content", superOnly: true, labelKey: "admin.nav.messages", perm: "messages", icon: "M4 4h16v12H5.2L4 17.2V4z" },
+  { href: "/admin/gallery", section: "content", superOnly: true, labelKey: "admin.nav.gallery", perm: "gallery", icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" },
+  { href: "/admin/newsletter", section: "content", superOnly: true, labelKey: "admin.nav.newsletter", perm: "newsletter", icon: "M3 5h18v14H3V5zm2 2v.5l7 4.5 7-4.5V7H5z" },
+  { href: "/admin/payments", section: "system", superOnly: true, labelKey: "admin.nav.payments", perm: "payments", icon: "M3 6h18v12H3V6zm0 4h18M6 15h4" },
+  { href: "/admin/locations", section: "system", superOnly: true, labelKey: "admin.nav.locations", perm: "locations", icon: "M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6a2.5 2.5 0 010 5.5z" }
 ];
 
 const ACCESS_ITEM = {
   href: "/admin/access",
+  section: "system",
   labelKey: "admin.nav.accessControl",
   superOnly: true,
   icon: "M12 2a5 5 0 00-5 5v3H5v12h14V10h-2V7a5 5 0 00-5-5zm-3 8V7a3 3 0 016 0v3H9zm3 3a2 2 0 011 3.7V19h-2v-2.3A2 2 0 0112 13z"
@@ -47,6 +56,7 @@ const ACCESS_ITEM = {
 
 const HOME_EDIT_ITEM = {
   href: "/admin/home-edit",
+  section: "content",
   labelKey: "admin.nav.homeEdit",
   superOnly: true,
   icon: "M4 5h16v14H4V5zm2 2v7l4-4 3 3 3-3 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"
@@ -54,6 +64,7 @@ const HOME_EDIT_ITEM = {
 
 const OFFICIALS_ITEM = {
   href: "/admin/officials",
+  section: "content",
   labelKey: "admin.nav.officials",
   superOnly: true,
   icon: "M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.7-8 6v1a1 1 0 001 1h14a1 1 0 001-1v-1c0-3.3-3.6-6-8-6z"
@@ -61,6 +72,7 @@ const OFFICIALS_ITEM = {
 
 const DESIGNATIONS_ITEM = {
   href: "/admin/designations",
+  section: "system",
   labelKey: "admin.nav.designations",
   superOnly: true,
   icon: "M4 4h16v16H4V4zm2 4h12M6 12h12M6 16h8"
@@ -68,6 +80,7 @@ const DESIGNATIONS_ITEM = {
 
 const AWARENESS_ITEM = {
   href: "/admin/awareness",
+  section: "content",
   labelKey: "admin.nav.awareness",
   superOnly: true,
   icon: "M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8L12 2z"
@@ -177,25 +190,41 @@ export default function AdminLayout({ children }) {
         </div>
       </Link>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3">
-        {nav.map((item) => {
-          const active = isActive(item);
+      <nav className="flex-1 overflow-y-auto px-3 pb-2">
+        {SECTIONS.map((section) => {
+          const items = nav.filter((i) => i.section === section.key);
+          if (!items.length) return null;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`round-lg flex items-center gap-3 border-l-[3px] px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
-                active
-                  ? "border-gold bg-white/15 text-white shadow-sm"
-                  : "border-transparent text-white/75 hover:border-white/25 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <Icon
-                path={item.icon}
-                className={`h-[18px] w-[18px] shrink-0 transition-colors ${active ? "text-gold" : "text-white/60"}`}
-              />
-              <span className="truncate">{t(item.labelKey)}</span>
-            </Link>
+            <div key={section.key}>
+              <p className="px-3 pb-1.5 pt-4 text-[10px] font-bold uppercase tracking-[0.13em] text-white/35">
+                {t(section.labelKey)}
+              </p>
+              <div className="space-y-0.5">
+                {items.map((item) => {
+                  const active = isActive(item);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
+                        active
+                          ? "bg-sprout text-ink shadow-sm"
+                          : "text-white/70 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      <Icon
+                        path={item.icon}
+                        className={`h-[18px] w-[18px] shrink-0 transition-colors ${
+                          active ? "text-saffron" : "text-white/45 group-hover:text-white/80"
+                        }`}
+                      />
+                      <span className="truncate">{t(item.labelKey)}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
         {!isSuper && nav.length <= 1 && (
@@ -223,8 +252,11 @@ export default function AdminLayout({ children }) {
         <Link href="/" className="round-lg block px-3 py-2 text-left text-xs font-semibold text-white/50 hover:bg-white/10">
           ← {t("dash.backToSite")}
         </Link>
-        <div className="round-lg mt-2 bg-white/5 p-3">
-          <p className="text-[11px] font-semibold leading-snug text-white/70">{t("dash.tagline")}</p>
+        <div className="mt-2 rounded-xl bg-green/90 p-3.5 shadow-sm">
+          <p className="flex items-center gap-1.5 text-[13px] font-bold text-white">
+            <span aria-hidden>🌱</span> AEWA
+          </p>
+          <p className="mt-1 text-[11px] font-semibold leading-snug text-white/85">{t("dash.tagline")}</p>
         </div>
       </div>
     </div>
@@ -234,7 +266,7 @@ export default function AdminLayout({ children }) {
     <AdminUserContext.Provider value={user}>
       {/* App shell — covers the site chrome; only the content scrolls */}
       <div className="fixed inset-0 z-[60] flex overflow-hidden bg-cream">
-        <aside className="hidden w-64 shrink-0 bg-navy lg:block">{SidebarInner}</aside>
+        <aside className="hidden w-64 shrink-0 bg-ink lg:block">{SidebarInner}</aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header
@@ -285,7 +317,7 @@ export default function AdminLayout({ children }) {
             onClick={() => setOpen(false)}
           />
           <aside
-            className={`absolute inset-y-0 left-0 w-64 bg-navy shadow-xl transition-transform duration-300 ease-out ${
+            className={`absolute inset-y-0 left-0 w-64 bg-ink shadow-xl transition-transform duration-300 ease-out ${
               open ? "translate-x-0" : "-translate-x-full"
             }`}
           >

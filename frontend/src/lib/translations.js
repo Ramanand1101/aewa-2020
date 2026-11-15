@@ -545,6 +545,10 @@ export const TRANSLATIONS = {
   // Admin page
   "admin.title": { hi: "Admin Panel", en: "Admin Panel" },
   "admin.myProfile": { hi: "मेरी प्रोफ़ाइल", en: "My Profile" },
+  "admin.group.main": { hi: "मुख्य मेन्यू", en: "Main Menus" },
+  "admin.group.sahyog": { hi: "सहयोग", en: "Sahyog" },
+  "admin.group.content": { hi: "कंटेंट", en: "Content" },
+  "admin.group.system": { hi: "सिस्टम", en: "System" },
   "admin.nav.overview": { hi: "अवलोकन", en: "Overview" },
   "admin.nav.members": { hi: "सदस्य", en: "Members" },
   "admin.nav.usersList": { hi: "उपयोगकर्ता सूची", en: "Users List" },
