@@ -66,8 +66,12 @@ export async function payOnline(path, body) {
 // and shows the real outcome.
 async function payWithRazorpay(order, checkout) {
   const Razorpay = await loadScript(RAZORPAY_SDK, "Razorpay");
-  const goStatus = () => {
-    window.location.href = `/payment/status?order_id=${encodeURIComponent(order.orderId)}`;
+  // Carry the gateway's own failure reason (e.g. "this business is not allowed
+  // to accept payments on this website") to the status page so the payer sees
+  // exactly why it failed instead of a generic message.
+  const goStatus = (reason) => {
+    const base = `/payment/status?order_id=${encodeURIComponent(order.orderId)}`;
+    window.location.href = reason ? `${base}&err=${encodeURIComponent(reason)}` : base;
   };
   const rzp = new Razorpay({
     key: checkout.keyId,
@@ -82,10 +86,13 @@ async function payWithRazorpay(order, checkout) {
       contact: checkout.prefill?.contact || ""
     },
     theme: { color: "#15803d" },
-    handler: goStatus,
-    modal: { ondismiss: goStatus }
+    handler: () => goStatus(),
+    modal: { ondismiss: () => goStatus() }
   });
-  rzp.on("payment.failed", goStatus);
+  rzp.on("payment.failed", (resp) => {
+    const e = resp?.error || {};
+    goStatus(e.description || e.reason || "Payment failed. Please try again.");
+  });
   rzp.open();
 }
 

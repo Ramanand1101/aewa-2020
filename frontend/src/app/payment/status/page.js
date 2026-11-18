@@ -38,10 +38,14 @@ export default function PaymentStatusPage() {
   const [orderId, setOrderId] = useState(undefined);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+  const [payErr, setPayErr] = useState("");
   const [polls, setPolls] = useState(0);
 
   useEffect(() => {
-    setOrderId(new URLSearchParams(window.location.search).get("order_id") || "");
+    const q = new URLSearchParams(window.location.search);
+    setOrderId(q.get("order_id") || "");
+    // Reason the gateway handed back when checkout failed (if any).
+    setPayErr(q.get("err") || "");
   }, []);
 
   const check = useCallback(async () => {
@@ -87,6 +91,12 @@ export default function PaymentStatusPage() {
 
   const retryPath = result?.purpose === "campaign" ? `/donate/${result.campaignId}` : RETRY_PATH[result?.purpose] || "/";
   const box = (children) => <div className="mx-auto max-w-lg px-4 py-16 text-center">{children}</div>;
+  // The exact reason the payment gateway gave, shown so the payer knows why it
+  // failed (e.g. "this business is not allowed to accept payments on this
+  // website") rather than just "something went wrong".
+  const gatewayError = payErr ? (
+    <p className="round-lg mx-auto mt-4 max-w-sm border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{payErr}</p>
+  ) : null;
 
   if (!orderId || error === "Order not found") {
     return box(
@@ -128,6 +138,7 @@ export default function PaymentStatusPage() {
         <Icon />
         <p className="mt-4 text-xl font-bold text-ink">{t("pay.problemTitle")}</p>
         <p className="mt-2 text-ink/60">{t("pay.problemHint")}</p>
+        {gatewayError}
         <p className="mt-2 break-all font-mono text-sm font-semibold text-ink">{result.orderId}</p>
         {result.error && <p className="mt-3 text-sm text-red-600">{result.error}</p>}
         <Link href="/contact" className="btn-primary mt-6 inline-block px-6 py-2.5">{t("pay.contact")}</Link>
@@ -141,6 +152,7 @@ export default function PaymentStatusPage() {
         <Icon />
         <p className="mt-4 text-xl font-bold text-ink">{t("pay.failedTitle")}</p>
         <p className="mt-2 text-ink/60">{t("pay.failedHint")}</p>
+        {gatewayError}
         <Link href={retryPath} className="btn-primary mt-6 inline-block px-6 py-2.5">{t("pay.tryAgain")}</Link>
       </>
     );
@@ -162,6 +174,7 @@ export default function PaymentStatusPage() {
       <Icon />
       <p className="mt-4 text-xl font-bold text-ink">{t("pay.pendingTitle")}</p>
       <p className="mt-2 text-ink/60">{t("pay.pendingHint")}</p>
+      {gatewayError}
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
       <p className="mt-2 break-all font-mono text-xs text-ink/50">{orderId}</p>
       <button type="button" onClick={() => { setPolls(0); check(); }} className="btn-primary mt-6 px-6 py-2.5">
