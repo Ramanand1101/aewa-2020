@@ -13,7 +13,7 @@ const { reviewLinks } = require("./registrationReview");
 
 const USER_TYPE_LIST = ["A", "B", "C", "D"];
 // Prisma enum identifiers -> the pretty label the frontend sends/shows.
-const BLOOD_GROUP_LIST = ["A_POS", "A_NEG", "B_POS", "B_NEG", "AB_POS", "AB_NEG", "O_POS", "O_NEG"];
+const BLOOD_GROUP_LIST = ["A_POS", "A_NEG", "B_POS", "B_NEG", "AB_POS", "AB_NEG", "O_POS", "O_NEG", "UNKNOWN"];
 
 const FORM_FIELDS = [
   "name", "fatherOrHusbandName", "pan", "email", "phone", "userType", "dob", "gender", "bloodGroup",

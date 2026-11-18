@@ -10,7 +10,8 @@ export const BLOOD_GROUPS = [
   { value: "AB_POS", label: "AB+" },
   { value: "AB_NEG", label: "AB-" },
   { value: "O_POS", label: "O+" },
-  { value: "O_NEG", label: "O-" }
+  { value: "O_NEG", label: "O-" },
+  { value: "UNKNOWN", label: "Not Found (नहीं पता)" }
 ];
 
 const LABEL_BY_VALUE = Object.fromEntries(BLOOD_GROUPS.map((g) => [g.value, g.label]));

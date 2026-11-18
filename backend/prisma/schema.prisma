@@ -39,6 +39,7 @@ enum BloodGroup {
   AB_NEG
   O_POS
   O_NEG
+  UNKNOWN
 }
 
 enum Role {
