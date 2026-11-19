@@ -7,6 +7,7 @@ import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
 import { openDonationReceipt } from "@/lib/receipt";
 import LeafLoader from "@/components/LeafLoader";
+import MembershipValidity, { validityStatus } from "@/components/MembershipValidity";
 
 const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 const fmtDate = (d) =>
@@ -37,17 +38,48 @@ export default function DashVyawasthaListPage() {
 
   if (!user || !loaded) return <LeafLoader />;
 
+  // Renewal is only offered once current cover is within 30 days of running
+  // out (or already has) — not any time before, same window as the
+  // "Renew Now" prompt on the profile page. No validUntil on record falls
+  // back to showing the button rather than silently blocking it.
+  const status = validityStatus(user);
+  const canAddNow = !status || status.expired || status.soon;
+  const hasRegistrationReceipt = Boolean(user.paymentTransactionId || user.paymentAmount);
+
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-ink sm:text-2xl">{t("dash.nav.vyawastha")}</h1>
-        <Link
-          href="/dashboard/vyawastha/add"
-          className="round-lg bg-green px-4 py-2 text-sm font-bold text-white transition hover:brightness-110"
-        >
-          {t("dash.vyawastha.addBtn")}
-        </Link>
+        {canAddNow && (
+          <Link
+            href="/dashboard/vyawastha/add"
+            className="round-lg bg-green px-4 py-2 text-sm font-bold text-white transition hover:brightness-110"
+          >
+            {t("dash.vyawastha.addBtn")}
+          </Link>
+        )}
       </div>
+
+      <MembershipValidity user={user} t={t} renewHref={null} />
+
+      {hasRegistrationReceipt && (
+        <div className="mb-5">
+          <button
+            type="button"
+            onClick={() =>
+              openDonationReceipt(
+                user,
+                user.paymentAmount,
+                fmtDate(user.lastContributionAt || user.joinedAt || user.createdAt),
+                user.payments?.[0]?.srNo
+              )
+            }
+            className="round-lg border border-green px-4 py-2 text-xs font-bold text-green transition hover:bg-green hover:text-white"
+          >
+            {t("dash.profile.downloadReceipt")}
+          </button>
+        </div>
+      )}
 
       {submitted && (
         <p className="font-hi round-lg mb-5 border border-saffron/30 bg-saffron/10 px-4 py-3 text-sm font-semibold text-ink/80">

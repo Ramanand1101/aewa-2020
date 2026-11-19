@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 import ProfilePhotoUpload from "@/components/ProfilePhotoUpload";
 import { bloodGroupLabel } from "@/lib/bloodGroup";
 import { openIdCard, openDonationReceipt } from "@/lib/receipt";
-import { formatValidUntil } from "@/lib/validity";
+import MembershipValidity from "@/components/MembershipValidity";
 
 // Category is just its letter (A/B/C/D) — no descriptive sub-label, which
 // only confused members about what each one meant.
@@ -22,38 +22,6 @@ function Row({ label, value }) {
     <div>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/45">{label}</p>
       <p className="text-sm font-semibold text-ink">{value || "—"}</p>
-    </div>
-  );
-}
-
-function MembershipValidity({ user, t }) {
-  if (!user.validUntil) return null;
-  const validUntil = new Date(user.validUntil);
-  const daysLeft = Math.ceil((validUntil - new Date()) / (1000 * 60 * 60 * 24));
-  const expired = daysLeft < 0;
-  const soon = !expired && daysLeft <= 30;
-  const tone = expired
-    ? { box: "border-red-200 bg-red-50 text-red-700", btn: "bg-red-600 hover:bg-red-700" }
-    : soon
-    ? { box: "border-saffron/30 bg-saffron/10 text-saffron", btn: "bg-saffron hover:brightness-95" }
-    : { box: "border-green/25 bg-green/5 text-green", btn: "bg-green hover:brightness-95" };
-  const dateStr = formatValidUntil(validUntil);
-
-  return (
-    <div className={`round-lg mb-4 flex flex-wrap items-center justify-between gap-3 border p-4 ${tone.box}`}>
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-wide opacity-70">{t("dash.profile.validity")}</p>
-        <p className="mt-0.5 text-sm font-bold">
-          {expired
-            ? t("dash.profile.expiredOn").replace("{date}", dateStr)
-            : `${t("dash.profile.validUntil")} ${dateStr} — ${daysLeft} ${t(daysLeft === 1 ? "dash.profile.dayLeft" : "dash.profile.daysLeft")}`}
-        </p>
-      </div>
-      {(expired || soon) && (
-        <Link href="/dashboard/vyawastha/add" className={`round-full px-4 py-1.5 text-xs font-bold text-white transition ${tone.btn}`}>
-          {t("dashboard.renewal.renewNow")}
-        </Link>
-      )}
     </div>
   );
 }
