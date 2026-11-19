@@ -28,16 +28,16 @@ main() {
 
   say "Finding the AEWA backend process"
   MATCHES="$(pm2 jlist | python3 -c '
-  import json, os, sys
-  for p in json.load(sys.stdin):
-      cwd = p["pm2_env"].get("pm_cwd") or ""
-      try:
-          name = json.load(open(os.path.join(cwd, "package.json"))).get("name")
-      except Exception:
-          name = None
-      if name == "nsct-backend":
-          print(p["name"] + "\t" + cwd + "\t" + str(p["pm2_env"].get("exec_mode")) + "\t" + str(p["pm2_env"].get("instances")))
-  ')"
+import json, os, sys
+for p in json.load(sys.stdin):
+    cwd = p["pm2_env"].get("pm_cwd") or ""
+    try:
+        name = json.load(open(os.path.join(cwd, "package.json"))).get("name")
+    except Exception:
+        name = None
+    if name == "nsct-backend":
+        print(p["name"] + "\t" + cwd + "\t" + str(p["pm2_env"].get("exec_mode")) + "\t" + str(p["pm2_env"].get("instances")))
+')"
   [ -n "$MATCHES" ] || die "No pm2 process runs the nsct-backend package. Current pm2 list:
   $(pm2 ls)"
   [ "$(printf '%s\n' "$MATCHES" | wc -l)" -eq 1 ] || die "More than one pm2 process runs nsct-backend — deploy manually:

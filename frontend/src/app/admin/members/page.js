@@ -49,6 +49,7 @@ function MembersInner() {
   const [filters, setFilters] = useState({
     status: search.get("status") || "",
     userType: "",
+    state: "",
     division: "",
     district: "",
     // ?q= — e.g. the "Open in admin panel" link in a new-registration email
@@ -60,6 +61,7 @@ function MembersInner() {
   const [busyId, setBusyId] = useState(null);
   const [districts, setDistricts] = useState([]);
   const [allDivisions, setAllDivisions] = useState([]);
+  const [states, setStates] = useState([]);
   const [openId, setOpenId] = useState(null);
   // Other (non-registration) payments for whichever member's row is open —
   // same lazy-per-expand fetch as the Users List page, see that file's
@@ -82,6 +84,15 @@ function MembersInner() {
       .catch(() => {});
   }, []);
   useEffect(loadDivisions, [loadDivisions]);
+
+  // States are only shown to super_admin — every other role is already
+  // scoped to one state (or narrower) on the backend.
+  useEffect(() => {
+    if (admin?.role !== "super_admin") return;
+    apiFetch("/api/locations/states")
+      .then((d) => setStates(d.states || []))
+      .catch(() => {});
+  }, [admin]);
 
   const divisionSelectOptions = [
     ...allDivisions.map((d) => ({ value: d, label: `${d} Division` })),
@@ -121,6 +132,7 @@ function MembersInner() {
     const params = new URLSearchParams({ page: String(page), limit: "20" });
     if (filters.status) params.set("status", filters.status);
     if (filters.userType) params.set("userType", filters.userType);
+    if (filters.state) params.set("state", filters.state);
     if (filters.division) params.set("division", filters.division);
     if (filters.district) params.set("district", filters.district);
     if (filters.q) params.set("q", filters.q);
@@ -141,9 +153,14 @@ function MembersInner() {
 
   function setFilter(key, value) {
     setPage(1);
-    // Changing the division invalidates whatever specific district was
-    // picked — clear it so the two filters can't disagree.
-    setFilters((f) => ({ ...f, [key]: value, ...(key === "division" ? { district: "" } : {}) }));
+    // Changing the state invalidates whatever division/district was picked;
+    // changing the division invalidates whatever district was picked —
+    // clear the narrower filters so they can't disagree with the wider one.
+    setFilters((f) => ({
+      ...f,
+      [key]: value,
+      ...(key === "state" ? { division: "", district: "" } : key === "division" ? { district: "" } : {})
+    }));
   }
 
   async function patch(id, body) {
@@ -158,8 +175,18 @@ function MembersInner() {
     }
   }
 
-  // District dropdown narrows to the picked division's districts, if any.
-  const districtOptions = filters.division ? districts.filter((d) => d.division === filters.division) : districts;
+  // Division dropdown narrows to the picked state's divisions, if any —
+  // derived from the already-loaded districts rather than a new request.
+  const divisionFilterOptions = filters.state
+    ? [...new Set(districts.filter((d) => d.state === filters.state).map((d) => d.division).filter(Boolean))].sort((a, b) =>
+        a.localeCompare(b)
+      )
+    : allDivisions;
+
+  // District dropdown narrows to the picked state and/or division, if any.
+  const districtOptions = districts.filter(
+    (d) => (!filters.state || d.state === filters.state) && (!filters.division || d.division === filters.division)
+  );
 
   async function remove(id, name) {
     if (!window.confirm(`Permanently delete "${name}"? This cannot be undone.`)) return;
@@ -191,12 +218,20 @@ function MembersInner() {
           onChange={(v) => setFilter("userType", v)}
           options={TYPE_OPTS}
         />
+        {admin?.role === "super_admin" && (
+          <SelectField
+            label="State"
+            value={filters.state}
+            onChange={(v) => setFilter("state", v)}
+            options={states}
+          />
+        )}
         {!["district_team", "division_team"].includes(admin?.role) && (
           <SelectField
             label="Division"
             value={filters.division}
             onChange={(v) => setFilter("division", v)}
-            options={allDivisions}
+            options={divisionFilterOptions}
           />
         )}
         {admin?.role !== "district_team" && (

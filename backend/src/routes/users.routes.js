@@ -115,7 +115,7 @@ router.get("/", async (req, res) => {
 // Admin-only: full member list across every status, filterable + paginated.
 router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), canManageMembers, attachDistrictScope, async (req, res) => {
   await syncExpiredMemberships(prisma);
-  const { status, userType, district, division, role, q, dateFrom, dateTo, page = 1, limit = 20 } = req.query;
+  const { status, userType, district, division, state, role, q, dateFrom, dateTo, page = 1, limit = 20 } = req.query;
   const pageNum = parseInt(page, 10) || 1;
   const limitNum = Math.min(parseInt(limit, 10) || 20, 100);
 
@@ -124,23 +124,26 @@ router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), canManageMemb
   if (userType) where.userType = userType;
   if (role) where.role = role;
 
-  // A `division` filter narrows to that division's districts, resolved here
+  // A `state`/`division` filter narrows to those districts, resolved here
   // (Prisma has no cross-table where-on-relation-field for a plain string
   // column) and then intersected with whatever scope/district filter applies.
-  let divisionDistrictIds = null;
-  if (division) {
-    const rows = await prisma.district.findMany({ where: { division }, select: { id: true } });
-    divisionDistrictIds = rows.map((r) => r.id);
+  let locationDistrictIds = null;
+  if (state || division) {
+    const locationWhere = {};
+    if (state) locationWhere.state = state;
+    if (division) locationWhere.division = division;
+    const rows = await prisma.district.findMany({ where: locationWhere, select: { id: true } });
+    locationDistrictIds = rows.map((r) => r.id);
   }
 
   if (req.scope) {
     let allowed = district && req.scope.districtIds.includes(district) ? [district] : req.scope.districtIds;
-    if (divisionDistrictIds) allowed = allowed.filter((id) => divisionDistrictIds.includes(id));
+    if (locationDistrictIds) allowed = allowed.filter((id) => locationDistrictIds.includes(id));
     where.postingDistrictId = { in: allowed };
   } else if (district) {
     where.postingDistrictId = district;
-  } else if (divisionDistrictIds) {
-    where.postingDistrictId = { in: divisionDistrictIds };
+  } else if (locationDistrictIds) {
+    where.postingDistrictId = { in: locationDistrictIds };
   }
   if (ci(q)) {
     where.OR = [
