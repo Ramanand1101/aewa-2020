@@ -186,6 +186,66 @@ router.get("/admin/all", requireAuth, requireRole(...ADMIN_ROLES), canManageMemb
   });
 });
 
+// Admin-only: per-district member counts for the current filters (district
+// itself excluded) — e.g. with Division=Ayodhya and District=All, shows how
+// the division's total splits across its districts instead of one combined
+// number.
+router.get("/admin/district-counts", requireAuth, requireRole(...ADMIN_ROLES), canManageMembers, attachDistrictScope, async (req, res) => {
+  await syncExpiredMemberships(prisma);
+  const { status, userType, division, state, role, q, dateFrom, dateTo } = req.query;
+
+  const where = {};
+  if (status) where.status = status;
+  if (userType) where.userType = userType;
+  if (role) where.role = role;
+
+  let locationDistrictIds = null;
+  if (state || division) {
+    const locationWhere = {};
+    if (state) locationWhere.state = state;
+    if (division) locationWhere.division = division;
+    const rows = await prisma.district.findMany({ where: locationWhere, select: { id: true } });
+    locationDistrictIds = rows.map((r) => r.id);
+  }
+
+  if (req.scope) {
+    let allowed = req.scope.districtIds;
+    if (locationDistrictIds) allowed = allowed.filter((id) => locationDistrictIds.includes(id));
+    where.postingDistrictId = { in: allowed };
+  } else if (locationDistrictIds) {
+    where.postingDistrictId = { in: locationDistrictIds };
+  }
+  if (ci(q)) {
+    where.OR = [
+      { name: ci(q) },
+      { membershipId: ci(q) },
+      { email: ci(q) },
+      { phone: ci(q) },
+      { pan: ci(q) }
+    ];
+  }
+  if (dateFrom || dateTo) {
+    where.joinedAt = {};
+    if (dateFrom) where.joinedAt.gte = new Date(dateFrom);
+    if (dateTo) {
+      const end = new Date(dateTo);
+      end.setHours(23, 59, 59, 999);
+      where.joinedAt.lte = end;
+    }
+  }
+
+  const rows = await prisma.user.groupBy({ by: ["postingDistrictId"], where, _count: { _all: true } });
+  const districtIds = rows.map((r) => r.postingDistrictId).filter(Boolean);
+  const districts = await prisma.district.findMany({ where: { id: { in: districtIds } }, select: { id: true, name: true } });
+  const nameById = Object.fromEntries(districts.map((d) => [d.id, d.name]));
+  const counts = rows
+    .filter((r) => r.postingDistrictId)
+    .map((r) => ({ districtId: r.postingDistrictId, name: nameById[r.postingDistrictId] || "—", count: r._count._all }))
+    .sort((a, b) => b.count - a.count);
+
+  res.json({ counts });
+});
+
 // Admin-only: members awaiting approval (includes members whose renewal
 // lapsed and were auto-moved to pending — see syncExpiredMemberships).
 router.get("/admin/pending", requireAuth, requireRole(...ADMIN_ROLES), canManageMembers, attachDistrictScope, async (req, res) => {

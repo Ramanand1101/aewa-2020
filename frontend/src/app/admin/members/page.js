@@ -62,6 +62,7 @@ function MembersInner() {
   const [districts, setDistricts] = useState([]);
   const [allDivisions, setAllDivisions] = useState([]);
   const [states, setStates] = useState([]);
+  const [districtCounts, setDistrictCounts] = useState([]);
   const [openId, setOpenId] = useState(null);
   // Other (non-registration) payments for whichever member's row is open —
   // same lazy-per-expand fetch as the Users List page, see that file's
@@ -150,6 +151,25 @@ function MembersInner() {
     const id = setTimeout(load, filters.q ? 300 : 0);
     return () => clearTimeout(id);
   }, [load, filters.q]);
+
+  // Only worth showing once "District" is left on All and the filters still
+  // cover more than one district (e.g. a division with several districts) —
+  // otherwise it's just the same total again.
+  useEffect(() => {
+    if (filters.district) {
+      setDistrictCounts([]);
+      return;
+    }
+    const params = new URLSearchParams();
+    if (filters.status) params.set("status", filters.status);
+    if (filters.userType) params.set("userType", filters.userType);
+    if (filters.state) params.set("state", filters.state);
+    if (filters.division) params.set("division", filters.division);
+    if (filters.q) params.set("q", filters.q);
+    apiFetch(`/api/users/admin/district-counts?${params}`)
+      .then((d) => setDistrictCounts(d.counts || []))
+      .catch(() => setDistrictCounts([]));
+  }, [filters.status, filters.userType, filters.state, filters.division, filters.district, filters.q]);
 
   function setFilter(key, value) {
     setPage(1);
@@ -248,6 +268,19 @@ function MembersInner() {
           placeholder="Name, ID, email, phone"
         />
       </Toolbar>
+
+      {districtCounts.length > 1 && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {districtCounts.map((d) => (
+            <span
+              key={d.districtId}
+              className="round-full border border-ink/10 bg-white px-3 py-1 text-xs font-semibold text-ink/70"
+            >
+              {d.name}: {d.count}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Mobile: cards */}
       <div className="mt-4 space-y-3 sm:hidden">

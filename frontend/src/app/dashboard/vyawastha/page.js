@@ -88,7 +88,9 @@ export default function DashVyawasthaListPage() {
       )}
 
       {payments.length === 0 ? (
-        <p className="font-hi text-sm text-ink/50">{t("dash.vyawastha.noneYet")}</p>
+        !hasRegistrationReceipt && (
+          <p className="font-hi text-sm text-ink/50">{t("dash.vyawastha.noneYet")}</p>
+        )
       ) : (
         <div className="grid gap-5 sm:grid-cols-2">
           {payments.map((p, i) => {
