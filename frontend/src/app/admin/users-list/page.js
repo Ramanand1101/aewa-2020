@@ -85,12 +85,21 @@ const ddmmyyyy = (d) => {
   return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()}`;
 };
 
+// Excel auto-detects a plain "20/05/1990" cell as a date and redisplays it in
+// whatever date format the user's own system is set to, hiding our DD/MM/YYYY
+// behind their locale. Wrapping it as ="..." makes Excel treat it as a literal
+// text formula result instead, so the sheet always shows DD/MM/YYYY.
+const dobCell = (d) => {
+  const s = ddmmyyyy(d);
+  return s ? `="${s}"` : "";
+};
+
 // The "GPA Sheet" (Group Personal Accident insurance) export format used to
 // submit member data to the insurer — Category A/B/C share one layout;
 // Category D's is still pending from the user and will get its own row
 // builder + header once specified.
 const GPA_ABC_HEAD = [
-  "Sr. No.", "Employee Name", "Designation", "Gender", "Sum Insured", "Grade",
+  "Sr. No.", "Employee Name", "Designation", "Gender", "Blood Group", "Sum Insured", "Grade",
   "DOB DD/MM/YYYY", "Transaction No", "Date", "HQ where work", "Company Name",
   "Reference Person", "Joining Fee"
 ];
@@ -101,9 +110,10 @@ function gpaAbcRow(u, srNo) {
     u.name,
     u.designation,
     u.gender,
+    u.bloodGroup,
     u.paymentAmount,
     u.userType,
-    ddmmyyyy(u.dob),
+    dobCell(u.dob),
     u.paymentTransactionId,
     ddmmyyyy(u.joinedAt || u.createdAt),
     u.headQuarter,
