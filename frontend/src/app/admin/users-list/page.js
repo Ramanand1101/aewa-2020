@@ -5,6 +5,7 @@ import { apiFetch, assetUrl } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import LeafLoader from "@/components/LeafLoader";
 import { ExpiryBadge, ContactButtons, MemberDetail } from "@/components/admin/MemberDetail";
+import { bloodGroupLabel } from "@/lib/bloodGroup";
 import {
   PageHeading,
   TableShell,
@@ -110,7 +111,7 @@ function gpaAbcRow(u, srNo) {
     u.name,
     u.designation,
     u.gender,
-    u.bloodGroup,
+    bloodGroupLabel(u.bloodGroup) || "",
     u.paymentAmount,
     u.userType,
     dobCell(u.dob),
