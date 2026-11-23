@@ -47,7 +47,8 @@ const LOCATION_FIELDS = ["state", "postingDistrict", "postingBlock"];
 function editableUserFields({ actorRole, isSelf }) {
   if (actorRole === "super_admin") return [...PROFILE_FIELDS, ...LOCATION_FIELDS, "status", "role", "division", "userType"];
   if (isSelf) return actorRole === "member" ? [...PROFILE_FIELDS, ...LOCATION_FIELDS] : PROFILE_FIELDS;
-  return ["status"]; // team admin approving/suspending a member in their scope
+  if (actorRole === "district_team") return ["status"]; // district team approves/suspends members in their own district
+  return []; // division_team / state_team: view only, can't change a member's status
 }
 
 // Is `value` just the field's current value sent back unchanged?

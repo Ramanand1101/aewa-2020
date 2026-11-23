@@ -348,7 +348,7 @@ function MembersInner() {
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {u.status !== "active" && (
+                {admin?.role === "super_admin" && u.status !== "active" && (
                   <button
                     disabled={busyId === u._id}
                     onClick={() => patch(u._id, { status: "active" })}
@@ -357,7 +357,7 @@ function MembersInner() {
                     Approve
                   </button>
                 )}
-                {u.status !== "suspended" && u._id !== admin?._id && (
+                {admin?.role === "super_admin" && u.status !== "suspended" && u._id !== admin?._id && (
                   <button
                     disabled={busyId === u._id}
                     onClick={() => patch(u._id, { status: "suspended" })}
@@ -463,7 +463,7 @@ function MembersInner() {
                 </Td>
                 <Td>
                   <div className="flex gap-1.5">
-                    {u.status !== "active" && (
+                    {admin?.role === "super_admin" && u.status !== "active" && (
                       <button
                         disabled={busyId === u._id}
                         onClick={() => patch(u._id, { status: "active" })}
@@ -472,7 +472,7 @@ function MembersInner() {
                         Approve
                       </button>
                     )}
-                    {u.status !== "suspended" && u._id !== admin?._id && (
+                    {admin?.role === "super_admin" && u.status !== "suspended" && u._id !== admin?._id && (
                       <button
                         disabled={busyId === u._id}
                         onClick={() => patch(u._id, { status: "suspended" })}
