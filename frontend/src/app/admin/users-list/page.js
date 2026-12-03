@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { apiFetch, assetUrl } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { useAdminUser } from "../layout";
 import LeafLoader from "@/components/LeafLoader";
 import { ExpiryBadge, ContactButtons, MemberDetail } from "@/components/admin/MemberDetail";
@@ -31,36 +31,6 @@ const csvEsc = (v) => {
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
 
-const CSV_HEAD = [
-  "Membership ID", "Name", "PAN", "Phone", "Email", "Category", "Status",
-  "Address", "District", "Block", "Registered At",
-  "Transaction ID", "Amount Paid", "OCR Match / Payment Method", "Payment Screenshot URL"
-];
-
-function csvRow(u) {
-  return [
-    u.membershipId,
-    u.name,
-    u.pan,
-    u.phone,
-    u.email,
-    u.userType,
-    u.status,
-    u.address,
-    u.postingDistrict?.name,
-    u.postingBlock?.name,
-    fmtDateTime(u.joinedAt || u.createdAt),
-    // Registration's own payment — same fields the detail view's top summary
-    // shows (never overwritten by a later donation/vyawastha payment, see
-    // schema.prisma's Payment model comment). A CSV cell can't hold an image,
-    // so the screenshot is its URL — open it to view.
-    u.paymentTransactionId,
-    u.paymentAmount,
-    u.paymentScreenshotUrl ? (u.paymentOcrVerified ? "OCR: Yes" : "OCR: No") : u.paymentTransactionId ? "Online (Cashfree)" : "",
-    u.paymentScreenshotUrl ? assetUrl(u.paymentScreenshotUrl) : ""
-  ].map(csvEsc);
-}
-
 function downloadCsvLines(filename, headRow, rows) {
   const lines = [headRow.map(csvEsc).join(","), ...rows.map((r) => r.map(csvEsc).join(","))];
   // BOM so Excel opens the UTF-8 (Hindi names/addresses) correctly; CRLF line ends.
@@ -72,10 +42,6 @@ function downloadCsvLines(filename, headRow, rows) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-}
-
-function downloadCsv(filename, rows) {
-  downloadCsvLines(filename, CSV_HEAD, rows);
 }
 
 const ddmmyyyy = (d) => {
@@ -95,32 +61,31 @@ const dobCell = (d) => {
   return s ? `="${s}"` : "";
 };
 
-// The "GPA Sheet" (Group Personal Accident insurance) export format used to
-// submit member data to the insurer — Category A/B/C share one layout;
-// Category D's is still pending from the user and will get its own row
-// builder + header once specified.
-const GPA_ABC_HEAD = [
-  "Sr. No.", "Employee Name", "Designation", "Gender", "Blood Group", "Sum Insured", "Grade",
-  "DOB DD/MM/YYYY", "Transaction No", "Date", "HQ where work", "Company Name",
-  "Reference Person", "Joining Fee"
+// Member export layout — same columns for the Category A/B/C, Category D and
+// combined A+B+C+D downloads, only the set of members included differs.
+const MEMBER_HEAD = [
+  "Member ID", "Name", "Post", "DOB (DDMMYYYY)", "Mobile Number", "Company Name",
+  "HQ and Sub Headquarters", "Reference Person", "DOJ and Time", "Pan Card",
+  "Blood Group", "Address", "Payment", "Transaction ID"
 ];
 
-function gpaAbcRow(u, srNo) {
+function memberRow(u) {
+  const hq = [u.headQuarter, u.subHeadquarter].filter(Boolean).join(" / ");
   return [
-    srNo,
+    u.membershipId,
     u.name,
     u.designation,
-    u.gender,
-    bloodGroupLabel(u.bloodGroup) || "",
-    u.paymentAmount,
-    u.userType,
     dobCell(u.dob),
-    u.paymentTransactionId,
-    ddmmyyyy(u.joinedAt || u.createdAt),
-    u.headQuarter,
+    u.phone,
     u.companyName,
+    hq,
     u.referralSource,
-    u.paymentAmount
+    fmtDateTime(u.joinedAt || u.createdAt),
+    u.pan,
+    bloodGroupLabel(u.bloodGroup) || "",
+    u.address,
+    u.paymentAmount,
+    u.paymentTransactionId
   ];
 }
 
@@ -222,26 +187,17 @@ export default function AdminUsersListPage() {
       }
 
       const today = new Date().toISOString().slice(0, 10);
-      // A/B/C and D use different GPA sheet layouts at this company — the
-      // dropdown next to this button picks exactly one to download, never
-      // both at once.
-      if (exportGroup === "D") {
-        const d = all.filter((u) => u.userType === "D");
-        if (d.length === 0) {
-          alert("No Category D members match the current filters.");
-          return;
-        }
-        // Category D's GPA sheet layout hasn't been specified yet — falls
-        // back to the general member export until that format is confirmed.
-        downloadCsv(`aewa-members-D-${today}.csv`, d.map(csvRow));
-      } else {
-        const abc = all.filter((u) => ["A", "B", "C"].includes(u.userType));
-        if (abc.length === 0) {
-          alert("No Category A/B/C members match the current filters.");
-          return;
-        }
-        downloadCsvLines(`aewa-gpa-ABC-${today}.csv`, GPA_ABC_HEAD, abc.map((u, i) => gpaAbcRow(u, i + 1)));
+      // Same column layout for all three — the dropdown next to this button
+      // just picks which members are included.
+      const group =
+        exportGroup === "D" ? all.filter((u) => u.userType === "D") :
+        exportGroup === "ABC" ? all.filter((u) => ["A", "B", "C"].includes(u.userType)) :
+        all;
+      if (group.length === 0) {
+        alert("No members match the current filters.");
+        return;
       }
+      downloadCsvLines(`aewa-members-${exportGroup}-${today}.csv`, MEMBER_HEAD, group.map(memberRow));
     } catch (e) {
       alert(e.message || "Export failed");
     } finally {
@@ -265,6 +221,7 @@ export default function AdminUsersListPage() {
           >
             <option value="ABC">Category A, B, C</option>
             <option value="D">Category D</option>
+            <option value="ABCD">All (A, B, C & D)</option>
           </select>
           <button onClick={exportCsv} disabled={exporting || resp.total === 0} className={btn("ghost")}>
             {exporting ? "Exporting…" : "Download CSV"}
