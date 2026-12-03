@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { useMember } from "../layout";
 import { useLanguage } from "@/lib/LanguageContext";
 import CustomSelect from "@/components/CustomSelect";
+import DobPicker from "@/components/DobPicker";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
 
 const FIELDS = [
@@ -156,12 +157,7 @@ export default function EditProfilePage() {
 
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-ink/70">{t("dash.f.dob")}</span>
-            <input
-              type="date"
-              value={form.dob}
-              onChange={(e) => set("dob", e.target.value)}
-              className="w-full rounded-lg border border-ink/20 px-3 py-2 focus:border-saffron focus:outline-none"
-            />
+            <DobPicker value={form.dob} onChange={(v) => set("dob", v)} />
           </label>
 
           <label className="block text-sm">

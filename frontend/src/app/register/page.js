@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api";
 import { getTranslation } from "@/lib/translations";
 import JoiningFeeInfo from "@/components/JoiningFeeInfo";
 import CustomSelect from "@/components/CustomSelect";
+import DobPicker from "@/components/DobPicker";
 import TypeaheadInput from "@/components/TypeaheadInput";
 import { gatewayEnabled, payOnline } from "@/lib/cashfree";
 import { BLOOD_GROUPS } from "@/lib/bloodGroup";
@@ -419,13 +420,10 @@ function RegisterForm() {
             <label className="label">{t("register.dob")}</label>
             {/* Must be 18+: the picker won't allow a date newer than 18 years
                 ago (the server enforces this too). */}
-            <input
-              required
-              type="date"
-              max={new Date(new Date().setFullYear(new Date().getFullYear() - 18)).toISOString().slice(0, 10)}
-              className="input"
+            <DobPicker
               value={form.dob}
-              onChange={(e) => set("dob", e.target.value)}
+              onChange={(v) => set("dob", v)}
+              maxDate={new Date(new Date().setFullYear(new Date().getFullYear() - 18)).toISOString().slice(0, 10)}
             />
           </div>
 
