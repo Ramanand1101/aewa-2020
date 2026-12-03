@@ -40,10 +40,12 @@ module.exports = {
   ],
   Chhattisgarh: [
     "Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur",
-    "Bilaspur", "Dantewada", "Dhamtari", "Durg", "Gariyaband", "Janjgir-Champa",
-    "Jashpur", "Kabirdham", "Kanker", "Kondagaon", "Korba", "Korea",
-    "Mahasamund", "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon",
-    "Sukma", "Surajpur", "Surguja"
+    "Bilaspur", "Dantewada", "Dhamtari", "Durg", "Gariyaband",
+    "Gaurela-Pendra-Marwahi", "Janjgir-Champa", "Jashpur", "Kabirdham",
+    "Khairagarh-Chhuikhadan-Gandai", "Kanker", "Kondagaon", "Korba", "Korea",
+    "Mahasamund", "Manendragarh-Chirmiri-Bharatpur", "Mohla-Manpur-Ambagarh Chowki",
+    "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sakti",
+    "Sarangarh-Bilaigarh", "Sukma", "Surajpur", "Surguja"
   ],
   Jharkhand: [
     "Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum",
