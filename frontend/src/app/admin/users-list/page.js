@@ -66,7 +66,7 @@ const dobCell = (d) => {
 const MEMBER_HEAD = [
   "Member ID", "Name", "Post", "DOB (DDMMYYYY)", "Mobile Number", "Company Name",
   "HQ and Sub Headquarters", "Reference Person", "DOJ and Time", "Pan Card",
-  "Blood Group", "Address", "Payment", "Transaction ID"
+  "Blood Group", "Address", "Nominee", "Nominee Relation", "Payment", "Transaction ID"
 ];
 
 function memberRow(u) {
@@ -84,6 +84,8 @@ function memberRow(u) {
     u.pan,
     bloodGroupLabel(u.bloodGroup) || "",
     u.address,
+    u.nomineeName,
+    u.nomineeRelation,
     u.paymentAmount,
     u.paymentTransactionId
   ];
