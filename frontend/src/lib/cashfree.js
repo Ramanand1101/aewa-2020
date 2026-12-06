@@ -86,6 +86,19 @@ async function payWithRazorpay(order, checkout) {
       contact: checkout.prefill?.contact || ""
     },
     theme: { color: "#15803d" },
+    // On mobile, Razorpay defaults UPI to app-intent buttons (scanning a QR
+    // on your own screen with your own camera isn't practical). This adds an
+    // explicit "Pay with UPI QR" block above the defaults, so anyone who
+    // still wants to scan it (e.g. pay from a different phone) can.
+    config: {
+      display: {
+        blocks: {
+          qr: { name: "Pay with UPI QR", instruments: [{ method: "upi", flows: ["qr"] }] }
+        },
+        sequence: ["block.qr", "other"],
+        preferences: { show_default_blocks: true }
+      }
+    },
     handler: () => goStatus(),
     modal: { ondismiss: () => goStatus() }
   });
