@@ -64,7 +64,7 @@ const dobCell = (d) => {
 // Member export layout — same columns for the Category A/B/C, Category D and
 // combined A+B+C+D downloads, only the set of members included differs.
 const MEMBER_HEAD = [
-  "Member ID", "Name", "Post", "DOB (DDMMYYYY)", "Mobile Number", "Company Name",
+  "Member ID", "Name", "Post", "Gender", "Sum Assured", "Grade", "DOB (DDMMYYYY)", "Mobile Number", "Company Name",
   "HQ and Sub Headquarters", "Reference Person", "DOJ and Time", "Pan Card",
   "Blood Group", "Address", "Nominee", "Nominee Relation", "Payment", "Transaction ID"
 ];
@@ -75,6 +75,9 @@ function memberRow(u) {
     u.membershipId,
     u.name,
     u.designation,
+    u.gender,
+    "5 Lakh",
+    "Volunteer",
     dobCell(u.dob),
     u.phone,
     u.companyName,
